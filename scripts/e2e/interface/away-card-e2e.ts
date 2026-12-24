@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import type { AgentSummary, AgentTask } from "@dani-dex/contracts/ipc";
+import type { AgentSummary, AgentTask, AgentTasksSnapshot } from "@dani-dex/contracts/ipc";
 import { translateFor } from "@dani-dex/i18n";
 import { createDaniDexLogger } from "@dani-dex/logging";
 import { type Browser, chromium, type Page } from "playwright-core";
 import { developmentInstanceIdForWorktree } from "../../../src/main/development/development-profile";
+import type { Absence, LastLook } from "../../../src/renderer/src/features/away/away-time";
 import { LAST_LOOK_STORAGE_KEY } from "../../../src/renderer/src/layout-constants";
 import { seedDevelopmentState } from "../../dev/seed-dev-state";
 import { ensureBenchAuthApi, signInBenchAccount } from "../../dev-automation/bench-auth";
@@ -21,7 +22,6 @@ const HOME = join(OUT, "home");
 const APP_DATA = join(HOME, ".config");
 const INSTANCE_ID = developmentInstanceIdForWorktree(`${ROOT}#${NAME}`);
 const WAIT_MS = 60_000;
-const SETTLE_MS = 12_000;
 const MINUTE_MS = 60_000;
 const THREAD = "Finished thread";
 
@@ -94,6 +94,7 @@ async function stop(session: Session): Promise<void> {
 const sidebar = (page: Page) => page.locator(".sidebar");
 const card = (page: Page) => sidebar(page).getByRole("region", { name: english("sidebar.away.title"), exact: true });
 const needsYou = (count: number) => english("sidebar.runningNow.needsYou", { count });
+const pill = (page: Page, count: number) => sidebar(page).getByRole("button", { name: needsYou(count), exact: true });
 const cardButton = (page: Page, name: string) => card(page).getByRole("button", { name, exact: true });
 
 async function sidebarAgents(page: Page): Promise<Pick<AgentSummary, "id" | "name">[]> {
@@ -104,19 +105,51 @@ async function sidebarAgents(page: Page): Promise<Pick<AgentSummary, "id" | "nam
   return ids.flatMap((id) => agents.find((agent) => agent.id === id) ?? []);
 }
 
-async function focusAfter(page: Page, awayMs: number): Promise<void> {
-  await page.evaluate(
-    ({ key, away }) => {
-      window.dispatchEvent(new Event("blur"));
-      const stored: { servers: Record<string, { known: string[] }> } = JSON.parse(
-        window.localStorage.getItem(key) ?? "{}",
-      );
-      const servers = Object.fromEntries(Object.keys(stored.servers).map((id) => [id, { known: [] }]));
-      window.localStorage.setItem(key, JSON.stringify({ seenAt: Date.now() - away, servers }));
-      window.dispatchEvent(new Event("focus"));
-    },
-    { key: LAST_LOOK_STORAGE_KEY, away: awayMs },
+const absencesOf = (look: LastLook): Absence[] => Object.values(look.servers).flatMap(({ absence }) => absence ?? []);
+
+const storedLook = (page: Page) =>
+  page.evaluate<LastLook | null, string>(
+    (key) => JSON.parse(window.localStorage.getItem(key) ?? "null"),
+    LAST_LOOK_STORAGE_KEY,
   );
+
+function untilLook(page: Page, label: string, wanted: (look: LastLook) => boolean): Promise<LastLook> {
+  return until(label, async () => {
+    const look = await storedLook(page);
+    return look && wanted(look) ? look : null;
+  });
+}
+
+async function lookOfLoadedApp(page: Page): Promise<LastLook> {
+  await page.evaluate((key) => {
+    const stored: LastLook | null = JSON.parse(window.localStorage.getItem(key) ?? "null");
+    if (!stored) return;
+    for (const server of Object.values(stored.servers)) server.known = [];
+    window.localStorage.setItem(key, JSON.stringify(stored));
+  }, LAST_LOOK_STORAGE_KEY);
+  return until("a look of the app that knows the open request", async () => {
+    await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+    const look = await storedLook(page);
+    return look && Object.values(look.servers).some(({ known }) => known.length > 0) ? look : null;
+  });
+}
+
+async function focusAfter(page: Page, awayMs: number, record: "new" | "kept"): Promise<LastLook> {
+  const focusedAt = await page.evaluate(
+    ({ key, away, fresh }) => {
+      window.dispatchEvent(new Event("blur"));
+      const stored: LastLook = JSON.parse(window.localStorage.getItem(key) ?? "null");
+      const now = Date.now();
+      const servers = fresh
+        ? Object.fromEntries(Object.keys(stored.servers).map((id) => [id, { known: [] }]))
+        : stored.servers;
+      window.localStorage.setItem(key, JSON.stringify({ seenAt: now - away, servers }));
+      window.dispatchEvent(new Event("focus"));
+      return now;
+    },
+    { key: LAST_LOOK_STORAGE_KEY, away: awayMs, fresh: record === "new" },
+  );
+  return untilLook(page, "the look after the focus", (look) => look.seenAt >= focusedAt);
 }
 
 async function expectOneWaitsAndOneIsDone(page: Page): Promise<void> {
@@ -130,7 +163,6 @@ async function expectOneWaitsAndOneIsDone(page: Page): Promise<void> {
 async function reload(page: Page): Promise<void> {
   await page.reload();
   await page.locator(".sidebar-agent-item").first().waitFor({ timeout: WAIT_MS });
-  await pause(SETTLE_MS);
 }
 
 const done: string[] = [];
@@ -146,24 +178,28 @@ async function run(page: Page): Promise<void> {
   const task = await agentCall<AgentTask>(page, "startTask", { agentId: first.id, text: "Write a short text." });
   await agentCall<AgentTask>(page, "renameTask", { agentId: first.id, taskId: task.id, title: THREAD });
   await agentCall(page, "sendMessage", { agentId: second.id, text: `${FAKE_CODEX_APPROVAL_MARKER} List the files.` });
-  await sidebar(page)
-    .getByRole("button", { name: needsYou(1), exact: true })
-    .waitFor({ timeout: WAIT_MS });
-  await pause(SETTLE_MS);
+  await until("the end of the thread", async () => {
+    const { tasks } = await agentCall<AgentTasksSnapshot>(page, "listTasks", first.id);
+    return (
+      tasks.some(({ id, state, outcome }) => id === task.id && state === "idle" && outcome === "completed") || null
+    );
+  });
+  await pill(page, 1).waitFor({ timeout: WAIT_MS });
+  await lookOfLoadedApp(page);
 
-  await focusAfter(page, 20 * MINUTE_MS);
-  await pause(SETTLE_MS);
+  assert.deepEqual(absencesOf(await focusAfter(page, 20 * MINUTE_MS, "new")), [], "20 minutes count as an absence.");
   assert.equal(await card(page).count(), 0, "The card shows after 20 minutes.");
   pass("The card does not come after less than 30 minutes.");
 
   const focused = "document.activeElement?.outerHTML ?? ''";
   const before = await page.evaluate<string>(focused);
-  await focusAfter(page, 35 * MINUTE_MS);
+  await focusAfter(page, 35 * MINUTE_MS, "new");
   await expectOneWaitsAndOneIsDone(page);
   assert.equal(await page.evaluate<string>(focused), before, "The card moved the keyboard focus.");
   await page.screenshot({ path: join(OUT, "card.png") });
   pass("After 35 minutes the card counts one request and one finished thread, and the focus stays.");
 
+  const fixed = await untilLook(page, "the fixed list", (look) => absencesOf(look).some((absence) => absence.fixed));
   await reload(page);
   await expectOneWaitsAndOneIsDone(page);
   pass("The card is still there after a reload.");
@@ -180,9 +216,25 @@ async function run(page: Page): Promise<void> {
     .waitFor({ timeout: WAIT_MS });
   pass("Open shows the finished thread.");
 
+  const again = `${FAKE_CODEX_APPROVAL_MARKER} List the files again.`;
+  await agentCall(page, "sendMessage", { agentId: first.id, taskId: task.id, text: again });
+  await pill(page, 2).waitFor({ timeout: WAIT_MS });
+  await expectOneWaitsAndOneIsDone(page);
+  pass("A new request of the finished thread does not change the rows.");
+
+  const secondAbsences = absencesOf(await focusAfter(page, 35 * MINUTE_MS, "kept"));
+  const firstEnd = Math.max(...absencesOf(fixed).map((absence) => absence.until));
+  assert.ok(
+    secondAbsences.some((absence) => absence.until > firstEnd),
+    "The second gap is not an absence.",
+  );
+  await expectOneWaitsAndOneIsDone(page);
+  pass("A second absence before Got it keeps the rows.");
+
   await cardButton(page, english("sidebar.away.close")).click();
   await card(page).waitFor({ state: "hidden", timeout: WAIT_MS });
   await reload(page);
+  assert.deepEqual(absencesOf(await lookOfLoadedApp(page)), [], "The absence is still stored after Got it.");
   assert.equal(await card(page).count(), 0, "The card came back after Got it and a reload.");
   pass("Got it closes the card, and a reload does not bring it back.");
 }
