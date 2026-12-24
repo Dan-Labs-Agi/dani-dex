@@ -208,6 +208,18 @@
   margin: calc(-1 * var(--dani-space-1));
 }
 
+.sidebar-list .channel-avatar-count {
+  display: none;
+}
+
+.sidebar-list .channel-avatar-cluster:has(> .channel-avatar-count:nth-child(3)) > * {
+  grid-row: 1 / span 2;
+}
+
+.sidebar-list .channel-avatar-cluster > :nth-child(3):has(+ .channel-avatar-count) {
+  grid-column: 1 / span 2;
+}
+
 .sidebar-list .agent-row-avatar.sidebar-waiting-workflow svg {
   width: var(--dani-icon-md);
   height: var(--dani-icon-md);
