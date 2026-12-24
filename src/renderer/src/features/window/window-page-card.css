@@ -93,7 +93,7 @@
   display: block;
   min-height: 0;
   flex: 1 1 auto;
-  overflow-y: auto;
+  overflow: hidden auto;
   border-top: 1px solid var(--dani-border);
   padding: var(--dani-space-2) var(--dani-space-3) var(--dani-space-3);
 }
@@ -114,6 +114,12 @@
   width: 100%;
   min-height: var(--dani-control-sm);
   font-weight: var(--dani-weight-regular);
+}
+
+.window-page-card .settings-page-groups :is(.settings-modal-nav-item > span, .settings-modal-nav-heading) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .window-page-card .settings-page-groups .settings-modal-nav-heading {
