@@ -694,7 +694,7 @@ export function ConversationTimeline() {
     messages: () => props.messages,
     lines: () => props.turnStepLines,
     activeTurnId: () => props.activeTurnId,
-    joinedServer: () => props.server?.kind === "remote",
+    joinedQueue: () => (props.server?.kind === "remote" ? props.queue : undefined),
   });
   const showAgentSteps = useShowAgentSteps();
   const compactActions = useCompactMessageActions();
