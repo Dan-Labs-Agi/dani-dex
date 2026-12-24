@@ -3,6 +3,7 @@ import { createEffect, onSettled } from "solid-js";
 type ComposerResizeInput = {
   full: () => boolean;
   empty: () => boolean;
+  keyHint: () => boolean;
   conversationKey: () => string;
 };
 
@@ -11,7 +12,7 @@ export function createComposerResize(input: ComposerResizeInput) {
   let paintedHeight = 0;
   let paintedWrapHeight = 0;
 
-  const shape = () => (input.full() ? "full" : input.empty() ? "empty" : "text");
+  const shape = () => `${input.full() ? "full" : input.empty() ? "empty" : "text"}${input.keyHint() ? "-hint" : ""}`;
 
   let measureFrame: number | undefined;
 

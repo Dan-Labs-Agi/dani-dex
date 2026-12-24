@@ -18,6 +18,7 @@ import {
 } from "@dani-dex/contracts/ipc";
 import { TEAM_MESSAGE_CLIENT_ID_CAPABILITY } from "@dani-dex/contracts/team-protocol/current";
 import { isQueueEditRejected, TEAM_QUEUE_EDIT_CAPABILITY } from "@dani-dex/contracts/team-protocol/queue-edit-v1";
+import { toast } from "@dani-dex/ui";
 import type { QuestionPromptComposerAnswer } from "@dani-dex/ui/components/QuestionPromptBubble";
 import {
   type ComposerPasteResult,
@@ -45,7 +46,7 @@ import type { ComposerDraft, ConversationProps, ConversationTarget } from "../co
 import { conversationOwnerId } from "./composer-store";
 import type { PendingSend, PendingSendStore } from "./pending-send-store";
 
-const { t, errorMessage } = currentText();
+const { t, errorMessage, errorDetails } = currentText();
 
 export interface VoiceSend {
   recordingDraftId: string | undefined;
@@ -797,6 +798,7 @@ export function createComposerActions(deps: ComposerActionsDeps) {
     submittedSnapshot?: ComposerDraft,
     voice?: VoiceSend,
     steer = false,
+    stopTurnId?: string,
   ): Promise<boolean> {
     if (deps.attachmentBusy(targetOverride)) return false;
     if (!draftOverride && deps.currentEditingDeliveryId()) {
@@ -836,7 +838,7 @@ export function createComposerActions(deps: ComposerActionsDeps) {
     stopTeamTyping();
     deps.setComposerError(null, target);
     deps.clearConversationError(target);
-    queueSend(target, draft, text, voice, steer && !localGoal);
+    queueSend(target, draft, text, voice, steer && !localGoal, localGoal ? undefined : stopTurnId);
     deps.clearSubmittedDraft(target, submittedSnapshot ?? draft);
     return true;
   }
@@ -863,10 +865,14 @@ export function createComposerActions(deps: ComposerActionsDeps) {
     text: string,
     voice?: VoiceSend,
     steer = false,
+    stopTurnId?: string,
   ): void {
     const onScreen = () => targetShown(target);
     if (onScreen()) deps.followSentMessage();
-    const queued = sendWaits(target);
+    const queued = stopTurnId === undefined && sendWaits(target);
+    const runtime = stopTurnId === undefined ? undefined : conversationRuntime(deps.props);
+    let turnToStop = stopTurnId;
+    let stopped = false;
     const send = deps.props.onSendMessage;
     const steerQueued = agentSteers() ? deps.props.onSteerQueuedMessage : deps.props.onSendQueuedMessageNow;
     const server = deps.props.server;
@@ -879,6 +885,18 @@ export function createComposerActions(deps: ComposerActionsDeps) {
     const dictatedSent = claimDictatedSend(target);
     deps.pendingSends.add(target, { draft, text, retrySafe, voiceRecordingDraftId, queued }, async (pending) => {
       rememberAttachmentKinds(pending.draft.attachments);
+      if (turnToStop !== undefined && !(onScreen() && deps.props.activeTurnId !== turnToStop)) {
+        try {
+          if (!runtime?.agent.interrupt) return { error: t("app.errorStatus.stop") };
+          await runtime.agent.interrupt({ agentId: target.agentId, turnId: turnToStop }, target.serverId);
+        } catch (error) {
+          const details = errorDetails(error, t("app.errorStatus.stop"));
+          playActionSound("error");
+          return { error: details.message, reference: details.reference };
+        }
+        stopped = true;
+      }
+      turnToStop = undefined;
       const result = await send(
         pending.text,
         pending.draft.attachments.map((item) => item.id),
@@ -890,6 +908,7 @@ export function createComposerActions(deps: ComposerActionsDeps) {
       if ("messageId" in result) {
         dictatedSent?.(result.messageId);
         if (steer && onScreen()) steerQueued?.(result.messageId);
+        if (stopped) toast.success(t("composer.stopAndSend.done"));
       } else {
         playActionSound("error");
         voice?.onFailed();
@@ -983,9 +1002,16 @@ export function createComposerActions(deps: ComposerActionsDeps) {
     return agentSteers() && (deps.props.agent?.busyMessageMode ?? deps.props.defaultBusyMessageMode) === "steer";
   }
 
-  function steerComposer(): void {
+  function steerComposer(stopTurnId?: string): void {
     if (deps.attachmentBusy() || deps.uploadFailed() || deps.voicePhase() !== "idle" || !deps.agentReady()) return;
-    void submitMessage(undefined, undefined, undefined, undefined, !hostSteers());
+    void submitMessage(
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      stopTurnId === undefined && !hostSteers(),
+      stopTurnId,
+    );
   }
 
   async function sendSelectionInstruction(messageId: string, body: string): Promise<boolean> {
