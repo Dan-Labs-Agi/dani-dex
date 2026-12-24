@@ -22,6 +22,7 @@ const t = translateFor("en");
 const STATE_ROWS: ReadonlySet<string> = new Set([
   "computerUse.permissions.title",
   "settings.chatColor.title",
+  "settings.iconNames.title",
   "settings.keepAwake.title",
   "settings.keepAwakeOnBattery.title",
   "settings.keepRunning.title",
