@@ -679,6 +679,36 @@
 }
 
 .message-entry-agent
+  .ui-bubble:has(
+    [data-streamed]
+      > .message-content-blocks
+      :is(.message-data-table-scroll, .message-markdown-table-scroll, .message-markdown-image)
+  ) {
+  --message-wide-block-contain: none;
+
+  width: var(--message-wide-bubble-width);
+  min-width: 0;
+  max-width: var(--message-wide-bubble-width);
+}
+
+.message-entry-agent .ui-bubble:has([data-waiting]) {
+  visibility: hidden;
+}
+
+[data-streamed] :is(.message-data-table, .message-markdown-table) {
+  table-layout: fixed;
+}
+
+[data-streamed] :is(.message-markdown-image, .message-markdown-image-button) {
+  width: min(100%, 420px);
+}
+
+[data-streamed] .message-markdown-image {
+  aspect-ratio: 16 / 10;
+  background: var(--dani-bg-control);
+}
+
+.message-entry-agent
   .ui-bubble:has(:is(.message-data-table-scroll, .message-code-block, .message-content-blocks .message-markdown-image))
   > .ui-bubble-content {
   width: 100%;
