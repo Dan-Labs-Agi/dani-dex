@@ -1293,11 +1293,9 @@ export class TurnLifecycle {
       message = newAssistantMessage(itemId, turnId);
       snapshot.messages.push(message);
     }
-    this.#markProduced(
-      turnId,
-      notification.method === "item/agentMessage/delta" && delta.trim() !== "" && message.itemType !== "commentary",
-      delta.trim() !== "",
-    );
+    const written = delta.trim() !== "";
+    const answers = message.itemType !== "commentary" && this.#runningTurns.get(turnId)?.client.provider !== "claude";
+    this.#markProduced(turnId, notification.method === "item/agentMessage/delta" && written && answers, written);
     this.#traces.observe(
       turnId,
       itemId,
