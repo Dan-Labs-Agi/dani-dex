@@ -3,6 +3,7 @@ import {
   type AgentModelId,
   type AgentProviderRef,
   type AgentReasoningEffort,
+  agentAsksWhenTold,
   agentModes,
   agentModeUpdate,
   agentNextProviderAccountId,
@@ -120,14 +121,14 @@ export function ComposerModelControl() {
 
 export function ComposerModeControl() {
   const { props } = useConversationViewScope();
+  const provider = () => (props.agent && isKnownAgentProvider(props.agent.provider) ? props.agent.provider : undefined);
   return (
     <Show when={props.onUpdateAgentPermissions && props.agentMode}>
       {(mode) => (
         <ComposerModeMenu
           mode={mode()}
-          modes={agentModes(
-            props.agent && isKnownAgentProvider(props.agent.provider) ? props.agent.provider : undefined,
-          )}
+          modes={agentModes(provider())}
+          asksWhenTold={agentAsksWhenTold(provider())}
           onChange={async (next) => {
             const agent = props.agent;
             if (agent) await props.onUpdateAgentPermissions?.(agentModeUpdate(agent.id, next));

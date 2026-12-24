@@ -61,8 +61,12 @@ export function agentPermissionUpdate(agentId: string, level: AgentPermissionLev
 
 const GATED_PROVIDERS: readonly AgentProviderId[] = ["dani", "hermes", "claude"];
 
+export function agentAsksWhenTold(provider: AgentProviderId | undefined): boolean {
+  return provider !== undefined && GATED_PROVIDERS.includes(provider);
+}
+
 export function agentModes(provider: AgentProviderId | undefined): readonly AgentMode[] {
-  return provider !== undefined && GATED_PROVIDERS.includes(provider) ? AGENT_MODES : ["ask", "bypass"];
+  return agentAsksWhenTold(provider) ? AGENT_MODES : ["ask", "bypass"];
 }
 
 export function agentModeUpdate(agentId: string, mode: AgentMode): UpdateAgentAdminSettingsInput {

@@ -85,3 +85,8 @@ table, IPC channel or product string, or when a term in the code disagrees with 
   application's database and holds none of these. **owner**: the agent whose id
   `openbot_metadata` records for a table, and the only agent that can drop or alter it; every other
   agent can still read and write its rows, and the user can delete any table in agent settings.
+- **YOLO**: the name in the UI of the agent mode that does not ask. The code calls it `bypass`
+  (`AgentMode`, the text keys `composer.mode.bypass*`, `data-mode="bypass"`). Do not rename the id:
+  the IPC and Team API update of the agent settings accepts it as `mode`. The saved preference does
+  not contain it: YOLO is an automatic approval in `autoApproveOverrides`, and `HeldAgentMode` holds
+  only `plan` and `auto`.
