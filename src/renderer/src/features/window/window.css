@@ -82,6 +82,40 @@
     --top-row-update-width: calc(var(--dani-control-sm) + 3px);
   }
 
+  .app-window > .window-rail:not([hidden]) ~ .app-frame-edge:has(> .sidebar .sidebar-running-now) {
+    --top-row-running-width: calc(2 * var(--dani-control-sm) + var(--dani-space-1) + 3px);
+  }
+
+  .app-window
+    > .window-rail:not([hidden])
+    ~ .app-frame-edge[data-window-page-kind="agents"]
+    > .sidebar:not(.sidebar-compact)
+    .sidebar-running-now {
+    flex: 1 1 0;
+  }
+
+  .app-window > .window-rail:not([hidden]) ~ .app-frame-edge > .sidebar.sidebar-compact .sidebar-running-now {
+    --sidebar-running-now-width: calc(2 * var(--dani-control-sm) + var(--dani-space-1));
+  }
+
+  .app-window
+    > .window-rail:not([hidden])
+    ~ .app-frame-edge
+    > .sidebar.sidebar-compact
+    .sidebar-running-now
+    .sidebar-running-now-part {
+    display: inline-flex;
+  }
+
+  .app-window
+    > .window-rail:not([hidden])
+    ~ .app-frame-edge
+    > .sidebar.sidebar-compact
+    .sidebar-running-now
+    .sidebar-running-now-icon {
+    display: inline-grid;
+  }
+
   .app-window > .window-rail:not([hidden]) ~ .app-frame-edge > .sidebar .sidebar-topbar-actions > .sidebar-icon-button {
     padding: 0;
   }
@@ -259,11 +293,13 @@
     --top-row-history-width: 0px;
     --top-row-toggle-width: 0px;
     --top-row-update-width: 0px;
+    --top-row-running-width: 0px;
     --top-row-tabs-start: calc(
       var(--top-row-controls-start) +
       var(--top-row-history-width) +
       var(--top-row-toggle-width) +
       var(--top-row-update-width) +
+      var(--top-row-running-width) +
       var(--dani-space-2) -
       3px
     );

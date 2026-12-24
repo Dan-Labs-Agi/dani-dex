@@ -39,6 +39,7 @@ import { usePresence } from "../team/team-context";
 import { SidebarUpdateIsland } from "../updates/SidebarUpdateIsland";
 import { useWindowPage } from "../window/window-page-context";
 import { DevWorktreeLabel } from "./DevWorktreeLabel";
+import { createRunningNow } from "./running-now";
 import { createSidebarAlertCards, SidebarAlertCards } from "./SidebarAlertCards";
 import { ServerUpgradeOffer } from "./server-upgrade-offer";
 import { useSidebar } from "./sidebar-context";
@@ -209,8 +210,9 @@ export function WorkspaceSidebar(props: { peopleEnabled: boolean }) {
         : [];
   const visibleChannels = createMemo(() => sidebarChannels().filter((channel) => !channel.archived));
 
-  const { waits, agentStates: sidebarAgentStates, agentMoods } = createAgentActivity();
+  const { waits, autopilotRequests, activities, agentStates: sidebarAgentStates, agentMoods } = createAgentActivity();
   const channelWaits = createMemo(() => sidebarChannelWaits({ channels: visibleChannels(), ...waits() }));
+  const runningNow = createRunningNow({ channels: visibleChannels, waits, autopilotRequests, activities });
   const activeAgentId = () => (activeDirectMember() || channels.state.selectedId ? "" : (activeAgent()?.id ?? ""));
   const agentChatShown = (agentId: string) => agentId === activeAgentId() && !windowPage.conversationCovered();
   const sideThreads = createMemo(() =>
@@ -294,6 +296,7 @@ export function WorkspaceSidebar(props: { peopleEnabled: boolean }) {
         activeDirectMemberId={activeDirectMemberId()}
         agentStates={sidebarAgentStates()}
         channelWaits={channelWaits()}
+        runningNow={runningNow()}
         channelPreviewsPending={!channels.state.listed}
         agentMoods={agentMoods()}
         layout={sidebarLayout()}
