@@ -53,7 +53,7 @@ const meta = {
   title: "Conversation/ComposerModelPicker",
   component: Composer,
   args: { width: "760px", height: "720px", mode: "ask" },
-  parameters: { layout: "fullscreen" },
+  parameters: { layout: "fullscreen", a11y: { test: "error" } },
 } satisfies Meta<typeof Composer>;
 
 export default meta;
@@ -69,8 +69,8 @@ export const Recording: Story = { args: { recordingSeconds: 7 } };
 export const ChatWindow: Story = { args: CHAT_WINDOW };
 export const ChatWindowModelAfterThisTurn: Story = { args: { ...CHAT_WINDOW, pendingRuntime: NEXT_MODEL } };
 export const ChatWindowRecording: Story = { args: { ...CHAT_WINDOW, recordingSeconds: 7 } };
-export const SidePanel: Story = { args: SIDE_PANEL };
-export const SidePanelRecording: Story = { args: { ...SIDE_PANEL, recordingSeconds: 7 } };
-export const SidePanelRecordingLastSeconds: Story = {
+export const SidePanelWidth: Story = { args: SIDE_PANEL };
+export const SidePanelWidthRecording: Story = { args: { ...SIDE_PANEL, recordingSeconds: 7 } };
+export const SidePanelWidthRecordingLastSeconds: Story = {
   args: { ...SIDE_PANEL, mode: "bypass", recordingSeconds: 113 },
 };
