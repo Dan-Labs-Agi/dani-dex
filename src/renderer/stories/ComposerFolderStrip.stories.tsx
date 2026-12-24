@@ -10,6 +10,7 @@ import { createMemo, createSignal, onSettled } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { toAgentMessages } from "../src/app-message-projection";
+import { readConnectedApps } from "../src/connected-apps";
 import { StoryConversation } from "./conversation-story-support";
 import { requireFixture, STORY_AGENT, STORY_AGENTS, STORY_CONVERSATION_MESSAGES } from "./fixtures";
 
@@ -82,8 +83,7 @@ function ChatStart(props: ChatStartProps) {
   onSettled(() => {
     window.daniDex.skills.composioApps = async () => [...APPS];
     window.daniDex.skills.composioConnected = async () => [...props.connectedApps];
-    const read = requestAnimationFrame(() => window.dispatchEvent(new Event("focus")));
-    return () => cancelAnimationFrame(read);
+    void readConnectedApps(true);
   });
   onSettled(() => {
     const { agent } = window.daniDex;
