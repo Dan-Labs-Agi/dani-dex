@@ -75,8 +75,10 @@ export function ChatComposer(props: {
 
   function resize() {
     if (!field) return;
+    field.style.overflowY = "hidden";
     field.style.height = "auto";
     field.style.height = `${Math.min(field.scrollHeight, 100)}px`;
+    field.style.overflowY = "";
   }
   async function submit(event?: SubmitEvent) {
     event?.preventDefault();
