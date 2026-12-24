@@ -44,9 +44,6 @@ export function TaskList(props: TaskListProps) {
   const panelId = createUniqueId();
   const playState = createTaskListPlayState();
   const [open, setOpen] = createSignal(untrack(() => props.defaultOpen ?? true));
-  const total = () => props.items.length;
-  const done = () => props.items.filter((item) => item.state === "done").length;
-  const active = () => props.items.find((item) => item.state === "active");
   const run = () => props.run ?? (active() ? "running" : "ended");
   const place = () => {
     if (run() === "ended") return done();
@@ -66,6 +63,9 @@ export function TaskList(props: TaskListProps) {
     }
   };
   const shownTime = (ms: number | undefined) => (ms !== undefined && ms >= 1_000 ? duration(ms) : undefined);
+  const total = () => props.items.length;
+  const done = () => props.items.filter((item) => item.state === "done").length;
+  const active = () => props.items.find((item) => item.state === "active");
   return (
     <section
       style={{ "--task-list-play-state": playState() }}

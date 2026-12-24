@@ -200,11 +200,11 @@ async function until(done: () => boolean | Promise<boolean>, what: string): Prom
 const near = (value: number | undefined, expected: number) =>
   value !== undefined && value >= expected - 250 && value <= expected + 1_200;
 
-async function stoppedAtStepThree(end: "interrupted" | "failed"): Promise<void> {
+async function stoppedAtStepThree(status: "interrupted" | "failed"): Promise<void> {
   writeFileSync(stepsFile, JSON.stringify([say("Ready.")]));
   const agent = await runCauseEffect(
     agents.createAgent({
-      name: `Plan ${end}`,
+      name: `Plan ${status}`,
       description: "Works with a plan.",
       avatarSeed: "plan",
       avatarHue: null,
@@ -227,11 +227,11 @@ async function stoppedAtStepThree(end: "interrupted" | "failed"): Promise<void> 
       JSON.stringify([
         planAt(1),
         say("I read the notes first.", "commentary"),
-        { waitMs: FIRST_MS },
+        { ms: FIRST_MS },
         planAt(2),
-        { waitMs: SECOND_MS },
+        { ms: SECOND_MS },
         planAt(3),
-        { waitMs: LAST_MS, end },
+        { ms: LAST_MS, status },
       ]),
     );
     await runCauseEffect(agents.sendMessage({ agentId: agent.id, text: "Make the new list." }));
@@ -270,7 +270,7 @@ async function stoppedAtStepThree(end: "interrupted" | "failed"): Promise<void> 
     assert.ok(near(kept[1], SECOND_MS), `Step 2 keeps its time: ${kept[1]}.`);
     assert.equal(kept[0], early[0]);
     const line = window.steps.work(turnId, undefined);
-    assert.equal(line.state, end === "failed" ? "failed" : "stopped");
+    assert.equal(line.state, status === "failed" ? "failed" : "stopped");
     assert.ok(near(line.ms, FIRST_MS + SECOND_MS + LAST_MS), `The line of the turn has the total time: ${line.ms}.`);
 
     const stored = toAgentMessages((await runCauseEffect(agents.readConversation(agent.id))).messages, agent.id);
@@ -323,7 +323,7 @@ async function stoppedAtStepThree(end: "interrupted" | "failed"): Promise<void> 
       true,
       "After the next turn the old plan does not offer to go on.",
     );
-    report.cases[end] = { early, later, kept, totalMs: line.ms, totalAfterReloadMs: afterReload.total.ms };
+    report.cases[status] = { early, later, kept, totalMs: line.ms, totalAfterReloadMs: afterReload.total.ms };
   } finally {
     agents.off("event", window.receive);
     window.dispose();

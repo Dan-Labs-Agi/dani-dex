@@ -12,8 +12,8 @@ interface Step {
   phase?: string;
   tool?: string;
   plan?: string | { step: string; status: string }[];
-  waitMs?: number;
-  end?: "interrupted" | "failed";
+  ms?: number;
+  status?: "interrupted" | "failed";
   steer?: "read" | "unread";
 }
 
@@ -73,7 +73,7 @@ async function runTurn(threadId: string | undefined, turnId: string): Promise<vo
       const plan = typeof step.plan === "string" ? [{ step: step.plan, status: "completed" }] : step.plan;
       notify("turn/plan/updated", { plan });
     }
-    if (step.waitMs) await pause(step.waitMs);
+    if (step.ms) await pause(step.ms);
     if (step.tool) {
       const item = { type: "commandExecution", id: `command-${id}`, command: step.tool, cwd: "/tmp" };
       notify("item/started", { item: { ...item, status: "inProgress" } });
@@ -81,7 +81,7 @@ async function runTurn(threadId: string | undefined, turnId: string): Promise<vo
       notify("item/completed", { item: { ...item, status: "completed", exitCode: 0 } });
     }
   }
-  const status = steps.findLast((step) => step.end)?.end ?? "completed";
+  const status = steps.findLast((step) => step.status)?.status ?? "completed";
   write({ method: "turn/completed", params: { threadId, turn: { id: turnId, status } } });
 }
 
