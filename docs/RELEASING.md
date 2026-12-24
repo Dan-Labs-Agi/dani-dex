@@ -375,7 +375,13 @@ The script runs `cargo build --release --locked` and writes `resources/operator/
 `dani-mcp.exe` on Windows. `electron-builder.yml` copies that folder into the app. Git ignores the file.
 Every `package`, `package:*`, `dist:*` and `dist:release` run builds the broker first. The jobs that call
 `electron-builder` directly run the script in their own step. The broker is built for the computer that
-builds it, so build each installer on its own system and architecture.
+builds it, so build each installer on its own system and architecture. The `verify-published` job of
+`remote-desktop-runtime.yml` also packages the app, so it builds the broker too.
+
+The `operator-broker.yml` workflow builds the broker on each runner label that a packaging job uses, and
+runs the tests of the broker on Linux. It starts when a push changes the broker or its scripts, and by hand
+after the file is on `main`. It publishes nothing. Make sure that it passed before you push a release tag:
+the macOS jobs of `release.yml` run only on a tag.
 
 `native/dani-mcp/rust-toolchain.toml` pins the Rust version. Install Rust with [rustup](https://rustup.rs):
 it reads this file and installs that version by itself. The GitHub runners have rustup. A different
@@ -392,6 +398,16 @@ These checks stop a release that has no working broker:
 On Linux, the check also refuses a broker that needs the OpenSSL of the system or a glibc later than 2.35.
 On Windows, it refuses a broker that needs the Visual C++ runtime files. The Linux broker uses `rustls`
 with the root certificates of the system. The Windows and macOS brokers use the TLS of the system.
+
+The app also ships the copyright notices and the license texts of the Rust crates and of the Rust standard
+library. Both files are in `build/licenses`, and their names start with `operator-broker`. After a change to
+`Cargo.lock` or to the Rust version, run this command and commit both files:
+
+```bash
+bun run licenses:operator-broker
+```
+
+The build stops when the first file does not name each crate of `Cargo.lock` and the pinned Rust version.
 
 ## Pin the Bun tool runtime
 
