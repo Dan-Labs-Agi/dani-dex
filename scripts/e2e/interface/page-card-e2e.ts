@@ -185,6 +185,7 @@ try {
   await card.waitFor({ state: "detached" });
   results.push("A click outside closes an open list first and closes usage after that.");
 
+  await page.setViewportSize({ width: 1600, height: 900 });
   for (const behind of [rail.getByRole("button", { name: usage.button }).first(), chatRow(agent.name)]) {
     await rail.getByRole("button", { name: settings.button }).first().click();
     await settings.heading.waitFor();
