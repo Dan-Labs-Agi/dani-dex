@@ -1,4 +1,4 @@
-import type { AgentProviderStatus, AgentStatus } from "@dani-dex/contracts/ipc";
+import { type AgentProviderStatus, type AgentStatus, parseHostAnalyticsInput } from "@dani-dex/contracts/ipc";
 import { TEAM_API_ROUTES } from "@dani-dex/contracts/team-api-routes";
 import { AGENT_TASKS_CAPABILITY, AGENT_TASKS_ROUTES } from "@dani-dex/contracts/team-protocol/agent-tasks-v1";
 import { AGENT_THREADS_CAPABILITY, AGENT_THREADS_ROUTES } from "@dani-dex/contracts/team-protocol/agent-threads-v1";
@@ -110,6 +110,26 @@ const savedFrameSlowRuntime: WebRuntimeFactory = (accountId, events) => {
       return runtime.connect(host, options);
     },
   };
+};
+
+const usageRuntime: WebRuntimeFactory = (_accountId, events) => {
+  const mock = createMockDaniDex();
+  const base = mockWebRuntimeFor(mock, events);
+  const request: TeamApiRequest = async (_method, path, decode) => {
+    const url = new URL(path, window.location.origin);
+    if (url.pathname !== TEAM_API_ROUTES.analytics) throw new Error(`No preview answer for ${path}.`);
+    const input = parseHostAnalyticsInput(Object.fromEntries(url.searchParams));
+    return decode(await mock.api.agent.getHostAnalytics(input, "preview-host"));
+  };
+  return {
+    ...base,
+    connect: async (host) => [...(await base.connect(host)), "host-analytics"],
+    admin: { request, download: request, team: mock.api.host },
+  };
+};
+
+export const Usage: Story = {
+  args: { createRuntime: usageRuntime },
 };
 
 export const SavedFrameSlowConnect: Story = {
