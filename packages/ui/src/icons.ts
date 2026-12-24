@@ -167,6 +167,7 @@ export { default as SendToBack } from "lucide-solid/icons/send-to-back";
 export { default as Server } from "lucide-solid/icons/server";
 export { default as Settings } from "lucide-solid/icons/settings";
 export { default as Shapes } from "lucide-solid/icons/shapes";
+export { default as ShieldAlert } from "lucide-solid/icons/shield-alert";
 export { default as ShieldCheck } from "lucide-solid/icons/shield-check";
 export { default as ShieldHalf } from "lucide-solid/icons/shield-half";
 export { default as Shuffle } from "lucide-solid/icons/shuffle";
