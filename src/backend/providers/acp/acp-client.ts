@@ -58,7 +58,7 @@ import {
   MCP_PROVIDER_FAILURE_TEXT,
   mcpProviderFailureKind,
 } from "../../agent/providers/provider-diagnostics";
-import { ROUTINE_NO_UPDATE_TOOL } from "../../agent/routines/routine-quiet-runs";
+import { ROUTINE_NO_UPDATE_TOOL, startsNoUpdateAnswer } from "../../agent/routines/routine-quiet-runs";
 import {
   endSubagentTurn,
   newSubagentState,
@@ -148,6 +148,7 @@ import {
   withLoadedMessageIds,
   withShownText,
 } from "./acp-history-replay";
+import { type AnswerPhase, repeatedUpdateIndex, resentAnswer } from "./acp-live-answer";
 import {
   acpFailureCause,
   failureDetail,
@@ -331,6 +332,8 @@ interface AcpTurn {
   textMessageStart: number;
   messageChunks: number;
   lastChunkAt: number | null;
+  shownLength: number;
+  steeredAt: number;
   wake: boolean;
   beforeWakeEcho: SessionUpdate[] | null;
 }
@@ -563,6 +566,9 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
   }
   get provisionalAnswers(): boolean {
     return this.#flavor.streamAnswerBeforePromptReturns === true && !this.#flavor.promptOpenForBackgroundTasks;
+  }
+  get liveTextIsDraft(): boolean {
+    return this.#flavor.resendsAnswer === true;
   }
   get provider(): AgentProvider {
     return this.options.provider;
@@ -2794,6 +2800,8 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
       textMessageStart: 0,
       messageChunks: 0,
       lastChunkAt: null,
+      shownLength: 0,
+      steeredAt: 0,
       wake,
       beforeWakeEcho: wake ? [] : null,
     };
@@ -3419,6 +3427,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
     turn.textMessageStart = 0;
     turn.messageChunks = 0;
     turn.lastChunkAt = null;
+    turn.shownLength = 0;
     return true;
   });
 
@@ -3766,10 +3775,11 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
         if (turn.text.trim() && !/^\s/u.test(text))
           text = `${turn.text.endsWith("\n\n") ? "" : turn.text.endsWith("\n") ? "\n" : "\n\n"}${text}`;
         turn.steerBoundary = false;
+        turn.steeredAt = turn.messages.length;
       }
       if (this.#flavor.resendsAnswer && text) {
         turn.messageChunks = turn.text && messageId && messageId === turn.textMessageId ? turn.messageChunks + 1 : 1;
-        turn.lastChunkAt = turn.messageChunks > 2 ? turn.text.length : null;
+        turn.lastChunkAt = turn.messageChunks > (text.startsWith("\n\n") ? 1 : 2) ? turn.text.length : null;
       }
       if (messageId && (text || !turn.textMessageId)) turn.textMessageId = messageId;
       if (
@@ -3805,22 +3815,8 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
         turn.interruptedAnswer = null;
         if (turn.stallCancel) turn.stallCancel = "answered";
       }
-      if (this.#flavor.streamAnswerBeforePromptReturns && text && !held) {
-        if (!turn.text || released)
-          this.emit("notification", {
-            method: "item/started",
-            params: {
-              threadId: thread.id,
-              turnId: turn.id,
-              item: { id: turn.itemId, type: "agentMessage", phase: "final_answer" },
-            },
-          });
-        this.emit("notification", {
-          method: "item/agentMessage/delta",
-          params: { threadId: thread.id, turnId: turn.id, itemId: turn.itemId, delta: released + text },
-        });
-      }
       turn.text += withoutRepeatedAnswer(turn.text, text);
+      this.#showAnswer(thread, turn);
       return;
     }
     if (update.sessionUpdate === "agent_thought_chunk" && update.content.type === "text") {
@@ -3896,12 +3892,8 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
     }
   }
 
-  #completeMessage(
-    thread: AcpThread,
-    turn: AcpTurn,
-    phase: "commentary" | "final_answer",
-    failureReport = false,
-  ): void {
+  #completeMessage(thread: AcpThread, turn: AcpTurn, phase: AnswerPhase, failureReport = false): void {
+    this.#dropStreamedCopy(turn, phase);
     if (phase === "final_answer") {
       if (!turn.text.trim() && turn.interruptedAnswer) turn.text = turn.interruptedAnswer;
       turn.interruptedAnswer = null;
@@ -3934,11 +3926,15 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
       }
     }
     if (!turn.text) return;
+    const { resendsAnswer, streamAnswerBeforePromptReturns } = this.#flavor;
+    const mergesUpdate = phase === "final_answer" && resendsAnswer && streamAnswerBeforePromptReturns;
+    const repeated = mergesUpdate ? repeatedUpdateIndex(turn) : -1;
+    const [update] = repeated < 0 ? [] : turn.messages.splice(repeated, 1);
     const item = {
-      id: turn.itemId,
+      id: update?.id ?? turn.itemId,
       type: "agentMessage",
       phase,
-      text: turn.text,
+      text: update?.text ?? turn.text,
       ...(failureReport ? { failureReport: true } : {}),
     } satisfies ThreadItem;
     turn.messages.push(item);
@@ -3955,15 +3951,37 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
     turn.textMessageStart = 0;
     turn.messageChunks = 0;
     turn.lastChunkAt = null;
+    turn.shownLength = 0;
     turn.itemId = `${turn.id}:assistant:${turn.messages.length}`;
   }
 
-  #dropStreamedCopy(turn: AcpTurn): void {
-    if (turn.lastChunkAt === null) return;
-    const streamed = turn.text.slice(0, turn.lastChunkAt).trim();
-    const last = turn.text.slice(turn.lastChunkAt);
-    if (streamed && last.includes(streamed)) turn.text = last;
+  #dropStreamedCopy(turn: AcpTurn, phase: AnswerPhase): void {
+    turn.text = resentAnswer(turn, phase) ?? turn.text;
     turn.lastChunkAt = null;
+  }
+
+  #showAnswer(thread: AcpThread, turn: AcpTurn): void {
+    const flavor = this.#flavor;
+    if (
+      !flavor.streamAnswerBeforePromptReturns ||
+      turn.sdkFailureAt !== null ||
+      turn.textToolCallAt !== null ||
+      startsNoUpdateAnswer(turn.text) ||
+      flavor.failureReport?.test(turn.text) ||
+      (flavor.resendsAnswer && (resentAnswer(turn, "final_answer") !== null || repeatedUpdateIndex(turn) >= 0))
+    )
+      return;
+    const delta = turn.text.slice(turn.shownLength);
+    if (!delta) return;
+    const { itemId } = turn;
+    const params = { threadId: thread.id, turnId: turn.id };
+    if (turn.shownLength === 0)
+      this.emit("notification", {
+        method: "item/started",
+        params: { ...params, item: { id: itemId, type: "agentMessage", phase: "final_answer" } },
+      });
+    this.emit("notification", { method: "item/agentMessage/delta", params: { ...params, itemId, delta } });
+    turn.shownLength = turn.text.length;
   }
 
   #appendThought(thread: AcpThread, turn: AcpTurn, text: string): void {
@@ -4551,7 +4569,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
         : 0;
     this.#emitSubagents(endSubagentTurn(this.#subagents, turn.id, new Date().toISOString()));
     if (!this.#subagents.turns.has(turn.id)) this.#subagentThreads.delete(turn.id);
-    this.#dropStreamedCopy(turn);
+    this.#dropStreamedCopy(turn, "final_answer");
     if (status === "failed" && this.options.provider === "dani") turn.text = plainDaniFailure(turn.text);
     const answer = turn.text;
     const failureReport = status === "failed" && this.#flavor.failureReport?.test(answer) === true;

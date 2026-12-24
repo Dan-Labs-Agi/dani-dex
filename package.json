@@ -396,6 +396,7 @@
     "test:claude-steer-now": "bun scripts/e2e/providers/claude-steer-now-e2e.ts && bun scripts/e2e/providers/claude-steer-now-e2e.ts --held=takeover",
     "test:claude-process-crash": "bun scripts/e2e/providers/claude-process-crash-e2e.ts",
     "test:claude-live-answer": "bun scripts/e2e/providers/claude-live-answer-e2e.ts",
+    "test:dani-live-answer": "bun scripts/e2e/providers/dani-live-answer-e2e.ts",
     "test:question-steer-order": "bun scripts/e2e/integration/question-steer-order-e2e.ts",
     "test:steer-before-turn-id": "bun scripts/e2e/agents/steer-before-turn-id-e2e.ts",
     "test:provider-session-reuse": "bun scripts/e2e/providers/provider-session-reuse-e2e.ts",

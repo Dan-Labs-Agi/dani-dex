@@ -23,6 +23,10 @@ export function fixedContextCompaction(provider: AgentProvider): AgentClient["co
   return undefined;
 }
 
+export function liveTextIsWork(client: AgentClient | undefined): boolean {
+  return client?.provider !== "claude" && client?.liveTextIsDraft !== true;
+}
+
 export interface DiagnosticOrigin {
   readonly duringStop: boolean;
   readonly stderr?: boolean;
@@ -36,6 +40,7 @@ export interface AgentClient {
   contextWindow?(externalThreadId: string): number | null;
   readonly compactsItself?: boolean;
   readonly provisionalAnswers?: boolean;
+  readonly liveTextIsDraft?: boolean;
   readonly turnContext?: boolean;
   readonly userInputNote?: boolean;
   readonly modelAddressVariable?: string;
