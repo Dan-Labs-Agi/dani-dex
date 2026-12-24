@@ -1,7 +1,7 @@
 import type { SidebarAway, SidebarAwayRow, SidebarRunningNow } from "@dani-dex/ui/features/sidebar/sidebar-types";
 import { createEffect, createMemo, createSignal, onSettled } from "solid-js";
 import { sameData } from "../agents/agent-runtime-snapshot";
-import { type AwayFacts, awayRows, keysWithoutTime } from "./away-summary";
+import { type AwayFacts, awayNews, awayRows, keysWithoutTime } from "./away-summary";
 import { type Absence, changeAbsence, type LastLook, lookAgain, readLastLook, writeLastLook } from "./away-time";
 
 const START_MS = 8_000;
@@ -47,20 +47,27 @@ export function createAway(input: {
     if (id !== undefined) record((last) => changeAbsence(last, id, update));
   };
   const collect = () => {
-    const news = rows().map((row) => row.key);
-    change((open) => (news.length > 0 ? { ...open, news } : undefined));
+    const facts = input.facts();
+    change((open) => {
+      const news = awayNews(open, facts);
+      return news.length > 0 ? { ...open, news, fixed: true } : undefined;
+    });
   };
 
   createEffect(serverId, (id) => {
     setAbsence(id === undefined ? undefined : readLastLook(Date.now()).servers[id]?.absence);
   });
-  const collecting = createMemo(() => {
-    const open = absence();
-    return open && !open.news && loaded() ? open.until : undefined;
-  });
-  createEffect(collecting, (until) => {
-    if (until === undefined) return;
+  const shown = createMemo(
+    () => {
+      const open = loaded() ? absence() : undefined;
+      return open && { until: open.until, fixed: open.fixed };
+    },
+    { equals: sameData },
+  );
+  createEffect(shown, (open) => {
+    if (!open) return;
     input.loadLists?.();
+    if (open.fixed) return;
     const timer = window.setTimeout(collect, COLLECT_MS);
     return () => window.clearTimeout(timer);
   });

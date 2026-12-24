@@ -3,11 +3,20 @@ import { LAST_LOOK_STORAGE_KEY } from "../../layout-constants";
 
 const AWAY_MS = 30 * 60_000;
 
+const awayNewsSchema = z.object({
+  key: z.string(),
+  outcome: z.enum(["waiting", "failed", "finished"]),
+  agentId: z.string().nullable(),
+  taskId: z.string().nullable(),
+  endedAt: z.number(),
+});
+
 const absenceSchema = z.object({
   since: z.number(),
   until: z.number(),
   known: z.array(z.string()),
-  news: z.array(z.string()).optional(),
+  news: z.array(awayNewsSchema),
+  fixed: z.boolean(),
 });
 
 const lastLookSchema = z.object({
@@ -15,6 +24,7 @@ const lastLookSchema = z.object({
   servers: z.record(z.string(), z.object({ known: z.array(z.string()), absence: absenceSchema.optional() })),
 });
 
+export type AwayNews = z.infer<typeof awayNewsSchema>;
 export type Absence = z.infer<typeof absenceSchema>;
 export type LastLook = z.infer<typeof lastLookSchema>;
 
@@ -42,7 +52,7 @@ export function lookAgain(
   const servers = { ...last.servers };
   if (now - last.seenAt >= AWAY_MS) {
     for (const [serverId, { known }] of Object.entries(servers))
-      servers[serverId] = { known, absence: { since: last.seenAt, until: now, known } };
+      servers[serverId] = { known, absence: { since: last.seenAt, until: now, known, news: [], fixed: false } };
   }
   if (view) {
     const held = servers[view.serverId];

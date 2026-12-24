@@ -921,8 +921,10 @@ time of the last focus of the window in local storage, with the requests and the
 then for each server. After 30 minutes or more without focus, the card lists the chats and threads that
 finished, failed or wait since that time. It uses only the state that the client holds, so it does not list
 finished channel tasks, workflow runs and Autopilot jobs. A time comes from the server, so for a joined
-server it can be some minutes off. The list does not grow after the user is back. "Decide" opens the panel of
-"Running now", and "Got it" closes the card. The compact sidebar does not show the card.
+server it can be some minutes off. About 30 seconds after the user is back, the list is fixed: the client
+stores one entry for each row, without the text of the answer. After that, new work does not add or hide a row. A
+request leaves when it has an answer, and a thread leaves when it is archived or deleted. "Decide" opens the
+panel of "Running now", and "Got it" closes the card. The compact sidebar does not show the card.
 
 On the phone, the server drawer opens the Tasks screen (`apps/mobile/src/app/(app)/server-tasks.tsx`) when
 the host serves the capability. A task opens as a full screen (`apps/mobile/src/app/(app)/task/[taskId].tsx`)

@@ -4,7 +4,7 @@ import { type WorkPlace, type WorkRequest, workPlaceKey } from "@dani-dex/team-c
 import type { AgentMessage } from "@dani-dex/ui/data";
 import type { SidebarAwayRow } from "@dani-dex/ui/features/sidebar/sidebar-types";
 import { isIncomingAgentMessage } from "../conversation/conversation-read-state";
-import type { Absence } from "./away-time";
+import type { Absence, AwayNews } from "./away-time";
 
 export interface AwayFacts {
   agentIds: readonly string[];
@@ -43,21 +43,30 @@ export function keysWithoutTime(facts: AwayFacts): string[] {
   return [...facts.requests.map((request) => request.key), ...failures(facts).map((failure) => failure.key)];
 }
 
-export function awayRows(absence: Absence, facts: AwayFacts): SidebarAwayRow[] {
-  const known = new Set(absence.known);
-  const timed: { row: SidebarAwayRow; endedAt: number }[] = [];
-  const add = (row: SidebarAwayRow, endedAt: number) => timed.push({ row, endedAt });
-  const waiting = new Set<string>();
-  const inAbsence = (time: string | undefined) => {
-    const at = Date.parse(time ?? "");
-    return at > absence.since && at <= absence.until;
-  };
+interface AwayEntry {
+  row: SidebarAwayRow;
+  endedAt: number;
+}
 
-  for (const request of facts.requests) {
-    if (known.has(request.key)) continue;
-    waiting.add(workPlaceKey(request.place));
-    add({ key: request.key, outcome: "waiting", place: request.place, detail: request.detail, request }, 0);
-  }
+function timeOf(time: string | undefined): number {
+  return Date.parse(time ?? "");
+}
+
+function answerStart(message: AgentMessage): string | null {
+  return markdownPreviewText(message.body.slice(0, ANSWER_START)).trim() || null;
+}
+
+function waitingEntry(request: WorkRequest): AwayEntry {
+  const { key, place, detail } = request;
+  return { row: { key, outcome: "waiting", place, detail, request }, endedAt: 0 };
+}
+
+function newEntries(absence: Absence, facts: AwayFacts): AwayEntry[] {
+  const known = new Set(absence.known);
+  const entries = facts.requests.filter((request) => !known.has(request.key)).map(waitingEntry);
+  const waiting = new Set(entries.map(({ row }) => workPlaceKey(row.place)));
+  const add = (row: SidebarAwayRow, endedAt: number) => entries.push({ row, endedAt });
+  const inAbsence = (time: string | undefined) => timeOf(time) > absence.since && timeOf(time) <= absence.until;
 
   const failed = new Map(failures(facts).map((failure) => [failure.agentId, failure.key]));
   for (const agentId of facts.agentIds) {
@@ -74,13 +83,10 @@ export function awayRows(absence: Absence, facts: AwayFacts): SidebarAwayRow[] {
       return ended && inAbsence(message.createdAt) && isAnswer(message);
     });
     if (!answer) continue;
-    const endedAt = Date.parse(answer.createdAt ?? "");
+    const endedAt = timeOf(answer.createdAt);
     if (answer.status === "Failed")
       add({ key: failureKey(agentId, answer.turnId ?? ""), outcome: "failed", place, detail: null }, endedAt);
-    else {
-      const detail = markdownPreviewText(answer.body.slice(0, ANSWER_START)).trim() || null;
-      add({ key: workPlaceKey(place), outcome: "finished", place, detail }, endedAt);
-    }
+    else add({ key: workPlaceKey(place), outcome: "finished", place, detail: answerStart(answer) }, endedAt);
   }
 
   for (const { id, agentId, title, state, outcome, error, updatedAt } of facts.tasks) {
@@ -89,14 +95,50 @@ export function awayRows(absence: Absence, facts: AwayFacts): SidebarAwayRow[] {
     const key = workPlaceKey(place);
     if (waiting.has(key)) continue;
     const done = outcome === "completed";
-    add({ key, outcome: done ? "finished" : "failed", place, detail: done ? null : error }, Date.parse(updatedAt));
+    add({ key, outcome: done ? "finished" : "failed", place, detail: done ? null : error }, timeOf(updatedAt));
   }
+  return entries;
+}
 
-  return timed
-    .sort(
-      (left, right) =>
-        OUTCOME_ORDER.indexOf(left.row.outcome) - OUTCOME_ORDER.indexOf(right.row.outcome) ||
-        right.endedAt - left.endedAt,
-    )
-    .flatMap(({ row }) => (!absence.news || absence.news.includes(row.key) ? [row] : []));
+function heldEntry({ key, outcome, agentId, taskId, endedAt }: AwayNews, facts: AwayFacts): AwayEntry | undefined {
+  if (outcome === "waiting") {
+    const request = facts.requests.find((item) => item.key === key);
+    return request && waitingEntry(request);
+  }
+  if (agentId === null || !facts.agentIds.includes(agentId)) return undefined;
+  if (taskId === null) {
+    const answer = facts
+      .messages(agentId)
+      ?.findLast((message) => timeOf(message.createdAt) === endedAt && isAnswer(message));
+    const detail = outcome === "finished" && answer ? answerStart(answer) : null;
+    return { row: { key, outcome, place: { kind: "chat", agentId }, detail }, endedAt };
+  }
+  const task = facts.tasks.find((item) => item.id === taskId);
+  if (!task || task.state === "closed") return undefined;
+  const detail = outcome === "failed" && timeOf(task.updatedAt) === endedAt ? task.error : null;
+  return { row: { key, outcome, place: { kind: "thread", agentId, taskId, title: task.title }, detail }, endedAt };
+}
+
+function awayEntries(absence: Absence, facts: AwayFacts): AwayEntry[] {
+  const held = absence.news.flatMap((item) => heldEntry(item, facts) ?? []);
+  const entries = absence.fixed ? held : newEntries(absence, facts);
+  return entries.sort(
+    (left, right) =>
+      OUTCOME_ORDER.indexOf(left.row.outcome) - OUTCOME_ORDER.indexOf(right.row.outcome) ||
+      right.endedAt - left.endedAt,
+  );
+}
+
+export function awayRows(absence: Absence, facts: AwayFacts): SidebarAwayRow[] {
+  return awayEntries(absence, facts).map(({ row }) => row);
+}
+
+export function awayNews(absence: Absence, facts: AwayFacts): AwayNews[] {
+  return awayEntries(absence, facts).map(({ row: { key, outcome, place }, endedAt }) => ({
+    key,
+    outcome,
+    agentId: place.agentId,
+    taskId: place.kind === "thread" ? place.taskId : null,
+    endedAt,
+  }));
 }
