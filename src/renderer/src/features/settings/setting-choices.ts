@@ -79,6 +79,7 @@ import {
   setAgentDockPreference,
   useAgentDockPreference,
 } from "../agent-dock/agent-dock-preference";
+import { useUpdates } from "../updates/updates-context";
 import { EDGE_LABEL, PLACEMENT_LABEL } from "./SettingsAgentDockTab";
 import { QUIT_GUARD_LABEL } from "./SettingsGeneralTab";
 import { showSaveFailure, useSettings } from "./settings-context";
@@ -150,6 +151,7 @@ export function useSettingChoices() {
   const dock = useAgentDockPreference();
   const shortcutOverrides = useShortcutOverrides();
   const colorName = useChatColorName();
+  const updates = useUpdates();
 
   const percent = (value: number) => format.percent(value / 100);
   const update = (patch: Partial<GeneralSettingsValue>) =>
@@ -611,9 +613,13 @@ export function useSettingChoices() {
         set: (updateTrack) => update({ updateTrack }),
         resetPatch: { updateTrack: DEFAULT_GENERAL_SETTINGS.updateTrack },
       }),
-      ...generalSwitch("updates", "settings.updates.autoDownload.title", "autoDownloadUpdates"),
-      ...generalSwitch("updates", "settings.updates.autoInstall.title", "autoInstallUpdates"),
-      ...offeredWhen(false, generalSwitch("updates", "settings.updates.allowRemote.title", "allowRemoteUpdates")),
+      ...(updates.status().managedByHost === true
+        ? []
+        : [
+            ...generalSwitch("updates", "settings.updates.autoDownload.title", "autoDownloadUpdates"),
+            ...generalSwitch("updates", "settings.updates.autoInstall.title", "autoInstallUpdates"),
+            ...offeredWhen(false, generalSwitch("updates", "settings.updates.allowRemote.title", "allowRemoteUpdates")),
+          ]),
     ];
   }
 
