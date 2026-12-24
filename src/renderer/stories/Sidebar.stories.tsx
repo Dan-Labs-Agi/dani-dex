@@ -554,8 +554,17 @@ function storyAgentThreads(): SidebarAgentThreads {
 }
 
 export const AgentThreads: Story = {
-  args: { agentThreads: storyAgentThreads(), pinnedItems: pinnedOne },
+  args: { agentThreads: storyAgentThreads(), pinnedItems: [] },
   decorators: [(Story) => <div style={{ width: "280px", height: "100vh" }}>{Story()}</div>],
+};
+
+export const AgentThreadsPinned: Story = {
+  args: { ...AgentThreads.args, pinnedItems: pinnedOne },
+  decorators: [(Story) => <div style={{ width: "280px", height: "100vh" }}>{Story()}</div>],
+};
+
+export const AgentThreadsCompact: Story = {
+  args: { ...AgentThreads.args, compact: true },
 };
 
 export const AgentLongLabels: Story = {

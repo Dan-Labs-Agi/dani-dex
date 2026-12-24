@@ -5,6 +5,7 @@ import { useText } from "../../text";
 import { ChannelAvatar } from "../channels/ChannelAvatar";
 import { SidebarAgentContextMenu } from "./SidebarAgentContextMenu";
 import { SidebarAgentIndicator, SidebarPinnedAvatar } from "./SidebarAgentIndicator";
+import { loadThreadsOnScreen } from "./SidebarAgentThreads";
 import { SidebarChannelContextMenu } from "./SidebarChannelContextMenu";
 import { SidebarNameTooltip } from "./SidebarNameTooltip";
 import { sidebarUnreadBadge } from "./sidebar-agent-states";
@@ -57,6 +58,12 @@ export function SidebarPinnedGroup() {
               const name = () => chatName(item.chat);
               const active = () => chatIsActive(item.chat);
               const [menuOpen, setMenuOpen] = createSignal(false);
+              const [tile, setTile] = createSignal<HTMLElement>();
+              loadThreadsOnScreen({
+                element: tile,
+                model: () => (item.chat.kind === "agent" ? props.agentThreads : undefined),
+                agentId: () => item.chat.id,
+              });
               const pinnedPreview = () => {
                 if (item.chat.kind === "agent") return item.chat.agent.preview;
                 const lastMessage = item.chat.channel.lastMessage;
@@ -87,6 +94,7 @@ export function SidebarPinnedGroup() {
               };
               return (
                 <li
+                  ref={setTile}
                   class={[
                     "sidebar-pinned-item",
                     {

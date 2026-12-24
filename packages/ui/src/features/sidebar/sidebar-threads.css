@@ -149,6 +149,7 @@
   transform: rotate(180deg);
 }
 
+.sidebar-threads-menu.ui-action-menu,
 .sidebar-threads-card.ui-action-menu {
   width: 304px;
   max-width: 304px;

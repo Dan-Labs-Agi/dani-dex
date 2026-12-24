@@ -3,12 +3,14 @@ import {
   Archive,
   Button,
   ChevronDown,
+  ChevronRight,
   ContextMenu,
   Input,
   MessageCirclePlus,
   PanelRight,
   PencilLine,
   Popover,
+  Split,
   Trash2,
 } from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
@@ -179,6 +181,19 @@ function ThreadRowItem(props: {
   );
 }
 
+function ThreadTimeOrWait(props: { thread: ThreadItem; class: string }) {
+  const { format } = useText();
+  const waitReason = () => (props.thread.status.kind === "waiting" ? props.thread.status.reason : undefined);
+  return (
+    <Show
+      when={waitReason()}
+      fallback={<span class={props.class}>{sidebarMessageTime(props.thread.updatedAt, format)}</span>}
+    >
+      {(reason) => <SidebarWaitChip reason={reason()} />}
+    </Show>
+  );
+}
+
 function ThreadRow(props: {
   model: SidebarAgentThreadsModel;
   agentId: string;
@@ -187,8 +202,6 @@ function ThreadRow(props: {
   index: number;
   onOpen: () => void;
 }) {
-  const { format } = useText();
-  const waitReason = () => (props.thread.status.kind === "waiting" ? props.thread.status.reason : undefined);
   return (
     <ThreadRowItem
       model={props.model}
@@ -208,12 +221,7 @@ function ThreadRow(props: {
         </span>
         <ThreadTitle class="sidebar-thread-title" title={props.thread.title} />
         <ThreadStatusText status={props.thread.status} unread={props.thread.unread} />
-        <Show
-          when={waitReason()}
-          fallback={<span class="sidebar-thread-time">{sidebarMessageTime(props.thread.updatedAt, format)}</span>}
-        >
-          {(reason) => <SidebarWaitChip reason={reason()} />}
-        </Show>
+        <ThreadTimeOrWait thread={props.thread} class="sidebar-thread-time" />
       </Button>
     </ThreadRowItem>
   );
@@ -307,7 +315,7 @@ function ThreadCard(props: {
   onLeave: () => void;
   onClose: () => void;
 }) {
-  const { format, t } = useText();
+  const { t } = useText();
   const [rowHeld, setRowHeld] = createSignal(false);
   let content: HTMLElement | undefined;
   const pick = (action: () => void) => {
@@ -390,7 +398,7 @@ function ThreadCard(props: {
                     </span>
                     <ThreadTitle class="sidebar-threads-card-title" title={thread().title} />
                     <ThreadStatusText status={thread().status} unread={thread().unread} />
-                    <span class="sidebar-threads-card-time">{sidebarMessageTime(thread().updatedAt, format)}</span>
+                    <ThreadTimeOrWait thread={thread()} class="sidebar-threads-card-time" />
                   </Button>
                 </ThreadRowItem>
               )}
@@ -415,6 +423,57 @@ export function loadThreadsOnScreen(input: {
       return model && { load: model.load, generation: model.generation, agentId: input.agentId() };
     },
     (shown) => shown?.load(shown.agentId),
+  );
+}
+
+export function SidebarThreadsSubmenu(menuProps: { agentId: string }) {
+  const { t } = useText();
+  const { props } = useSidebarScope();
+  const threads = createMemo(() => props.agentThreads?.threads(menuProps.agentId) ?? []);
+  const draft = () => props.agentThreads?.hasDraft(menuProps.agentId) ?? false;
+  const open = (threadId: string) => props.agentThreads?.onOpen(menuProps.agentId, threadId);
+  createEffect(
+    () => ({ load: props.agentThreads?.load, agentId: menuProps.agentId }),
+    ({ load, agentId }) => load?.(agentId),
+  );
+  return (
+    <Show when={threads().length > 0 || draft()}>
+      <ContextMenu.Sub>
+        <ContextMenu.SubTrigger>
+          <Split class="agent-context-icon size-4" aria-hidden="true" />
+          <span>{t("conversation.sidePanel.pane.threads")}</span>
+          <ChevronRight class="agent-context-submenu-chevron size-4" aria-hidden="true" />
+        </ContextMenu.SubTrigger>
+        <ContextMenu.Portal>
+          <ContextMenu.SubContent
+            class="ui-action-menu agent-context-menu agent-context-submenu sidebar-threads-menu"
+            aria-label={t("conversation.sidePanel.pane.threads")}
+          >
+            <Show when={draft()}>
+              <ContextMenu.Item onSelect={() => open(DRAFT_THREAD_ID)}>
+                <span class="sidebar-threads-card-icon" aria-hidden="true">
+                  <MessageCirclePlus />
+                </span>
+                <span class="sidebar-threads-card-title">{t("sidebar.agentMenu.newThread")}</span>
+                <span class="sidebar-threads-card-time">{t("sidebar.threads.draft")}</span>
+              </ContextMenu.Item>
+            </Show>
+            <For each={threads()} keyed={(thread) => thread.id}>
+              {(thread) => (
+                <ContextMenu.Item onSelect={() => open(thread().id)}>
+                  <span class="sidebar-threads-card-icon" aria-hidden="true">
+                    <ThreadTabIcon status={thread().status} unread={thread().unread} />
+                  </span>
+                  <ThreadTitle class="sidebar-threads-card-title" title={thread().title} />
+                  <ThreadStatusText status={thread().status} unread={thread().unread} />
+                  <ThreadTimeOrWait thread={thread()} class="sidebar-threads-card-time" />
+                </ContextMenu.Item>
+              )}
+            </For>
+          </ContextMenu.SubContent>
+        </ContextMenu.Portal>
+      </ContextMenu.Sub>
+    </Show>
   );
 }
 
