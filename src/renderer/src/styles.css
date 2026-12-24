@@ -94,6 +94,7 @@
 @import "@dani-dex/ui/features/marketplace/marketplace.css";
 @import "./features/window/window-page-card.css";
 @import "./features/window/one-sidebar.css";
+@import "./features/window/one-sidebar-rows.css";
 @import "@dani-dex/ui/features/settings/chat-color-picker.css";
 @import "@dani-dex/ui/features/settings/logo-color-picker.css";
 @import "@dani-dex/ui/features/settings/sound-choice-select.css";

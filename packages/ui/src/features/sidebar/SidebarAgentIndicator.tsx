@@ -299,6 +299,7 @@ export function SidebarWaitTooltip(props: {
   wait: SidebarChannelWait;
   menuOpen: boolean;
   name?: string | undefined;
+  facts?: JSX.Element;
   children: JSX.Element;
 }) {
   const { t } = useText();
@@ -316,6 +317,7 @@ export function SidebarWaitTooltip(props: {
               </span>
             )}
           </Show>
+          {props.facts}
           <span class="sidebar-wait-tooltip-title">
             <SidebarWaitIcon reason={props.wait.reason} />
             {t(SIDEBAR_WAIT_TITLE[props.wait.reason])}

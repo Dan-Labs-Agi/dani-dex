@@ -8,16 +8,22 @@ import { agentAccessLockLabel } from "../agents/agent-access";
 import { SidebarAgentContextMenu } from "./SidebarAgentContextMenu";
 import { SidebarAgentIndicator, SidebarWaitChip, SidebarWaitTooltip } from "./SidebarAgentIndicator";
 import { loadThreadsOnScreen, SidebarAgentThreads } from "./SidebarAgentThreads";
-import { SidebarNameTooltip } from "./SidebarNameTooltip";
+import { SidebarNameTooltip, SidebarRowFacts } from "./SidebarNameTooltip";
 import { sidebarAgentStateLabel, sidebarMessageTime, sidebarUsageResetTime } from "./sidebar-filtering";
 import { useSidebarScope } from "./sidebar-scope";
 
-export function SidebarAgentRow(rowProps: { agent: AgentProfile; waiting?: boolean; userHidden?: boolean }) {
+export function SidebarAgentRow(rowProps: {
+  agent: AgentProfile;
+  waiting?: boolean;
+  userHidden?: boolean;
+  pinned?: boolean;
+}) {
   const {
     dragOffset,
     draggedChatId,
     endChatDragging,
     chatsDraggable,
+    oneSidebar,
     props,
     sidebarClickIsSuppressed,
     startChatDragging,
@@ -43,8 +49,10 @@ export function SidebarAgentRow(rowProps: { agent: AgentProfile; waiting?: boole
   const draggable = () => chatsDraggable() && !props.compact && !rowProps.waiting && !rowProps.userHidden;
   const wait = () => {
     const current = state();
-    return rowProps.waiting && current?.kind === "waiting" ? current : undefined;
+    return (rowProps.waiting || oneSidebar()) && current?.kind === "waiting" ? current : undefined;
   };
+  const time = () =>
+    rowProps.agent.updatedAt ? sidebarMessageTime(rowProps.agent.updatedAt, format) : rowProps.agent.time;
   const detail = () => hiddenDetail() || wait()?.detail || rowProps.agent.preview;
   const labelDetail = () => (wait()?.detail ? "" : `. ${hiddenLabel()}${detail()}`);
   const [menuOpen, setMenuOpen] = createSignal(false);
@@ -69,6 +77,17 @@ export function SidebarAgentRow(rowProps: { agent: AgentProfile; waiting?: boole
       : "";
   };
   const routineLabel = () => (state()?.kind === "routine" || limit() ? stateLabel() : "");
+  const nameLabel = () =>
+    rowProps.pinned ? t("sidebar.pinned.agent", { name: rowProps.agent.name }) : rowProps.agent.name;
+  const facts = () => (
+    <SidebarRowFacts
+      name={rowProps.agent.name}
+      title={title()}
+      preview={wait() ? undefined : detail()}
+      state={state()}
+      time={paused() ? undefined : time()}
+    />
+  );
   const row = (): JSX.Element => (
     <ContextMenu.Root modal={false} onOpenChange={setMenuOpen}>
       <ContextMenu.Trigger
@@ -83,9 +102,10 @@ export function SidebarAgentRow(rowProps: { agent: AgentProfile; waiting?: boole
             "sidebar-agent-row-dragging": draggedChatId() === rowProps.agent.id,
           },
         ]}
-        aria-label={`${rowProps.agent.name}${title() ? `, ${title()}` : ""}${accessLabel()}${windowLabel()}${labelDetail()}${stateLabel() ? `. ${stateLabel()}` : ""}`}
-        title={props.compact ? undefined : routineLabel() || undefined}
+        aria-label={`${nameLabel()}${title() ? `, ${title()}` : ""}${accessLabel()}${windowLabel()}${labelDetail()}${stateLabel() ? `. ${stateLabel()}` : ""}`}
+        title={props.compact || oneSidebar() ? undefined : routineLabel() || undefined}
         aria-pressed={props.activeAgentId === rowProps.agent.id ? "true" : "false"}
+        aria-keyshortcuts={rowProps.pinned ? "Alt+ArrowUp Alt+ArrowDown" : undefined}
         data-cuelume-navigate=""
         onClick={(event: MouseEvent) => {
           if (!sidebarClickIsSuppressed(event)) props.onSelectAgent(rowProps.agent.id);
@@ -126,11 +146,7 @@ export function SidebarAgentRow(rowProps: { agent: AgentProfile; waiting?: boole
                   when={limit()}
                   fallback={
                     <Show when={!paused()}>
-                      <span class="agent-row-time">
-                        {rowProps.agent.updatedAt
-                          ? sidebarMessageTime(rowProps.agent.updatedAt, format)
-                          : rowProps.agent.time}
-                      </span>
+                      <span class="agent-row-time">{time()}</span>
                     </Show>
                   }
                 >
@@ -154,7 +170,7 @@ export function SidebarAgentRow(rowProps: { agent: AgentProfile; waiting?: boole
           {(state) => <span class="sr-only">{sidebarAgentStateLabel(state(), t, format)}</span>}
         </Show>
       </ContextMenu.Trigger>
-      <SidebarAgentContextMenu agent={rowProps.agent} pinned={false} userHidden={hiddenByUser()} />
+      <SidebarAgentContextMenu agent={rowProps.agent} pinned={rowProps.pinned === true} userHidden={hiddenByUser()} />
     </ContextMenu.Root>
   );
   return (
@@ -169,8 +185,8 @@ export function SidebarAgentRow(rowProps: { agent: AgentProfile; waiting?: boole
         },
       ]}
       style={`--sidebar-drag-y: ${dragOffset(rowProps.agent.id).y}px;`}
-      data-chat-id={rowProps.waiting || rowProps.userHidden ? undefined : rowProps.agent.id}
-      draggable={draggable() ? "true" : "false"}
+      data-chat-id={rowProps.waiting || rowProps.userHidden || rowProps.pinned ? undefined : rowProps.agent.id}
+      draggable={rowProps.pinned ? undefined : draggable() ? "true" : "false"}
       onPointerDown={(event: PointerEvent) => {
         dragFromThreads = event.target instanceof Element && event.target.closest(".sidebar-threads") !== null;
       }}
@@ -191,6 +207,8 @@ export function SidebarAgentRow(rowProps: { agent: AgentProfile; waiting?: boole
             title={title()}
             preview={detail()}
             detail={routineLabel()}
+            state={state()}
+            time={paused() ? undefined : time()}
             menuOpen={coverOpen()}
           >
             {row()}
@@ -202,6 +220,9 @@ export function SidebarAgentRow(rowProps: { agent: AgentProfile; waiting?: boole
             wait={current()}
             menuOpen={coverOpen()}
             name={props.compact ? rowProps.agent.name : undefined}
+            facts={
+              oneSidebar() ? <SidebarRowFacts name={rowProps.agent.name} title={title()} time={time()} /> : undefined
+            }
           >
             {row()}
           </SidebarWaitTooltip>
@@ -215,6 +236,7 @@ export function SidebarAgentRow(rowProps: { agent: AgentProfile; waiting?: boole
             agentName={rowProps.agent.name}
             row={rowElement()}
             menuOpen={menuOpen()}
+            facts={oneSidebar() ? facts() : undefined}
             onCardChange={setThreadCardOpen}
           />
         )}
