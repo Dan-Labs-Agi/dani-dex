@@ -355,6 +355,7 @@ import type { HostClaudeUserSetupCalls } from "../settings/provider-claude-user-
 import type { HostProviderEnvironmentCalls } from "../settings/provider-environment";
 import type { HostModelVisibilityCalls } from "../settings/provider-model-visibility";
 import type { HostPromptCacheTtlCalls } from "../settings/provider-prompt-cache";
+import { autopilotWaits } from "../sidebar/running-now-facts";
 import { createSidebarAlertCards, SidebarAlertCards } from "../sidebar/SidebarAlertCards";
 import { ServerUpgradeOffer } from "../sidebar/server-upgrade-offer";
 import { isReaderAuthor } from "../team/reader-identity";
@@ -413,6 +414,7 @@ import { requestWebNotificationPermission } from "./web-notifications";
 import { webOnePasswordConnectorPort } from "./web-onepassword-connector";
 import { webPasswordManagersPort } from "./web-password-managers";
 import { createWebProviderSettings, openWebDestination } from "./web-provider-admin";
+import { createWebAutopilotRequests, createWebRunningNow } from "./web-running-now";
 import type { WebAdminRuntime } from "./web-runtime";
 import { webScheduleSource } from "./web-schedule";
 import { createWebServerSettings } from "./web-server-settings";
@@ -2701,11 +2703,12 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
         ...Object.keys(unreadThreadReplies()),
       ]),
   );
+  const autopilotRequests = createWebAutopilotRequests(workspace);
   const sidebarAgentStates = createMemo(() =>
     computeSidebarAgentStates({
       ...sidebarActivity(),
       activities: workKinds(),
-      threadWaits: agentThreads()?.threadWaits() ?? {},
+      threadWaits: { ...autopilotWaits(autopilotRequests()), ...agentThreads()?.threadWaits() },
       unreadThreadReplies: unreadThreadReplies(),
     }),
   );
@@ -2734,6 +2737,24 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
         current.tabs.startNew(agentId);
       },
     });
+  });
+  const runningNow = createWebRunningNow({
+    workspace,
+    threads: agentThreads,
+    channels: () => (channelsListed() ? channels.state.channels : []),
+    pausedAgentIds,
+    autopilotRequests,
+    activeTurns: () => sidebarActivity().activeTurns,
+    activities: workKinds,
+    openChat: (agentId) => {
+      setMobilePane("conversation");
+      void select(agentId);
+    },
+    openChannel,
+    openThreads: () => {
+      const id = workspace.state.host?.hostId;
+      if (id) void openHostPage(id, "tasks", null);
+    },
   });
   const threads = createMemo((): ConversationThreads | undefined => {
     const agent = workspace.selected();
@@ -3502,6 +3523,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                       activeDirectMemberId={null}
                       agentStates={sidebarAgentStates()}
                       channelWaits={sidebarChannelWaitStates()}
+                      runningNow={runningNow()}
                       channelPreviewsPending={!channels.state.listed}
                       agentMoods={sidebarAgentMoods()}
                       layout={workspace.state.sidebarLayout}

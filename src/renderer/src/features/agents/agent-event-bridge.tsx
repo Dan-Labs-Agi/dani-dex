@@ -137,6 +137,7 @@ export function AgentEventBridge() {
     setFailedTurns,
     setUsageLimits,
     setSubagentTurns,
+    setAttentionComplete,
     setBackgroundWork,
     setUsageLimitedModels,
     setFailedModels,
@@ -615,6 +616,7 @@ export function AgentEventBridge() {
       keepEqualRecord(current, reconcileQueuesWithRuntimeWork(current, snapshot.work, runtimeTurns)),
     );
     setPendingPrompts((current) => reconcileAttentionPrompts(current, snapshot, submittedPromptRequests()));
+    setAttentionComplete(snapshot.attentionComplete);
     if (!snapshot.attentionComplete) readListedPrompts();
     setApprovals((current) => {
       const next = reconcileAttentionApprovals(current, snapshot);

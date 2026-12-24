@@ -1,3 +1,4 @@
+import type { WorkRequest } from "@dani-dex/team-client/running-work";
 import type { ActivityIconKind } from "@dani-dex/ui/activity-icon";
 import { computeAgentAvatarMoods } from "@dani-dex/ui/features/agents/agent-avatar-mood";
 import { computeSidebarAgentStates } from "@dani-dex/ui/features/sidebar/sidebar-agent-states";
@@ -9,7 +10,8 @@ import type { ThreadWaits } from "../agent-threads/conversation-threads";
 import { createSideThreadWaits } from "../agent-threads/sidebar-agent-threads";
 import { useConversation } from "../conversation/conversation-context";
 import { createWorkKinds } from "../conversation/turn-steps";
-import { attentionByAgent, keepEqualRecord } from "./agent-runtime-snapshot";
+import { autopilotWaits, pendingAutopilotRequests } from "../sidebar/running-now-facts";
+import { attentionByAgent, keepEqualList, keepEqualRecord } from "./agent-runtime-snapshot";
 import { agentThreadAttention } from "./agent-thread-attention";
 import { useAgents } from "./agents-context";
 
@@ -26,7 +28,7 @@ export function createAgentActivity() {
     pendingApprovals,
     approvals,
   } = useTurns();
-  const { unreadReplies, recentReplies } = useConversation();
+  const { unreadReplies, recentReplies, conversations } = useConversation();
   const agentTasks = useAgentTasks();
 
   const workingTurns = createMemo((previous?: Record<string, string | null>) => {
@@ -50,6 +52,15 @@ export function createAgentActivity() {
     };
   });
   const threadWaits = createSideThreadWaits(agentTasks, waits);
+  const autopilotRequests = createMemo((previous?: WorkRequest[]) =>
+    keepEqualList(
+      previous ?? [],
+      pendingAutopilotRequests(
+        agentList().map((agent) => agent.id),
+        (agentId) => conversations[agentId]?.messages,
+      ),
+    ),
+  );
   const workKinds = createWorkKinds(workingTurns, turnStepLines);
   const activities = createMemo((previous?: Record<string, ActivityIconKind>) => keepPrevious(previous, workKinds()));
 
@@ -65,7 +76,7 @@ export function createAgentActivity() {
         unreadThreadReplies: agentTasks.unreadTotals(),
         recentReplies: recentReplies(),
         ...agentThreadAttention({ agents: agentList(), pendingPrompts: pendingPrompts(), approvals: approvals() }),
-        threadWaits: threadWaits(),
+        threadWaits: { ...autopilotWaits(autopilotRequests()), ...threadWaits() },
         failedTurns: failedTurns(),
         usageLimits: usageLimits(),
       }),
@@ -87,7 +98,7 @@ export function createAgentActivity() {
     ),
   );
 
-  return { workingTurns, waits, agentStates, agentMoods };
+  return { workingTurns, waits, autopilotRequests, activities, agentStates, agentMoods };
 }
 
 function keepPrevious<Value>(

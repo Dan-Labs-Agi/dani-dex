@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, Button, CircleFadingArrowUp, IconButton, PanelLe
 import { Show } from "solid-js";
 import { useText } from "../../text";
 import { ServerMenu } from "../servers/ServerMenu";
+import { RunningNow } from "./RunningNow";
 import { useSidebarScope } from "./sidebar-scope";
 
 export function SidebarTopbar() {
@@ -98,6 +99,7 @@ export function SidebarTopbar() {
             );
           }}
         </Show>
+        <Show when={props.runningNow}>{(running) => <RunningNow running={running()} agents={props.agents} />}</Show>
         <Show when={!props.compact}>{updateButton()}</Show>
         <Show when={props.compact || props.onCollapse}>
           <Button

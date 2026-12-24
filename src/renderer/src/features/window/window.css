@@ -82,6 +82,26 @@
     --top-row-update-width: calc(var(--dani-control-sm) + 3px);
   }
 
+  .app-window > .window-rail:not([hidden]) ~ .app-frame-edge:has(> .sidebar .sidebar-running-now) {
+    --top-row-running-width: calc(2 * var(--dani-control-sm) + var(--dani-space-1) + 3px);
+  }
+
+  .app-window
+    > .window-rail:not([hidden])
+    ~ .app-frame-edge[data-window-page-kind="agents"]
+    > .sidebar:not(.sidebar-compact)
+    .sidebar-running-now {
+    flex: 1 1 0;
+  }
+
+  .app-window > .window-rail:not([hidden]) ~ .app-frame-edge > .sidebar.sidebar-compact .sidebar-running-now {
+    --sidebar-running-now-width: calc(2 * var(--dani-control-sm) + var(--dani-space-1));
+  }
+
+  .app-window > .window-rail:not([hidden]) ~ .app-frame-edge > .sidebar .sidebar-running-now {
+    order: 1;
+  }
+
   .app-window > .window-rail:not([hidden]) ~ .app-frame-edge > .sidebar .sidebar-topbar-actions > .sidebar-icon-button {
     padding: 0;
   }
@@ -134,6 +154,23 @@
   .app-window > .window-rail:not([hidden]) ~ .app-frame-edge > .sidebar:not(.sidebar-compact) .sidebar-toggle-button {
     order: 1;
     margin-inline-start: auto;
+  }
+
+  @container (max-width: 176px) {
+    .app-window > .window-rail:not([hidden]) ~ .app-frame-edge > .sidebar:not(.sidebar-compact) .sidebar-topbar {
+      gap: 0;
+      padding-inline-end: var(--dani-space-1);
+    }
+
+    .app-window
+      > .window-rail:not([hidden])
+      ~ .app-frame-edge
+      > .sidebar:not(.sidebar-compact)
+      .sidebar-topbar-actions
+      > .sidebar-icon-button {
+      min-width: 0;
+      flex-shrink: 1;
+    }
   }
 
   .app-window > .window-rail:not([hidden]) ~ .app-frame-edge > .sidebar:not(.sidebar-compact) .dev-worktree-label {
@@ -259,11 +296,13 @@
     --top-row-history-width: 0px;
     --top-row-toggle-width: 0px;
     --top-row-update-width: 0px;
+    --top-row-running-width: 0px;
     --top-row-tabs-start: calc(
       var(--top-row-controls-start) +
       var(--top-row-history-width) +
       var(--top-row-toggle-width) +
       var(--top-row-update-width) +
+      var(--top-row-running-width) +
       var(--dani-space-2) -
       3px
     );
@@ -766,6 +805,13 @@
 
   .app-window > .app-frame-edge[data-window-page-kind="titled"] > .window-page .page-header {
     margin-inline-start: var(--top-row-tabs-start, var(--left-panel-width));
+    transition: margin-inline-start var(--panel-resize-duration, var(--dani-duration-overlay))
+      cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .app-window > .app-frame-edge .wfn-canvas[data-frame="window"] .wfn-hud-top {
+    transition: inset-inline-start var(--panel-resize-duration, var(--dani-duration-overlay))
+      cubic-bezier(0.32, 0.72, 0, 1);
   }
 
   .app-frame-edge[data-window-page-kind="titled"]

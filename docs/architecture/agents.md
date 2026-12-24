@@ -908,6 +908,18 @@ The panel archives, restores and opens the task in the chat. A read there marks 
 task that waits for an approval, a question or a browser takeover goes to Needs you; the chat answers a
 question or takeover, so the panel links there. The Tasks page and the phone share the section and title
 rules in `@dani-dex/team-client/agent-tasks`.
+
+The "Running now" pill in the top bar of the sidebar shows how many jobs run and how many requests wait
+for the user. `runningWork` (`@dani-dex/team-client/running-work`) makes both lists from the state that
+the client holds, so the pill and the count of "Needs you" are the same number. A job that waits is a
+request and not a job that runs. A channel has one row in the panel, and the pill counts each of its tasks
+that runs. The desktop loads the thread lists of all agents a few seconds after the
+start, three at a time; the web client counts only the lists that it loaded. An Autopilot card counts
+while it is in the newest 50 messages of a loaded chat. On the desktop, a workflow counts while its last
+run waits for an approval, and it has its own row in "Needs you". A pinned agent stays in its pinned place;
+when only pinned agents wait, "Needs you" shows its heading and the count. The panel answers a command approval, or one question with at most four
+options, after 3 seconds, so "Undo" can stop the answer. All other requests open their chat, and so does
+the MCP consent question, because its "Always allow" is a lasting grant.
 On the phone, the server drawer opens the Tasks screen (`apps/mobile/src/app/(app)/server-tasks.tsx`) when
 the host serves the capability. A task opens as a full screen (`apps/mobile/src/app/(app)/task/[taskId].tsx`)
 with the message list and header of the agent's chat, the task actions in place of the browser

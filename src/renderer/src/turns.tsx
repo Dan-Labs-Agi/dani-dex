@@ -84,6 +84,7 @@ const Turns = createSimpleContext({
     const [approvals, setApprovals] = createSignal<AgentApproval[]>(
       Object.values(seed?.pendingApprovals ?? {}).filter((approval) => approval !== undefined),
     );
+    const [attentionComplete, setAttentionComplete] = createSignal(true);
     const pendingApprovals = createMemo(() =>
       Object.fromEntries(approvals().map((approval) => [approval.agentId, approval] as const)),
     );
@@ -691,6 +692,8 @@ const Turns = createSimpleContext({
       setSubmittedPromptRequests,
       approvals,
       setApprovals,
+      attentionComplete,
+      setAttentionComplete,
       pendingApprovals,
       approvalOfThread,
       forgetApproval,
