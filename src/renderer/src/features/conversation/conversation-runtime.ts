@@ -48,7 +48,8 @@ export interface ConversationRuntime {
     Partial<Pick<DaniDexDesktopApi["agent"], "openMessageLink" | "pasteMessageLink" | "cancelMessageLink">> &
     Partial<Pick<DaniDexDesktopApi["agent"], "stopAttachmentDownload" | "onAttachmentDownload">> &
     Partial<Pick<DaniDexDesktopApi["agent"], "retryAttachmentImport" | "discardAttachmentImport">> &
-    Partial<Pick<DaniDexDesktopApi["agent"], "testMcpServer">>;
+    Partial<Pick<DaniDexDesktopApi["agent"], "testMcpServer">> &
+    Partial<Pick<DaniDexDesktopApi["agent"], "interrupt">>;
   browser: Pick<
     DaniDexDesktopApi["browser"],
     | "capturePreview"
