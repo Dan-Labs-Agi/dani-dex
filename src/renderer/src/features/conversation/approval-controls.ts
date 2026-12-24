@@ -81,6 +81,10 @@ export function createApprovalControls(source: ApprovalControlsSource) {
       : undefined;
   }
 
+  function modeOf(agentId: string): AgentMode | undefined {
+    return source.server()?.kind === "local" ? source.modeOf(agentId) : adminSettings()[agentId]?.mode;
+  }
+
   async function setLevel(server: ServerSummary, agentId: string, level: "ask" | "full"): Promise<void> {
     const input = agentPermissionUpdate(agentId, level);
     const settings = await agentsPort().agent.updateAgentAdminSettings(input, server.id);
@@ -115,7 +119,7 @@ export function createApprovalControls(source: ApprovalControlsSource) {
       const server = source.server();
       if (!server || source.isPayment(approval) || levelOf(approval.agentId) !== "ask") return undefined;
       const { agentId, turnId, requestId } = approval;
-      if (server.kind === "local" && source.modeOf(agentId) === "yolo") return undefined;
+      if (modeOf(agentId) === "yolo") return undefined;
       return async () => {
         if (!(await source.respond(agentId, requestId, "accept", { silent: true }))) return false;
         let outcome: AnsweredApproval["outcome"] = "allowed";
