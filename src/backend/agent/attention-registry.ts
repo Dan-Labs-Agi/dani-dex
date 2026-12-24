@@ -98,6 +98,7 @@ import type { AgentApiKeys, SavedApiKey } from "./agent-api-keys";
 import type { ConversationRuntime } from "./conversation/conversation-runtime";
 import { isDynamicToolCall } from "./conversation/thread-items";
 import { ForbiddenAttentionAnswer, InactiveAttentionRequest } from "./delivery/inactive-attention-request";
+import type { EngineRequest } from "./goals/agent-tool-gate";
 import { type ApprovalAutomationPolicy, NO_APPROVAL_AUTOMATION, shouldAutoApprove } from "./goals/approval-automation";
 import type { HostedSiteOperationFailed } from "./hosting/hosted-site-coordinator";
 import {
@@ -555,7 +556,7 @@ export interface AttentionRegistryOptions {
   approvalAutomation?: ApprovalAutomationPolicy | undefined;
   workspaceSandboxed?(agentId: string): boolean;
   confinedWritesAllowed?(agentId: string, paths: readonly string[]): boolean;
-  autoWritesAllowed?(agentId: string, paths: readonly string[]): boolean;
+  modeAnswers?(agentId: string, request: EngineRequest): boolean;
   messagingThread?(threadId: string): boolean;
   messagingRequestTurn?(agentId: string, turnId: string): boolean;
   approvalChatThread?(agentId: string, threadId: string): string;
@@ -605,7 +606,7 @@ export class AttentionRegistry {
   readonly #approvalAutomation: ApprovalAutomationPolicy;
   readonly #workspaceSandboxed: (agentId: string) => boolean;
   readonly #confinedWritesAllowed: (agentId: string, paths: readonly string[]) => boolean;
-  readonly #autoWritesAllowed: (agentId: string, paths: readonly string[]) => boolean;
+  readonly #modeAnswers: (agentId: string, request: EngineRequest) => boolean;
   readonly #messagingThread: (threadId: string) => boolean;
   readonly #messagingRequestTurn: (agentId: string, turnId: string) => boolean;
   readonly #approvalChatThread: (agentId: string, threadId: string) => string;
@@ -636,7 +637,7 @@ export class AttentionRegistry {
     this.#approvalAutomation = options.approvalAutomation ?? NO_APPROVAL_AUTOMATION;
     this.#workspaceSandboxed = options.workspaceSandboxed ?? (() => false);
     this.#confinedWritesAllowed = options.confinedWritesAllowed ?? (() => false);
-    this.#autoWritesAllowed = options.autoWritesAllowed ?? (() => false);
+    this.#modeAnswers = options.modeAnswers ?? (() => false);
     this.#messagingThread = options.messagingThread ?? (() => false);
     this.#messagingRequestTurn = options.messagingRequestTurn ?? (() => false);
     this.#approvalChatThread = options.approvalChatThread ?? ((_agentId, threadId) => threadId);
@@ -1271,17 +1272,16 @@ export class AttentionRegistry {
   }, Effect.uninterruptible);
 
   #answerWithoutAsking(client: AgentClient, request: AppServerRequest, approval: AgentApproval): boolean {
-    if (!this.#answersForAgent(approval.agentId) && !this.#confinedWrite(request, approval)) return false;
+    if (!this.#answersForAgent(approval.agentId) && !this.#settingsAnswer(request, approval)) return false;
     client.respond(request.id, approvalReply(request.method, request.params, "accept", ""));
     return true;
   }
 
-  #confinedWrite(request: AppServerRequest, approval: AgentApproval): boolean {
-    if (approval.kind !== "file-change") return false;
-    const paths = getArray(request.params, "confinedWritePaths").filter(isString);
+  #settingsAnswer({ params }: AppServerRequest, { agentId, kind }: AgentApproval): boolean {
+    const paths = (key: string) => getArray(params, key).filter(isString);
     return (
-      this.#confinedWritesAllowed(approval.agentId, paths) ||
-      this.#autoWritesAllowed(approval.agentId, getArray(request.params, "writePaths").filter(isString))
+      (kind === "file-change" && this.#confinedWritesAllowed(agentId, paths("confinedWritePaths"))) ||
+      this.#modeAnswers(agentId, { kind, command: getString(params, "engineCommand"), writePaths: paths("writePaths") })
     );
   }
 

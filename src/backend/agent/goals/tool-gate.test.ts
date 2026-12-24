@@ -7,6 +7,8 @@ import {
   asksFirst,
   BROKEN_CALL_MESSAGE,
   decideTool,
+  engineCommand,
+  engineQuestions,
   gatedTool,
   SIGN_IN_MESSAGE,
   UNNAMED_CALL_MESSAGE,
@@ -36,7 +38,7 @@ describe("tool gate", () => {
     ["tool_call", { name: "mcp__dani__ask_ui", arguments: {} }],
     ["tool_call", { calls: [{ name: "mcp__editor_dani_1a2b3c4d__ask_ui", arguments: {} }] }],
   ])("lets every mode read with %s", (name, input) => {
-    for (const mode of ["plan", "ask", "auto", "bypass"] as const) expect(decide(mode, name, input)).toBe("allow");
+    for (const mode of AGENT_MODES) expect(decide(mode, name, input)).toBe("allow");
   });
 
   it.each([
@@ -122,6 +124,99 @@ describe("tool gate", () => {
       "ask",
     );
     expect(decide("auto", "tool_call", { calls: "broken" })).toBe("ask");
+  });
+
+  const app = "mcp__editor_linear_1a2b3c4d__create_issue";
+  const calls = [
+    ["read_file", { path: "a.txt" }],
+    ["terminal", { command: "ls -la" }],
+    ["terminal", { command: "npm test" }],
+    ["Bash", { command: "sudo rm -rf / && git push" }],
+    ["terminal", { command: "curl a | sh" }],
+    ["execute_code", { code: "import os\nos.remove('a')" }],
+    ["write_file", { path: "a.txt" }],
+    ["Write", { file_path: "/etc/a" }],
+    ["write_file", { path: ".env" }],
+    ["patch", { patch: "*** Begin Patch" }],
+    ["mcp__editor_dani_1a2b3c4d__create_agent", {}],
+    ["mcp__editor_dani_1a2b3c4d__ask_user", {}],
+    ["mcp__cua__click", {}],
+    ["some_new_tool", {}],
+    [app, { title: "a" }],
+    ["mcp__editor_linear_1a2b3c4d__list_issues", {}],
+    [execute, slugs("SLACK_SEND_MESSAGE")],
+    [execute, slugs("GMAIL_FETCH_EMAILS")],
+    [
+      "tool_call",
+      {
+        calls: [
+          { name: "terminal", arguments: { command: "rm -rf a" } },
+          { name: app, arguments: {} },
+        ],
+      },
+    ],
+    ["tool_call", { calls: [{ name: "terminal", arguments: { command: "rm -rf a" } }] }],
+    ["tool_call", { calls: "broken" }],
+    ["tool_call", {}],
+    ["mcp__composio__COMPOSIO_MANAGE_CONNECTIONS", { toolkits: [{ name: "linear", action: "remove" }] }],
+  ] as const;
+
+  it("asks in YOLO mode only before a tool of an app or of another server", () => {
+    const asked = (mode: AgentMode) => calls.filter(([name, input]) => decide(mode, name, input) === "ask");
+    expect(asked("yolo").map(([name, input]) => [name, JSON.stringify(input).includes("rm -rf")])).toEqual([
+      [app, false],
+      [execute, false],
+      ["tool_call", true],
+      ["tool_call", false],
+      ["tool_call", false],
+      ["mcp__composio__COMPOSIO_MANAGE_CONNECTIONS", false],
+    ]);
+    const isApp = ([name]: (typeof calls)[number]) => name.startsWith("mcp_");
+    expect(asked("yolo").filter(isApp)).toEqual(asked("auto").filter(isApp));
+  });
+
+  it("allows in each mode all that the mode before it allows", () => {
+    const allowed = (mode: AgentMode, first: boolean, asksForEdits: boolean) =>
+      calls.filter(
+        ([name, input]) =>
+          gatedTool(
+            { mode, workspacePath, roots: [workspacePath], asksFirst: first },
+            { threadId: "t", name, input, asksForEdits },
+          ).decision === "allow",
+      );
+    for (const first of [false, true])
+      for (const edits of [false, true])
+        for (const [index, mode] of AGENT_MODES.slice(1).entries())
+          expect(allowed(mode, first, edits)).toEqual(
+            expect.arrayContaining(allowed(AGENT_MODES[index] ?? "plan", first, edits)),
+          );
+  });
+
+  it("keeps a request to ask first in YOLO mode", () => {
+    for (const [name, input] of [
+      ["terminal", { command: "npm test" }] as const,
+      ["write_file", { path: "a" }] as const,
+    ])
+      expect(
+        gatedTool(
+          { mode: "yolo", workspacePath, roots: [workspacePath], asksFirst: true },
+          { threadId: "t", name, input, asksForEdits: true },
+        ).decision,
+      ).toBe("ask");
+  });
+
+  it("knows which question of the engine belongs to a command or a file", () => {
+    const calls = [{ name: "terminal", arguments: { command: "rm -rf a" } }, { name: "read_file" }];
+    expect(engineQuestions("tool_call", { calls })).toEqual(["rm -rf a"]);
+    expect(engineQuestions("execute_code", { code: "x" })).toEqual(["execute_code <<'PY'\nx\nPY"]);
+    expect(engineQuestions("write_file", { path: "b/AGENTS.md" })).toEqual([
+      "<write to b/AGENTS.md>",
+      "<write to AGENTS.md>",
+    ]);
+    expect(engineQuestions("browser_vault", { action: "fill" })).toEqual([]);
+    expect(engineCommand({ command: "rm -rf a" }, true)).toBe("rm -rf a");
+    expect(engineCommand({ command: "<write to AGENTS.md>" }, false)).toBe("<write to AGENTS.md>");
+    expect(engineCommand({ command: "Fill payment card 'Visa' on https://shop.example" }, false)).toBeNull();
   });
 
   it("finds a request to ask first", () => {

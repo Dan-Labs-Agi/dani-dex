@@ -33,7 +33,7 @@ import { createDaniDexLogger, redactText } from "@dani-dex/logging";
 import { type CauseCode, classifyFailure } from "@dani-dex/telemetry";
 import { Deferred, Effect, Exit, Fiber, Option, Result, Scope, Semaphore } from "effect";
 import { acpPlanSteps, PLAN_UPDATED_METHOD } from "../../agent/goals/plan-updates";
-import { GATE_RULE_SUFFIX } from "../../agent/goals/tool-gate";
+import { engineCommand, GATE_RULE_SUFFIX } from "../../agent/goals/tool-gate";
 import {
   BACKGROUND_WAKE_NOTE,
   isTurnContextBlock,
@@ -4857,6 +4857,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
       if (option) return { outcome: { outcome: "selected", optionId: option.optionId } };
     }
     const gated = gatedCallText(toolCall.rawInput);
+    const offersSession = params.options.some((option) => option.kind === "allow_always");
     const requestedPermissions = kind === "permissions" ? { [params.toolCall.kind ?? "file-system"]: true } : null;
     const filePaths = kind === "file-change" ? permissionFilePaths(toolCall, thread?.cwd) : [];
     const result = yield* this.#waitForUser(
@@ -4869,7 +4870,9 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
           itemId: toolCallId,
           command: gated ?? (toolKind === "execute" ? printableInput(toolCall.rawInput) : null),
           reason: gated === null ? (toolCall.title ?? null) : null,
-          ...(gated === null ? {} : { alwaysAsk: true }),
+          ...(gated === null
+            ? { engineCommand: engineCommand(toolCall.rawInput, offersSession) }
+            : { alwaysAsk: true }),
           permissions: requestedPermissions,
           grantRoot: filePaths.length === 1 ? filePaths[0] : null,
           ...(this.options.confine && toolKind !== "move" ? { confinedWritePaths: filePaths } : {}),

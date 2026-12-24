@@ -22,6 +22,7 @@ export type ToolGate = (call: ToolCall) => ToolVerdict;
 
 export const TOOL_GATE_CONFIG_FILE = "tool-gate.curl";
 export const GATE_RULE_SUFFIX = "(plugin approval rule)";
+const ENGINE_WRITE = "<write to ";
 const CALL_TEXT_LIMIT = 4000;
 
 export function toolGateCurlConfig(route: { url: string; bearer: string }): string {
@@ -206,13 +207,31 @@ export function decideTool(agent: ToolGateAgent, name: string, input: unknown): 
   if (agent.asksFirst) return "ask";
   if (APP_TOOL.test(tool)) return "allow";
   if (agent.mode === "ask") return "ask";
+  const otherTool: ToolDecision = tool.startsWith("mcp_") && !tool.includes("cua") ? "ask" : "allow";
+  if (agent.mode === "yolo") return otherTool;
   if (FILE_TOOLS.has(tool)) {
     const path = args.file_path ?? args.notebook_path ?? args.path;
     return isString(path) && writesInside(agent, [path]) ? "allow" : "ask";
   }
   if (COMMAND_TOOLS.has(tool)) return isString(args.command) && !riskyCommand(args.command) ? "allow" : "ask";
   if (tool === "execute_code") return isString(args.code) && pureCode(args.code) ? "allow" : "ask";
-  return tool.startsWith("mcp_") && !tool.includes("cua") ? "ask" : "allow";
+  return otherTool;
+}
+
+export function engineQuestions(name: string, input: unknown): string[] {
+  const args = isDynamicRecord(input) ? input : {};
+  const tool = name.toLowerCase();
+  const wrapped = wrappedCalls(tool, args);
+  if (wrapped) return wrapped.flatMap((call) => engineQuestions(call.name, call.input));
+  if (COMMAND_TOOLS.has(tool)) return isString(args.command) ? [args.command] : [];
+  if (FILE_TOOLS.has(tool))
+    return isString(args.path) ? [args.path, basename(args.path)].map((path) => `${ENGINE_WRITE}${path}>`) : [];
+  return tool === "execute_code" && isString(args.code) ? [`execute_code <<'PY'\n${args.code}\nPY`] : [];
+}
+
+export function engineCommand(input: unknown, offersSession: boolean): string | null {
+  const command = isDynamicRecord(input) && isString(input.command) ? input.command : null;
+  return offersSession || command?.startsWith(ENGINE_WRITE) ? command : null;
 }
 
 export function writesInside(agent: ToolGateAgent, paths: readonly string[]): boolean {
