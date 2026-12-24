@@ -1,10 +1,14 @@
 import type { ComposioApp } from "@dani-dex/contracts/composio-apps";
+import type { MarketplaceApp } from "@dani-dex/ui/features/marketplace/marketplace-model";
+import { appCategories, composioCategoryLabel } from "@dani-dex/ui/features/marketplace/marketplace-view";
 import { createSignal } from "solid-js";
 import { skillsPort } from "./skills-port";
 
+type NamedApp = Pick<ComposioApp, "name" | "slug">;
+
 interface ConnectedApps {
-  connected: readonly ComposioApp[];
-  offered: readonly ComposioApp[];
+  connected: readonly NamedApp[];
+  offered: readonly NamedApp[];
 }
 
 const READ_LIFETIME_MS = 30_000;
@@ -13,11 +17,30 @@ const OFFERED_APPS = 3;
 
 const [kept, setKept] = createSignal<ConnectedApps>({ connected: [], offered: [] });
 let list: readonly ComposioApp[] = [];
+let offered: readonly NamedApp[] = [];
 let listAskAfter = 0;
 let readAt = 0;
 let lastRead = 0;
 
 export const connectedApps = kept;
+
+function firstMarketplaceApps(apps: readonly ComposioApp[]): NamedApp[] {
+  const listings = apps.map(
+    ({ slug, name, category }): MarketplaceApp => ({
+      kind: "composio",
+      id: slug,
+      slug,
+      name,
+      category: composioCategoryLabel(category),
+      tagline: "",
+      status: "idle",
+    }),
+  );
+  return appCategories(listings)
+    .flatMap((group) => group.apps)
+    .slice(0, OFFERED_APPS)
+    .map(({ id, name }) => ({ slug: id, name }));
+}
 
 export async function readConnectedApps(force = false): Promise<void> {
   if (!force && Date.now() - readAt < READ_LIFETIME_MS) return;
@@ -30,10 +53,11 @@ export async function readConnectedApps(force = false): Promise<void> {
   const incomplete = list.length === 0 || [...slugs].some((slug) => !listed.has(slug));
   if (incomplete && Date.now() >= listAskAfter) {
     list = await skills.composioApps().catch(() => list);
+    offered = firstMarketplaceApps(list);
     listAskAfter = Date.now() + LIST_WAIT_MS;
   }
   if (read !== lastRead) return;
-  setKept({ connected: list.filter((app) => slugs.has(app.slug)), offered: list.slice(0, OFFERED_APPS) });
+  setKept({ connected: list.filter((app) => slugs.has(app.slug)), offered });
 }
 
 export function refreshConnectedApps(): void {
