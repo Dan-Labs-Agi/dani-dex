@@ -1,6 +1,7 @@
 import { Button, Plug } from "@dani-dex/ui";
 import { createAgentFolders } from "@dani-dex/ui/features/conversation/AgentFolders";
 import { ComposerFolderMenu } from "@dani-dex/ui/features/conversation/ComposerFolderMenu";
+import { ComposerStackCard } from "@dani-dex/ui/features/conversation/ComposerStackCard";
 import { useText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, Show, untrack } from "solid-js";
 import { usePlatform } from "../../platform";
@@ -12,7 +13,7 @@ import { useConversationViewScope } from "./conversation-scope";
 export function ComposerStartStrip() {
   const platform = usePlatform();
   const scope = useConversationViewScope();
-  const { channel, props } = scope;
+  const { channel, currentChatConversationKey, props } = scope;
   const shown = createMemo(
     () =>
       platform.chatWindow === null &&
@@ -23,8 +24,8 @@ export function ComposerStartStrip() {
       chatAtStart(scope),
   );
   return (
-    <Show when={shown()}>
-      <StartStrip />
+    <Show when={currentChatConversationKey()} keyed>
+      {(_conversation) => <ComposerStackCard when={shown()}>{() => <StartStrip />}</ComposerStackCard>}
     </Show>
   );
 }

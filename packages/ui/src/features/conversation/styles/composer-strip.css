@@ -1,3 +1,30 @@
+.composer-wrap > .composer-stack-card {
+  --composer-stack-duration: var(--dani-duration-overlay);
+
+  margin-top: 0;
+}
+
+.composer-wrap > .composer-stack-card[data-open="true"] > .composer-stack-card-inner {
+  min-width: 0;
+  overflow: visible;
+}
+
+@starting-style {
+  .composer-wrap > .composer-stack-card {
+    grid-template-rows: 1fr;
+  }
+
+  .composer-wrap > .composer-stack-card > .composer-stack-card-inner {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .composer-wrap > .composer-stack-card {
+    --composer-stack-duration: 1ms;
+  }
+}
+
 .composer-strip {
   display: flex;
   height: var(--dani-control-xs);
