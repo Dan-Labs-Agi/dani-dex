@@ -103,7 +103,7 @@ async function run(): Promise<void> {
     assert.ok((await line.innerText()).includes(english("uiBlock.status.waiting")));
     const allow = page.getByRole("button", { name: english("prompt.approval.allow"), exact: true });
     await allow.waitFor({ timeout: WAIT_MS });
-    passed("The line says that it waits, and the card with the question is there.");
+    passed("The line says that it waits, and the approval card is there.");
 
     await allow.click();
     await statusHas(english("chat.work.write"));

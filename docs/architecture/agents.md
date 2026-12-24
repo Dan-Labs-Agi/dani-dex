@@ -155,6 +155,11 @@ the Dynamic Island shows no new reply. A client without the capability gets the 
 `turn-completed` event and shows the run as finished, as before. A malformed
 `quiet-turn-completed` event is an error.
 
+When dani-dex puts the messages of an ended turn back in the queue (a usage limit, a switch to a backup
+model, or a retry of a refused turn), the `turn-completed` event has the status `interrupted` and
+`requeued: true`. The line of that turn in the chat then does not say "Stopped". The flag is local: it is
+not on the wire, so a client of a joined server still reads that turn as stopped.
+
 ## Failed routine runs
 
 A run's status comes from its queue delivery (`routineStatusForDelivery`), so a completed turn is a
