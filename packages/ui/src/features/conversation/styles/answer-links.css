@@ -1,16 +1,14 @@
 .message-link-chip {
   display: inline-block;
   width: auto;
-  max-width: 240px;
+  max-width: 100%;
   height: auto;
   margin: 0;
-  overflow: hidden;
   padding: 0 var(--dani-space-1-5);
   font-weight: var(--dani-weight-medium);
   line-height: var(--dani-leading-sm);
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
   vertical-align: middle;
-  white-space: nowrap;
 }
 
 .message-link-chip[data-host] {
@@ -36,10 +34,17 @@
   margin-inline-end: -1px;
   clip-path: inset(50%);
   vertical-align: bottom;
+  white-space: nowrap;
 }
 
 .message-link-path {
+  display: inline-block;
+  max-width: 160px;
+  overflow: hidden;
   opacity: 0.72;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
 }
 
 .message-answer-links {
@@ -57,7 +62,8 @@
   display: grid;
   min-width: 0;
   min-height: 0;
-  overflow: hidden;
+  overflow: clip;
+  overflow-clip-margin: var(--dani-space-1);
   gap: var(--dani-space-1-5);
 }
 
@@ -83,7 +89,6 @@
 }
 
 .message-answer-links .message-citation-ref {
-  max-width: 280px;
   border-radius: var(--dani-radius-sm);
   background: var(--dani-bg-control-hover);
   padding: var(--dani-space-1) var(--dani-space-2);
@@ -105,15 +110,11 @@
 }
 
 .message-answer-links .message-citation-ref-host {
-  flex: none;
-  max-width: 100%;
-  overflow: hidden;
   color: inherit;
-  text-overflow: ellipsis;
 }
 
-.message-answer-links .message-citation-ref-host:last-child {
-  flex: 0 1 auto;
+.message-answer-links .message-citation-ref-label {
+  max-width: 200px;
 }
 
 @keyframes answer-links-open {
