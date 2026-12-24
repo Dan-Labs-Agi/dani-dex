@@ -403,7 +403,7 @@ export function ConversationComposer() {
     keyHint: () => stopAndSendOffered(),
     conversationKey: () => currentChatConversationKey() ?? "",
   });
-  const cameBackUnread = (delivery: QueueDelivery) => givenNoteIds.has(delivery.id);
+  const cameBack = (delivery: QueueDelivery) => givenNoteIds.has(delivery.id);
   const textOnlyCustomModel = createMemo(() => {
     const agent = props.agent;
     if (channel || agent?.provider !== "pi" || !props.onUpdateCustomProvider) return undefined;
@@ -671,7 +671,7 @@ export function ConversationComposer() {
                       editingDeliveryId={editingDeliveryId()}
                       canSteer={Boolean(props.activeTurnId) && !steerRefused()}
                       onSteer={sendQueued()}
-                      cameBackUnread={cameBackUnread}
+                      cameBack={cameBack}
                       sendsNow={!steers()}
                       routineRuns={props.queue?.deliveries.some(
                         (delivery) =>
