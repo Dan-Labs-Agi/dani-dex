@@ -914,8 +914,7 @@
   transition: opacity 640ms var(--dani-ease-out);
 }
 
-.agent-memories-empty-item > *,
-.agent-memories-empty-fold > * {
+.agent-memories-empty-item > * {
   min-height: 0;
   overflow: hidden;
 }
@@ -945,79 +944,6 @@
 
 .agent-memories-empty-row .agent-memory-row-main {
   height: auto;
-}
-
-.agent-memories-empty-fold {
-  display: grid;
-  transition:
-    grid-template-rows 640ms var(--dani-ease-out),
-    opacity 640ms var(--dani-ease-out);
-}
-
-.agent-memories-empty-fold-hand {
-  grid-template-rows: 1fr;
-}
-
-.agent-memories-empty-fold-typed {
-  grid-template-rows: 0fr;
-  opacity: 0;
-}
-
-.agent-memories-empty-item[data-dry] .agent-memories-empty-fold-hand {
-  grid-template-rows: 0fr;
-  opacity: 0;
-}
-
-.agent-memories-empty-item[data-dry] .agent-memories-empty-fold-typed {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-
-.agent-memories-hand {
-  color: var(--dani-accent-text);
-  font-family: "Bradley Hand", "Noteworthy", "Segoe Print", cursive;
-  font-weight: var(--dani-weight-semibold);
-}
-
-.agent-memories-empty-hand {
-  display: grid;
-  padding-block: var(--dani-space-0-5);
-  font-size: var(--dani-text-xl);
-  line-height: 1.3;
-  transform: rotate(-0.6deg);
-  transform-origin: left top;
-}
-
-.agent-memories-empty-line {
-  white-space: nowrap;
-  clip-path: inset(-0.4em calc(100% + 0.2em) -0.4em -0.2em);
-  animation: agent-memories-empty-write var(--agent-memories-empty-length) linear var(--agent-memories-empty-delay)
-    forwards;
-}
-
-@keyframes agent-memories-empty-write {
-  to {
-    clip-path: inset(-0.4em -0.2em -0.4em -0.2em);
-  }
-}
-
-:dir(rtl) .agent-memories-empty-hand {
-  transform-origin: right top;
-}
-
-:dir(rtl) .agent-memories-empty-line {
-  clip-path: inset(-0.4em -0.2em -0.4em calc(100% + 0.2em));
-}
-
-.agent-memories-empty-meta {
-  opacity: 0;
-  animation: agent-memories-empty-show 360ms var(--dani-ease-out) var(--agent-memories-empty-delay) forwards;
-}
-
-@keyframes agent-memories-empty-show {
-  to {
-    opacity: 1;
-  }
 }
 
 .agent-memories-empty-pitch {
@@ -1055,15 +981,9 @@
   margin-top: var(--dani-space-1);
 }
 
-.agent-memories-empty[data-still]
-  :is(.agent-memories-empty-item, .agent-memories-empty-fold, .agent-memories-empty-line, .agent-memories-empty-meta) {
+.agent-memories-empty[data-still] .agent-memories-empty-item {
   animation: none;
   transition: none;
-  clip-path: none;
-}
-
-.agent-memories-empty[data-still] :is(.agent-memories-empty-line, .agent-memories-empty-meta) {
-  opacity: 1;
 }
 
 .shared-table-list {
