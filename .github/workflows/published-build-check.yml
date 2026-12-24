@@ -11,8 +11,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: published-build-check
-  cancel-in-progress: true
+  group: published-build-check-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
   check:
@@ -25,6 +25,10 @@ jobs:
       matrix:
         include:
           - runner: macos-15
+            target: macos
+            feed: beta-mac.yml
+            pattern: arm64.zip
+          - runner: macos-26
             target: macos
             feed: beta-mac.yml
             pattern: arm64.zip
