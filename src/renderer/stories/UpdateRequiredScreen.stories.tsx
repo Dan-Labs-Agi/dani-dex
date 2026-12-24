@@ -20,7 +20,6 @@ const meta = {
   component: UpdateRequiredScreen,
   args: {
     status: BELOW_MINIMUM,
-    logoVariant: "production",
     onUpdate: fn(async () => undefined),
     onOpenDownloadPage: fn(),
     onDismiss: fn(),

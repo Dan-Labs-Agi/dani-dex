@@ -1,6 +1,5 @@
-import { AppLogo } from "@dani-dex/brand";
 import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
-import type { AppVariant, CentralAuthIssue, CentralAuthState } from "@dani-dex/contracts/ipc";
+import type { CentralAuthIssue, CentralAuthState } from "@dani-dex/contracts/ipc";
 import { referralCodeFromInput } from "@dani-dex/contracts/referral";
 import { normalizeEmailAddress, normalizeOneTimeCode } from "@dani-dex/contracts/validation";
 import type { TranslatedLocale } from "@dani-dex/i18n";
@@ -10,11 +9,11 @@ import { errorReference, type UserErrorDetails } from "@dani-dex/user-errors";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import { useText } from "../../text";
+import { AccountStage } from "./AccountStage";
 import { InviteCorner } from "./InviteCorner";
 import { OtpInput, type OtpInputStatus } from "./OtpInput";
 
 interface AccountLoginProps {
-  variant: AppVariant;
   state: CentralAuthState;
   onRetry: () => Promise<void>;
   onRequestEmailCode: (email: string) => Promise<void>;
@@ -47,7 +46,6 @@ const UNCERTAIN_EMAIL_DELIVERY_ISSUES = new Set([
   "email_delivery_unknown",
 ]);
 
-const PRODUCT_NAME = "Dani Dex";
 const EMAIL_PLACEHOLDER = "you@example.com";
 const EMAIL_MARKER = "\u0000";
 
@@ -413,20 +411,39 @@ export function AccountLogin(props: AccountLoginProps) {
   }
 
   return (
-    <main class="account-login-screen" ref={screen}>
-      <div class="account-login-shell">
-        <header class="account-login-brand-lockup">
-          <AppLogo variant={props.variant} animation="blink" interactive class="account-login-logo" />
-          <span class="account-login-wordmark">{PRODUCT_NAME}</span>
-        </header>
-
-        <section
-          class="account-login"
-          data-step={loginStep()}
-          data-transition={loginTransition()}
-          aria-labelledby="account-login-title"
-          aria-describedby="account-login-description"
-        >
+    <AccountStage
+      ref={(element) => {
+        screen = element;
+      }}
+      greeting={verified()}
+      corner={
+        <Show when={languageButtonShown() && props.onChangeLanguage && props.language}>
+          {(language) => (
+            <Button
+              type="button"
+              class="account-login-language"
+              variant="ghost"
+              size="sm"
+              lang={appLanguageOption(language()).lang}
+              title={t("account.language.change")}
+              data-cuelume-tap="navigate"
+              onClick={() => props.onChangeLanguage?.()}
+            >
+              <Globe2 size={14} aria-hidden="true" />
+              {appLanguageOption(language()).label}
+            </Button>
+          )}
+        </Show>
+      }
+    >
+      <section
+        class="account-login"
+        data-step={loginStep()}
+        data-transition={loginTransition()}
+        aria-labelledby="account-login-title"
+        aria-describedby="account-login-description"
+      >
+        <div class="account-login-copy">
           <h1 id="account-login-title" class="account-login-title">
             {connecting()
               ? t("account.login.connectingTitle")
@@ -477,7 +494,8 @@ export function AccountLogin(props: AccountLoginProps) {
               </Show>
             </Show>
           </p>
-
+        </div>
+        <div class="account-login-panel">
           <Show when={connecting()}>
             <div class="account-login-loader" role="status" aria-live="polite">
               <span class="account-login-spinner" aria-hidden="true" />
@@ -788,42 +806,22 @@ export function AccountLogin(props: AccountLoginProps) {
               </div>
             </Show>
           </Show>
-        </section>
-      </div>
-
-      <Show when={languageButtonShown() && props.onChangeLanguage && props.language}>
-        {(language) => (
-          <Button
-            type="button"
-            class="account-login-language"
-            variant="ghost"
-            size="sm"
-            lang={appLanguageOption(language()).lang}
-            title={t("account.language.change")}
-            data-cuelume-tap="navigate"
-            onClick={() => props.onChangeLanguage?.()}
-          >
-            <Globe2 size={14} aria-hidden="true" />
-            {appLanguageOption(language()).label}
-          </Button>
-        )}
-      </Show>
-      <footer class="account-login-page-footer" data-shown={emailFormShown() ? "true" : undefined}>
-        <div class="account-login-page-footer-start">
-          <Show when={props.inviteField}>
-            <InviteCorner code={inviteCode()} onChange={setInviteCode} onAdded={celebrate} />
-          </Show>
+          <footer class="account-login-page-footer" data-shown={emailFormShown() ? "true" : undefined}>
+            <div class="account-login-legal">
+              <p class="account-login-local-data">
+                <Lock size={13} aria-hidden="true" />
+                {t("account.login.localData")}
+              </p>
+              {props.notice}
+            </div>
+            <Show when={props.inviteField}>
+              <InviteCorner code={inviteCode()} onChange={setInviteCode} onAdded={celebrate} />
+            </Show>
+          </footer>
         </div>
-        <div class="account-login-legal">
-          <p class="account-login-local-data">
-            <Lock size={13} aria-hidden="true" />
-            {t("account.login.localData")}
-          </p>
-          {props.notice}
-        </div>
-      </footer>
+      </section>
       <For each={bursts()}>{(burst) => <Confetti origin={burst.origin} />}</For>
-    </main>
+    </AccountStage>
   );
 }
 

@@ -626,7 +626,6 @@ function WebAppContent(props: { createRuntime?: WebRuntimeFactory }) {
                   when={!languageWheelOpen()}
                   fallback={
                     <WebLanguageStep
-                      variant={variant}
                       language={languagePreference.language()}
                       onChangeLanguage={languagePreference.setLanguage}
                       onDone={() => setLanguageWheelOpen(false)}
@@ -634,7 +633,6 @@ function WebAppContent(props: { createRuntime?: WebRuntimeFactory }) {
                   }
                 >
                   <AccountLogin
-                    variant={variant}
                     language={resolveLocale(languagePreference.language(), navigator.language)}
                     onChangeLanguage={() => setLanguageWheelOpen(true)}
                     state={state.login}
@@ -717,7 +715,6 @@ function WebAppContent(props: { createRuntime?: WebRuntimeFactory }) {
                 >
                   {(request) => (
                     <WebExtensionConnect
-                      variant={variant}
                       request={request()}
                       accountId={accountId}
                       email={state.account?.email ?? ""}

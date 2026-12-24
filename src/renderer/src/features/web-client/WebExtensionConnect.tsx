@@ -1,7 +1,6 @@
-import { AppLogo } from "@dani-dex/brand";
-import type { AppVariant } from "@dani-dex/contracts/ipc";
 import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
 import { Button } from "@dani-dex/ui";
+import { AccountStage } from "@dani-dex/ui/features/account/AccountStage";
 import { useText } from "@dani-dex/ui/text";
 import { createSignal, onSettled, Show } from "solid-js";
 import {
@@ -13,10 +12,7 @@ import {
   rememberExtensionAllowed,
 } from "./web-extension-connect";
 
-const PRODUCT_NAME = "dani-dex";
-
 interface WebExtensionConnectProps {
-  variant: AppVariant;
   request: ExtensionConnectRequest;
   accountId: string;
   email: string;
@@ -90,23 +86,21 @@ export function WebExtensionConnect(props: WebExtensionConnectProps) {
   }
 
   return (
-    <main class="account-login-screen">
-      <div class="account-login-shell">
-        <header class="account-login-brand-lockup">
-          <AppLogo variant={props.variant} animation="blink" interactive class="account-login-logo" />
-          <span class="account-login-wordmark">{PRODUCT_NAME}</span>
-        </header>
-        <section
-          class="account-login"
-          aria-labelledby="extension-connect-title"
-          aria-describedby="extension-connect-description"
-        >
+    <AccountStage>
+      <section
+        class="account-login"
+        aria-labelledby="extension-connect-title"
+        aria-describedby="extension-connect-description"
+      >
+        <div class="account-login-copy">
           <h1 id="extension-connect-title" class="account-login-title">
             {t("webClient.extension.title")}
           </h1>
           <p id="extension-connect-description" class="account-login-description">
             {t("webClient.extension.description", { email: props.email })}
           </p>
+        </div>
+        <div class="account-login-panel">
           <Show
             when={!done()}
             fallback={
@@ -137,8 +131,8 @@ export function WebExtensionConnect(props: WebExtensionConnectProps) {
               </Button>
             </div>
           </Show>
-        </section>
-      </div>
-    </main>
+        </div>
+      </section>
+    </AccountStage>
   );
 }

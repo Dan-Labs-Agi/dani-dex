@@ -1,12 +1,10 @@
 import type { AppLanguage } from "@dani-dex/contracts/app-language";
-import type { AppVariant } from "@dani-dex/contracts/ipc";
 import { formatLocale, resolveLocale, type TranslatedLocale } from "@dani-dex/i18n";
 import { LanguageWheel } from "@dani-dex/ui/features/account/LanguageWheel";
 import { createSignal } from "solid-js";
 import { StaticI18nProvider } from "../../i18n-context";
 
 export function WebLanguageStep(props: {
-  variant: AppVariant;
   language: AppLanguage;
   onChangeLanguage: (language: AppLanguage) => void;
   onDone: () => void;
@@ -23,13 +21,7 @@ export function WebLanguageStep(props: {
       locale={shown()}
       formatLocale={formatLocale(shown() === saved() ? props.language : shown(), navigator.language)}
     >
-      <LanguageWheel
-        variant={props.variant}
-        systemLocale={navigator.language}
-        language={shown()}
-        onChange={setChosen}
-        onContinue={finish}
-      />
+      <LanguageWheel systemLocale={navigator.language} language={shown()} onChange={setChosen} onContinue={finish} />
     </StaticI18nProvider>
   );
 }

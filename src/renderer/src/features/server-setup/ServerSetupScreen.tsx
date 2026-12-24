@@ -1,7 +1,7 @@
-import { AppLogo } from "@dani-dex/brand";
-import type { AppVariant, CentralAuthIssue, CentralAuthState } from "@dani-dex/contracts/ipc";
+import type { CentralAuthIssue, CentralAuthState } from "@dani-dex/contracts/ipc";
 import { Button } from "@dani-dex/ui";
 import { AccountLogin } from "@dani-dex/ui/features/account/AccountLogin";
+import { AccountStage } from "@dani-dex/ui/features/account/AccountStage";
 import { useText } from "@dani-dex/ui/text";
 import { createEffect, createStore, onCleanup, onSettled, Show } from "solid-js";
 import {
@@ -16,7 +16,6 @@ import {
 } from "./server-setup-port";
 
 const APP_URL = "https://dani.danlab.dev/app";
-const PRODUCT_NAME = "dani-dex";
 const DEFAULT_SERVER_NAME = "dani-dex";
 const STATUS_POLL_MS = 2_000;
 const ERROR_POLL_MS = 10_000;
@@ -35,7 +34,6 @@ interface SetupState {
 
 export function ServerSetupScreen() {
   const { t, sourceText } = useText();
-  const variant: AppVariant = import.meta.env.DEV ? "dev" : "production";
   const [state, setState] = createStore<SetupState>({ login: { status: "loading" }, server: null });
   let pollTimer: number | undefined;
 
@@ -177,7 +175,6 @@ export function ServerSetupScreen() {
       when={state.server}
       fallback={
         <AccountLogin
-          variant={variant}
           state={state.login}
           onRetry={async () => showStatus(await setupRetry())}
           onRequestEmailCode={requestEmailCode}
@@ -191,19 +188,17 @@ export function ServerSetupScreen() {
       }
     >
       {(server) => (
-        <main class="account-login-screen">
-          <div class="account-login-shell">
-            <header class="account-login-brand-lockup">
-              <AppLogo variant={variant} animation="blink" interactive class="account-login-logo" />
-              <span class="account-login-wordmark">{PRODUCT_NAME}</span>
-            </header>
-            <section class="account-login" aria-labelledby="server-setup-title" aria-live="polite">
+        <AccountStage>
+          <section class="account-login" aria-labelledby="server-setup-title" aria-live="polite">
+            <div class="account-login-copy">
               <h1 id="server-setup-title" class="account-login-title">
                 {server().online
                   ? t("server.setup.online", { name: server().name })
                   : t("server.setup.starting", { name: server().name })}
               </h1>
               <p class="account-login-description">{t("server.setup.signedInAs", { email: server().email })}</p>
+            </div>
+            <div class="account-login-panel">
               <Show when={!server().online}>
                 <div class="account-login-loader" role="status">
                   <span class="account-login-spinner" aria-hidden="true" />
@@ -222,12 +217,10 @@ export function ServerSetupScreen() {
               >
                 {t("server.setup.openApp")}
               </Button>
-              <div class="account-login-footer">
-                <p class="account-login-local-data">{t("server.setup.signOutDescription")}</p>
-              </div>
-            </section>
-          </div>
-        </main>
+              <p class="account-login-local-data">{t("server.setup.signOutDescription")}</p>
+            </div>
+          </section>
+        </AccountStage>
       )}
     </Show>
   );
