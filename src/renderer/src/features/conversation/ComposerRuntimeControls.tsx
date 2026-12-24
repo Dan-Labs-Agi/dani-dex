@@ -122,13 +122,12 @@ export function ComposerModelControl() {
 export function ComposerModeControl() {
   const { props } = useConversationViewScope();
   const provider = () => (props.agent && isKnownAgentProvider(props.agent.provider) ? props.agent.provider : undefined);
-  const modes = () => agentModes(provider());
   return (
     <Show when={props.onUpdateAgentPermissions && props.agentMode}>
       {(mode) => (
         <ComposerModeMenu
-          mode={modes().includes(mode()) ? mode() : "ask"}
-          modes={modes()}
+          mode={mode()}
+          modes={agentModes(provider())}
           asksWhenTold={agentAsksWhenTold(provider())}
           workspaceOnly={props.agent !== undefined && workspaceAccessEnforced(props.agent)}
           onChange={async (next) => {

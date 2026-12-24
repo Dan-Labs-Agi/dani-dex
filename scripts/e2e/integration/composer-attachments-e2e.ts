@@ -2,10 +2,17 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import type { DaniDexDesktopApi } from "@dani-dex/contracts/ipc";
 import { createDaniDexLogger } from "@dani-dex/logging";
 import type { Locator } from "playwright-core";
 import { assertMutationAllowed, connectToDevApp } from "../../dev-automation/cdp-client";
 import { readDevInstanceRecords } from "../../dev-automation/instance-registry";
+
+declare global {
+  interface Window {
+    daniDex: DaniDexDesktopApi;
+  }
+}
 
 const instance = readDevInstanceRecords().find(
   (record) => record.service === "app" && resolve(record.projectRoot) === resolve(process.cwd()),
@@ -424,6 +431,28 @@ try {
     await pickMode(startMode);
     await page.getByRole("button", { name: `Mode: ${startMode}`, exact: true }).waitFor();
     results.push("A pick in the mode menu changes the mode of the agent.");
+  }
+  if (modes.length === 2 && startMode === "Request approval") {
+    const agentId = await page.evaluate(async () => {
+      const agent = (await window.daniDex.agent.listAgents()).find(({ name }) => name === "Chief");
+      if (!agent) throw new Error("The agent Chief is not there.");
+      const shown = new Promise<void>((done) => {
+        const stop = window.daniDex.onApprovalAutomation(() => {
+          stop();
+          requestAnimationFrame(() => done());
+        });
+      });
+      await window.daniDex.agent.updateAgentAdminSettings({ agentId: agent.id, autoApprove: false, mode: "plan" });
+      await shown;
+      return agent.id;
+    });
+    assert.equal(await modeButton.getAttribute("aria-label"), "Mode: Request approval");
+    await pickMode("Request approval");
+    await page.waitForFunction(
+      async (id) => (await window.daniDex.getApprovalAutomation()).modes?.[id] === undefined,
+      agentId,
+    );
+    results.push("With two modes, one pick of Request approval ends a mode that a different provider left.");
   }
   await longTarget.fill("");
   passed = true;

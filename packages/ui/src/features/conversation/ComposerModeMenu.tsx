@@ -73,11 +73,12 @@ export function ComposerModeConfirm(props: {
 export function ComposerModeMenu(props: ComposerModeMenuProps) {
   const { t } = useText();
   const [confirming, setConfirming] = createSignal<ConfirmedMode | null>(null);
-  const name = () => t(MODE_VIEW[props.mode].label);
+  const shown = () => (props.modes.includes(props.mode) ? props.mode : "ask");
+  const name = () => t(MODE_VIEW[shown()].label);
   const label = () => t("composer.mode.label", { mode: name() });
   const detail = (mode: AgentMode) =>
     t(
-      props.workspaceOnly && mode === props.mode && mode !== "plan"
+      props.workspaceOnly && mode === shown() && mode !== "plan"
         ? "composer.mode.workspaceDetail"
         : MODE_VIEW[mode].detail,
     );
@@ -92,8 +93,8 @@ export function ComposerModeMenu(props: ComposerModeMenuProps) {
   return (
     <>
       <DropdownMenu.Root placement="top-start" gutter={8} modal={false}>
-        <DropdownMenu.Trigger class="composer-mode" data-mode={props.mode} aria-label={label()} title={label()}>
-          <Dynamic component={MODE_VIEW[props.mode].icon} class="composer-mode-icon" aria-hidden="true" />
+        <DropdownMenu.Trigger class="composer-mode" data-mode={shown()} aria-label={label()} title={label()}>
+          <Dynamic component={MODE_VIEW[shown()].icon} class="composer-mode-icon" aria-hidden="true" />
           <span class="composer-mode-name">{name()}</span>
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
@@ -105,7 +106,7 @@ export function ComposerModeMenu(props: ComposerModeMenuProps) {
               {(mode) => (
                 <DropdownMenu.Item
                   role="menuitemradio"
-                  aria-checked={mode === props.mode ? "true" : "false"}
+                  aria-checked={mode === shown() ? "true" : "false"}
                   data-mode={mode}
                   onSelectAfterClose={() => choose(mode)}
                 >
@@ -114,7 +115,7 @@ export function ComposerModeMenu(props: ComposerModeMenuProps) {
                     <strong>{t(MODE_VIEW[mode].label)}</strong>
                     <span>{detail(mode)}</span>
                   </span>
-                  <Show when={mode === props.mode}>
+                  <Show when={mode === shown()}>
                     <Check aria-hidden="true" />
                   </Show>
                 </DropdownMenu.Item>

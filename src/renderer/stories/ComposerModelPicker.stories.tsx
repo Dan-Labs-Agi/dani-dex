@@ -71,6 +71,7 @@ export const FiveModesFullAccess: Story = { args: { agent: FIVE_MODES, mode: "by
 export const TwoModes: Story = {};
 export const TwoModesFullAccess: Story = { args: { mode: "bypass" } };
 export const TwoModesWorkspaceOnly: Story = { args: { agent: { ...STORY_AGENT, access: "workspace" }, mode: "auto" } };
+export const TwoModesAfterPlan: Story = { args: { mode: "plan" } };
 export const YoloQuestion: Story = {
   render: () => (
     <ComposerModeConfirm mode="yolo" open asksWhenTold onCancel={() => undefined} onConfirm={() => undefined} />
