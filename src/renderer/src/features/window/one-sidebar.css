@@ -214,20 +214,16 @@
 
 .app-frame-one-sidebar .window-rail-foot {
   flex: none;
-  flex-direction: row;
-  gap: 0;
+  flex-flow: row wrap;
+  gap: var(--dani-space-1);
   border-top: 1px solid var(--dani-border);
   padding-block: var(--dani-space-1-5) var(--dani-space-0-5);
   padding-inline: var(--dani-space-3) var(--one-sidebar-end);
 }
 
-.window-rail-foot-usage {
+.window-rail-foot-end {
   display: flex;
-  min-width: 0;
-  flex: 1;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--dani-space-1);
+  margin-inline-start: auto;
 }
 
 .app-frame-one-sidebar .window-rail-foot .window-rail-button {
@@ -240,7 +236,7 @@
   padding: 0;
 }
 
-.app-frame-one-sidebar .window-rail-foot > .ui-motion-tooltip-trigger .window-rail-button svg {
+.app-frame-one-sidebar .window-rail-foot-end .window-rail-button svg {
   width: var(--dani-icon-md);
   height: var(--dani-icon-md);
 }

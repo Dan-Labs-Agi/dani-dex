@@ -949,8 +949,8 @@ export function PageRail(props: PageRailProps) {
         <RailPlace value="foot">
           <ContextMenu.Root modal={false}>
             <ContextMenu.Trigger class="window-rail-group window-rail-foot" disabled={!props.onHiddenChange}>
-              <div class="window-rail-foot-usage">{usageButtons()}</div>
-              {helpAndSettings()}
+              {usageButtons()}
+              <div class="window-rail-foot-end">{helpAndSettings()}</div>
             </ContextMenu.Trigger>
             {itemsMenu()}
           </ContextMenu.Root>
