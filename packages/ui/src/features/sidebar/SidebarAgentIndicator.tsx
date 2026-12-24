@@ -209,6 +209,7 @@ export function SidebarAgentIndicator(props: { state: () => SidebarAgentState | 
               `agent-row-agent-status-${current().kind}`,
               routinePhase(current()) ? `agent-row-agent-status-routine-${routinePhase(current())}` : "",
               {
+                "agent-row-agent-status-threads-only": threadsOnly(current()),
                 "agent-row-agent-status-entering": phase() === "in",
                 "agent-row-agent-status-bumping": phase() === "bump",
                 "agent-row-agent-status-bumping-b": phase() === "bump-b",
@@ -263,6 +264,10 @@ export function SidebarAgentIndicator(props: { state: () => SidebarAgentState | 
 
 function routinePhase(state: SidebarAgentState | undefined): SidebarRoutinePhase | undefined {
   return state?.kind === "routine" ? state.phase : undefined;
+}
+
+function threadsOnly(state: SidebarAgentState): boolean {
+  return state.kind === "unread" && state.threadsOnly === true;
 }
 
 function waitReason(state: SidebarAgentState): SidebarWaitReason | undefined {

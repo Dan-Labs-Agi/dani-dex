@@ -1,6 +1,7 @@
 .sidebar-list {
   --one-sidebar-row: var(--dani-control-sm);
   --one-sidebar-label: 26px;
+  --one-sidebar-character: 28px;
   --one-sidebar-text: 36px;
   --one-sidebar-mark: var(--dani-icon-md);
   --one-sidebar-mark-gap: calc(var(--one-sidebar-mark) + var(--dani-space-2));
@@ -30,12 +31,15 @@
 }
 
 .sidebar-list .sidebar-chat-group > header {
+  box-sizing: border-box;
   height: var(--one-sidebar-label);
+  padding-top: var(--dani-space-1);
+  color: var(--dani-text-grouped-secondary);
 }
 
 .sidebar-list .sidebar-chat-group > header .sidebar-section-toggle {
-  height: var(--one-sidebar-label);
-  padding-inline: var(--one-sidebar-text) var(--dani-space-2);
+  height: calc(var(--one-sidebar-label) - var(--dani-space-1));
+  padding-inline: calc(var(--one-sidebar-text) - 1px) calc(var(--dani-space-2) - 1px);
   color: var(--dani-text-grouped-secondary);
 }
 
@@ -52,9 +56,12 @@
   line-height: var(--dani-leading-sm);
 }
 
+.sidebar-list .sidebar-chat-group > header :is(.sidebar-folder-parent, .sidebar-section-count) {
+  color: inherit;
+}
+
 .sidebar-list .sidebar-chat-group > header > h2 {
   padding-inline: var(--one-sidebar-text) var(--dani-space-2);
-  color: var(--dani-text-grouped-secondary);
 }
 
 .sidebar-list .sidebar-waiting-group .sidebar-waiting-group-count {
@@ -186,6 +193,21 @@
   transform: none;
 }
 
+.sidebar-list
+  .agent-row
+  :is(.agent-row-avatar, .person-avatar)
+  > .agent-avatar:is([data-avatar="character"], .agent-avatar-king) {
+  width: var(--one-sidebar-character);
+  height: var(--one-sidebar-character);
+  margin: calc(-1 * var(--dani-space-1));
+}
+
+.sidebar-list .agent-row-avatar > .channel-avatar-cluster:has(> :is([data-avatar="character"], .agent-avatar-king)) {
+  --channel-avatar-size: var(--one-sidebar-character);
+
+  margin: calc(-1 * var(--dani-space-1));
+}
+
 .sidebar-list .agent-row-avatar.sidebar-waiting-workflow svg {
   width: var(--dani-icon-md);
   height: var(--dani-icon-md);
@@ -254,7 +276,9 @@
   color: var(--dani-danger-text);
 }
 
-.sidebar-list .agent-row-agent-status-routine-failed::before {
+.sidebar-list
+  .agent-row-agent-status:is(.agent-row-agent-status-unread, .agent-row-agent-status-routine-failed)::before,
+.sidebar-list .sidebar-agent-item:has(.sidebar-threads[data-open]) .agent-row-agent-status-threads-only {
   display: none;
 }
 
