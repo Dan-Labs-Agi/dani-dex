@@ -539,6 +539,7 @@ const storyThreads: Record<string, ThreadItem[]> = {
 
 function storyAgentThreads(): SidebarAgentThreads {
   return {
+    generation: 0,
     threads: (agentId) => storyThreads[agentId] ?? [],
     openId: (agentId) => (agentId === "chief" ? "chief-board" : undefined),
     load: fn(),

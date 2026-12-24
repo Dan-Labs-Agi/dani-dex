@@ -1,6 +1,7 @@
 import { Archive, Button, ChevronDown, ContextMenu, MessageCirclePlus, Popover, Trash2 } from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, For, onCleanup, Show } from "solid-js";
+import { observeOnScreen } from "../../on-screen";
 import { useText } from "../../text";
 import { ThreadStatusText, ThreadTabIcon } from "../conversation/threads/ThreadStatusMark";
 import { ThreadTitle } from "../conversation/threads/ThreadTitle";
@@ -282,6 +283,22 @@ function ThreadCard(props: {
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
+  );
+}
+
+export function loadThreadsOnScreen(input: {
+  element: () => HTMLElement | undefined;
+  model: () => SidebarAgentThreadsModel | undefined;
+  agentId: () => string;
+}): void {
+  const [onScreen, setOnScreen] = createSignal(false);
+  createEffect(input.element, (element) => (element ? observeOnScreen(element, setOnScreen) : undefined));
+  createEffect(
+    () => {
+      const model = onScreen() ? input.model() : undefined;
+      return model && { load: model.load, generation: model.generation, agentId: input.agentId() };
+    },
+    (shown) => shown?.load(shown.agentId),
   );
 }
 

@@ -24,6 +24,7 @@ const AgentTasks = createSimpleContext({
       activeAgentId,
       queuedMessageMovable: () => local() || activeServerSupportsCapability("agent-queue-task-v1"),
       available: () => local() || activeServerSupportsCapability("agent-tasks-v1"),
+      connected: () => local() || activeServer()?.state === "online",
       editable: () => local() || activeServerSupportsCapability("agent-threads-v1"),
       readable: () => local() || activeServerSupportsCapability("agent-thread-reads-v1"),
       branchable: () => local() || activeServerSupportsCapability("agent-thread-branches-v1"),

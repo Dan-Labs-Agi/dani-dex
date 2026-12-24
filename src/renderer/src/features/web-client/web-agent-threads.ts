@@ -152,6 +152,7 @@ export function createWebAgentThreads(options: {
     activeAgentId: () => workspace.state.selectedId ?? undefined,
     queuedMessageMovable: () => workspace.state.capabilities.includes(AGENT_QUEUE_TASK_CAPABILITY),
     available: () => workspace.state.capabilities.includes(AGENT_TASKS_CAPABILITY),
+    connected: () => workspace.state.status === "online",
     editable: () => workspace.state.capabilities.includes(AGENT_THREADS_CAPABILITY),
     readable: () => workspace.state.capabilities.includes(AGENT_THREAD_READS_CAPABILITY),
     branchable,

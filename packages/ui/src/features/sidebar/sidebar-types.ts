@@ -130,6 +130,7 @@ export interface SidebarProps {
 }
 
 export interface SidebarAgentThreads {
+  generation: number;
   threads: (agentId: string) => readonly ThreadItem[];
   openId: (agentId: string) => string | undefined;
   load: (agentId: string) => void;

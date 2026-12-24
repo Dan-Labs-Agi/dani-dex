@@ -9,7 +9,7 @@ import type {
 import type { AppTextKey } from "@dani-dex/i18n";
 import { retryOperationIds } from "@dani-dex/team-client/retry-operation-id";
 import { currentText } from "@dani-dex/ui/text";
-import { createEffect, createMemo, createStore, untrack } from "solid-js";
+import { createEffect, createMemo, createSignal, createStore, untrack } from "solid-js";
 import { actionToast } from "../../action-toast";
 import { desktopAnalytics } from "../../analytics";
 import { isQuietSteerRefusal } from "../../quiet-steer-refusal";
@@ -62,6 +62,8 @@ const AROUND_LIMIT = 100;
 
 const HIDDEN_CONVERSATION_LIMIT = 5;
 
+const LIST_LOAD_LIMIT = 3;
+
 function withOlderMessages(held: ConversationSnapshot, snapshot: ConversationSnapshot): ConversationSnapshot | null {
   const first = snapshot.messages[0];
   if (!first) return snapshot;
@@ -78,6 +80,7 @@ export interface AgentTasksOptions {
   activeAgentId: () => string | undefined;
   queuedMessageMovable: () => boolean;
   available: () => boolean;
+  connected: () => boolean;
   editable: () => boolean;
   readable: () => boolean;
   branchable: () => boolean;
@@ -96,6 +99,7 @@ export function createAgentTasks(options: AgentTasksOptions) {
     activeAgentId,
     queuedMessageMovable,
     available,
+    connected,
     editable,
     readable,
     branchable,
@@ -116,6 +120,11 @@ export function createAgentTasks(options: AgentTasksOptions) {
   });
   const archivedRequests = new Map<string, number>();
   const listRequests = new Map<string, number>();
+  const [listGeneration, setListGeneration] = createSignal(0);
+  const currentLists = new Set<string>();
+  const readingLists = new Set<string>();
+  const wantedLists: string[] = [];
+  let loadingLists = 0;
   const readRequests = new Map<string, number>();
   const unreadRequests = new Map<string, number>();
   const readMarks = new Map<string, string>();
@@ -177,6 +186,7 @@ export function createAgentTasks(options: AgentTasksOptions) {
   }
 
   function setSnapshot(snapshot: AgentTasksSnapshot): boolean {
+    currentLists.add(snapshot.agentId);
     const listed = new Set(snapshot.tasks.map((task) => task.id));
     const pages = untrack(() => keptArchivedPages(snapshot, listed));
     const ids = new Set([...listed, ...(pages?.tasks.map((task) => task.id) ?? [])]);
@@ -497,6 +507,7 @@ export function createAgentTasks(options: AgentTasksOptions) {
   function loadTasks(agentId: string): Promise<boolean> {
     const request = (listRequests.get(agentId) ?? 0) + 1;
     listRequests.set(agentId, request);
+    readingLists.add(agentId);
     return port()
       .listTasks(agentId)
       .then((snapshot) => {
@@ -510,8 +521,38 @@ export function createAgentTasks(options: AgentTasksOptions) {
         const { t, errorMessage } = currentText();
         actionToast.error(errorMessage(error, t("conversation.threads.error.load")));
         return false;
-      });
+      })
+      .finally(() => readingLists.delete(agentId));
   }
+
+  function ensureTasks(agentId: string): void {
+    if (currentLists.has(agentId) || readingLists.has(agentId) || wantedLists.includes(agentId)) return;
+    if (!untrack(() => connected() && available())) return;
+    wantedLists.push(agentId);
+    loadWantedLists();
+  }
+
+  function loadWantedLists(): void {
+    while (loadingLists < LIST_LOAD_LIMIT) {
+      const agentId = wantedLists.pop();
+      if (agentId === undefined) return;
+      if (currentLists.has(agentId) || readingLists.has(agentId) || !untrack(connected)) continue;
+      loadingLists += 1;
+      void loadTasks(agentId).finally(() => {
+        loadingLists -= 1;
+        if (scopeIsCurrent()) loadWantedLists();
+      });
+    }
+  }
+
+  createEffect(
+    () => connected() && available(),
+    (ready) => {
+      if (!ready) return;
+      currentLists.clear();
+      setListGeneration((generation) => generation + 1);
+    },
+  );
 
   const listKey = createMemo(() => ({ agentId: activeAgentId(), reload: options.reloadKey(), shown: available() }), {
     equals: (before, after) =>
@@ -930,6 +971,8 @@ export function createAgentTasks(options: AgentTasksOptions) {
     applyEvent,
     reload,
     loadTasks,
+    ensureTasks,
+    listGeneration,
     openTask,
     showConversations,
     startTask,

@@ -7,7 +7,7 @@ import { AgentAvatar } from "../agents/AgentAvatar";
 import { agentAccessLockLabel } from "../agents/agent-access";
 import { SidebarAgentContextMenu } from "./SidebarAgentContextMenu";
 import { SidebarAgentIndicator, SidebarWaitChip, SidebarWaitTooltip } from "./SidebarAgentIndicator";
-import { SidebarAgentThreads } from "./SidebarAgentThreads";
+import { loadThreadsOnScreen, SidebarAgentThreads } from "./SidebarAgentThreads";
 import { SidebarNameTooltip } from "./SidebarNameTooltip";
 import { sidebarAgentStateLabel, sidebarMessageTime, sidebarUsageResetTime } from "./sidebar-filtering";
 import { useSidebarScope } from "./sidebar-scope";
@@ -53,6 +53,11 @@ export function SidebarAgentRow(rowProps: { agent: AgentProfile; waiting?: boole
   const coverOpen = () => menuOpen() || threadCardOpen();
   let dragFromThreads = false;
   const threads = () => (props.compact || paused() ? undefined : props.agentThreads);
+  loadThreadsOnScreen({
+    element: rowElement,
+    model: () => (paused() ? undefined : props.agentThreads),
+    agentId: () => rowProps.agent.id,
+  });
   const limit = () => {
     const current = state();
     return current?.kind === "limited" ? current : undefined;

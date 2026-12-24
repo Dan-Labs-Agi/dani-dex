@@ -17,9 +17,9 @@ interface SidebarAgentThreadsInput {
 export function sidebarAgentThreads(input: SidebarAgentThreadsInput): SidebarAgentThreads | undefined {
   const { tasks, tabs } = input;
   if (!tasks.available()) return undefined;
-  const reading = new Set<string>();
   const editable = tasks.editable();
   return {
+    generation: tasks.listGeneration(),
     threads: (agentId) => {
       const list = tasks.snapshot(agentId)?.tasks ?? [];
       const hidden = tabs.hidden();
@@ -34,11 +34,7 @@ export function sidebarAgentThreads(input: SidebarAgentThreadsInput): SidebarAge
       const id = tabs.activeId(agentId);
       return id === MAIN_THREAD_ID ? undefined : id;
     },
-    load: (agentId) => {
-      if (tasks.snapshot(agentId) || reading.has(agentId)) return;
-      reading.add(agentId);
-      void tasks.loadTasks(agentId).finally(() => reading.delete(agentId));
-    },
+    load: tasks.ensureTasks,
     onOpen: input.openThread,
     onNew: input.onNew,
     onArchive: (agentId, threadId) => void tabs.archive(agentId, threadId),
