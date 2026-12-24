@@ -1,6 +1,7 @@
 import type { ComposioStatus } from "@dani-dex/contracts/composio-apps";
 import type { AppConnectionState } from "@dani-dex/ui/features/conversation/AppConnectionsCard";
 import { createStore } from "solid-js";
+import { refreshConnectedApps } from "../../connected-apps";
 import { skillsPort } from "../../skills-port";
 
 type Report = (slugs: readonly string[]) => boolean | Promise<boolean>;
@@ -115,6 +116,7 @@ async function run(messageId: string, flow: CardFlow): Promise<void> {
     const connection = connectOne(current).then((connected) => {
       if (connected) {
         setState(messageId, current, "connected");
+        refreshConnectedApps();
         flow.connected.push(current);
         if (skipped && !flow.running) void sendReport(flow);
       } else if (!skipped) setState(messageId, current, "failed");
