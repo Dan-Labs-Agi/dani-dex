@@ -1,12 +1,12 @@
 import type { AgentContextState, AgentMode, AgentPendingRuntime } from "@dani-dex/contracts/ipc";
+import type { AgentProfile } from "@dani-dex/ui/data";
 import { createMemo, createSignal } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { StoryConversation } from "./conversation-story-support";
-import { STORY_AGENT } from "./fixtures";
+import { requireFixture, STORY_AGENT, STORY_AGENTS } from "./fixtures";
 
 const THREAD_ID = "story-composer-thread";
-const CONTEXT_STATE: AgentContextState = {
-  agentId: STORY_AGENT.id,
+const CONTEXT_STATE: Omit<AgentContextState, "agentId"> = {
   threadId: THREAD_ID,
   usage: { usedTokens: 168_400, windowTokens: 272_000, autoCompactAt: 0.8, nativeManaged: false },
   compaction: null,
@@ -16,12 +16,13 @@ function Composer(props: {
   width: string;
   height: string;
   mode: AgentMode;
+  agent?: AgentProfile | undefined;
   pendingRuntime?: AgentPendingRuntime | undefined;
   recordingSeconds?: number | undefined;
 }) {
   const [mode, setMode] = createSignal(() => props.mode);
   const agent = createMemo(() => ({
-    ...STORY_AGENT,
+    ...(props.agent ?? STORY_AGENT),
     threadId: THREAD_ID,
     ...(props.pendingRuntime ? { pendingRuntime: props.pendingRuntime } : {}),
   }));
@@ -34,7 +35,7 @@ function Composer(props: {
         onUpdateAgentPermissions={async (input) => {
           if (input.mode) setMode(input.mode);
         }}
-        contextState={CONTEXT_STATE}
+        contextState={{ ...CONTEXT_STATE, agentId: agent().id }}
         recordingSeconds={props.recordingSeconds}
       />
     </section>
@@ -60,6 +61,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+export const FourModes: Story = { args: { agent: requireFixture(STORY_AGENTS[1], "Claude story agent") } };
 export const Bypass: Story = { name: "YOLO", args: { mode: "bypass" } };
 export const ModelAfterThisTurn: Story = { args: { pendingRuntime: NEXT_MODEL } };
 export const ProviderAfterThisTurn: Story = {
