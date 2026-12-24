@@ -772,6 +772,14 @@ jobs:
         if: ${{ !cancelled() }}
         run: bun run test:claude-stored-sign-in
 
+      - name: Run the Claude live answer E2E test
+        if: ${{ !cancelled() }}
+        run: bun run test:claude-live-answer
+
+      - name: Run the Dani live answer E2E test
+        if: ${{ !cancelled() }}
+        run: bun run test:dani-live-answer
+
       - name: Run the Cursor usage E2E test
         if: ${{ !cancelled() }}
         run: bun run test:cursor-usage
