@@ -1,5 +1,5 @@
 import { composioLogoUrl } from "@dani-dex/contracts/composio-apps";
-import { LOCAL_SERVER_ID } from "@dani-dex/contracts/ipc";
+import { type AgentTask, LOCAL_SERVER_ID } from "@dani-dex/contracts/ipc";
 import { documentColorScheme } from "@dani-dex/ui/document-color-scheme";
 import { createAgentFolders } from "@dani-dex/ui/features/conversation/AgentFolders";
 import { ComposerConnectApps } from "@dani-dex/ui/features/conversation/ComposerConnectApps";
@@ -11,7 +11,7 @@ import { connectedApps, readConnectedApps, refreshConnectedApps } from "../../co
 import { usePlatform } from "../../platform";
 import { serverCanManageMcp } from "../servers/server-capabilities";
 import { createAgentFolderAccess, wideFolderAccess } from "./agent-folder-access";
-import { chatAtStart, chatIsIdle } from "./chat-start";
+import { chatAtStart, chatIsIdle, type ThreadChat, threadAtStart } from "./chat-start";
 import { useConversationViewScope } from "./conversation-scope";
 
 export function ComposerStartStrip() {
@@ -38,6 +38,20 @@ export function ComposerStartStrip() {
       {(_conversation) => <ComposerStackCard when={shown()}>{() => <StartStrip />}</ComposerStackCard>}
     </Show>
   );
+}
+
+const startStrip = () => <StartStrip />;
+
+export function useThreadStartStrip(
+  task: () => AgentTask | null | undefined,
+  chat: () => ThreadChat | undefined,
+): () => typeof startStrip | undefined {
+  const platform = usePlatform();
+  const shown = createMemo(() => {
+    const open = task();
+    return platform.chatWindow === null && open !== undefined && threadAtStart(open, chat());
+  });
+  return () => (shown() ? startStrip : undefined);
 }
 
 function StartStrip() {

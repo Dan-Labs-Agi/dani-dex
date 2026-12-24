@@ -22,6 +22,7 @@ import { useRemoteChatContent } from "../servers/remote-chat-content";
 import { useThreadAppConnectionsCard } from "./AppConnectionsChatCard";
 import { useThreadVisualReplyCard } from "./ChatVisualReply";
 import { ComposerModeControl, ComposerModelControl } from "./ComposerRuntimeControls";
+import { useThreadStartStrip } from "./ComposerStartStrip";
 import { ConversationBrowserLocation } from "./ConversationBrowserLocation";
 import { ConversationBrowserTakeover } from "./ConversationBrowserTakeover";
 import { ConversationQuestionPrompt } from "./ConversationQuestionPrompt";
@@ -233,6 +234,10 @@ export function ConversationThread() {
   const settingLinkCard = useThreadSettingLinkCard();
   const paymentRecordCard = useThreadNearPaymentCard();
   const visualReplyCard = useThreadVisualReplyCard(threadComposer.openDraftKey, requestThreadFocus);
+  const startStrip = useThreadStartStrip(
+    () => props.threads?.open,
+    () => props.threads,
+  );
   const attention = () => {
     if (!hasAttention()) return undefined;
     return (
@@ -373,6 +378,7 @@ export function ConversationThread() {
             awaiting={awaiting()}
             selectionActions={selectionActions(current().threads)}
             subagents={{ selectedId: shownSubagentId(), onOpen: toggleSubagentPanel }}
+            startStrip={startStrip()}
           />
         </>
       )}
