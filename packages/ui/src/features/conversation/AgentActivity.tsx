@@ -53,11 +53,26 @@ export function nextAgentActivityLabel(
 }
 
 export interface AgentWork {
-  state: "working" | "writing" | "waiting";
+  state: "working" | "writing" | "waiting" | "done" | "failed" | "stopped" | "ended";
   kind: ActivityIconKind;
   steps: number;
   ms: number;
   notice?: string | undefined;
+}
+
+export function useWorkCount(): (steps: string, ms: number, length: "long" | "short") => string {
+  const { t, format } = useText();
+  const duration = useDuration();
+  const longTime = (total: number) => {
+    const part = (value: number, unit: "minute" | "second") =>
+      value > 0 ? format.number(value, { style: "unit", unit, unitDisplay: "long" }) : null;
+    return [part(Math.floor(total / 60), "minute"), part(total % 60, "second")].filter(Boolean).join(" ");
+  };
+  return (steps, ms, length) => {
+    const total = Math.floor(ms / 1_000);
+    const time = length === "long" ? longTime(total) : total > 0 ? duration(total * 1_000) : "";
+    return steps && time ? t("chat.work.count", { steps, time }) : steps || time;
+  };
 }
 
 export function AgentActivityIndicator(props: {
@@ -71,8 +86,8 @@ export function AgentActivityIndicator(props: {
   waitingFor?: string | null | undefined;
   plain?: boolean | undefined;
 }) {
-  const { t, format } = useText();
-  const duration = useDuration();
+  const { t } = useText();
+  const workCount = useWorkCount();
   const kind = () => props.work?.kind ?? "think";
   const words = () => {
     const provider = props.waitingFor;
@@ -88,25 +103,12 @@ export function AgentActivityIndicator(props: {
       : t("chat.activity.status", { name, label: words() });
   };
   const elapsedMs = createElapsed(() => (props.work || props.phase === "exiting" ? undefined : props.since));
-  const total = createMemo(() => Math.floor((props.work?.ms ?? elapsedMs()) / 1_000));
-  const longTime = () => {
-    const part = (value: number, unit: "minute" | "second") =>
-      value > 0 ? format.number(value, { style: "unit", unit, unitDisplay: "long" }) : null;
-    return [part(Math.floor(total() / 60), "minute"), part(total() % 60, "second")].filter(Boolean).join(" ");
-  };
-  const shortTime = () => (total() > 0 ? duration(total() * 1_000) : "");
-  const count = (time: string) => {
-    const work = props.work;
-    const steps = work && work.steps > 0 ? t("chat.steps.count", { count: work.steps }) : "";
-    return steps && time ? t("chat.work.count", { steps, time }) : steps || time;
+  const count = (length: "long" | "short") => {
+    const steps = props.work?.steps ?? 0;
+    return workCount(steps > 0 ? t("chat.steps.count", { count: steps }) : "", props.work?.ms ?? elapsedMs(), length);
   };
   return (
-    <div
-      class="agent-activity-entry"
-      data-state={props.phase ?? "active"}
-      data-work={props.work?.state ?? "working"}
-      data-plain={props.plain ? "true" : undefined}
-    >
+    <div class="agent-activity-entry" data-state={props.phase ?? "active"} data-work={props.work?.state ?? "working"}>
       <span class="sr-only" role="status" aria-live="polite" aria-atomic="true" aria-label={statusLabel()} />
       <AgentActivityBody
         steps={props.plain && !props.stepsOpenByDefault ? undefined : props.steps}
@@ -127,11 +129,11 @@ export function AgentActivityIndicator(props: {
         <Show when={words()} keyed>
           {(text) => <span class="agent-activity-words">{text}</span>}
         </Show>
-        <Show when={count(longTime())}>
+        <Show when={count("long")}>
           {(text) => (
             <>
               <span class="agent-activity-count">{text()}</span>
-              <span class="agent-activity-count agent-activity-count-short">{count(shortTime())}</span>
+              <span class="agent-activity-count agent-activity-count-short">{count("short")}</span>
             </>
           )}
         </Show>
@@ -186,7 +188,7 @@ export function AgentActivityBody(props: {
   );
 }
 
-function createElapsed(since: () => number | undefined) {
+export function createElapsed(since: () => number | undefined) {
   const [now, setNow] = createSignal(Date.now());
   createEffect(
     () => since(),

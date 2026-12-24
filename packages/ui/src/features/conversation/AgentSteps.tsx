@@ -175,32 +175,27 @@ export function countToolSteps(steps: readonly AgentStep[]): number {
   return steps.filter((step) => step.kind === "progress" && step.activity && step.activity !== "failed").length;
 }
 
-function workSummary(steps: readonly AgentStep[], text: TextValue): string | null {
+export function workSummary(steps: readonly AgentStep[], text: TextValue): string | null {
   const tools = countToolSteps(steps) || steps.filter((step) => step.kind === "progress").length;
   if (tools > 0) return text.t("chat.steps.count", { count: tools });
   const thoughts = steps.filter((step) => step.kind === "thinking").length;
   return thoughts > 0 ? text.t("chat.steps.thoughts", { count: thoughts }) : null;
 }
 
-function stepsSummary(steps: readonly AgentStep[], text: TextValue): string {
+export function memorySummary(steps: readonly AgentStep[], text: TextValue): string | null {
   const changes = steps.flatMap((step) => (step.kind === "memory" ? [step.change] : []));
+  if (changes.length === 0) {
+    const summary = steps.find((step) => step.kind === "memory-summary");
+    return summary ? text.sourceText(summary.text) : null;
+  }
   const counts = countConversationMemoryChanges(changes);
-  const memory = text.format.list(
-    [
-      counts.saved ? text.t("chat.steps.memorySaved", { count: counts.saved }) : null,
-      counts.updated ? text.t("chat.steps.memoryUpdated", { count: counts.updated }) : null,
-      counts.forgotten ? text.t("chat.steps.memoryForgotten", { count: counts.forgotten }) : null,
-      counts.notChanged ? text.t("chat.steps.memoryNotChanged", { count: counts.notChanged }) : null,
-    ].filter((part): part is string => part !== null),
-  );
-  const fallback = steps.find((step) => step.kind === "memory-summary");
-  return [
-    workSummary(steps, text),
-    changes.length > 0 ? text.t("chat.steps.memory", { changes: memory }) : null,
-    fallback?.kind === "memory-summary" ? text.sourceText(fallback.text) : null,
-  ]
-    .filter((part): part is string => part !== null)
-    .join(" · ");
+  const parts = [
+    counts.saved ? text.t("chat.steps.memorySaved", { count: counts.saved }) : null,
+    counts.updated ? text.t("chat.steps.memoryUpdated", { count: counts.updated }) : null,
+    counts.forgotten ? text.t("chat.steps.memoryForgotten", { count: counts.forgotten }) : null,
+    counts.notChanged ? text.t("chat.steps.memoryNotChanged", { count: counts.notChanged }) : null,
+  ];
+  return text.t("chat.steps.memory", { changes: text.format.list(parts.filter((part) => part !== null)) });
 }
 
 export interface AgentStepsTrace {
@@ -215,22 +210,28 @@ export interface AgentStepsFacts {
   failed: number;
 }
 
-export function AgentStepsDisclosure(props: {
+interface AgentStepsProps {
   steps: readonly AgentStep[];
   defaultOpen: boolean;
   trace?: AgentStepsTrace | undefined;
-  facts?: AgentStepsFacts | undefined;
   list?: boolean | undefined;
-}) {
-  const text = useText();
-  const duration = useDuration();
-  const turnTime = (ms: number) => duration(Math.round(ms / 1_000) * 1_000);
+}
+
+export interface AgentStepsView {
+  panelId: string;
+  open: () => boolean;
+  toggle: () => void;
+  openTrace: () => void;
+  panel: (props: { live: boolean }) => JSX.Element;
+}
+
+export function createAgentStepsView(props: AgentStepsProps): AgentStepsView {
   const panelId = createUniqueId();
   const [choice, setChoice] = createSignal<boolean>();
   const [traceOpenedAt, setTraceOpenedAt] = createSignal<number | null>(null);
   const [traceUsed, setTraceUsed] = createSignal(false);
-  const open = () => props.list !== false && (choice() ?? props.defaultOpen);
   const [focus, setFocus] = createSignal<{ id: string } | null>(null);
+  const open = () => props.list !== false && props.steps.length > 0 && (choice() ?? props.defaultOpen);
   const isStep = (id: string) => props.steps.some((step) => step.id === id);
   const canSelectSpan = (id: string) =>
     (props.list !== false && isStep(id)) || (props.trace?.canSelectSpan?.(id) ?? false);
@@ -243,30 +244,62 @@ export function AgentStepsDisclosure(props: {
     setChoice(true);
     setFocus({ id });
   };
-  const opensTrace = () => props.trace !== undefined && !open();
-  const expanded = () => {
-    if (opensTrace()) return undefined;
-    return open() ? "true" : "false";
-  };
-  const controls = () => {
-    if (!open()) return undefined;
-    return panelId;
-  };
-  const popup = () => {
-    if (opensTrace()) return "dialog";
-    return undefined;
-  };
-  const activate = () => {
-    if (opensTrace()) {
+  return {
+    panelId,
+    open,
+    toggle: () => {
+      setFocus(null);
+      setChoice(!open());
+    },
+    openTrace: () => {
       setTraceUsed(true);
       setTraceOpenedAt(Date.now());
-      return;
-    }
-    setFocus(null);
-    setChoice(!open());
+    },
+    panel: (own) => (
+      <>
+        <Show when={traceUsed() && props.trace}>
+          {(trace) => {
+            const spans = createMemo(() => trace().spans());
+            return (
+              <TraceWaterfallDialog
+                open={traceOpenedAt() !== null}
+                onOpenChange={(next) => {
+                  if (!next) setTraceOpenedAt(null);
+                }}
+                spans={spans()}
+                now={traceOpenedAt() ?? 0}
+                keyboard={trace().keyboard}
+                canSelectSpan={canSelectSpan}
+                onSelectSpan={selectSpan}
+              />
+            );
+          }}
+        </Show>
+        <Show when={open()}>
+          <div class="agent-steps-panel">
+            <AgentStepList id={panelId} steps={props.steps} live={own.live} focus={focus()} />
+          </div>
+        </Show>
+      </>
+    ),
   };
+}
+
+export function AgentStepsDisclosure(props: AgentStepsProps & { facts?: AgentStepsFacts | undefined }) {
+  const text = useText();
+  const duration = useDuration();
+  const turnTime = (ms: number) => duration(Math.round(ms / 1_000) * 1_000);
+  const view = createAgentStepsView(props);
+  const summary = () => [workSummary(props.steps, text), memorySummary(props.steps, text)].filter(Boolean).join(" · ");
+  const opensTrace = () => props.trace !== undefined && !view.open();
+  const expanded = () => {
+    if (opensTrace()) return undefined;
+    return view.open() ? "true" : "false";
+  };
+  const controls = () => (view.open() ? view.panelId : undefined);
+  const popup = () => (opensTrace() ? "dialog" : undefined);
   return (
-    <div class="agent-steps" data-open={open() ? "" : undefined}>
+    <div class="agent-steps" data-open={view.open() ? "" : undefined}>
       <Button
         type="button"
         variant="ghost"
@@ -274,9 +307,9 @@ export function AgentStepsDisclosure(props: {
         aria-expanded={expanded()}
         aria-controls={controls()}
         aria-haspopup={popup()}
-        onClick={activate}
+        onClick={() => (opensTrace() ? view.openTrace() : view.toggle())}
       >
-        <span class="agent-steps-summary">{stepsSummary(props.steps, text)}</span>
+        <span class="agent-steps-summary">{summary()}</span>
         <Show when={props.facts}>
           {(facts) => (
             <>
@@ -289,29 +322,7 @@ export function AgentStepsDisclosure(props: {
         </Show>
         <ChevronRight class="agent-steps-chevron" aria-hidden="true" />
       </Button>
-      <Show when={traceUsed() && props.trace}>
-        {(trace) => {
-          const spans = createMemo(() => trace().spans());
-          return (
-            <TraceWaterfallDialog
-              open={traceOpenedAt() !== null}
-              onOpenChange={(next) => {
-                if (!next) setTraceOpenedAt(null);
-              }}
-              spans={spans()}
-              now={traceOpenedAt() ?? 0}
-              keyboard={trace().keyboard}
-              canSelectSpan={canSelectSpan}
-              onSelectSpan={selectSpan}
-            />
-          );
-        }}
-      </Show>
-      <Show when={open()}>
-        <div class="agent-steps-panel">
-          <AgentStepList id={panelId} steps={props.steps} live={false} focus={focus()} />
-        </div>
-      </Show>
+      <view.panel live={false} />
     </div>
   );
 }

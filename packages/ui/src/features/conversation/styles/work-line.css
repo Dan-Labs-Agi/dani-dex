@@ -1,0 +1,135 @@
+.work-line {
+  --work-line-disc: 22px;
+  --work-line-overlap: var(--dani-space-2);
+
+  container: agent-activity / inline-size;
+}
+
+.work-line-alone {
+  padding-top: var(--dani-chat-entry-gap);
+}
+
+.work-line-row {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  gap: var(--dani-space-2);
+}
+
+.work-line-main {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--dani-space-2);
+}
+
+.work-line-icon {
+  color: var(--dani-text-secondary);
+}
+
+.work-line[data-work="stopped"] .activity-icon-face[data-kind="failed"] {
+  color: var(--dani-warning-text);
+}
+
+.work-line-stack {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-direction: row-reverse;
+  align-items: center;
+}
+
+.work-line-stack-icon {
+  display: grid;
+  width: var(--work-line-disc);
+  height: var(--work-line-disc);
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--dani-border);
+  border-radius: var(--dani-radius-pill);
+  background: var(--dani-bg-surface-raised);
+  color: var(--dani-text-secondary);
+}
+
+.work-line-stack-icon:not(:last-child) {
+  margin-inline-start: calc(-1 * var(--work-line-overlap));
+}
+
+.work-line-stack-icon[data-enters] {
+  animation: work-line-join var(--dani-duration-enter) var(--dani-ease-out) backwards;
+}
+
+@keyframes work-line-join {
+  from {
+    opacity: 0;
+    scale: 0.6;
+    margin-inline-end: calc(var(--work-line-overlap) - var(--work-line-disc));
+  }
+}
+
+.work-line-stack-more {
+  margin-inline-start: var(--dani-space-1);
+  color: var(--dani-text-muted);
+  font-size: var(--dani-text-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--dani-leading-sm);
+}
+
+.work-line-memory {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--dani-text-muted);
+  font-size: var(--dani-text-md);
+  line-height: var(--dani-leading-md);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.work-line-main .work-line-toggle {
+  position: static;
+  flex: 0 0 auto;
+}
+
+.work-line-main .work-line-toggle:is(:hover, [aria-expanded="true"]) {
+  background: transparent;
+}
+
+.work-line-toggle::after {
+  position: absolute;
+  inset: 0 calc(-1 * var(--dani-space-1));
+  border-radius: var(--dani-radius-sm);
+  content: "";
+  cursor: pointer;
+}
+
+.work-line-main .work-line-toggle:focus-visible {
+  box-shadow: none;
+}
+
+.work-line-toggle:focus-visible::after {
+  box-shadow: var(--dani-focus-ring);
+}
+
+.work-line-toggle[aria-expanded="true"] .agent-steps-chevron {
+  rotate: 90deg;
+}
+
+.work-line-toggle:hover .agent-steps-chevron {
+  color: var(--dani-text-primary);
+}
+
+.work-line-row .work-line-trace {
+  flex: 0 0 auto;
+  color: var(--dani-text-muted);
+  font-size: var(--dani-text-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-line-stack-icon[data-enters] {
+    animation: none;
+  }
+}
+
+:dir(rtl) .work-line-toggle[aria-expanded="true"] svg[class~="lucide-chevron-right"].agent-steps-chevron {
+  rotate: -90deg;
+}
