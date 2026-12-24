@@ -41,16 +41,16 @@ describe("the saved modes of the agents", () => {
   });
   afterEach(() => rmSync(folder, { recursive: true, force: true }));
 
-  it("moves a version 3 file to version 4 and never writes the version 3 file", async () => {
+  it("moves a version 3 file to version 4 and leaves the version 3 file until a choice is made", async () => {
     writeFileSync(file(V3_FILE), VERSION_3);
     const before = { full: "bypass", asks: "ask", plans: "plan", auto: "auto", new: "ask" };
     const automation = await open();
     expect(automation.modes()).toEqual(before);
     expect(readdirSync(folder)).toEqual([V3_FILE]);
+    expect(text(V3_FILE)).toBe(VERSION_3);
 
     await automation.choose("asks", "yolo");
     expect(readdirSync(folder).sort()).toEqual([V3_FILE, APPROVAL_AUTOMATION_FILE]);
-    expect(text(V3_FILE)).toBe(VERSION_3);
     expect(JSON.parse(text(APPROVAL_AUTOMATION_FILE))).toEqual({
       version: 4,
       defaultAutoApprove: true,
@@ -61,7 +61,6 @@ describe("the saved modes of the agents", () => {
   });
 
   it("reads YOLO from a version 4 file and gives no reader of the grants Full access", async () => {
-    writeFileSync(file(V3_FILE), VERSION_3);
     writeFileSync(
       file(APPROVAL_AUTOMATION_FILE),
       JSON.stringify({ version: 4, defaultAutoApprove: true, autoApproveOverrides: {}, modes: { full: "yolo" } }),
@@ -92,6 +91,40 @@ describe("the saved modes of the agents", () => {
     await automation.choose("asks", "yolo");
     await automation.grant("asks", true);
     expect((await open()).modes().asks).toBe("bypass");
+  });
+
+  it("gives an older build each choice, with YOLO as Ask first", async () => {
+    const automation = await open();
+    await automation.choose("asks", "yolo");
+    await automation.choose("auto", "auto");
+    await automation.choose("full", "ask");
+    expect(JSON.parse(text(V3_FILE))).toEqual({
+      version: 3,
+      copyOfVersion: 4,
+      defaultAutoApprove: true,
+      autoApproveOverrides: { asks: false, auto: false, full: false },
+      modes: { auto: "auto" },
+    });
+    expect((await open()).modes()).toMatchObject({ asks: "yolo", auto: "auto", full: "ask", new: "bypass" });
+  });
+
+  it("keeps what the person chose in an older build after the next update", async () => {
+    const automation = await open();
+    await automation.choose("full", "bypass");
+    await automation.choose("auto", "yolo");
+    writeFileSync(
+      file(V3_FILE),
+      JSON.stringify({
+        version: 3,
+        defaultAutoApprove: true,
+        autoApproveOverrides: { full: false, auto: false },
+        modes: {},
+      }),
+    );
+    const updated = await open();
+    expect(updated.modes()).toMatchObject({ full: "ask", auto: "ask" });
+    await updated.choose("auto", "yolo");
+    expect((await open()).modes()).toMatchObject({ full: "ask", auto: "yolo" });
   });
 
   it("gives no agent more than Ask when a mode is not known, and leaves the file as it is", async () => {

@@ -1,3 +1,4 @@
+import { dirname, join } from "node:path";
 import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   type AgentMode,
@@ -15,8 +16,9 @@ import { isMissingFileError } from "../backend/files/file-errors";
 import { PreferenceFileFailure, readPreferenceFile, writePreferenceFile } from "./preference-file";
 
 export const APPROVAL_AUTOMATION_FILE = "openbot-approval-automation-v4.json";
+const VERSION_3_FILE = "openbot-approval-automation-v3.json";
 export const OLDER_APPROVAL_AUTOMATION_FILES = [
-  "openbot-approval-automation-v3.json",
+  VERSION_3_FILE,
   "openbot-approval-automation-v2.json",
   "openbot-approval-automation-v1.json",
 ];
@@ -49,13 +51,9 @@ export const readApprovalAutomation = Effect.fn("ApprovalAutomation.read")(funct
   }
   const parsed = loaded.success;
   if (!isDynamicRecord(parsed)) return DENY_ALL;
-  if ((parsed.version === 4 || parsed.version === 3) && isApprovalAutomationPreference(parsed)) {
-    return {
-      defaultAutoApprove: parsed.defaultAutoApprove,
-      autoApproveOverrides: parsed.autoApproveOverrides,
-      ...(parsed.modes ? { modes: parsed.modes } : {}),
-    };
-  }
+  if (parsed.version === 4 && isApprovalAutomationPreference(parsed))
+    return (yield* savedByOlderBuild(path)) ?? preferenceOf(parsed);
+  if (parsed.version === 3 && isApprovalAutomationPreference(parsed)) return preferenceOf(parsed);
   if (parsed.version === 2 && isBoolean(parsed.turbo) && isApprovalAutomationPreference(parsed)) {
     if (parsed.turbo) return TURBO_ON;
     return { defaultAutoApprove: parsed.defaultAutoApprove, autoApproveOverrides: parsed.autoApproveOverrides };
@@ -74,10 +72,46 @@ export const readApprovalAutomation = Effect.fn("ApprovalAutomation.read")(funct
   return DENY_ALL;
 });
 
+function preferenceOf(saved: ApprovalAutomationPreference): ApprovalAutomationPreference {
+  return {
+    defaultAutoApprove: saved.defaultAutoApprove,
+    autoApproveOverrides: saved.autoApproveOverrides,
+    ...(saved.modes ? { modes: saved.modes } : {}),
+  };
+}
+
+function version3Path(path: string): string {
+  return join(dirname(path), VERSION_3_FILE);
+}
+
+const savedByOlderBuild = Effect.fn("ApprovalAutomation.savedByOlderBuild")(function* (path: string) {
+  const read = yield* Effect.result(readPreferenceFile(version3Path(path), (value) => value));
+  if (Result.isFailure(read) || !isDynamicRecord(read.success)) return null;
+  const saved = read.success;
+  const older = saved.version === 3 && saved.copyOfVersion === undefined && isApprovalAutomationPreference(saved);
+  return older ? preferenceOf(saved) : null;
+});
+
+function version3Copy({ modes = {}, ...preference }: ApprovalAutomationPreference) {
+  const entries = Object.entries(modes);
+  const yolo = entries.filter(([, mode]) => mode === "yolo");
+  return {
+    version: 3,
+    copyOfVersion: 4,
+    defaultAutoApprove: preference.defaultAutoApprove,
+    autoApproveOverrides: {
+      ...preference.autoApproveOverrides,
+      ...Object.fromEntries(yolo.map(([agentId]) => [agentId, false])),
+    },
+    modes: Object.fromEntries(entries.filter(([, mode]) => mode !== "yolo")),
+  };
+}
+
 const writeApprovalAutomation = Effect.fn("ApprovalAutomation.write")(function* (
   path: string,
   preference: ApprovalAutomationPreference,
 ) {
+  yield* writePreferenceFile(version3Path(path), version3Copy(preference));
   yield* writePreferenceFile(path, { version: 4, ...preference });
   return { ...preference, autoApproveOverrides: { ...preference.autoApproveOverrides } };
 });
