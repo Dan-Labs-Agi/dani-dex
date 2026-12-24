@@ -42,6 +42,14 @@
   border-radius: var(--dani-radius-pill);
 }
 
+.window-page-card > .settings-page[data-settings-view] {
+  grid-template-rows: var(--left-header-height) auto minmax(0, 1fr);
+}
+
+.window-page-card > .settings-page > .settings-page-path-row {
+  padding-block-start: 0;
+}
+
 .app-frame-page-card > .app-frame-panes {
   isolation: isolate;
 }
