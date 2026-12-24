@@ -45,6 +45,18 @@ export interface PoolEnv {
   readonly FREE_POOL_ORDER?: string;
 }
 
+/**
+ * Per-lane overrides: FREEA_URL_1..5 and FREEA_MODEL_1..5 (FREEAI_* accepted as aliases). A lane may point at its
+ * own host and its own model id, which is how the free-DeepSeek lanes (Token Harbor, AetherComputee, Vaaya,
+ * OrcaRouter) ride the same pool as the shared freeai relay. Keys still come from FREEA_KEY_n / FREEAI_KEY_n.
+ */
+function laneOverride(env: PoolEnv, kind: "URL" | "MODEL", account: number): string | undefined {
+  const vars = env as Record<string, string | undefined>;
+  const value = vars[`FREEA_${kind}_${account}`] ?? vars[`FREEAI_${kind}_${account}`];
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : undefined;
+}
+
 function keyOf(env: PoolEnv, account: number): string | undefined {
   const relayNames = [env.FREEA_KEY_1, env.FREEA_KEY_2, env.FREEA_KEY_3, env.FREEA_KEY_4, env.FREEA_KEY_5];
   const poolNames = [env.FREEAI_KEY_1, env.FREEAI_KEY_2, env.FREEAI_KEY_3, env.FREEAI_KEY_4, env.FREEAI_KEY_5];
@@ -93,9 +105,9 @@ export function poolMembers(env: PoolEnv): PoolMember[] {
     if (!apiKey) continue;
     freeai.push({
       id: `freeai-${account}`,
-      url: env.FREEA_URL?.trim() || env.FREEAI_URL?.trim() || FREEAI_URL,
+      url: laneOverride(env, "URL", account) || env.FREEA_URL?.trim() || env.FREEAI_URL?.trim() || FREEAI_URL,
       apiKey,
-      model: env.FREEA_MODEL?.trim() || env.FREEAI_MODEL?.trim() || FREEAI_MODEL,
+      model: laneOverride(env, "MODEL", account) || env.FREEA_MODEL?.trim() || env.FREEAI_MODEL?.trim() || FREEAI_MODEL,
     });
   }
   const members = [...gateway, ...freeai];
