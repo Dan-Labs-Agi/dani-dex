@@ -416,7 +416,6 @@ export type ExternalDestination =
   | "message"
   | "changelog"
   | "guides"
-  | "discord"
   | "github"
   | "grok-bot-export"
   | "hosted-server-contact"

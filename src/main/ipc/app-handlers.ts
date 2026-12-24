@@ -98,7 +98,6 @@ const EXTERNAL_DESTINATIONS: Record<ExternalDestination, string | (() => string)
   message: "https://dani.danlab.dev",
   changelog: "https://dani.danlab.dev/changelog",
   guides: "https://dani.danlab.dev/guides",
-  discord: "https://dani.danlab.dev",
   github: "https://github.com/Dan-Labs-Agi/dani-dex",
   "grok-bot-export": GROK_BOT_EXPORT_URL,
   "hosted-server-contact": HOSTED_SERVER_CONTACT_URL,

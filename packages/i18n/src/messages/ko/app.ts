@@ -72,7 +72,6 @@ export const messages = {
   "app.help.whatsNew": "새로운 기능",
   "app.help.changelog": "전체 변경 내역",
   "app.help.guides": "가이드",
-  "app.help.discord": "Discord 참여",
   "app.help.reportProblem": "문제 신고",
   "app.githubStar.title": "Dani Dex이 마음에 드시나요?",
   "app.githubStar.description": "GitHub에서 별을 주시면 더 많은 사람이 Dani Dex을 찾을 수 있습니다.",
