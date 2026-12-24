@@ -56,6 +56,8 @@ await Promise.all([
   access(resolve(resourcesPath, "LICENSE")),
   access(resolve(resourcesPath, "THIRD_PARTY_NOTICES")),
   access(resolve(resourcesPath, "licenses/Electron-LICENSE")),
+  access(resolve(resourcesPath, "licenses/operator-broker-LICENSES")),
+  access(resolve(resourcesPath, "licenses/operator-broker-Rust-library-LICENSES.html")),
   access(resolve(appPath, "LICENSES.chromium.html")),
   access(resolve(resourcesPath, "licenses/sherpa-onnx-LICENSE")),
   access(resolve(resourcesPath, "licenses/onnxruntime-LICENSE")),

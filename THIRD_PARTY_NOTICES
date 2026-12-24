@@ -169,7 +169,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 The Autopilot broker, operator/dani-mcp, is built from native/dani-mcp in this repository. It includes the
-Rust crates that native/dani-mcp/Cargo.lock names, each with its version, and the SQLite library, which is
-in the public domain. The crates are under one or more of these licenses: MIT, Apache-2.0, ISC,
-BSD-3-Clause, Zlib and Unicode-3.0. The copyright notice and the license text of each crate are in its
-package at https://crates.io.
+Rust crates that native/dani-mcp/Cargo.lock names, the Rust standard library, and the SQLite library, which
+is in the public domain. The crates are under one or more of these licenses: MIT, Apache-2.0, ISC,
+BSD-3-Clause, Zlib and Unicode-3.0. The app holds the copyright notices and the license texts of the crates
+in licenses/operator-broker-LICENSES, and those of the Rust standard library in
+licenses/operator-broker-Rust-library-LICENSES.html. In this repository, both files are in build/licenses.
