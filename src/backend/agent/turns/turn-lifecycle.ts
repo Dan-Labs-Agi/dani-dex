@@ -73,6 +73,7 @@ import {
   isShellCommand,
   isToolItem,
   refusedSessionFailure,
+  TOOL_RESULT_PROGRESS,
   type ToolUsageSignal,
   toolCallName,
   toolFailed,
@@ -3753,7 +3754,10 @@ export class TurnLifecycle {
     }
     const { agentId, threadId, turnId, question } = answer;
     const stepId = this.#traces.answer(answer, question);
-    if (stepId !== null) this.#emitTurnProgress(agentId, threadId, turnId, question.text, "working", null, stepId);
+    if (stepId === null) return;
+    this.#emitTurnProgress(agentId, threadId, turnId, question.text, "working", null, stepId);
+    this.#traces.observe(turnId, stepId, "tool", { completed: true });
+    this.#emitTurnProgress(agentId, threadId, turnId, TOOL_RESULT_PROGRESS, "reviewing", null, stepId);
   }
 
   #attachTrace(

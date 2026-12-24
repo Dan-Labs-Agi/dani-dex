@@ -451,7 +451,7 @@ function bridgedTool(item: ThreadItem) {
   return name ? BUILTIN_TOOL_CATALOG.find((entry) => entry.name === name) : acpBridgedTool(item);
 }
 
-const TOOL_RESULT_PROGRESS = sourceText("status.agent.toolResultReviewing");
+export const TOOL_RESULT_PROGRESS = sourceText("status.agent.toolResultReviewing");
 
 export function daniDexTool(item: ThreadItem): string | null {
   const bridged = bridgedToolName(item);

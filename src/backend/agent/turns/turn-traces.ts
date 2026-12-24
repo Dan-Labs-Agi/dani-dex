@@ -131,7 +131,7 @@ export class TurnTraces {
     const trace = this.#turns.get(call.turnId);
     if (!trace || calledStep(trace, call)) return null;
     const stepId = call.itemId ?? question.id;
-    this.observe(call.turnId, stepId, "tool", { completed: true, text: question.text, activity: "working" });
+    this.observe(call.turnId, stepId, "tool", { completed: false, text: question.text, activity: "working" });
     return stepId;
   }
 
