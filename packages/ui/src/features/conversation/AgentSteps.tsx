@@ -5,7 +5,7 @@ import { createEffect, createMemo, createSignal, createUniqueId, For, onSettled,
 import { ActivityIcon, type ActivityIconKind } from "../../activity-icon";
 import { Badge } from "../../badge";
 import { Button } from "../../button";
-import { Brain, ChevronRight } from "../../icons";
+import { ChevronRight } from "../../icons";
 import { type TextValue, useText } from "../../text";
 import { prefersReducedMotion } from "../../utils";
 import { useDuration } from "./Subagents";
@@ -156,19 +156,17 @@ function FailedStep(props: { text: string; error: string | undefined }) {
 }
 
 function StepIcon(props: { step: AgentStep; newest: boolean }) {
-  const kind = (): ActivityIconKind | null => {
+  const kind = (): ActivityIconKind => {
     if (props.step.kind === "thinking") return "think";
-    if (props.step.kind !== "progress") return null;
+    if (props.step.kind !== "progress") return "memory";
     return props.step.error ? "failed" : (props.step.activity ?? "app");
   };
-  const ended = () => props.step.kind === "progress" && props.step.endedAt !== undefined;
-  return (
-    <Show when={kind()} fallback={<Brain class="agent-step-icon" aria-hidden="true" />}>
-      {(shown) => (
-        <ActivityIcon kind={shown()} state={props.newest && !ended() ? "run" : "rest"} class="agent-step-icon" />
-      )}
-    </Show>
-  );
+  const state = () => {
+    if (!props.newest) return "rest";
+    if (props.step.kind === "progress") return props.step.endedAt === undefined ? "run" : "rest";
+    return props.step.kind === "thinking" ? "run" : "once";
+  };
+  return <ActivityIcon kind={kind()} state={state()} class="agent-step-icon" />;
 }
 
 export function countToolSteps(steps: readonly AgentStep[]): number {
