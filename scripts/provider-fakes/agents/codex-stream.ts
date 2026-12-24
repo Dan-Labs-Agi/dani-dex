@@ -1,0 +1,110 @@
+import { readFileSync } from "node:fs";
+import { createInterface } from "node:readline";
+
+if (process.argv.includes("--version")) {
+  process.stdout.write("codex-cli 0.160.1\n");
+  process.exit(0);
+}
+
+interface Step {
+  say?: string;
+  startPhase?: string;
+  phase?: string;
+  tool?: string;
+  plan?: string;
+}
+
+type JsonValue = string | number | boolean | null | undefined | JsonValue[] | JsonObject;
+interface JsonObject {
+  [name: string]: JsonValue;
+}
+
+interface CodexRequest {
+  id?: number | string;
+  method?: string;
+  params?: { threadId?: string; turnId?: string };
+}
+
+const PIECE_MS = 12;
+const TOOL_MS = 200;
+const steps: Step[] = JSON.parse(readFileSync(process.env.FAKE_STEPS_FILE ?? "", "utf8"));
+const config = {
+  config: { mcp_servers: {} },
+  layers: [
+    {
+      name: { type: "user", file: "/fake/.codex/config.toml", profile: null },
+      version: "1",
+      config: { mcp_servers: {} },
+    },
+  ],
+};
+const write = (message: JsonObject) => process.stdout.write(`${JSON.stringify(message)}\n`);
+const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
+let threads = 0;
+let turns = 0;
+
+async function runTurn(threadId: string | undefined, turnId: string): Promise<void> {
+  const notify = (method: string, params: JsonObject) => write({ method, params: { threadId, turnId, ...params } });
+  for (const [index, step] of steps.entries()) {
+    const id = `msg_${turns.toString(16)}${index.toString(16).padStart(4, "0")}`;
+    if (step.say) {
+      const item = { type: "agentMessage", id };
+      notify("item/started", { item: { ...item, text: "", phase: step.startPhase } });
+      for (const delta of step.say.match(/[\s\S]{1,7}/gu) ?? []) {
+        notify("item/agentMessage/delta", { itemId: id, delta });
+        await pause(PIECE_MS);
+      }
+      notify("item/completed", { item: { ...item, text: step.say, phase: step.phase } });
+    }
+    if (step.plan) notify("turn/plan/updated", { plan: [{ step: step.plan, status: "completed" }] });
+    if (step.tool) {
+      const item = { type: "commandExecution", id: `command-${id}`, command: step.tool, cwd: "/tmp" };
+      notify("item/started", { item: { ...item, status: "inProgress" } });
+      await pause(TOOL_MS);
+      notify("item/completed", { item: { ...item, status: "completed", exitCode: 0 } });
+    }
+  }
+  write({ method: "turn/completed", params: { threadId, turn: { id: turnId, status: "completed" } } });
+}
+
+function result(request: CodexRequest): JsonObject {
+  switch (request.method) {
+    case "account/read":
+      return { account: { type: "chatgpt", email: "codex@example.com" } };
+    case "account/rateLimits/read":
+      return {
+        rateLimits: { limitId: "codex", primary: null, secondary: null },
+        rateLimitsByLimitId: null,
+      };
+    case "model/list":
+      return { data: [{ model: process.env.FAKE_MODEL, displayName: "Fake model" }] };
+    case "plugin/list":
+      return { marketplaces: [] };
+    case "config/read":
+      return config;
+    case "thread/start":
+      threads += 1;
+      return { thread: { id: `thread-${process.pid}-${threads}`, turns: [] } };
+    case "thread/read":
+    case "thread/resume":
+      return { thread: { id: request.params?.threadId, turns: [] } };
+    case "thread/turns/list":
+    case "thread/items/list":
+    case "thread/backgroundTerminals/list":
+      return { data: [], nextCursor: null };
+    default:
+      return {};
+  }
+}
+
+createInterface({ input: process.stdin }).on("line", (line) => {
+  const request: CodexRequest = JSON.parse(line);
+  if (request.id === undefined || !request.method) return;
+  if (request.method !== "turn/start") return void write({ id: request.id, result: result(request) });
+  turns += 1;
+  const threadId = request.params?.threadId;
+  const turnId = `turn-${process.pid}-${turns}`;
+  write({ id: request.id, result: { turn: { id: turnId, status: "inProgress", items: [] } } });
+  write({ method: "turn/started", params: { threadId, turn: { id: turnId } } });
+  void runTurn(threadId, turnId);
+});
