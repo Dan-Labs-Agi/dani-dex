@@ -10,9 +10,10 @@ import { lineStep } from "../conversation/turn-steps";
 
 const NEWEST_MESSAGES = 50;
 
-type Messages = readonly AgentMessage[] | undefined;
-
-export function pendingAutopilotRequests(agentIds: readonly string[], messagesOf: (agentId: string) => Messages) {
+export function pendingAutopilotRequests(
+  agentIds: readonly string[],
+  messagesOf: (agentId: string) => readonly Parameters<typeof autopilotRequestOf>[0][] | undefined,
+): WorkRequest[] {
   return agentIds.flatMap((agentId) =>
     (messagesOf(agentId) ?? []).slice(-NEWEST_MESSAGES).flatMap((message): WorkRequest[] => {
       const card = autopilotRequestOf(message);
@@ -42,7 +43,7 @@ export function runningJobFacts(
   held: {
     activity: ActivityIconKind | undefined;
     lines: TurnStepLines;
-    messages: Messages;
+    messages: readonly AgentMessage[] | undefined;
     task: AgentTask | undefined;
   },
 ): RunningJobFacts {
