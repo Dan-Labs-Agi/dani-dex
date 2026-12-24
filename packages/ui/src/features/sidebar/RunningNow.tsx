@@ -125,9 +125,13 @@ function createHeldAnswers(
   };
 }
 
-export function RunningNow(props: { running: SidebarRunningNow; agents: readonly AgentProfile[] }) {
+export function RunningNow(props: {
+  running: SidebarRunningNow;
+  agents: readonly AgentProfile[];
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const { t } = useText();
-  const [open, setOpen] = createSignal(false);
   const work = createSteadyWork(() => props.running.work);
   const answers = createHeldAnswers(
     () => props.running.work.requests,
@@ -145,7 +149,7 @@ export function RunningNow(props: { running: SidebarRunningNow; agents: readonly
     return jobCount() > 0 ? runningWords() : t("sidebar.runningNow.nothing");
   };
   const show = (next: boolean) => {
-    setOpen(next);
+    props.onOpenChange(next);
     if (!next) answers.flush();
   };
   const openPlace = (place: WorkPlace) => {
@@ -154,9 +158,9 @@ export function RunningNow(props: { running: SidebarRunningNow; agents: readonly
   };
   let panel: HTMLElement | undefined;
   return (
-    <Show when={open() || jobCount() + requestCount() > 0}>
+    <Show when={props.open || jobCount() + requestCount() > 0}>
       <div class="sidebar-running-now" data-both={jobCount() > 0 && requestCount() > 0 ? "" : undefined}>
-        <Popover.Root open={open()} onOpenChange={show} placement="bottom-start" gutter={6}>
+        <Popover.Root open={props.open} onOpenChange={show} placement="bottom-start" gutter={6}>
           <Popover.Trigger class="sidebar-running-now-pill no-drag" aria-label={summary()} title={summary()}>
             <Show when={jobCount() > 0}>
               <span class="sidebar-running-now-part" aria-hidden="true">
@@ -244,9 +248,10 @@ export function RunningNow(props: { running: SidebarRunningNow; agents: readonly
   );
 }
 
-function PlaceRow(props: {
+export function PlaceRow(props: {
   place: WorkPlace;
   agents: readonly AgentProfile[];
+  decide?: boolean | undefined;
   onOpen: () => void;
   children: JSX.Element;
   below?: JSX.Element;
@@ -288,10 +293,10 @@ function PlaceRow(props: {
         variant="secondary"
         size="xs"
         type="button"
-        aria-label={t("sidebar.runningNow.open", { name: part() ?? name() })}
+        aria-label={t(props.decide ? "sidebar.away.decideOn" : "sidebar.runningNow.open", { name: part() ?? name() })}
         onClick={() => props.onOpen()}
       >
-        {t("common.open")}
+        {t(props.decide ? "sidebar.away.decide" : "common.open")}
       </Button>
       {props.below}
     </li>

@@ -1,4 +1,5 @@
 import { Show } from "solid-js";
+import { AwayCard } from "./AwayCard";
 import { SidebarDialogs } from "./SidebarDialogs";
 import { SidebarFrame } from "./SidebarFrame";
 import { SidebarNav } from "./SidebarNav";
@@ -14,6 +15,10 @@ export function Sidebar(props: SidebarProps) {
     <SidebarScopeContext value={scope}>
       <SidebarFrame compact={props.compact}>
         <SidebarTopbar />
+
+        <Show when={props.compact ? undefined : props.away}>
+          {(away) => <AwayCard away={away()} agents={props.agents} onDecide={() => scope.setRunningNowOpen(true)} />}
+        </Show>
 
         <SidebarSearch />
 

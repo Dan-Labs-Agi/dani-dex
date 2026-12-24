@@ -74,6 +74,7 @@ export interface SidebarProps {
   agentStates: Record<string, SidebarAgentState>;
   channelWaits?: Record<string, SidebarChannelWait> | undefined;
   runningNow?: SidebarRunningNow | undefined;
+  away?: SidebarAway | undefined;
   channelPreviewsPending?: boolean | undefined;
   agentMoods: Record<string, AvatarMood>;
   layout: SidebarLayoutSnapshot;
@@ -150,6 +151,21 @@ export interface SidebarRunningNow {
   onOpen: (place: WorkPlace) => void;
   onAnswer: (request: WorkRequest, answer: WorkAnswer) => Promise<boolean>;
   onSeeAll?: (() => void) | undefined;
+}
+
+export interface SidebarAwayRow {
+  key: string;
+  outcome: "waiting" | "failed" | "finished";
+  place: WorkPlace;
+  detail: string | null;
+  request?: WorkRequest | undefined;
+}
+
+export interface SidebarAway {
+  rows: readonly SidebarAwayRow[];
+  more: boolean;
+  onOpen: (place: WorkPlace) => void;
+  onClose: () => void;
 }
 
 export interface SidebarAgentThreads {

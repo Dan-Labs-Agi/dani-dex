@@ -437,6 +437,8 @@
     "./features/sidebar/sidebar-threads.css": "./src/features/sidebar/sidebar-threads.css",
     "./features/sidebar/RunningNow": "./src/features/sidebar/RunningNow.tsx",
     "./features/sidebar/sidebar-running-now.css": "./src/features/sidebar/sidebar-running-now.css",
+    "./features/sidebar/AwayCard": "./src/features/sidebar/AwayCard.tsx",
+    "./features/sidebar/sidebar-away-card.css": "./src/features/sidebar/sidebar-away-card.css",
     "./features/sidebar/createSidebarDragEngine": "./src/features/sidebar/createSidebarDragEngine.ts",
     "./features/sidebar/duplicate-section": "./src/features/sidebar/duplicate-section.ts",
     "./features/sidebar/sidebar-agent-order": "./src/features/sidebar/sidebar-agent-order.ts",
