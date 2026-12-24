@@ -9,7 +9,7 @@
 - Type `/` at the start of a message to an agent on this computer to choose `/goal`.
 - Type `/autopilot` and a job. Autopilot does the job in the background with any app that you
   connected on the Apps page. It keeps its progress when the app or the computer stops. The mode of
-  the agent (Plan, Ask, Auto or Bypass) decides what waits for you.
+  the agent (Plan, Ask, Auto or YOLO) decides what waits for you.
 
 ### Changed
 
@@ -41,8 +41,8 @@
 - The model picker shows the Claude and ChatGPT models again. An agent can use the Claude account of this computer.
 - The Apps page shows your connected apps at the top.
 - The message box shows a slash command in color.
-- A switch next to the message box sets how much an agent asks: Plan, Ask, Auto or Bypass. An agent
-  also asks before it acts when your message tells it to ask first.
+- A switch next to the message box sets how much an agent asks: Plan, Ask, Auto or YOLO. An agent of
+  Dani, Hermes or Claude also asks before it acts when your message tells it to ask first.
 - An agent shows your app connections in one card. Connect one app or all of them there. Dani Dex
   opens each sign-in, waits for it, and tells the agent to continue.
 - The first setup of Dani shows its real progress. Before, the number did not move during the longest download.
