@@ -10,6 +10,7 @@ import {
   toolFailureText,
   toolProgressText,
   toolStepEnd,
+  withPlainToolServer,
 } from "../conversation/thread-items";
 import { type GeneratedMediaKind, generatedMediaKind, imageGenerationFailure } from "../media/image-generation";
 
@@ -22,11 +23,12 @@ export interface ToolStep {
 }
 
 export function toolStep(
-  item: ThreadItem,
+  reported: ThreadItem,
   completed: boolean,
   denied: boolean,
   redact: (text: string) => string,
 ): ToolStep | null {
+  const item = withPlainToolServer(reported);
   const media = generatedMediaKind(item);
   if (!media && !isToolItem(item)) return null;
   const mediaFailure = media && completed ? imageGenerationFailure(item) : null;

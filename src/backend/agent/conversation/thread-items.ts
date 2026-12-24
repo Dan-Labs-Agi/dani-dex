@@ -723,14 +723,31 @@ const DANI_ENGINE_TITLES: readonly (readonly [RegExp, AgentStepKind])[] = [
 ];
 
 export const CODEX_APPS_MCP_SERVER_NAME = "codex_apps";
-const OWN_TOOL_SERVER = /^(?:editor_)?dani(?:_browser)?(?:_[0-9a-f]{8})?$/u;
+const OWN_TOOL_SERVERS: ReadonlySet<string> = new Set([DANI_DEX_DYNAMIC_TOOLS.name, DANI_DEX_BROWSER_NAMESPACE]);
+const DANI_ENGINE_TOOL_SERVER = /^mcp__editor_(.+?)_[0-9a-f]{8}(?=__)/u;
+
+export function withPlainToolServer(item: ThreadItem): ThreadItem {
+  if (item.type !== "toolCall") return item;
+  const name = getString(item, "name");
+  const called = getRecord(item, "arguments");
+  const calledName = getString(called, "name");
+  return {
+    ...item,
+    ...(name === null ? {} : { name: plainToolServer(name) }),
+    ...(calledName === null ? {} : { arguments: { ...called, name: plainToolServer(calledName) } }),
+  };
+}
+
+function plainToolServer(name: string): string {
+  return name.replace(DANI_ENGINE_TOOL_SERVER, "mcp__$1");
+}
 
 function appServer(item: ThreadItem): string | null {
   const usage = toolUsage(item);
   const name = getString(item, "name") ?? "";
   const called = bridgedToolName(item) ?? (/^mcp__/u.test(name) ? qualifiedToolName(name) : "");
   const server = (usage?.kind === "mcp" ? usage.server : null) ?? /^([^.]+)\.[^.]+$/u.exec(called)?.[1] ?? null;
-  return server === null || OWN_TOOL_SERVER.test(server) ? null : server;
+  return server === null || OWN_TOOL_SERVERS.has(server) ? null : server;
 }
 
 export function toolActivity(item: ThreadItem): AgentStepKind {
