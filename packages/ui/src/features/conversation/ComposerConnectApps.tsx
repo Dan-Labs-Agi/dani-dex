@@ -1,4 +1,4 @@
-import { Button, LabelTooltip, LabelTooltipTrigger, Plug } from "@dani-dex/ui";
+import { Button, LabelTooltip, LabelTooltipTrigger } from "@dani-dex/ui";
 import { useText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, createStore, For, Show } from "solid-js";
 import { PluginIcon } from "../marketplace/PluginIcon";
@@ -71,7 +71,6 @@ export function ComposerConnectApps(props: ComposerConnectAppsProps) {
             </Show>
           </span>
         </Show>
-        <Plug aria-hidden="true" />
         <span>{t("composer.connectApps")}</span>
       </LabelTooltipTrigger>
     </LabelTooltip>
