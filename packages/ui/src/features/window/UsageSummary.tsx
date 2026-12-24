@@ -12,7 +12,8 @@ import {
 } from "@dani-dex/ui";
 import { ContentExitMotion } from "@dani-dex/ui/menu-motion";
 import type { JSX } from "@solidjs/web";
-import { createMemo, createSignal, For, onCleanup, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, onCleanup, onSettled, Show } from "solid-js";
+import { createScrollFades } from "../../components/createScrollFades";
 import { useText } from "../../text";
 import {
   type AccountUsageProviderRow,
@@ -117,11 +118,15 @@ function LimitLine(props: {
   return (
     <div class="usage-summary-limit" data-state={limitState(props.remainingPercent)}>
       <span class="usage-summary-limit-name" title={props.name}>
-        {props.name}
+        <bdi>{props.name}</bdi>
       </span>
-      <span class="usage-summary-limit-reset" title={props.resetTitle}>
-        {props.reset}
-      </span>
+      <Show when={props.reset}>
+        {(reset) => (
+          <span class="usage-summary-limit-reset" title={props.resetTitle}>
+            <bdi>{reset()}</bdi>
+          </span>
+        )}
+      </Show>
       <strong class="usage-summary-limit-value">{used(props.remainingPercent)}</strong>
       <span
         class="usage-summary-bar"
@@ -145,7 +150,7 @@ function WindowLine(props: { window: AccountUsageWindowRow; now: number }) {
   };
   return (
     <LimitLine
-      name={props.window.label}
+      name={props.window.group?.window ?? props.window.label}
       remainingPercent={props.window.remainingPercent}
       reset={resetIn()}
       resetTitle={
@@ -302,12 +307,18 @@ function UsageLimitList(props: {
   const [now, setNow] = createSignal(Date.now());
   const clock = window.setInterval(() => setNow(Date.now()), RESET_CLOCK_MS);
   onCleanup(() => window.clearInterval(clock));
+  const fades = createScrollFades();
+  onCleanup(() => fades.stop());
+  const count = () => props.rows.length + agents().length + media().length;
+  createEffect(count, () => fades.remeasure());
   return (
-    <Show
-      when={props.rows.length + agents().length + media().length > 0}
-      fallback={<p class="usage-summary-note">{t("account.usage.empty")}</p>}
-    >
-      <ul class="usage-summary-limits" aria-label={t("account.usage.providers")}>
+    <Show when={count() > 0} fallback={<p class="usage-summary-note">{t("account.usage.empty")}</p>}>
+      <ul
+        class={["usage-summary-limits", fades.classes()]}
+        aria-label={t("account.usage.providers")}
+        ref={(element) => fades.bind(element)}
+        onScroll={fades.measure}
+      >
         <For each={props.rows} keyed={accountUsageRowKey}>
           {(row) => (
             <ProviderPart provider={row().provider} name={row().name}>
@@ -315,7 +326,20 @@ function UsageLimitList(props: {
                 when={row().windows.length > 0}
                 fallback={<p class="usage-summary-note">{t("account.usage.readFailed")}</p>}
               >
-                <For each={row().windows}>{(window) => <WindowLine window={window} now={now()} />}</For>
+                <For each={row().windows}>
+                  {(window, index) => (
+                    <>
+                      <Show when={window.group?.name !== row().windows[index() - 1]?.group?.name && window.group?.name}>
+                        {(group) => (
+                          <p class="usage-summary-group">
+                            <bdi>{group()}</bdi>
+                          </p>
+                        )}
+                      </Show>
+                      <WindowLine window={window} now={now()} />
+                    </>
+                  )}
+                </For>
               </Show>
             </ProviderPart>
           )}
@@ -337,13 +361,66 @@ function UsageLimitList(props: {
   );
 }
 
+function UsageCard(props: {
+  summary: UsageSummaryProps;
+  rows: readonly AccountUsageProviderRow[];
+  onLeave: (action: () => void) => void;
+  onUsage: () => void;
+  onExplain: () => void;
+}) {
+  const { t } = useText();
+  let card: HTMLElement | undefined;
+  onSettled(() => card?.focus({ preventScroll: true }));
+  const moveAction = () => {
+    const onMove = props.summary.onCreditMove;
+    return onMove && (() => props.onLeave(onMove));
+  };
+  return (
+    <Popover.Content
+      ref={(element) => {
+        card = element;
+      }}
+      class="ui-popover-menu-surface usage-summary-card"
+    >
+      <ContentExitMotion panel={() => card} />
+      <header class="usage-summary-head">
+        <Popover.Title class="usage-summary-title">{t("account.usage.title")}</Popover.Title>
+        <Button
+          type="button"
+          variant="ghost"
+          size="xs"
+          class="usage-summary-link"
+          onClick={() => props.onLeave(props.onUsage)}
+        >
+          {t("account.usage.card.open")}
+          <ArrowRight aria-hidden="true" />
+        </Button>
+      </header>
+      <UsageLimitList
+        rows={props.rows}
+        summary={props.summary}
+        onMediaCredits={(provider) => props.onLeave(() => props.summary.onMediaCredits?.(provider))}
+      />
+      <Show when={props.summary.onCredits}>
+        {(onCredits) => (
+          <CreditsPart
+            summary={props.summary}
+            onBuy={() => props.onLeave(onCredits())}
+            onMove={moveAction()}
+            onExplain={() => props.onLeave(props.onExplain)}
+          />
+        )}
+      </Show>
+    </Popover.Content>
+  );
+}
+
 export function UsageSummary(props: UsageSummaryProps) {
   const { t, format } = useText();
   const used = useUsedPercent();
   const [open, setOpen] = createSignal(false);
   const [explaining, setExplaining] = createSignal(false);
   let ring: HTMLElement | undefined;
-  let card: HTMLElement | undefined;
   const rows = createMemo(() => reportingRows(props.usageRows));
   const top = createMemo(() => {
     const limits: TopLimit[] = rows().flatMap((row) =>
@@ -384,12 +461,18 @@ export function UsageSummary(props: UsageSummaryProps) {
     return reset ? t("account.usage.card.labelReset", { limit, reset }) : t("account.usage.card.label", { limit });
   };
   const leave = (action: () => void) => {
+    ring?.focus({ preventScroll: true });
     setOpen(false);
     action();
   };
-  const moveAction = () => {
-    const onMove = props.onCreditMove;
-    return onMove && (() => leave(onMove));
+  const changeExplaining = (next: boolean) => {
+    setExplaining(next);
+    if (next) return;
+    window.requestAnimationFrame(() =>
+      window.requestAnimationFrame(() => {
+        if (document.activeElement === document.body) ring?.focus({ preventScroll: true });
+      }),
+    );
   };
   return (
     <Show when={shown()}>
@@ -420,51 +503,20 @@ export function UsageSummary(props: UsageSummaryProps) {
           </Popover.Trigger>
         </MotionTooltip>
         <Popover.Portal>
-          <Popover.Content
-            ref={(element) => {
-              card = element;
+          <UsageCard
+            summary={props}
+            rows={rows()}
+            onLeave={leave}
+            onUsage={() => {
+              if (ring) props.onUsage(ring);
             }}
-            class="ui-popover-menu-surface usage-summary-card"
-          >
-            <ContentExitMotion panel={() => card} />
-            <header class="usage-summary-head">
-              <Popover.Title class="usage-summary-title">{t("account.usage.title")}</Popover.Title>
-              <Button
-                type="button"
-                variant="ghost"
-                size="xs"
-                class="usage-summary-link"
-                onClick={() =>
-                  leave(() => {
-                    if (ring) props.onUsage(ring);
-                  })
-                }
-              >
-                {t("account.usage.card.open")}
-                <ArrowRight aria-hidden="true" />
-              </Button>
-            </header>
-            <UsageLimitList
-              rows={rows()}
-              summary={props}
-              onMediaCredits={(provider) => leave(() => props.onMediaCredits?.(provider))}
-            />
-            <Show when={props.onCredits}>
-              {(onCredits) => (
-                <CreditsPart
-                  summary={props}
-                  onBuy={() => leave(onCredits())}
-                  onMove={moveAction()}
-                  onExplain={() => leave(() => setExplaining(true))}
-                />
-              )}
-            </Show>
-          </Popover.Content>
+            onExplain={() => setExplaining(true)}
+          />
         </Popover.Portal>
       </Popover.Root>
       <CreditsExplainerDialog
         open={explaining()}
-        onOpenChange={setExplaining}
+        onOpenChange={changeExplaining}
         onOpenPrices={props.onCreditPrices}
         models={props.creditModels}
       />
