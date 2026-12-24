@@ -439,8 +439,6 @@ jobs:
       # The signed ZIP of this build must start on the data of the previous public release, as an
       # update does. A failure stops the publish job.
       - name: Upgrade from the previous release
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: bun scripts/e2e/releases/release-upgrade-e2e.ts macos
 
       - name: Test native tenant setup
@@ -640,8 +638,6 @@ jobs:
       # The installer must update an install of the previous public release and start on its data,
       # as an update does. A failure stops the publish job.
       - name: Upgrade from the previous release
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: bun scripts/e2e/releases/release-upgrade-e2e.ts windows
 
       - name: Generate checksums
@@ -827,7 +823,6 @@ jobs:
           sudo install -d -o "$(id -u)" -g "$(id -g)" /opt/dani-dex
           xvfb-run -a bun scripts/e2e/releases/release-upgrade-e2e.ts "$SUFFIX"
         env:
-          GH_TOKEN: ${{ github.token }}
           SUFFIX: ${{ matrix.suffix }}
 
       - name: Generate checksums
