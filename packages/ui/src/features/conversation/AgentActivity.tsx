@@ -18,13 +18,7 @@ const AGENT_ACTIVITY_LABELS = [
   "Putting the answer together…",
   "Making sense of it…",
   "One step at a time…",
-  "Tiny gears are turning…",
-  "Consulting the inner council…",
-  "Cooking up something useful…",
 ] as const;
-
-const FACTUAL_ACTIVITY_LABELS = AGENT_ACTIVITY_LABELS.slice(0, 7);
-const PLAYFUL_ACTIVITY_LABELS = AGENT_ACTIVITY_LABELS.slice(7);
 
 type AgentActivityLabel = (typeof AGENT_ACTIVITY_LABELS)[number];
 
@@ -36,9 +30,6 @@ const AGENT_ACTIVITY_LABEL_KEYS = {
   "Putting the answer together…": "chat.activity.puttingTogether",
   "Making sense of it…": "chat.activity.makingSense",
   "One step at a time…": "chat.activity.oneStep",
-  "Tiny gears are turning…": "chat.activity.tinyGears",
-  "Consulting the inner council…": "chat.activity.innerCouncil",
-  "Cooking up something useful…": "chat.activity.cookingUp",
 } as const satisfies Record<AgentActivityLabel, AppTextKey>;
 
 export function agentActivityLabelKey(label: AgentActivityLabel): AppTextKey {
@@ -49,7 +40,7 @@ export function nextAgentActivityLabel(
   previous?: AgentActivityLabel,
   random: () => number = Math.random,
 ): AgentActivityLabel {
-  return pickActivityLabel(previous, random);
+  return pickDifferent(AGENT_ACTIVITY_LABELS, previous, random);
 }
 
 export interface AgentWork {
@@ -212,10 +203,4 @@ function pickDifferent<T>(items: readonly T[], previous: T | undefined, random: 
   const selected = choices[Math.floor(normalized * choices.length)];
   if (selected === undefined) throw new Error("Agent activity options are empty.");
   return selected;
-}
-
-function pickActivityLabel(previous: AgentActivityLabel | undefined, random: () => number): AgentActivityLabel {
-  const tone = random();
-  const pool = Number.isFinite(tone) && tone >= 0.7 ? PLAYFUL_ACTIVITY_LABELS : FACTUAL_ACTIVITY_LABELS;
-  return pickDifferent(pool, previous, random);
 }
