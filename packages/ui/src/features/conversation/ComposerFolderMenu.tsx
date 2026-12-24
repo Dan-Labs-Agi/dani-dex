@@ -134,28 +134,29 @@ export function ComposerFolderMenu(props: ComposerFolderMenuProps) {
                   </Show>
                 </DropdownMenu.Item>
               </Show>
-              <For each={matches()}>
+              <For each={matches()} keyed={(choice) => choice.path}>
                 {(choice) => (
                   <DropdownMenu.Item
                     role="menuitemcheckbox"
-                    aria-checked={choice.added ? "true" : "false"}
+                    aria-checked={choice().added ? "true" : "false"}
                     title={
-                      choice.found
-                        ? choice.path
-                        : t("agentSettings.folders.notFound", { path: agentFolderParent(choice.path) })
+                      choice().found
+                        ? choice().path
+                        : t("agentSettings.folders.notFound", { path: agentFolderParent(choice().path) })
                     }
-                    onSelectAfterClose={() =>
-                      void (choice.added ? props.folders.remove(choice.path) : props.folders.add(choice.path))
-                    }
+                    onSelectAfterClose={() => {
+                      const { path, added: inUse } = choice();
+                      void (inUse ? props.folders.remove(path) : props.folders.add(path));
+                    }}
                   >
-                    <Show when={choice.found} fallback={<TriangleAlert aria-hidden="true" />}>
+                    <Show when={choice().found} fallback={<TriangleAlert aria-hidden="true" />}>
                       <Folder aria-hidden="true" />
                     </Show>
-                    <span>{agentFolderName(choice.path)}</span>
-                    <Show when={sharesName(choice)}>
-                      <span class="composer-folder-parent">{agentFolderParent(choice.path)}</span>
+                    <span>{agentFolderName(choice().path)}</span>
+                    <Show when={sharesName(choice())}>
+                      <span class="composer-folder-parent">{agentFolderParent(choice().path)}</span>
                     </Show>
-                    <Show when={choice.added}>
+                    <Show when={choice().added}>
                       <Check class="ui-menu-trailing" aria-hidden="true" />
                     </Show>
                   </DropdownMenu.Item>
