@@ -8,6 +8,20 @@
   padding: 8px 12px var(--dani-space-6);
 }
 
+.conversation-scroll:where([data-room]) {
+  position: relative;
+}
+
+.conversation-scroll[data-room]::after {
+  position: absolute;
+  top: var(--chat-room-top);
+  width: 1px;
+  height: 100%;
+  content: "";
+  inset-inline-start: 0;
+  pointer-events: none;
+}
+
 .virtual-chat-list {
   position: relative;
   width: 100%;

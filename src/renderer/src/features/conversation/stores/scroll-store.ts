@@ -24,6 +24,7 @@ import { createEffect, createMemo, createSignal, onCleanup, untrack } from "soli
 import { groupAgentMessageMarkers, markOpenAgentMessages, teammateTurnAnswers } from "../agent-message-timeline";
 import type { ConversationProps, ConversationTarget } from "../conversation-types";
 import { summarizeHostedSiteMessages } from "../hosted-site-timeline";
+import { createMessageRoom } from "../message-room";
 import { narrationRows, placeTurnRowsByTime, placeUpdatesAfterSteers } from "../narration-rows";
 import {
   expandRoutineRunGroups,
@@ -378,6 +379,7 @@ export function createScrollStore(deps: ScrollStoreDeps) {
     { equals: (left, right) => left.length === right.length && left.every((index, at) => index === right[at]) },
   );
 
+  const messageRoom = createMessageRoom({ scrollElement: deps.elements.scrollElement, rowTop });
   const rowEstimate = untrack(() => deps.props.channel) ? 84 : 128;
   const messageVirtualizer = createChatVirtualizer<HTMLDivElement, HTMLDivElement>({
     count: () => timelineMessages().length,
@@ -389,7 +391,7 @@ export function createScrollStore(deps: ScrollStoreDeps) {
     },
     scrollMargin: virtualScrollMargin,
     keptIndexes: usedPageIndexes,
-    stickToLatest: deps.sticky.getStickToLatest,
+    stickToLatest: () => deps.sticky.getStickToLatest() && messageRoom.step() === "follow",
     followLatest: deps.sticky.followLatest,
     drawLatestFirst: deps.drawLatestFirst,
     onRowsDrawn: deps.sticky.followReaderScroll,
@@ -400,6 +402,19 @@ export function createScrollStore(deps: ScrollStoreDeps) {
       updateHistoryBoundary();
     },
   });
+
+  function rowTop(rowKey: string): number | undefined {
+    const index = untrack(timelineIndexById).get(rowKey);
+    const list = deps.elements.virtualRoot();
+    if (index === undefined || !list?.isConnected) return undefined;
+    const listTop = calculateChatScrollMargin(deps.elements.scrollElement(), list);
+    if (untrack(messageVirtualizer.isVirtualized)) {
+      const start = messageVirtualizer.itemStart(index);
+      return start === undefined ? undefined : listTop + start - untrack(messageVirtualizer.scrollMargin);
+    }
+    const row = list.querySelector<HTMLElement>(`:scope > [data-index="${index}"]`);
+    return row ? listTop + row.offsetTop : undefined;
+  }
 
   function updateHistoryBoundary(element = deps.elements.scrollElement()): boolean {
     const followsLatest = deps.sticky.getStickToLatest();
@@ -523,6 +538,7 @@ export function createScrollStore(deps: ScrollStoreDeps) {
     setUnreadDividerVisible,
     newMessageCount,
     clearNewMessages,
+    messageRoom,
     messageVirtualizer,
     timelineMessages,
     toggleRoutineRun,

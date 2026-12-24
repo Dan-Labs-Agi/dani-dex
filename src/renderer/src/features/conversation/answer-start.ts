@@ -2,7 +2,7 @@ import type { AgentMessage } from "@dani-dex/ui/data";
 import type { VirtualItem } from "@tanstack/virtual-core";
 
 const NEW_ROWS_LIMIT = 8;
-const ANSWER_START_GAP_PX = 16;
+export const VIEW_TOP_GAP_PX = 16;
 
 export function newAnswerAtEnd(
   rows: readonly AgentMessage[],
@@ -26,5 +26,5 @@ export function answerStartOffset(element: HTMLDivElement, messageId: string): n
   const above = row.previousElementSibling;
   const start = above?.querySelector(".work-line") ? above : row;
   const top = start.getBoundingClientRect().top - element.getBoundingClientRect().top + element.scrollTop;
-  return Math.max(0, top - ANSWER_START_GAP_PX);
+  return Math.max(0, top - VIEW_TOP_GAP_PX);
 }

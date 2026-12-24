@@ -162,7 +162,7 @@ interface ComposerActionsDeps {
   clearConversationError: (target: ConversationTarget) => void;
   clearSubmittedDraft: (target: ConversationTarget, submitted: ComposerDraft) => void;
   setConversationError: (target: ConversationTarget, message: string) => void;
-  followSentMessage: () => void;
+  followSentMessage: (newTurnRow: string | undefined) => void;
   pendingSends: PendingSendStore;
   attachmentPicker: () => HTMLInputElement | undefined;
   persistQueueEdit: boolean;
@@ -873,10 +873,13 @@ export function createComposerActions(deps: ComposerActionsDeps) {
   }
 
   function sendWaits(target: ConversationTarget): boolean {
+    return !hostSteers() && chatBusy(target);
+  }
+
+  function chatBusy(target: ConversationTarget): boolean {
     return (
       targetShown(target) &&
       !deps.props.channel &&
-      !hostSteers() &&
       (Boolean(deps.props.activeTurnId) ||
         deps.orderedQueuedDeliveries().length > 0 ||
         deps.pendingSends.list(target).some((send) => send.state !== "failed"))
@@ -892,7 +895,7 @@ export function createComposerActions(deps: ComposerActionsDeps) {
     stopTurnId?: string,
   ): void {
     const onScreen = () => targetShown(target);
-    if (onScreen()) deps.followSentMessage();
+    const startsTurn = stopTurnId !== undefined || !chatBusy(target);
     const queued = stopTurnId === undefined && sendWaits(target);
     const runtime = stopTurnId === undefined ? undefined : conversationRuntime(deps.props);
     let turnToStop = stopTurnId;
@@ -906,7 +909,8 @@ export function createComposerActions(deps: ComposerActionsDeps) {
           Boolean(server.compatibility?.capabilities.includes(TEAM_MESSAGE_CLIENT_ID_CAPABILITY))));
     const voiceRecordingDraftId = voice?.recordingDraftId ?? null;
     const dictatedSent = claimDictatedSend(target);
-    deps.pendingSends.add(target, { draft, text, retrySafe, voiceRecordingDraftId, queued }, async (pending) => {
+    const row = { draft, text, retrySafe, voiceRecordingDraftId, queued };
+    const sentRow = deps.pendingSends.add(target, row, async (pending) => {
       rememberAttachmentKinds(pending.draft.attachments);
       let stopped = false;
       if (turnToStop !== undefined && !(onScreen() && deps.props.activeTurnId !== turnToStop)) {
@@ -939,6 +943,7 @@ export function createComposerActions(deps: ComposerActionsDeps) {
       }
       return result;
     });
+    if (onScreen()) deps.followSentMessage(startsTurn ? sentRow : undefined);
   }
 
   function retryPendingSend(clientMessageId: string): void {

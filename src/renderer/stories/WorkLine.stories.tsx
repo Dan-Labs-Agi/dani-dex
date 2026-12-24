@@ -30,6 +30,7 @@ const STEPS: AgentStep[] = [
   step("read", "Reading a file…"),
   step("search", "Searching sources…"),
   step("run", "Running a command…"),
+  { id: "note", kind: "note", text: "Also compare the numbers with the report from March." },
   step("read", "Reading the report…"),
   step("edit", "Editing a file…"),
   step("web", "Opening a page…"),

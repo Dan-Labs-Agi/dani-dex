@@ -7,22 +7,12 @@ import { useShowAgentSteps } from "../../agent-steps-preference";
 import { useConversationViewScope } from "./conversation-scope";
 import type { createTurnSteps } from "./turn-steps";
 
-export function TurnLine(own: {
-  turnId: string;
-  turnSteps: ReturnType<typeof createTurnSteps>;
-  trace: AgentStepsTrace;
-}) {
-  const {
-    activeActivityDetail,
-    activityClock,
-    agentProviderName,
-    props,
-    providerOffline,
-    providerSilentMinutes,
-    writingAnswer,
-  } = useConversationViewScope();
+type TurnSteps = ReturnType<typeof createTurnSteps>;
+
+export function useTurnWork(own: { turnId: string; turnSteps: TurnSteps }) {
+  const { activityClock, agentProviderName, props, providerOffline, providerSilentMinutes, writingAnswer } =
+    useConversationViewScope();
   const { sourceText } = useText();
-  const showAgentSteps = useShowAgentSteps();
   const active = createMemo(() => props.activeTurnId === own.turnId);
   const work = createMemo(() =>
     own.turnSteps.work(
@@ -40,9 +30,16 @@ export function TurnLine(own: {
     const text = work().notice;
     return text === undefined ? undefined : sourceText(text);
   };
-  const waitingText = () => (active() ? activeActivityDetail() : undefined);
   const waitingFor = () =>
     active() && (providerSilentMinutes() !== null || providerOffline()) ? agentProviderName() : undefined;
+  return { active, work, notice, waitingFor };
+}
+
+export function TurnLine(own: { turnId: string; turnSteps: TurnSteps; trace: AgentStepsTrace }) {
+  const { activeActivityDetail, props } = useConversationViewScope();
+  const showAgentSteps = useShowAgentSteps();
+  const { active, work, notice, waitingFor } = useTurnWork(own);
+  const waitingText = () => (active() ? activeActivityDetail() : undefined);
   const trace = () => (active() ? undefined : own.trace);
   const approvalResult = createMemo(() =>
     props.agent

@@ -100,7 +100,7 @@ export function createPendingSendStore() {
     input: Pick<PendingSend, "draft" | "text" | "retrySafe"> &
       Partial<Pick<PendingSend, "voiceRecordingDraftId" | "queued">>,
     deliver: DeliverPendingSend,
-  ): void {
+  ): string {
     const key = composerDraftKey(target);
     const send: PendingSend = {
       voiceRecordingDraftId: null,
@@ -125,6 +125,7 @@ export function createPendingSendStore() {
       }, QUEUED_REVEAL_MS);
     publish(key);
     pump(key);
+    return `${PENDING_SEND_ID_PREFIX}${send.clientMessageId}`;
   }
 
   function retry(target: ConversationTarget, clientMessageId: string): void {
