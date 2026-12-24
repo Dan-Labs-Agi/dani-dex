@@ -193,6 +193,7 @@ function fileImage(file: MessageImageFile, url: string): AttachmentSummary {
 
 export function MessageBody(props: {
   animate?: boolean | undefined;
+  textAtOnce?: boolean | undefined;
   message: AgentMessage;
   referencedMessage?: AgentMessage | undefined;
   referencedAuthorName?: string | undefined;
@@ -466,8 +467,8 @@ export function MessageBody(props: {
     content: () => messageContent,
     enabled: () =>
       props.message.author === "agent" &&
-      (props.message.streaming === true || streamingBody.trail().length > 0) &&
-      messageContentResize?.closest(".agent-thread-scroll") != null,
+      props.textAtOnce !== true &&
+      (props.message.streaming === true || streamingBody.trail().length > 0),
   });
   const namedImageFile = (image: AttachmentSummary) => namedImageFiles().find((file) => fileImageId(file) === image.id);
   const downloadImage = (image: AttachmentSummary) => {

@@ -170,6 +170,7 @@ export function ChatMessageRow(props: ChatMessageRowProps): JSX.Element {
       showFull={props.showFull}
       open={props.open}
       animate={props.animate === true && props.textAtOnce !== true}
+      textAtOnce={props.textAtOnce}
       message={props.message}
       referencedMessage={props.referencedMessage}
       referencedAuthorName={props.referencedAuthorName}
