@@ -28,6 +28,8 @@
   grid-column: 1;
   grid-row: 3;
   padding-inline: var(--settings-page-side);
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
 }
 
 .conversation-panel > .settings-page[data-settings-view] > .settings-page-content {
