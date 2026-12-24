@@ -94,7 +94,7 @@ export const navItems: ReadonlyArray<SettingsNavItem> = [
       { titleKey: "settings.chatBackdrop.title", descriptionKey: "settings.chatBackdrop.description" },
       { titleKey: "settings.language.title", descriptionKey: "settings.language.description" },
       { titleKey: "settings.interfaceSize.title", descriptionKey: "settings.interfaceSize.description" },
-      { titleKey: "settings.railNames.title", descriptionKey: "settings.railNames.description" },
+      { titleKey: "settings.iconNames.title", descriptionKey: "settings.iconNames.description" },
       { titleKey: "settings.interfaceFont.title", descriptionKey: "settings.interfaceFont.description" },
       { titleKey: "settings.codeFont.title", descriptionKey: "settings.codeFont.description" },
       { titleKey: "settings.backgroundBlur.title", descriptionKey: "settings.backgroundBlur.description" },

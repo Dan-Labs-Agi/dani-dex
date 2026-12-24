@@ -388,11 +388,11 @@ function AppearanceRows(props: SettingsGeneralTabProps) {
             </ItemActions>
           </Item>
           <SwitchField
-            data-settings-row="settings.railNames.title"
+            data-settings-row="settings.iconNames.title"
             checked={layout.railNames()}
             onChange={layout.setRailNames}
-            label={i18n.t("settings.railNames.title")}
-            description={i18n.t("settings.railNames.description")}
+            label={i18n.t("settings.iconNames.title")}
+            description={i18n.t("settings.iconNames.description")}
           />
           <Item data-settings-row="settings.interfaceFont.title" class="settings-modal-row">
             <ItemContent>

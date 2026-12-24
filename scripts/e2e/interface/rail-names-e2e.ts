@@ -88,7 +88,7 @@ const rail = (page: Page) => page.getByRole("navigation", { name: english("app.r
 const railButton = (page: Page, name: string) => rail(page).getByRole("button", { name, exact: true });
 const railName = (page: Page, name: string) => rail(page).getByText(name, { exact: true });
 const namesSwitch = (page: Page) =>
-  page.getByRole("switch", { name: english("settings.railNames.title"), exact: true });
+  page.getByRole("switch", { name: english("settings.iconNames.title"), exact: true });
 
 const PAGES = [
   english("app.rail.agents"),
@@ -118,7 +118,7 @@ async function expectWholeNames(page: Page): Promise<void> {
 
 async function openNamesSetting(page: Page): Promise<void> {
   await railButton(page, english("app.rail.settings")).click();
-  const title = english("settings.railNames.title");
+  const title = english("settings.iconNames.title");
   await page.getByRole("searchbox", { name: english("app.settingsPage.search"), exact: true }).fill(title);
   await page
     .getByRole("list", { name: english("app.settingsPage.results"), exact: true })

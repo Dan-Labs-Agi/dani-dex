@@ -7269,6 +7269,23 @@
   "server.upsell.seePlans": ["de", "es", "fr", "it", "ja", "pl", "pt", "ru", "tr"],
   "settings.hostedServers.plan.license.starter": ["nl"],
   "settings.hostedServers.plan.license.team": ["nl"],
+  "settings.iconNames.description": [
+    "ar",
+    "de",
+    "es",
+    "fr",
+    "he",
+    "it",
+    "ja",
+    "ko",
+    "nl",
+    "pl",
+    "pt",
+    "ru",
+    "tr",
+    "zh"
+  ],
+  "settings.iconNames.title": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "settings.mobileConnect.glasses.button": [
     "ar",
     "de",
@@ -7317,23 +7334,6 @@
     "tr",
     "zh"
   ],
-  "settings.railNames.description": [
-    "ar",
-    "de",
-    "es",
-    "fr",
-    "he",
-    "it",
-    "ja",
-    "ko",
-    "nl",
-    "pl",
-    "pt",
-    "ru",
-    "tr",
-    "zh"
-  ],
-  "settings.railNames.title": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "settings.skillRouter.catalog.issue.conflict": [
     "ar",
     "de",
