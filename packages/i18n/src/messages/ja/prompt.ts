@@ -29,6 +29,8 @@ export const messages = {
     "このカードにはリクエストの冒頭だけが表示されているため、拒否のみ選べます。「許可」がすぐに表示されない場合は、サーバーの Dani Dex を更新してください。",
   "prompt.approval.report.bugHeadline": "このバグ報告を送信しますか？",
   "prompt.approval.report.ideaHeadline": "このアイデアを送信しますか？",
+  "prompt.approval.report.bugTitle": "バグ報告",
+  "prompt.approval.report.ideaTitle": "アイデア",
   "prompt.approval.report.dontSend": "今はしない",
   "prompt.approval.report.send": "Dani Dex チームに送信",
   "prompt.approval.report.phoneOnly":

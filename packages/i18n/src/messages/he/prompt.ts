@@ -29,6 +29,8 @@ export const messages = {
     "הכרטיס מציג רק את תחילת הבקשה, ולכן אפשר רק לדחות. אם כפתור האישור לא יופיע בקרוב, יש לעדכן את Dani Dex בשרת.",
   "prompt.approval.report.bugHeadline": "לשלוח את דיווח הבאג הזה?",
   "prompt.approval.report.ideaHeadline": "לשלוח את הרעיון הזה?",
+  "prompt.approval.report.bugTitle": "דיווח באג",
+  "prompt.approval.report.ideaTitle": "רעיון",
   "prompt.approval.report.dontSend": "לא עכשיו",
   "prompt.approval.report.send": "שליחה לצוות Dani Dex",
   "prompt.approval.report.phoneOnly":

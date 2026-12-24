@@ -29,6 +29,8 @@ export const messages = {
     "На этой карточке только начало запроса, поэтому его можно только отклонить. Если кнопка «Разрешить» скоро не появится, обновите Dani Dex на сервере.",
   "prompt.approval.report.bugHeadline": "Отправить этот отчёт об ошибке?",
   "prompt.approval.report.ideaHeadline": "Отправить эту идею?",
+  "prompt.approval.report.bugTitle": "Отчёт об ошибке",
+  "prompt.approval.report.ideaTitle": "Идея",
   "prompt.approval.report.dontSend": "Не сейчас",
   "prompt.approval.report.send": "Отправить команде Dani Dex",
   "prompt.approval.report.phoneOnly":

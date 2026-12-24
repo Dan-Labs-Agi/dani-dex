@@ -29,6 +29,8 @@ export const messages = {
     "이 카드에는 요청의 앞부분만 표시되어 거부만 할 수 있어요. 허용 버튼이 곧 나타나지 않으면 서버의 Dani Dex을 업데이트해 주세요.",
   "prompt.approval.report.bugHeadline": "이 버그 보고서를 보낼까요?",
   "prompt.approval.report.ideaHeadline": "이 아이디어를 보낼까요?",
+  "prompt.approval.report.bugTitle": "버그 보고서",
+  "prompt.approval.report.ideaTitle": "아이디어",
   "prompt.approval.report.dontSend": "나중에",
   "prompt.approval.report.send": "Dani Dex 팀에 보내기",
   "prompt.approval.report.phoneOnly":

@@ -157,6 +157,14 @@ export const SendIdea: Story = {
     approval: feedbackApproval(preview(featureRequest), sourceText("status.agent.sendIdea")),
   },
 };
+export const SendIdeaCut: Story = {
+  args: {
+    approval: {
+      ...feedbackApproval(preview(featureRequest), sourceText("status.agent.sendIdea")),
+      truncated: true,
+    },
+  },
+};
 export const ReportProblemWithErrors: Story = {
   args: {
     approval: feedbackApproval(

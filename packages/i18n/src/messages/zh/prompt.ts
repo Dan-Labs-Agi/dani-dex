@@ -28,6 +28,8 @@ export const messages = {
   "prompt.approval.cut": "此卡片只显示请求的开头，因此只能拒绝。如果“允许”没有很快出现，请更新服务器上的 Dani Dex。",
   "prompt.approval.report.bugHeadline": "发送这份错误报告？",
   "prompt.approval.report.ideaHeadline": "发送这个想法？",
+  "prompt.approval.report.bugTitle": "错误报告",
+  "prompt.approval.report.ideaTitle": "想法",
   "prompt.approval.report.dontSend": "暂不",
   "prompt.approval.report.send": "发送给 Dani Dex 团队",
   "prompt.approval.report.phoneOnly":

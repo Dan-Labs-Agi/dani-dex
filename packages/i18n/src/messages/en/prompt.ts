@@ -41,6 +41,8 @@ export const messages = defineMessages("prompt", {
     "This card shows only the start of the request, so it offers only Deny. If Allow does not show soon, update Dani Dex on the server.",
   "prompt.approval.report.bugHeadline": "Send this bug report?",
   "prompt.approval.report.ideaHeadline": "Send this idea?",
+  "prompt.approval.report.bugTitle": "Bug report",
+  "prompt.approval.report.ideaTitle": "Idea",
   "prompt.approval.report.dontSend": "Not now",
   "prompt.approval.report.send": "Send to the Dani Dex team",
   "prompt.approval.report.phoneOnly":

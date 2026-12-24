@@ -265,6 +265,11 @@ function FeedbackOffer(props: {
 }) {
   const { t, sourceText } = useText();
   const idea = () => props.report.kind === "idea";
+  const canSend = () => !props.cut && !props.report.phone;
+  const headline = () => {
+    if (canSend()) return t(idea() ? "prompt.approval.report.ideaHeadline" : "prompt.approval.report.bugHeadline");
+    return t(idea() ? "prompt.approval.report.ideaTitle" : "prompt.approval.report.bugTitle");
+  };
   const text = () =>
     props.report.text
       .split("\n\n")
@@ -279,9 +284,7 @@ function FeedbackOffer(props: {
       <span class="feedback-offer-emoji" aria-hidden="true">
         {idea() ? "💡" : "🐞"}
       </span>
-      <strong class="feedback-offer-headline">
-        {t(idea() ? "prompt.approval.report.ideaHeadline" : "prompt.approval.report.bugHeadline")}
-      </strong>
+      <strong class="feedback-offer-headline">{headline()}</strong>
       <blockquote class="feedback-offer-quote">
         <strong>{props.report.title}</strong>
         <Show when={text()}>{(body) => <p>{body()}</p>}</Show>
@@ -304,7 +307,7 @@ function FeedbackOffer(props: {
         >
           {t("prompt.approval.report.dontSend")}
         </Button>
-        <Show when={!props.cut && !props.report.phone}>
+        <Show when={canSend()}>
           <Button
             variant="default"
             type="button"

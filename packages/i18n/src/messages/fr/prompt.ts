@@ -29,6 +29,8 @@ export const messages = {
     "Cette carte n’affiche que le début de la demande : elle propose donc seulement Refuser. Si Autoriser n’apparaît pas bientôt, mettez à jour Dani Dex sur le serveur.",
   "prompt.approval.report.bugHeadline": "Envoyer ce rapport de bug ?",
   "prompt.approval.report.ideaHeadline": "Envoyer cette idée ?",
+  "prompt.approval.report.bugTitle": "Rapport de bug",
+  "prompt.approval.report.ideaTitle": "Idée",
   "prompt.approval.report.dontSend": "Pas maintenant",
   "prompt.approval.report.send": "Envoyer à l'équipe Dani Dex",
   "prompt.approval.report.phoneOnly":

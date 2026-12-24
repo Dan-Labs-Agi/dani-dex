@@ -29,6 +29,8 @@ export const messages = {
     "Ta karta pokazuje tylko początek żądania, więc można je tylko odrzucić. Jeśli przycisk Zezwól nie pojawi się wkrótce, zaktualizuj Dani Dex na serwerze.",
   "prompt.approval.report.bugHeadline": "Wysłać to zgłoszenie błędu?",
   "prompt.approval.report.ideaHeadline": "Wysłać ten pomysł?",
+  "prompt.approval.report.bugTitle": "Zgłoszenie błędu",
+  "prompt.approval.report.ideaTitle": "Pomysł",
   "prompt.approval.report.dontSend": "Nie teraz",
   "prompt.approval.report.send": "Wyślij do zespołu Dani Dex",
   "prompt.approval.report.phoneOnly":
