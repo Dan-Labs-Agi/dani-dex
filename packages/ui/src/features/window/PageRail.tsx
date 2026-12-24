@@ -330,7 +330,6 @@ function MoreUsageRings(props: { rings: readonly UsageRing[]; onOpen: (button: H
 
 const START_RING_PLACES = 5;
 const RAIL_MIN_FREE = 12;
-const RAIL_NAME_ROOM = 10;
 const RINGS_BESIDE_NAMES = 2;
 
 export interface CustomAgentUsageRailRow {
@@ -729,20 +728,24 @@ export function PageRail(props: PageRailProps) {
     const [nav, pagesBox, endBox, end] = [rail, pageGroup, railEnd, endGroup];
     const measure = () => {
       if (nav.hidden) return;
-      const ring = end.querySelector<HTMLElement>(".window-rail-usage");
-      const slot = ring ? ring.offsetHeight + Number.parseFloat(getComputedStyle(end).rowGap) : 0;
       const rendered = ringLayout().shown.length + (ringLayout().more.length > 0 ? 1 : 0);
-      const endWithoutRings = endBox.offsetHeight - rendered * slot;
-      const free =
-        nav.getBoundingClientRect().bottom -
-        Number.parseFloat(getComputedStyle(nav).paddingBlockEnd) -
-        pagesBox.getBoundingClientRect().bottom -
-        endWithoutRings -
-        RAIL_MIN_FREE;
-      const names = nav.querySelectorAll<HTMLElement>(".window-rail-name");
-      const named = names[0] !== undefined && names[0].offsetHeight > 0;
-      const freeWithNames = named ? free : free - names.length * RAIL_NAME_ROOM;
-      setNamesFit(freeWithNames >= Math.min(rings().length, RINGS_BESIDE_NAMES) * slot);
+      const room = () => {
+        const ring = end.querySelector<HTMLElement>(".window-rail-usage");
+        const slot = ring ? ring.offsetHeight + Number.parseFloat(getComputedStyle(end).rowGap) : 0;
+        const free =
+          nav.getBoundingClientRect().bottom -
+          Number.parseFloat(getComputedStyle(nav).paddingBlockEnd) -
+          pagesBox.getBoundingClientRect().bottom -
+          (endBox.offsetHeight - rendered * slot) -
+          RAIL_MIN_FREE;
+        return { slot, free };
+      };
+      nav.toggleAttribute("data-names", props.names === true);
+      const wanted = room();
+      const fit = wanted.free >= Math.min(rings().length, RINGS_BESIDE_NAMES) * wanted.slot;
+      if (!fit) nav.removeAttribute("data-names");
+      const { slot, free } = fit ? wanted : room();
+      setNamesFit(fit);
       if (slot > 0) setRingSlots(Math.max(1, Math.floor(free / slot)));
     };
     let frame = 0;
