@@ -7,6 +7,7 @@ import { HelpMenu } from "@dani-dex/ui/features/updates/HelpMenu";
 import {
   type CustomAgentUsageRailRow,
   type MediaCreditsRailRow,
+  PAGE_RAIL_PINNABLE_PAGES,
   PageRail,
   type PageRailHideableItem,
   type PageRailPage,
@@ -152,13 +153,21 @@ function RailPreview(props: {
   onCreditMove?: () => void;
   hiddenItems?: readonly PageRailHideableItem[];
   crm?: boolean;
+  names?: boolean;
+  allPages?: boolean;
 }) {
   const { t } = useText();
   const [current, setCurrent] = createSignal<PageRailPage | null>("agents");
-  const [pinned, setPinned] = createSignal<readonly PageRailPinnablePage[]>(props.crm ? ["usage", "crm"] : ["usage"]);
+  const [pinned, setPinned] = createSignal<readonly PageRailPinnablePage[]>(
+    props.allPages ? PAGE_RAIL_PINNABLE_PAGES : props.crm ? ["usage", "crm"] : ["usage"],
+  );
   const [creditAgents, setCreditAgents] = createSignal(props.creditAgents);
   const [creditAsk, setCreditAsk] = createSignal(props.creditAsk);
   const [hidden, setHidden] = createSignal<readonly PageRailHideableItem[]>(props.hiddenItems ?? []);
+  function pageAction(page: PageRailPage): (() => void) | undefined {
+    if (!props.allPages) return undefined;
+    return () => setCurrent(page);
+  }
   function crmAction(): (() => void) | undefined {
     if (!props.crm) return undefined;
     return () => setCurrent("crm");
@@ -176,6 +185,7 @@ function RailPreview(props: {
       <div style={{ display: "flex" }}>
         <PageRail
           hidden={false}
+          names={props.names ?? true}
           current={current()}
           pinned={pinned()}
           onPinChange={(page, pin) =>
@@ -186,6 +196,10 @@ function RailPreview(props: {
           mediaCredits={props.mediaCredits}
           onMediaCredits={fn()}
           onAgents={() => setCurrent("agents")}
+          onWorkflows={pageAction("workflows")}
+          onTasks={pageAction("tasks")}
+          onLibrary={pageAction("library")}
+          onProviders={pageAction("providers")}
           onSchedule={() => setCurrent("schedule")}
           onUsage={() => setCurrent("usage")}
           onCrm={crmAction()}
@@ -280,6 +294,14 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const IconsOnly: Story = {
+  args: { names: false },
+};
+
+export const AllPages: Story = {
+  args: { allPages: true, crm: true, creditBalance: 1250, updateReady: true },
+};
 
 export const SettingsNotice: Story = {
   args: { updateReady: true },
