@@ -49,7 +49,7 @@ import { MotionSwitches } from "./MotionSwitches";
 
 const interfaceSizeOptions = [...APP_INTERFACE_SIZES];
 const quitGuardOptions = [...QUIT_GUARDS];
-const QUIT_GUARD_LABEL = {
+export const QUIT_GUARD_LABEL = {
   working: "settings.quitGuard.working",
   always: "settings.quitGuard.always",
   never: "settings.quitGuard.never",

@@ -20,16 +20,7 @@ import type {
   ServerSummary,
   UpdateStatus,
 } from "@dani-dex/contracts/ipc";
-import {
-  Alert,
-  AlertActions,
-  AlertContent,
-  AlertDescription,
-  AlertIcon,
-  Button,
-  Tabs,
-  TriangleAlert,
-} from "@dani-dex/ui";
+import { Tabs } from "@dani-dex/ui";
 import { BillingPanel } from "@dani-dex/ui/features/billing/BillingPanel";
 import { createBillingStore } from "@dani-dex/ui/features/billing/billing-store";
 import { LicenseSection } from "@dani-dex/ui/features/billing/LicenseSection";
@@ -48,6 +39,7 @@ import {
 import type { MobileInstallRequest } from "@dani-dex/ui/features/settings/SettingsMobileConnectTab";
 import { SettingsMobileConnectTab } from "@dani-dex/ui/features/settings/SettingsMobileConnectTab";
 import { SettingsProfileTab } from "@dani-dex/ui/features/settings/SettingsProfileTab";
+import { SettingsTabPanel, settingsPanelShown } from "@dani-dex/ui/features/settings/SettingsTabPanel";
 import { SettingsUpdatesTab } from "@dani-dex/ui/features/settings/SettingsUpdatesTab";
 import { createSettingsHostedServersStore } from "@dani-dex/ui/features/settings/stores/hosted-servers-store";
 import { createSettingsMobileConnectStore } from "@dani-dex/ui/features/settings/stores/mobile-connect-store";
@@ -60,6 +52,7 @@ import type { CodexLiveAccess } from "../speech/codex-live-access";
 import type { LiveVoiceAccountChoice } from "./LiveVoiceAccountRow";
 import { licenseContactUs, trackLicenseEvent } from "./license-analytics";
 import { createNotificationLevelsStore } from "./notification-levels-store";
+import { PreferencesLoadAlert } from "./PreferencesLoadAlert";
 import { createProfileActivityStore } from "./profile-activity-store";
 import { renderProfileShareImage } from "./profile-share-image";
 import { type AgentDockSettingsModel, SettingsAgentDockTab } from "./SettingsAgentDockTab";
@@ -138,37 +131,39 @@ export function SettingsModal(props: SettingsModalProps) {
   const [activeTab, setActiveTab] = createSignal<SettingsTab>(
     untrack(() => (props.initialTab === "hosted-servers" ? "billing" : props.initialTab)) ?? "general",
   );
+  const view = () => props.page?.view;
+  const shows = (tab: SettingsTab) => settingsPanelShown(view(), activeTab(), tab);
   let modalElement: HTMLElement | undefined;
-  const profile = createSettingsProfileStore(props, () => activeTab() === "profile");
+  const profile = createSettingsProfileStore(props, () => shows("profile"));
   const profileActivity = createProfileActivityStore(
-    () => props.open && activeTab() === "profile",
+    () => props.open && shows("profile"),
     (stats) => renderProfileShareImage(props.account, stats),
   );
-  const mobileConnect = createSettingsMobileConnectStore(props, () => activeTab() === "mobile-connect");
+  const mobileConnect = createSettingsMobileConnectStore(props, () => shows("mobile-connect"));
   const updates = createSettingsUpdatesStore(props);
   const billing = createBillingStore(
     () => props.billingApi,
-    () => props.open && activeTab() === "billing",
+    () => props.open && shows("billing"),
   );
   const referral = createReferralStore(
     () => props.referralApi,
-    () => props.open && activeTab() === "referral",
+    () => props.open && shows("referral"),
   );
   const license = createLicenseStore(
     () => props.licenseApi,
-    () => props.open && activeTab() === "billing",
+    () => props.open && shows("billing"),
     trackLicenseEvent,
   );
   const credits = createCreditsStore(
     () => props.creditsApi,
-    () => props.open && activeTab() === "billing",
+    () => props.open && shows("billing"),
     (state) => props.onCreditsChange?.(state),
     { activity: true },
   );
-  const hostedServers = createSettingsHostedServersStore(props, () => activeTab() === "billing");
-  const voice = createSettingsVoiceStore(() => props.open && activeTab() === "voice");
+  const hostedServers = createSettingsHostedServersStore(props, () => shows("billing"));
+  const voice = createSettingsVoiceStore(() => props.open && shows("voice"));
   const notificationLevels = createNotificationLevelsStore({
-    visible: () => props.open && activeTab() === "notifications",
+    visible: () => props.open && shows("notifications"),
     servers: () => props.servers ?? [],
   });
   let handledHostedServerDeleteNonce = 0;
@@ -203,6 +198,7 @@ export function SettingsModal(props: SettingsModalProps) {
     );
 
   const title = () => i18n.t(navItem(activeTab()).titleKey);
+  const panel = (tab: SettingsTab) => ({ value: tab, title: i18n.t(navItem(tab).titleKey), view: view() });
   const description = () => i18n.t(navItem(activeTab()).descriptionKey);
 
   const tabsProps = {
@@ -231,29 +227,13 @@ export function SettingsModal(props: SettingsModalProps) {
       }
     },
     orientation: "vertical" as const,
-    activationMode: "automatic" as const,
+    get activationMode() {
+      return view() ? ("manual" as const) : ("automatic" as const);
+    },
   };
 
   const preferencesLoadError = () => (
-    <Show when={props.preferencesLoadFailed}>
-      <Alert tone="danger" role="alert" report={{ operation: "settings", source: "system", cause_code: "unknown" }}>
-        <AlertIcon>
-          <TriangleAlert aria-hidden="true" />
-        </AlertIcon>
-        <AlertContent>
-          <AlertDescription>{i18n.t("settings.preferences.loadFailed")}</AlertDescription>
-        </AlertContent>
-        <Show when={props.onRetryPreferencesLoad}>
-          {(retry) => (
-            <AlertActions>
-              <Button type="button" variant="outline" size="sm" onClick={() => retry()()}>
-                {i18n.t("common.retry")}
-              </Button>
-            </AlertActions>
-          )}
-        </Show>
-      </Alert>
-    </Show>
+    <PreferencesLoadAlert failed={props.preferencesLoadFailed} onRetry={props.onRetryPreferencesLoad} />
   );
 
   function updateSetting<Key extends keyof GeneralSettingsValue>(key: Key, value: GeneralSettingsValue[Key]): void {
@@ -287,6 +267,7 @@ export function SettingsModal(props: SettingsModalProps) {
                     class="settings-modal-nav-item"
                     value={item.value}
                     aria-current={activeTab() === item.value ? "page" : undefined}
+                    onClick={() => view()?.onOpen(item.value)}
                   >
                     <NavIcon aria-hidden="true" />
                     <span>{i18n.t(item.titleKey)}</span>
@@ -297,7 +278,7 @@ export function SettingsModal(props: SettingsModalProps) {
           </Tabs.List>
         }
       >
-        <Tabs.Content value="general" class="settings-modal-tab-panel" data-tab="general">
+        <SettingsTabPanel {...panel("general")}>
           {preferencesLoadError()}
           <SettingsGeneralTab
             part="general"
@@ -310,9 +291,9 @@ export function SettingsModal(props: SettingsModalProps) {
             chatColor={props.account.chatColor ?? null}
             onSetChatColor={props.onSetChatColor}
           />
-        </Tabs.Content>
+        </SettingsTabPanel>
 
-        <Tabs.Content value="appearance" class="settings-modal-tab-panel" data-tab="appearance">
+        <SettingsTabPanel {...panel("appearance")}>
           {preferencesLoadError()}
           <SettingsGeneralTab
             part="appearance"
@@ -325,9 +306,9 @@ export function SettingsModal(props: SettingsModalProps) {
             chatColor={props.account.chatColor ?? null}
             onSetChatColor={props.onSetChatColor}
           />
-        </Tabs.Content>
+        </SettingsTabPanel>
 
-        <Tabs.Content value="app-behavior" class="settings-modal-tab-panel" data-tab="app-behavior">
+        <SettingsTabPanel {...panel("app-behavior")}>
           {preferencesLoadError()}
           <SettingsGeneralTab
             part="app-behavior"
@@ -340,9 +321,9 @@ export function SettingsModal(props: SettingsModalProps) {
             chatColor={props.account.chatColor ?? null}
             onSetChatColor={props.onSetChatColor}
           />
-        </Tabs.Content>
+        </SettingsTabPanel>
 
-        <Tabs.Content value="notifications" class="settings-modal-tab-panel" data-tab="notifications">
+        <SettingsTabPanel {...panel("notifications")}>
           {preferencesLoadError()}
           <SettingsNotificationsTab
             value={props.value}
@@ -364,9 +345,9 @@ export function SettingsModal(props: SettingsModalProps) {
             focusRequest={props.notificationFocusRequest}
             menuMount={modalElement}
           />
-        </Tabs.Content>
+        </SettingsTabPanel>
 
-        <Tabs.Content value="voice" class="settings-modal-tab-panel" data-tab="voice">
+        <SettingsTabPanel {...panel("voice")}>
           <SettingsVoiceTab
             store={voice}
             selectMount={modalElement}
@@ -375,14 +356,14 @@ export function SettingsModal(props: SettingsModalProps) {
             liveVoiceAccount={props.liveVoiceAccount}
             platform={props.appInfo?.platform}
           />
-        </Tabs.Content>
+        </SettingsTabPanel>
 
-        <Tabs.Content value="keyboard" class="settings-modal-tab-panel" data-tab="keyboard">
+        <SettingsTabPanel {...panel("keyboard")}>
           <SettingsKeyboardTab />
-        </Tabs.Content>
+        </SettingsTabPanel>
 
         <Show when={dynamicIslandShown()}>
-          <Tabs.Content value="dynamic-island" class="settings-modal-tab-panel" data-tab="dynamic-island">
+          <SettingsTabPanel {...panel("dynamic-island")}>
             {preferencesLoadError()}
             <SettingsDynamicIslandTab
               value={props.value}
@@ -393,22 +374,22 @@ export function SettingsModal(props: SettingsModalProps) {
               onUpdateSetting={updateSetting}
               onUpdateSettings={updateSettings}
             />
-          </Tabs.Content>
+          </SettingsTabPanel>
         </Show>
 
         <Show when={agentDockShown() && props.agentDock}>
           {(model) => (
-            <Tabs.Content value="agent-dock" class="settings-modal-tab-panel" data-tab="agent-dock">
+            <SettingsTabPanel {...panel("agent-dock")}>
               <SettingsAgentDockTab model={model()} selectMount={modalElement} />
-            </Tabs.Content>
+            </SettingsTabPanel>
           )}
         </Show>
 
-        <Tabs.Content value="computer-use" class="settings-modal-tab-panel" data-tab="computer-use">
+        <SettingsTabPanel {...panel("computer-use")}>
           <ComputerUseSetup variant="settings" />
-        </Tabs.Content>
+        </SettingsTabPanel>
 
-        <Tabs.Content value="profile" class="settings-modal-tab-panel profile-panel" data-tab="profile">
+        <SettingsTabPanel {...panel("profile")} class="profile-panel">
           <SettingsProfileTab
             store={profile}
             account={props.account}
@@ -417,9 +398,9 @@ export function SettingsModal(props: SettingsModalProps) {
             canRevokeSession={Boolean(props.onRevokeAccountSession)}
             onSignOut={props.onSignOut}
           />
-        </Tabs.Content>
+        </SettingsTabPanel>
 
-        <Tabs.Content value="billing" class="settings-modal-tab-panel" data-tab="billing">
+        <SettingsTabPanel {...panel("billing")}>
           <BillingPanel
             store={billing}
             available={Boolean(props.billingApi)}
@@ -444,17 +425,17 @@ export function SettingsModal(props: SettingsModalProps) {
               </Show>
             }
           />
-        </Tabs.Content>
+        </SettingsTabPanel>
 
-        <Tabs.Content value="referral" class="settings-modal-tab-panel" data-tab="referral">
+        <SettingsTabPanel {...panel("referral")}>
           <ReferralPanel store={referral} available={props.referralApi !== undefined} />
-        </Tabs.Content>
+        </SettingsTabPanel>
 
-        <Tabs.Content value="skill-router" class="settings-modal-tab-panel" data-tab="skill-router">
+        <SettingsTabPanel {...panel("skill-router")}>
           <SettingsSkillRouterTab />
-        </Tabs.Content>
+        </SettingsTabPanel>
 
-        <Tabs.Content value="mobile-connect" class="settings-modal-tab-panel" data-tab="mobile-connect">
+        <SettingsTabPanel {...panel("mobile-connect")}>
           <SettingsMobileConnectTab
             store={mobileConnect}
             canCreateTicket={Boolean(props.onCreateMobileConnect)}
@@ -465,9 +446,9 @@ export function SettingsModal(props: SettingsModalProps) {
             installRequest={props.open ? props.mobileInstallRequest : null}
             onInstallRequestHandled={props.onMobileInstallRequestHandled}
           />
-        </Tabs.Content>
+        </SettingsTabPanel>
 
-        <Tabs.Content value="updates" class="settings-modal-tab-panel" data-tab="updates">
+        <SettingsTabPanel {...panel("updates")}>
           {preferencesLoadError()}
           <SettingsUpdatesTab
             store={updates}
@@ -476,7 +457,7 @@ export function SettingsModal(props: SettingsModalProps) {
             onUpdateSetting={updateSetting}
             selectMount={modalElement}
           />
-        </Tabs.Content>
+        </SettingsTabPanel>
       </SettingsDialogShell>
     </Tabs.Root>
   );

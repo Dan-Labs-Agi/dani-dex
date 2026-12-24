@@ -17,7 +17,6 @@ import { desktopAnalytics } from "../../analytics";
 import { createSimpleContext } from "../../simple-context";
 import { useAuth } from "../account/account-context";
 import { FALLBACK_SERVER_NAME } from "./hosted-server-name";
-import type { ServerSettingsSection } from "./ServerSettingsModal";
 import {
   serverCanAdminister,
   serverRoleCanAdminister,
@@ -25,6 +24,7 @@ import {
   serverSupportsCapability,
 } from "./server-capabilities";
 import { memberReadPlan } from "./server-member-read";
+import type { ServerSettingsSection } from "./server-settings-sections";
 import { useServers } from "./servers-context";
 import { serverAdminPort, serversPort } from "./servers-port";
 
@@ -148,6 +148,11 @@ const ServerSettings = createSimpleContext({
       } finally {
         if (request === serverSettingsRequest) setServerSettingsLoading(false);
       }
+    }
+
+    function showServerSection(section: ServerSettingsSection | null): void {
+      setServerSettingsSection(section);
+      setServerSettingsOpenRequest((count) => count + 1);
     }
 
     function openServerSettings(
@@ -446,6 +451,7 @@ const ServerSettings = createSimpleContext({
       serverSettingsLoading,
       serverSettingsError,
       openServerSettings,
+      showServerSection,
       refreshServerSettings,
       saveServerIdentity,
       saveServerAppearance,

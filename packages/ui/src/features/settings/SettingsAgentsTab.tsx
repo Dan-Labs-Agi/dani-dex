@@ -204,7 +204,10 @@ export function SettingsAgentsTab(props: SettingsAgentsTabProps) {
   );
 
   const commitSection = () => (
-    <SettingsSection title={t("settings.commitCoAuthor.sectionTitle")}>
+    <SettingsSection
+      data-settings-row="settings.commitCoAuthor.sectionTitle"
+      title={t("settings.commitCoAuthor.sectionTitle")}
+    >
       <ItemGroup class="settings-modal-card">
         <SwitchField
           checked={props.defaults.commitCoAuthor}

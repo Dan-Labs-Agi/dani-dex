@@ -349,6 +349,7 @@
     "./features/settings/BackgroundProcessesSection": "./src/features/settings/BackgroundProcessesSection.tsx",
     "./features/settings/SettingsAgentsTab": "./src/features/settings/SettingsAgentsTab.tsx",
     "./features/settings/SettingsDialogShell": "./src/features/settings/SettingsDialogShell.tsx",
+    "./features/settings/SettingsTabPanel": "./src/features/settings/SettingsTabPanel.tsx",
     "./features/billing/BillingServerLifecycle": "./src/features/billing/BillingServerLifecycle.tsx",
     "./features/settings/SettingsHostedServersTab": "./src/features/settings/SettingsHostedServersTab.tsx",
     "./features/settings/SettingsHostedSitesTab": "./src/features/settings/SettingsHostedSitesTab.tsx",

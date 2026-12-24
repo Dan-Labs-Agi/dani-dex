@@ -74,7 +74,7 @@ export function ServerMemoryLimitSetting(
   }
 
   return (
-    <Item>
+    <Item data-settings-row="server.settings.memoryLimit">
       <ItemContent>
         <ItemTitle id="server-settings-memory-limit-label">{t("server.settings.memoryLimit")}</ItemTitle>
         <ItemDescription>{loadError() ?? t("server.settings.memoryLimitDescription")}</ItemDescription>

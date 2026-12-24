@@ -10,7 +10,6 @@ import type {
   UpdateTeamMemberInput,
 } from "@dani-dex/contracts/ipc";
 import { CRM_CAPABILITY } from "@dani-dex/contracts/team-protocol/crm-v1";
-import type { AppTextKey } from "@dani-dex/i18n";
 import { classifyFailure } from "@dani-dex/telemetry";
 import {
   Alert,
@@ -19,29 +18,15 @@ import {
   AlertDescription,
   AlertIcon,
   AlertTitle,
-  AppWindow,
-  ArrowLeftRight,
-  Bot,
-  Brain,
   Button,
-  CalendarClock,
-  Download,
-  FlaskConical,
-  HardDrive,
-  History,
   ItemGroup,
-  KeyRound,
-  Monitor,
   RefreshCw,
-  Settings,
   SettingsSection,
   ShieldCheck,
-  Smile,
   Sparkles,
   Store,
   Tabs,
   Text,
-  UsersRound,
 } from "@dani-dex/ui";
 import type { LicenseCalls } from "@dani-dex/ui/features/billing/license-store";
 import type { ProviderSettingsDetail } from "@dani-dex/ui/features/settings/ProviderSettingsPage";
@@ -53,6 +38,7 @@ import {
   type SettingsPagePlacement,
 } from "@dani-dex/ui/features/settings/SettingsDialogShell";
 import { SettingsHostedSitesTab } from "@dani-dex/ui/features/settings/SettingsHostedSitesTab";
+import { SettingsTabPanel, settingsPanelShown } from "@dani-dex/ui/features/settings/SettingsTabPanel";
 import {
   createSettingsHostedSitesStore,
   type HostedSiteDeleteResult,
@@ -106,6 +92,14 @@ import { type ServerUpdateOptions, ServerUpdatePanel } from "./ServerUpdatePanel
 import type { ServerVoiceModelOptions } from "./ServerVoiceModelSetting";
 import { PROVIDER_SEARCH_NAMES, serverCanAdminister, serverRoleCanAdminister } from "./server-capabilities";
 import type { ServerSettingsSectionHost } from "./server-settings-section";
+import {
+  SERVER_NAV_SECTIONS,
+  SERVER_SECTION_ROWS,
+  SERVER_SECTIONS,
+  type ServerSettingsSection,
+} from "./server-settings-sections";
+
+export type { ServerSettingsSection };
 
 export interface ServerSettingsModalProps {
   open: boolean;
@@ -188,114 +182,9 @@ export interface ServerHostedSitesOptions {
   onSeePlans?: (() => void) | undefined;
 }
 
-export type ServerSettingsSection =
-  | "general"
-  | "personality"
-  | "agents"
-  | "memory"
-  | "vault"
-  | "members"
-  | "roles"
-  | "audit"
-  | "desktop"
-  | "storage"
-  | "sites"
-  | "providers"
-  | "updates"
-  | "import"
-  | "transfer"
-  | "routines"
-  | "browser-profiles"
-  | "experimental";
-type Section = ServerSettingsSection;
-
-const sections = {
-  general: { title: "server.settings.generalTitle", description: "server.settings.generalDescription" },
-  personality: { title: "server.settings.personalityTitle", description: "server.settings.personalityDescription" },
-  agents: { title: "server.settings.agentDefaultsTitle", description: "server.settings.agentsDescription" },
-  memory: { title: "server.settings.memoryTitle", description: "server.settings.memoryDescription" },
-  vault: { title: "server.settings.vaultTitle", description: "server.settings.vaultDescription" },
-  members: { title: "server.settings.membersTitle", description: "server.settings.membersDescription" },
-  roles: { title: "server.settings.rolesTitle", description: "server.settings.rolesDescription" },
-  audit: { title: "server.settings.auditTitle", description: "server.settings.auditDescription" },
-  desktop: { title: "server.settings.desktopTitle", description: "server.settings.desktopDescription" },
-  storage: { title: "server.settings.storageTitle", description: "server.settings.storageDescription" },
-  sites: { title: "server.settings.hostedSitesTitle", description: "server.settings.hostedSitesDescription" },
-  providers: { title: "server.settings.providersTitle", description: "server.settings.providersDescription" },
-  updates: { title: "server.settings.updatesTitle", description: "server.settings.updatesDescription" },
-  import: { title: "server.settings.importTitle", description: "server.settings.importDescription" },
-  transfer: { title: "server.settings.transferTitle", description: "server.settings.transferDescription" },
-  routines: { title: "server.settings.routinesTitle", description: "server.settings.routinesDescription" },
-  "browser-profiles": { title: "browser.profiles.title", description: "browser.profiles.subtitle" },
-  experimental: {
-    title: "server.settings.experimentalTitle",
-    description: "server.settings.experimentalDescription",
-  },
-} as const satisfies Record<Section, { title: AppTextKey; description: AppTextKey }>;
-
-const SECTION_ROWS: Partial<Record<Section, readonly AppTextKey[]>> = {
-  general: [
-    "server.settings.name",
-    "server.settings.logo",
-    "server.settings.remoteChatContent",
-    "server.settings.hostKeyTitle",
-    "server.settings.leaveTitle",
-    "server.settings.removeTitle",
-  ],
-  agents: [
-    "server.settings.timezone",
-    "server.settings.turnLimit",
-    "server.settings.voiceModel.section",
-    "server.settings.agentTaskLimit",
-    "server.settings.mediaApprovalAgents",
-    "server.settings.mediaApprovalCredits",
-    "agentSettings.automation.title",
-    "agentSettings.agentNewChat.title",
-    "agentSettings.quickAcknowledgement.title",
-    "settings.busyMessage.title",
-    "settings.commitCoAuthor.sectionTitle",
-  ],
-  memory: [
-    "server.settings.memoryLimit",
-    "server.settings.memoryReview",
-    "server.settings.skillLearning",
-    "server.settings.browsingMemory",
-  ],
-  members: [
-    "server.settings.publish",
-    "server.companySignIn.title",
-    "server.companySignIn.sso",
-    "server.companySignIn.scim",
-    "server.ownerTransfer.title",
-  ],
-  providers: ["provider.settings.accounts", "provider.account.add"],
-  storage: ["settings.backgroundProcesses.title"],
-  experimental: ["server.settings.experimentalCrm"],
-};
-
-const NAV_SECTIONS: ReadonlyArray<{ value: Section; icon: typeof Settings; group?: AppTextKey }> = [
-  { value: "general", icon: Settings },
-  { value: "providers", icon: Sparkles },
-  { value: "personality", icon: Smile },
-  { value: "agents", icon: Bot, group: "server.settings.group.agents" },
-  { value: "memory", icon: Brain, group: "server.settings.group.agents" },
-  { value: "vault", icon: KeyRound, group: "server.settings.group.agents" },
-  { value: "browser-profiles", icon: AppWindow, group: "server.settings.group.agents" },
-  { value: "routines", icon: CalendarClock, group: "server.settings.group.agents" },
-  { value: "members", icon: UsersRound, group: "server.settings.group.people" },
-  { value: "roles", icon: ShieldCheck, group: "server.settings.group.people" },
-  { value: "audit", icon: History, group: "server.settings.group.people" },
-  { value: "storage", icon: HardDrive, group: "server.settings.group.server" },
-  { value: "updates", icon: RefreshCw, group: "server.settings.group.server" },
-  { value: "desktop", icon: Monitor, group: "server.settings.group.server" },
-  { value: "import", icon: Download, group: "server.settings.group.server" },
-  { value: "transfer", icon: ArrowLeftRight, group: "server.settings.group.server" },
-  { value: "experimental", icon: FlaskConical, group: "server.settings.group.server" },
-];
-
 export function ServerSettingsModal(props: ServerSettingsModalProps) {
   const { t, errorMessage } = useText();
-  const [section, setSection] = createSignal<Section>("general");
+  const [section, setSection] = createSignal<ServerSettingsSection>("general");
   createEffect(
     () => ({ shown: section(), notify: props.onSectionChange }),
     ({ shown, notify }) => {
@@ -305,13 +194,20 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
   const [providerDetail, setProviderDetail] = createSignal<ProviderSettingsDetail | null>(null);
   const [importDetail, setImportDetail] = createSignal<ServerImportDetail | null>(null);
   const [vaultDetail, setVaultDetail] = createSignal<SettingsCrumb | null>(null);
-  const crumbDetail = () => {
-    if (section() === "vault") return vaultDetail();
-    if (section() === "import") return importDetail();
-    if (section() === "roles") return roles.crumb();
-    if (section() === "agents") return agents.crumb();
-    return section() === "providers" ? providerDetail() : null;
+  const view = () => props.page?.view;
+  const shows = (value: ServerSettingsSection) => settingsPanelShown(view(), section(), value);
+  const detailOf = (value: string): SettingsCrumb | null => {
+    if (value === "vault") return vaultDetail();
+    if (value === "import") return importDetail();
+    if (value === "roles") return roles.crumb();
+    if (value === "agents") return agents.crumb();
+    return value === "providers" ? providerDetail() : null;
   };
+  const crumbDetail = () => (view()?.parts() ? null : detailOf(section()));
+  function openSection(value: ServerSettingsSection): void {
+    setSection(value);
+    untrack(view)?.onOpen(value);
+  }
   const [busy, setBusy] = createSignal<string | null>(null);
   const [modalElement, setModalElement] = createSignal<HTMLElement | undefined>();
   const [toastHeight, setToastHeight] = createSignal(0);
@@ -373,7 +269,7 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
     if (!props.crm || !actionsAvailable() || !serverCanAdminister(props.server, CRM_CAPABILITY)) return undefined;
     return props.crm;
   }
-  const availableInitialSection = (): Section | null =>
+  const availableInitialSection = (): ServerSettingsSection | null =>
     props.initialSection === "updates" && !props.hostUpdate ? null : (props.initialSection ?? null);
   const published = () => (local() ? props.hostStatus?.phase === "online" : props.server.state === "online");
 
@@ -413,12 +309,12 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
     },
   };
   const general = createServerGeneralSection(host);
-  const roles = createServerRolesSection(host, () => section() === "roles" || section() === "members");
-  const audit = createServerAuditSection(host, () => section() === "audit");
-  const agents = createServerAgentsSection(host, () => section() === "agents");
+  const roles = createServerRolesSection(host, () => shows("roles") || shows("members"));
+  const audit = createServerAuditSection(host, () => shows("audit"));
+  const agents = createServerAgentsSection(host, () => shows("agents"));
   const memory = createServerMemorySection(host);
 
-  const sectionSupported = (value: Section): boolean => {
+  const sectionSupported = (value: ServerSettingsSection): boolean => {
     switch (value) {
       case "general":
       case "members":
@@ -457,20 +353,20 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
         return Boolean(crmHost());
     }
   };
-  const sectionMatches = (value: Section): boolean => {
+  const sectionMatches = (value: ServerSettingsSection): boolean => {
     const needle = props.sectionQuery?.trim().toLocaleLowerCase();
     if (!needle) return true;
-    const { title, description } = sections[value];
+    const { title, description } = SERVER_SECTIONS[value];
     const names = value === "providers" ? PROVIDER_SEARCH_NAMES : [];
-    return [...[title, description, ...(SECTION_ROWS[value] ?? [])].map((key) => t(key)), ...names].some((words) =>
-      words.toLocaleLowerCase().includes(needle),
+    return [...[title, description, ...(SERVER_SECTION_ROWS[value] ?? [])].map((key) => t(key)), ...names].some(
+      (words) => words.toLocaleLowerCase().includes(needle),
     );
   };
   const matchingSections = createMemo(() =>
-    NAV_SECTIONS.filter((item) => sectionSupported(item.value) && sectionMatches(item.value)),
+    SERVER_NAV_SECTIONS.filter((item) => sectionSupported(item.value) && sectionMatches(item.value)),
   );
   const navSections = createMemo(() =>
-    NAV_SECTIONS.filter(
+    SERVER_NAV_SECTIONS.filter(
       (item) => matchingSections().includes(item) || (item.value === section() && sectionSupported(item.value)),
     ),
   );
@@ -486,7 +382,7 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
       if (request === handledOpenFirstRequest) return;
       handledOpenFirstRequest = request;
       const first = untrack(matchingSections)[0];
-      if (first) setSection(first.value);
+      if (first) openSection(first.value);
       else if (untrack(marketplaceAppsMatches)) untrack(() => props.onOpenMarketplaceApps?.());
       else return;
       untrack(() => props.onFirstSectionOpened?.());
@@ -500,7 +396,7 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
   const members = createServerMembersSection(
     host,
     {
-      onSetUpDesktop: () => setSection("desktop"),
+      onSetUpDesktop: () => openSection("desktop"),
       saveIdentityDraft: general.saveIdentityDraft,
     },
     roles,
@@ -509,12 +405,12 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
     host,
     () => props.companySignIn,
     () => props.onDownloadDesktopApp,
-    () => props.open && section() === "members",
+    () => props.open && shows("members"),
   );
   const ownerTransfer = createServerOwnerTransferSection(
     host,
     () => props.ownerTransfer,
-    () => props.open && section() === "members",
+    () => props.open && shows("members"),
   );
   const hostedSites = createSettingsHostedSitesStore(
     {
@@ -531,7 +427,7 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
         return props.hostedSites?.trackDelete;
       },
     },
-    () => section() === "sites",
+    () => shows("sites"),
   );
 
   createEffect(
@@ -549,7 +445,7 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
       setToastHeight(0);
     });
   }
-  const saveBarDocked = () => section() === "general" && general.identityDirty();
+  const saveBarDocked = () => shows("general") && general.identityDirty();
 
   createEffect(
     () => ({
@@ -611,6 +507,22 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
     },
   );
 
+  const gatheredDetail = createMemo(() => {
+    const parts = view()?.parts();
+    return parts ? (parts.find((part) => detailOf(part.panel))?.panel ?? "") : null;
+  });
+  createEffect(gatheredDetail, (detailed, before) => {
+    if (!detailed) return;
+    if (typeof before === "string") {
+      const item = SERVER_NAV_SECTIONS.find((entry) => entry.value === detailed);
+      if (item) openSection(item.value);
+      return;
+    }
+    untrack(() => {
+      for (const part of view()?.parts() ?? []) detailOf(part.panel)?.back();
+    });
+  });
+
   const requestedSection = createMemo(() => (props.open ? availableInitialSection() : null));
   createEffect(
     () => ({ requested: requestedSection(), request: props.initialSectionRequest }),
@@ -620,18 +532,26 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
   );
 
   createEffect(
-    () => props.open && section() === "providers" && props.providers?.onShown !== undefined,
+    () => props.open && shows("providers") && props.providers?.onShown !== undefined,
     (visible) => {
       if (visible) untrack(() => props.providers?.onShown?.());
     },
   );
 
+  const panel = (value: ServerSettingsSection) => ({
+    value,
+    title: t(SERVER_SECTIONS[value].title),
+    view: view(),
+    class: "server-settings-panel",
+  });
   const sectionTabsProps = {
     get value() {
       return section();
     },
     orientation: "vertical" as const,
-    activationMode: "automatic" as const,
+    get activationMode() {
+      return view() ? ("manual" as const) : ("automatic" as const);
+    },
     onChange(value: string) {
       if (
         value === "general" ||
@@ -663,14 +583,14 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
         class="server-settings-modal-shell"
         page={props.page}
         open={props.open}
-        title={t(sections[section()].title)}
+        title={t(SERVER_SECTIONS[section()].title)}
         crumb={crumbDetail()}
-        description={t(sections[section()].description)}
+        description={t(SERVER_SECTIONS[section()].description)}
         contentKey={`${props.server.id}:${section()}`}
         restoreFocusTarget={props.restoreFocusTarget}
         onContentElement={(element) => setModalElement(element)}
         floatingContent={
-          <Show when={props.loadError && (section() === "general" || section() === "members")}>
+          <Show when={props.loadError && (shows("general") || shows("members"))}>
             <Alert
               ref={measureToast}
               class="server-settings-error-toast"
@@ -701,7 +621,7 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
           </Show>
         }
         footer={
-          <SaveBarDock value={section() === "general" && general.identityDirty() ? true : null}>
+          <SaveBarDock value={shows("general") && general.identityDirty() ? true : null}>
             {() => (
               <section class="settings-modal-save-bar" aria-label={t("server.settings.unsavedChanges")}>
                 <Text variant="caption" tone="muted">
@@ -744,9 +664,13 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
                       <Show when={item.group !== navSections()[index() - 1]?.group && item.group}>
                         {(group) => <SettingsNavGroupLabel label={t(group())} />}
                       </Show>
-                      <Tabs.Trigger class="settings-modal-nav-item" value={item.value}>
+                      <Tabs.Trigger
+                        class="settings-modal-nav-item"
+                        value={item.value}
+                        onClick={() => view()?.onOpen(item.value)}
+                      >
                         <Icon aria-hidden="true" />
-                        <span>{t(sections[item.value].title)}</span>
+                        <span>{t(SERVER_SECTIONS[item.value].title)}</span>
                       </Tabs.Trigger>
                     </>
                   );
@@ -780,21 +704,17 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
           </>
         }
       >
-        <Tabs.Content value="general" class="settings-modal-tab-panel server-settings-panel" data-tab="general">
+        <SettingsTabPanel {...panel("general")}>
           <general.Panel />
-        </Tabs.Content>
+        </SettingsTabPanel>
         <Show when={memory.available()}>
-          <Tabs.Content value="memory" class="settings-modal-tab-panel server-settings-panel" data-tab="memory">
+          <SettingsTabPanel {...panel("memory")}>
             <memory.Panel />
-          </Tabs.Content>
+          </SettingsTabPanel>
         </Show>
         <Show when={personalityOptions()}>
           {(options) => (
-            <Tabs.Content
-              value="personality"
-              class="settings-modal-tab-panel server-settings-panel"
-              data-tab="personality"
-            >
+            <SettingsTabPanel {...panel("personality")}>
               <SettingsSection title={t("server.settings.agents")}>
                 <ItemGroup class="settings-modal-card">
                   <ServerPersonalitySetting
@@ -806,61 +726,61 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
                   />
                 </ItemGroup>
               </SettingsSection>
-            </Tabs.Content>
+            </SettingsTabPanel>
           )}
         </Show>
         <Show when={agents.available()}>
-          <Tabs.Content value="agents" class="settings-modal-tab-panel server-settings-panel" data-tab="agents">
+          <SettingsTabPanel {...panel("agents")}>
             <agents.Panel />
-          </Tabs.Content>
+          </SettingsTabPanel>
         </Show>
         <Show when={props.vault}>
           {(vault) => (
-            <Tabs.Content value="vault" class="settings-modal-tab-panel server-settings-panel" data-tab="vault">
+            <SettingsTabPanel {...panel("vault")}>
               <ServerVaultPanel {...vault()} menuMount={modalElement()} onDetailChange={setVaultDetail} />
-            </Tabs.Content>
+            </SettingsTabPanel>
           )}
         </Show>
-        <Tabs.Content value="members" class="settings-modal-tab-panel server-settings-panel" data-tab="members">
+        <SettingsTabPanel {...panel("members")}>
           <members.Panel />
           <companySignIn.Panel />
           <ownerTransfer.Panel />
-        </Tabs.Content>
+        </SettingsTabPanel>
         <Show when={roles.available()}>
-          <Tabs.Content value="roles" class="settings-modal-tab-panel server-settings-panel" data-tab="roles">
+          <SettingsTabPanel {...panel("roles")}>
             <roles.Panel />
-          </Tabs.Content>
+          </SettingsTabPanel>
         </Show>
         <Show when={audit.available()}>
-          <Tabs.Content value="audit" class="settings-modal-tab-panel server-settings-panel" data-tab="audit">
+          <SettingsTabPanel {...panel("audit")}>
             <audit.Panel />
-          </Tabs.Content>
+          </SettingsTabPanel>
         </Show>
         <Show when={remoteDesktopSection()}>
-          <Tabs.Content value="desktop" class="settings-modal-tab-panel server-settings-panel" data-tab="desktop">
+          <SettingsTabPanel {...panel("desktop")}>
             <ServerDesktopPanel
               server={props.server}
               platform={props.platform}
               hostStatus={props.hostStatus}
               menuMount={modalElement()}
             />
-          </Tabs.Content>
+          </SettingsTabPanel>
         </Show>
         <Show when={props.storage}>
           {(storage) => (
-            <Tabs.Content value="storage" class="settings-modal-tab-panel server-settings-panel" data-tab="storage">
+            <SettingsTabPanel {...panel("storage")}>
               <ServerStoragePanel
                 serverId={props.server.id}
                 storageGb={hostedPlanStorageGb(props.server)}
                 members={props.members}
                 {...storage()}
               />
-            </Tabs.Content>
+            </SettingsTabPanel>
           )}
         </Show>
         <Show when={props.hostedSites}>
           {(sites) => (
-            <Tabs.Content value="sites" class="settings-modal-tab-panel server-settings-panel" data-tab="sites">
+            <SettingsTabPanel {...panel("sites")}>
               <SettingsHostedSitesTab
                 store={hostedSites}
                 available
@@ -868,11 +788,11 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
                 onOpenSite={sites().onOpenSite}
                 onSeePlans={sites().onSeePlans}
               />
-            </Tabs.Content>
+            </SettingsTabPanel>
           )}
         </Show>
         <Show when={props.providers || props.onSwitchToManageProviders}>
-          <Tabs.Content value="providers" class="settings-modal-tab-panel server-settings-panel" data-tab="providers">
+          <SettingsTabPanel {...panel("providers")}>
             <Show
               when={props.providers}
               fallback={
@@ -908,23 +828,23 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
                 />
               )}
             </Show>
-          </Tabs.Content>
+          </SettingsTabPanel>
         </Show>
         <Show when={props.hostUpdate}>
           {(hostUpdate) => (
-            <Tabs.Content value="updates" class="settings-modal-tab-panel server-settings-panel" data-tab="updates">
+            <SettingsTabPanel {...panel("updates")}>
               <ServerUpdatePanel
                 {...hostUpdate()}
                 serverId={props.server.id}
                 hostName={props.server.name}
                 actionsAvailable={actionsAvailable()}
               />
-            </Tabs.Content>
+            </SettingsTabPanel>
           )}
         </Show>
         <Show when={props.agentImport}>
           {(agentImport) => (
-            <Tabs.Content value="import" class="settings-modal-tab-panel server-settings-panel" data-tab="import">
+            <SettingsTabPanel {...panel("import")}>
               <Show when={props.server.id} keyed>
                 {(serverId) => (
                   <ServerImportPanel
@@ -932,26 +852,26 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
                     {...agentImport()}
                     hermes={hermesFolderPlace()}
                     onServer={!local()}
-                    onOpenTransfer={props.instanceTransfer ? () => setSection("transfer") : undefined}
+                    onOpenTransfer={props.instanceTransfer ? () => openSection("transfer") : undefined}
                     onDetailChange={setImportDetail}
                   />
                 )}
               </Show>
-            </Tabs.Content>
+            </SettingsTabPanel>
           )}
         </Show>
         <Show when={props.instanceTransfer}>
           {(instanceTransfer) => (
-            <Tabs.Content value="transfer" class="settings-modal-tab-panel server-settings-panel" data-tab="transfer">
+            <SettingsTabPanel {...panel("transfer")}>
               <Show when={props.server.id} keyed>
                 {(serverId) => <ServerTransferPanel serverId={serverId} {...instanceTransfer()} />}
               </Show>
-            </Tabs.Content>
+            </SettingsTabPanel>
           )}
         </Show>
         <Show when={props.routineFeed}>
           {(routineFeed) => (
-            <Tabs.Content value="routines" class="settings-modal-tab-panel server-settings-panel" data-tab="routines">
+            <SettingsTabPanel {...panel("routines")}>
               <ServerRoutineFeedPanel
                 {...routineFeed()}
                 busy={busy}
@@ -959,33 +879,25 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
                 menuMount={modalElement}
                 showCopyError={host.showCopyError}
               />
-            </Tabs.Content>
+            </SettingsTabPanel>
           )}
         </Show>
         <Show when={props.browserProfiles}>
           {(browserProfiles) => (
-            <Tabs.Content
-              value="browser-profiles"
-              class="settings-modal-tab-panel server-settings-panel"
-              data-tab="browser-profiles"
-            >
+            <SettingsTabPanel {...panel("browser-profiles")}>
               <ServerBrowserProfilesPanel {...browserProfiles()} menuMount={modalElement()} />
-            </Tabs.Content>
+            </SettingsTabPanel>
           )}
         </Show>
         <Show when={crmHost()}>
           {(crm) => (
-            <Tabs.Content
-              value="experimental"
-              class="settings-modal-tab-panel server-settings-panel"
-              data-tab="experimental"
-            >
+            <SettingsTabPanel {...panel("experimental")}>
               <SettingsSection title={t("server.settings.experimentalFeatures")}>
                 <ItemGroup class="settings-modal-card">
                   <ServerCrmSetting host={crm()} disabled={Boolean(busy())} run={run} />
                 </ItemGroup>
               </SettingsSection>
-            </Tabs.Content>
+            </SettingsTabPanel>
           )}
         </Show>
       </SettingsDialogShell>

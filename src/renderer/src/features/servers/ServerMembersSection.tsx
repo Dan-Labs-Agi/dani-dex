@@ -455,6 +455,7 @@ export function createServerMembersSection(
         <SettingsSection title={t("server.settings.access")}>
           <ItemGroup class="settings-modal-card">
             <SwitchField
+              data-settings-row="server.settings.publish"
               class="server-settings-publish-setting"
               size="default"
               checked={published()}

@@ -62,7 +62,7 @@ export function ServerBrowsingMemorySetting(
   }
 
   return (
-    <Item>
+    <Item data-settings-row="server.settings.browsingMemory">
       <ItemContent>
         <ItemTitle id="server-settings-browsing-memory-label">{t("server.settings.browsingMemory")}</ItemTitle>
         <ItemDescription>{loadError() ?? t("server.settings.browsingMemoryDescription")}</ItemDescription>

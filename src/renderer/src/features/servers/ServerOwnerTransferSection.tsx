@@ -163,7 +163,7 @@ export function createServerOwnerTransferSection(
   function Panel() {
     return (
       <Show when={available() && (owner() || panel.transfer)}>
-        <SettingsSection title={t("server.ownerTransfer.title")}>
+        <SettingsSection data-settings-row="server.ownerTransfer.title" title={t("server.ownerTransfer.title")}>
           <ItemGroup class="settings-modal-card">
             <Show
               when={panel.transfer}

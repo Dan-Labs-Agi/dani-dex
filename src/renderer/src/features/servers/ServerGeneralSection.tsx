@@ -289,7 +289,7 @@ export function createServerGeneralSection(host: ServerSettingsSectionHost): Ser
             <Show
               when={canEditIdentity()}
               fallback={
-                <Item class="server-settings-readonly-name">
+                <Item data-settings-row="server.settings.name" class="server-settings-readonly-name">
                   <ItemContent>
                     <ItemTitle>{t("server.settings.name")}</ItemTitle>
                     <ItemDescription>{t("server.settings.nameOwnerOnly")}</ItemDescription>
@@ -302,7 +302,7 @@ export function createServerGeneralSection(host: ServerSettingsSectionHost): Ser
                 </Item>
               }
             >
-              <Item class="settings-identity-name-row">
+              <Item data-settings-row="server.settings.name" class="settings-identity-name-row">
                 <ItemContent>
                   <ItemTitle id="server-settings-name-label">{t("server.settings.name")}</ItemTitle>
                   <ItemDescription id="server-settings-name-description">
@@ -357,7 +357,7 @@ export function createServerGeneralSection(host: ServerSettingsSectionHost): Ser
                 </ItemActions>
               </Item>
             </Show>
-            <Item class="settings-identity-image-row">
+            <Item data-settings-row="server.settings.logo" class="settings-identity-image-row">
               <ItemContent>
                 <ItemTitle>{t("server.settings.logo")}</ItemTitle>
                 <ItemDescription class={panels.identity.logoError ? "server-settings-item-error" : undefined}>
@@ -461,7 +461,7 @@ export function createServerGeneralSection(host: ServerSettingsSectionHost): Ser
           <ServerRemoteChatContentSetting serverId={props.server.id} disabled={Boolean(busy())} run={run} />
         </Show>
         <Show when={canRotateKey() || keyChangedAt() !== undefined}>
-          <SettingsSection title={t("server.settings.hostKeyTitle")}>
+          <SettingsSection data-settings-row="server.settings.hostKeyTitle" title={t("server.settings.hostKeyTitle")}>
             <ItemGroup class="settings-modal-card">
               <Show when={keyChangedAt() !== undefined}>
                 <Item>
@@ -502,7 +502,7 @@ export function createServerGeneralSection(host: ServerSettingsSectionHost): Ser
           </SettingsSection>
         </Show>
         <Show when={canLeave()}>
-          <SettingsSection title={t("server.settings.leaveTitle")}>
+          <SettingsSection data-settings-row="server.settings.leaveTitle" title={t("server.settings.leaveTitle")}>
             <ItemGroup class="settings-modal-card">
               <Item>
                 <ItemContent>
@@ -529,7 +529,7 @@ export function createServerGeneralSection(host: ServerSettingsSectionHost): Ser
           </SettingsSection>
         </Show>
         <Show when={canRemove()}>
-          <SettingsSection title={t("server.settings.removeTitle")}>
+          <SettingsSection data-settings-row="server.settings.removeTitle" title={t("server.settings.removeTitle")}>
             <ItemGroup class="settings-modal-card">
               <Item>
                 <ItemContent>

@@ -5,7 +5,7 @@ import { createSignal, onCleanup } from "solid-js";
 import { useText } from "../../text";
 import type { TaskSoundChoice } from "./app-settings";
 
-const CHOICE_NAME = {
+export const SOUND_CHOICE_NAME = {
   off: "settings.soundTheme.off",
   classic: "settings.soundTheme.classic",
   default: "settings.soundTheme.warm",
@@ -28,7 +28,7 @@ export interface SoundChoiceSelectProps<Choice extends TaskSoundChoice> {
 
 export function SoundChoiceSelect<Choice extends TaskSoundChoice>(props: SoundChoiceSelectProps<Choice>): JSX.Element {
   const { t } = useText();
-  const name = (choice: TaskSoundChoice) => t(CHOICE_NAME[choice]);
+  const name = (choice: TaskSoundChoice) => t(SOUND_CHOICE_NAME[choice]);
   const [playing, setPlaying] = createSignal<Choice>();
   let playingTimer: number | undefined;
   const preview = (choice: Choice) => {

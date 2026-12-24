@@ -55,13 +55,16 @@ function voiceRow(page: Page) {
 
 async function openVoiceSelect(page: Page) {
   const title = settingsTitle(page);
-  if (!(await title.isVisible()))
-    await page
-      .getByRole("navigation", { name: t("app.rail.label") })
-      .getByRole("button", { name: t("app.rail.settings"), exact: true })
-      .click();
-  await title.waitFor();
-  await page.getByRole("tab", { name: t("settings.tab.voice.title"), exact: true }).click();
+  if (!(await voiceRow(page).isVisible())) {
+    if (!(await title.isVisible()))
+      await page
+        .getByRole("navigation", { name: t("app.rail.label") })
+        .getByRole("button", { name: t("app.rail.settings"), exact: true })
+        .click();
+    await title.waitFor();
+    await page.getByRole("button", { name: t("settings.home.all"), exact: true }).click();
+    await page.getByRole("tab", { name: t("settings.tab.voice.title"), exact: true }).click();
+  }
   const trigger = voiceRow(page).getByRole("button", { name: t("settings.voice.speech.voice.title") });
   await trigger.and(page.locator(":enabled")).waitFor();
   return trigger;

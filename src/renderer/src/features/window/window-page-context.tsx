@@ -5,8 +5,11 @@ import { appPort } from "../../app-port";
 import { createSimpleContext } from "../../simple-context";
 import { useAuth } from "../account/account-context";
 import { useServerSettings } from "../servers/server-settings";
+import type { ServerSettingsSection } from "../servers/server-settings-sections";
 import { useServers } from "../servers/servers-context";
 import { useSettings } from "../settings/settings-context";
+import type { SettingsTab } from "../settings/settings-tabs";
+import type { SettingsTaskId } from "../settings/settings-tasks";
 import { useUsage } from "../usage/usage-context";
 
 export type WindowPage =
@@ -38,6 +41,17 @@ export interface PricingPagePlacement {
 
 export type SettingsKind = "personal" | "server";
 
+export interface SettingsView {
+  place: SettingsKind;
+  kind: "home" | "all" | "page" | "task";
+  tab?: SettingsTab | undefined;
+  section?: ServerSettingsSection | undefined;
+  task?: SettingsTaskId | undefined;
+  row?: string | undefined;
+  query?: string | undefined;
+  from?: SettingsView | undefined;
+}
+
 const context = createSimpleContext({
   name: "WindowPageProvider",
   init: () => {
@@ -56,6 +70,7 @@ const context = createSimpleContext({
       }),
     );
     const [settingsMounts, setSettingsMounts] = createSignal<SettingsPagePlacement | undefined>();
+    const [settingsView, setSettingsView] = createSignal<SettingsView>({ place: "personal", kind: "home" });
     const [serverSettingsQuery, setServerSettingsQuery] = createSignal("");
     const [openFirstServerSectionRequest, setOpenFirstServerSectionRequest] = createSignal(0);
 
@@ -99,8 +114,18 @@ const context = createSimpleContext({
       if (previous !== undefined) leavePricing();
     });
 
+    let wantedView: SettingsView | null = null;
+    let openedRowNonce = 0;
     createEffect(settings.appSettingsOpenRequest, (request, previous) => {
       if (previous === undefined || request === previous) return;
+      const tab = untrack(settings.appSettingsTab);
+      const asked = untrack(settings.appSettingRowRequest);
+      const row = asked && asked.tab === tab && asked.nonce !== openedRowNonce ? asked.anchor : undefined;
+      if (asked) openedRowNonce = asked.nonce;
+      setSettingsView(
+        wantedView ?? (tab ? { place: "personal", kind: "page", tab, row } : { place: "personal", kind: "home" }),
+      );
+      wantedView = null;
       leavePricing();
       closeCredits();
       usage.dismissUsage();
@@ -110,6 +135,11 @@ const context = createSimpleContext({
 
     createEffect(serverSettings.serverSettingsOpenRequest, (request, previous) => {
       if (previous === undefined || request === previous) return;
+      const section = untrack(serverSettings.serverSettingsSection);
+      setSettingsView(
+        wantedView ?? (section ? { place: "server", kind: "page", section } : { place: "server", kind: "all" }),
+      );
+      wantedView = null;
       leavePricing();
       closeCredits();
       usage.dismissUsage();
@@ -160,6 +190,24 @@ const context = createSimpleContext({
       return page() === "server-settings" ? serverBack() : null;
     }
 
+    function showSettingsView(view: SettingsView): void {
+      if (view.place === "personal") {
+        wantedView = view;
+        const restore = untrack(serverSettings.serverSettingsOpen)
+          ? serverSettings.serverSettingsRestoreTarget()
+          : settings.appSettingsRestoreTarget();
+        settings.openAppSettings(restore, view.tab);
+      } else if (untrack(serverSettings.serverSettingsOpen)) {
+        wantedView = view;
+        serverSettings.showServerSection(view.section ?? null);
+      } else {
+        const serverId = untrack(activeServerId);
+        if (!serverId) return;
+        wantedView = view;
+        serverSettings.openServerSettings(serverId, settings.appSettingsRestoreTarget(), view.section ?? null);
+      }
+    }
+
     function openCredits(serverId: string | null) {
       leavePricing();
       usage.dismissUsage();
@@ -174,6 +222,8 @@ const context = createSimpleContext({
       conversationCovered: () => page() !== "agents",
       setSettingsMounts,
       settingsPlacement,
+      settingsView,
+      showSettingsView,
       serverSettingsQuery,
       setServerSettingsQuery: (query: string) => setServerSettingsQuery(query),
       openFirstServerSectionRequest,

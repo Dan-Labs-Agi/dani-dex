@@ -153,7 +153,7 @@ export function ServerTurnLimitsSetting(
 
   return (
     <>
-      <Item>
+      <Item data-settings-row="server.settings.turnLimit">
         <ItemContent>
           <ItemTitle id="server-settings-turn-limit-label">{t("server.settings.turnLimit")}</ItemTitle>
           <ItemDescription>{loadError() ?? t("server.settings.turnLimitDescription")}</ItemDescription>
@@ -185,7 +185,7 @@ export function ServerTurnLimitsSetting(
       </Item>
       <Show when={settings()}>
         {(current) => (
-          <Item>
+          <Item data-settings-row="server.settings.agentTaskLimit">
             <ItemContent>
               <ItemTitle id="server-settings-agent-task-limit-label">{t("server.settings.agentTaskLimit")}</ItemTitle>
               <ItemDescription>{t("server.settings.agentTaskLimitDescription")}</ItemDescription>

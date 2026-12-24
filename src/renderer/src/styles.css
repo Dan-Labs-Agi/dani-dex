@@ -72,6 +72,7 @@
 @import "@dani-dex/ui/features/window/page-header.css";
 @import "@dani-dex/ui/features/window/page-rail.css";
 @import "./features/window/window.css";
+@import "./features/settings/settings-home.css";
 @import "./features/files/library.css";
 @import "./features/crm/crm-page.css";
 @import "@dani-dex/ui/features/settings/opencode-key-dialog.css";

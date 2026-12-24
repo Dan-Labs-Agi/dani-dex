@@ -270,9 +270,9 @@ export function createServerCompanySignInSection(
     return (
       <Show when={desktopOnly()}>
         {(openDownload) => (
-          <SettingsSection title={t("server.companySignIn.title")}>
+          <SettingsSection data-settings-row="server.companySignIn.title" title={t("server.companySignIn.title")}>
             <ItemGroup class="settings-modal-card">
-              <Item>
+              <Item data-settings-row="server.companySignIn.sso">
                 <ItemContent>
                   <ItemTitle>{t("server.companySignIn.sso")}</ItemTitle>
                   <ItemDescription>{t("server.companySignIn.dialogSubtitle")}</ItemDescription>
@@ -302,7 +302,7 @@ export function createServerCompanySignInSection(
   function Panel() {
     return (
       <Show when={available() && (panel.settings || panel.loadError)} fallback={<DesktopOnlyPanel />}>
-        <SettingsSection title={t("server.companySignIn.title")}>
+        <SettingsSection data-settings-row="server.companySignIn.title" title={t("server.companySignIn.title")}>
           <ItemGroup class="settings-modal-card">
             <Show
               when={panel.settings}
@@ -319,7 +319,7 @@ export function createServerCompanySignInSection(
                 </Item>
               }
             >
-              <Item>
+              <Item data-settings-row="server.companySignIn.sso">
                 <ItemContent>
                   <ItemTitle>
                     {t("server.companySignIn.sso")}
@@ -343,7 +343,7 @@ export function createServerCompanySignInSection(
               </Item>
               <Show when={connection()}>
                 {(current) => (
-                  <Item>
+                  <Item data-settings-row="server.companySignIn.scim">
                     <ItemContent>
                       <ItemTitle>{t("server.companySignIn.scim")}</ItemTitle>
                       <ItemDescription>

@@ -111,7 +111,20 @@
   display: contents;
 }
 
+.settings-page-intro:not([hidden]) {
+  display: grid;
+  gap: var(--dani-space-1);
+}
+
 .settings-page-description {
+  max-width: 72ch;
+  margin: 0;
+  color: var(--dani-text-muted);
+  font-size: var(--dani-text-sm);
+  line-height: var(--dani-leading-sm);
+}
+
+.settings-page:not([data-settings-view]) .settings-page-description {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -186,6 +199,63 @@
 
 .settings-modal-tab-panel:not([data-selected]) {
   display: none;
+}
+
+[data-parts] .settings-modal-content {
+  display: flex;
+  flex-direction: column;
+}
+
+[data-parts] .settings-modal-content > * {
+  flex: none;
+}
+
+[data-parts] .settings-page-intro {
+  order: -2;
+}
+
+[data-parts] .settings-modal-content > .settings-modal-tab-panel:not([data-part]) {
+  display: none;
+}
+
+[data-parts] .settings-modal-content > .settings-modal-tab-panel[data-part] {
+  display: grid;
+}
+
+[data-parts]
+  .settings-modal-tab-panel[data-part="rows"]
+  :not(.settings-part-heading, .settings-part-heading *, [data-part-row], [data-part-row] *, :has([data-part-row])),
+[data-parts] .settings-modal-content > .settings-modal-tab-panel[data-part="rows"]:not(:has([data-part-row])) {
+  display: none;
+}
+
+[data-parts] .settings-modal-tab-panel[data-part="rows"] {
+  gap: var(--dani-space-3);
+}
+
+.settings-part-heading {
+  margin: 0;
+}
+
+.settings-part-link {
+  height: auto;
+  min-height: 0;
+  gap: var(--dani-space-1);
+  border-radius: var(--dani-radius-xs);
+  padding: 0;
+  color: var(--dani-text-primary);
+  font-size: var(--dani-text-2xl);
+  font-weight: var(--dani-weight-bold);
+  line-height: var(--dani-leading-2xl);
+  white-space: normal;
+}
+
+.settings-part-link > svg {
+  color: var(--dani-text-muted);
+}
+
+.settings-part-link > svg:dir(rtl) {
+  transform: scaleX(-1);
 }
 
 .settings-modal-card:is(.ui-card, .ui-item-group) {

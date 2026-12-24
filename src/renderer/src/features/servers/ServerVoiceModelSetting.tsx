@@ -126,7 +126,10 @@ export function ServerVoiceModelSetting(
   }
 
   return (
-    <SettingsSection title={t("server.settings.voiceModel.section")}>
+    <SettingsSection
+      data-settings-row="server.settings.voiceModel.section"
+      title={t("server.settings.voiceModel.section")}
+    >
       <ItemGroup class="settings-modal-card">
         <Show
           when={snapshot()}

@@ -75,6 +75,10 @@ export function setDrawsOnCpu(value: boolean): void {
   apply();
 }
 
+export function motionEffectDefault(): boolean {
+  return !drawsOnCpu;
+}
+
 export function useMotionEffect(effect: MotionEffect): () => boolean {
   return () => shown()[effect];
 }

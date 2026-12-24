@@ -67,7 +67,7 @@ export function ServerMediaApprovalSetting(
 
   return (
     <>
-      <Item>
+      <Item data-settings-row="server.settings.mediaApprovalAgents">
         <ItemContent>
           <ItemTitle id="server-settings-media-approval-agents-label">
             {t("server.settings.mediaApprovalAgents")}
@@ -88,7 +88,7 @@ export function ServerMediaApprovalSetting(
         </Show>
       </Item>
       <Show when={settings()?.agents !== false}>
-        <Item>
+        <Item data-settings-row="server.settings.mediaApprovalCredits">
           <ItemContent>
             <ItemTitle id="server-settings-media-approval-credits-label">
               {t("server.settings.mediaApprovalCredits")}

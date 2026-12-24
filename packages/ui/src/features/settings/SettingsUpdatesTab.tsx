@@ -31,7 +31,7 @@ import { restartReasonKey } from "../updates/restart-reasons";
 import type { GeneralSettingsValue } from "./app-settings";
 import type { SettingsUpdatesStore } from "./stores/updates-store";
 
-const UPDATE_TRACK_LABELS = {
+export const UPDATE_TRACK_LABELS = {
   stable: "settings.updates.track.stable",
   beta: "settings.updates.track.beta",
 } as const satisfies Record<UpdateTrack, AppTextKey>;
