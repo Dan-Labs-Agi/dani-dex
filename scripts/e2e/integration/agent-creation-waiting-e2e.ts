@@ -7,16 +7,15 @@ import { AGENT_PROVIDERS, type AgentEvent } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 
-// A profile whose hosted route cannot run, which is a fresh install before anyone signs in. The real
-// AgentService is driven on a temporary database, with no Electron and no provider account.
 const OUT = resolve(import.meta.dirname, "../../../.dani-build/agent-creation-waiting-e2e");
 const root = await mkdtemp(join(tmpdir(), "dani-dex-agent-waiting-"));
-const userData = join(root, "user-data");
 const home = join(root, "home");
 process.env.HOME = home;
+process.env.OPENBOT_HERMES_PATH = join(root, "no-hermes");
 mkdirSync(home, { recursive: true });
 
 const { AgentService } = await import("../../../src/backend/agent/agent-service");
+const { DANI_WAIT_ROUTE } = await import("../../../src/backend/agent/providers/model-tools");
 const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
@@ -51,29 +50,26 @@ const browser: AgentBrowserHost = {
   agentTab: () => null,
 };
 
-const database = new DaniDexDatabase(userData);
-const store = new AgentStore(userData, home, database);
-const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
-const service = new AgentService({
-  store,
-  mailbox,
-  browser,
-  preferredProvider: "grok",
-  offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "grok"),
-  finishCheck: true,
-});
-const events: AgentEvent[] = [];
-service.on("event", (event) => events.push(event));
-
-async function check(name: string, run: () => Promise<unknown>) {
-  const detail = await run();
-  report.checks.push({ name, passed: true, detail });
-}
-
-try {
-  await runCauseEffect(service.initialize());
-
-  await check("an agent is created while the hosted route cannot run", async () => {
+async function createWhileWaiting(preferredProvider: "dani" | "grok") {
+  const profile = join(root, preferredProvider);
+  const userData = join(profile, "user-data");
+  const database = new DaniDexDatabase(userData);
+  const store = new AgentStore(userData, join(profile, "home"), database);
+  const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
+  const service = new AgentService({
+    store,
+    mailbox,
+    browser,
+    preferredProvider,
+    offProviders: AGENT_PROVIDERS.filter((provider) => provider !== preferredProvider),
+    finishCheck: true,
+  });
+  const errors: Extract<AgentEvent, { type: "error" }>[] = [];
+  service.on("event", (event) => {
+    if (event.type === "error") errors.push(event);
+  });
+  try {
+    await runCauseEffect(service.initialize());
     const agent = await runCauseEffect(
       service.createAgent({
         name: "Waiting",
@@ -83,21 +79,40 @@ try {
         initialMessage: "Hello.",
       }),
     );
-    assert.equal(agent.provider, "dani", "The agent is created on the Dani route.");
     assert.ok(store.get(agent.id), "The agent is in the store, not rolled back.");
-    return { provider: agent.provider, model: agent.model };
+    assert.equal(agent.provider, DANI_WAIT_ROUTE.provider, "The agent is created on the Dani route.");
+    assert.equal(agent.model, DANI_WAIT_ROUTE.model, "The agent has the model of the Dani route.");
+    return {
+      route: { provider: agent.provider, model: agent.model },
+      daniState: service.getStatus().providers?.find((provider) => provider.id === "dani")?.state,
+      reasons: errors.filter((error) => error.agentId === agent.id),
+    };
+  } finally {
+    await runCauseEffect(service.stop()).catch(() => {});
+    database.close();
+  }
+}
+
+async function check(name: string, run: () => Promise<unknown>) {
+  const detail = await run();
+  report.checks.push({ name, passed: true, detail });
+}
+
+try {
+  await check("an agent waits on the Dani route with no error while Dani is chosen and not installed", async () => {
+    const { route, daniState, reasons } = await createWhileWaiting("dani");
+    assert.equal(daniState, "not-installed", "Dani cannot run in this profile.");
+    assert.deepEqual(reasons, [], "The message box shows the setup of Dani, so the service sends no reason.");
+    return { route, daniState };
   });
 
-  await check("creation says why the agent is waiting", async () => {
-    const agent = store.list().find((candidate) => candidate.name === "Waiting");
-    assert.ok(agent, "The agent from the first check is still there.");
-    const errors = events.filter((event): event is Extract<AgentEvent, { type: "error" }> => event.type === "error");
-    const error = errors.find((candidate) => candidate.agentId === agent.id);
-    assert.ok(error, "An error event carries the reason.");
-    assert.equal(error.code, "provider_waiting", "The reason is the waiting one, not a failure.");
-    assert.match(error.message, /not connected/, "The reason says that a provider is not connected.");
-    assert.ok(error.message.trim().length > 10, "The reason is a sentence, not a code.");
-    return { code: error.code, message: error.message };
+  await check("an agent moves to the Dani route with a reason while Grok is chosen and cannot run", async () => {
+    const { route, reasons } = await createWhileWaiting("grok");
+    const [reason] = reasons;
+    assert.ok(reason, "An error event carries the reason.");
+    assert.equal(reason.code, "provider_waiting", "The reason is the waiting one, not a failure.");
+    assert.match(reason.message, /not connected/, "The reason says that a provider is not connected.");
+    return { route, code: reason.code, message: reason.message };
   });
 
   report.passed = true;
@@ -105,9 +120,7 @@ try {
   report.error = error instanceof Error ? (error.stack ?? error.message) : String(error);
   process.exitCode = 1;
 } finally {
-  await runCauseEffect(service.stop()).catch(() => {});
   report.checkedAt = new Date().toISOString();
-  database.close();
   mkdirSync(OUT, { recursive: true });
   writeFileSync(join(OUT, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
   await rm(root, { recursive: true, force: true });
