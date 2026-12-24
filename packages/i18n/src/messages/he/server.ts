@@ -667,8 +667,7 @@ export const messages = {
   "server.invite.pendingTitle": "הזמנות ממתינות",
   "server.invite.pendingCount": "{total} ממתינות",
   "server.invite.noPending": "אין הזמנות ממתינות.",
-  "server.invite.emptyTitle": "שולחים את ה{word} הראשונה.",
-  "server.invite.emptyWord": "הזמנה",
+  "server.invite.emptyTitle": "שולחים את ההזמנה הראשונה.",
   "server.invite.neverExpires": {
     one: "לעולם אינו פג · הצטרפות אחת",
     two: "לעולם אינו פג · 2 הצטרפויות",

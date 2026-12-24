@@ -576,21 +576,6 @@
   color: var(--dani-text-muted);
 }
 
-.server-invites-empty-hand {
-  display: inline-block;
-  color: var(--dani-accent-text);
-  font-family: "Bradley Hand", "Noteworthy", "Segoe Print", cursive;
-  line-height: 1;
-  clip-path: inset(-0.4em 100% -0.4em -0.2em);
-  animation: server-invites-empty-write 560ms linear 450ms forwards;
-}
-
-@keyframes server-invites-empty-write {
-  to {
-    clip-path: inset(-0.4em -0.2em -0.4em -0.2em);
-  }
-}
-
 .server-invites-empty-action {
   width: 100%;
   max-width: 20rem;
@@ -599,10 +584,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .server-invites-empty-row,
-  .server-invites-empty-hand {
+  .server-invites-empty-row {
     animation: none;
-    clip-path: none;
   }
 }
 

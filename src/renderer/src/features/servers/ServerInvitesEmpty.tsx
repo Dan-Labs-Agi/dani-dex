@@ -6,7 +6,6 @@ import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, onSettled } from "solid-js";
 
 const STEP_MS = 1600;
-const WORD_MARKER = "\u0000";
 
 export function ServerInvitesEmpty(props: {
   samples: readonly TeamInviteSummary[];
@@ -21,10 +20,6 @@ export function ServerInvitesEmpty(props: {
   const cycle = () => Math.floor(step() / length());
   const leaving = () => phase() === length() - 1;
   const shown = createMemo(() => props.samples.slice(0, phase() + 1));
-  const title = createMemo(() => {
-    const [before = "", after = ""] = t("server.invite.emptyTitle", { word: WORD_MARKER }).split(WORD_MARKER);
-    return [before, after] as const;
-  });
 
   onSettled(() => {
     if (prefersReducedMotion()) {
@@ -47,14 +42,10 @@ export function ServerInvitesEmpty(props: {
           as="h4"
           size="lg"
           class="server-invites-empty-title"
-          aria-label={`${t("server.invite.noPending")} ${t("server.invite.emptyTitle", { word: t("server.invite.emptyWord") })}`}
+          aria-label={`${t("server.invite.noPending")} ${t("server.invite.emptyTitle")}`}
         >
           <span class="server-invites-empty-quiet">{t("server.invite.noPending")}</span>
-          <span>
-            {title()[0]}
-            <span class="server-invites-empty-hand">{t("server.invite.emptyWord")}</span>
-            {title()[1]}
-          </span>
+          <span>{t("server.invite.emptyTitle")}</span>
         </Heading>
         <Button class="server-invites-empty-action" disabled={props.disabled} onClick={() => props.onInvite()}>
           {t("server.invite.title")}

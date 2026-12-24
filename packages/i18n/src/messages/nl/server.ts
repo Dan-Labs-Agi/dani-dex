@@ -638,8 +638,7 @@ export const messages = {
   "server.invite.pendingTitle": "Openstaande uitnodigingen",
   "server.invite.pendingCount": "{total} openstaand",
   "server.invite.noPending": "Geen openstaande uitnodigingen.",
-  "server.invite.emptyTitle": "Verstuur de eerste {word}.",
-  "server.invite.emptyWord": "uitnodiging",
+  "server.invite.emptyTitle": "Verstuur de eerste uitnodiging.",
   "server.invite.neverExpires": {
     one: "Verloopt nooit · {count} keer gebruikt",
     other: "Verloopt nooit · {count} keer gebruikt",
