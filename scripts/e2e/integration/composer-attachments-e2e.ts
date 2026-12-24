@@ -410,7 +410,7 @@ try {
     const questionText = (await question.textContent()) ?? "";
     assert.ok(questionText.includes("“Workspace only”"));
     assert.equal(questionText.includes("“ask me first”"), mode === "Full access" && modes.length > 2);
-    assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Cancel");
+    await page.waitForFunction(() => document.activeElement?.textContent === "Cancel");
     await question.getByRole("button", { name: "Cancel", exact: true }).click();
     await question.waitFor({ state: "hidden" });
     assert.equal(await modeButton.getAttribute("aria-label"), `Mode: ${startMode}`);
