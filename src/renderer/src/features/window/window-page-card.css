@@ -1,0 +1,58 @@
+.window-page-veil,
+.window-page-card {
+  position: absolute;
+  z-index: 0;
+  grid-area: 1 / -2 / 2 / -1;
+}
+
+.window-page-veil {
+  inset: 0;
+  border-end-end-radius: calc(var(--dani-radius-card) - 1px);
+  background: color-mix(in srgb, var(--dani-bg-frame) 55%, transparent);
+  animation: ui-dialog-overlay-in var(--dani-duration-overlay) var(--dani-ease-out);
+}
+
+.window-page-card {
+  --window-page-card-gap: clamp(var(--dani-space-2), calc((100cqi - 900px) / 10), var(--dani-space-8));
+  inset-block: calc(var(--left-header-height) + var(--window-page-card-gap)) var(--window-page-card-gap);
+  inset-inline: var(--window-page-card-gap);
+  max-width: 1120px;
+  max-height: 860px;
+  margin: auto;
+  border-radius: var(--dani-radius-card);
+  background: var(--dani-bg-canvas);
+  box-shadow:
+    0 0 0 1px var(--dani-dialog-ring),
+    var(--dani-shadow-raised);
+  container: window-page-card / inline-size;
+  animation: ui-confirm-dialog-in var(--dani-duration-overlay) var(--dani-ease-out);
+  -webkit-app-region: no-drag;
+}
+
+.window-page-card > * {
+  --left-header-height: calc(var(--dani-control-xl) + var(--dani-space-2));
+  --left-panel-width: 0px;
+}
+
+.window-page-card > .window-page-card-close {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc((var(--left-header-height) - var(--dani-control-sm)) / 2);
+  inset-inline-end: var(--dani-space-3);
+  border-radius: var(--dani-radius-pill);
+}
+
+.app-frame-page-card > .app-frame-panes {
+  isolation: isolate;
+}
+
+:root[data-dani-window-glass] .window-page-card {
+  --window-glass-card: var(--window-solid-canvas);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window-page-veil,
+  .window-page-card {
+    animation: none;
+  }
+}
