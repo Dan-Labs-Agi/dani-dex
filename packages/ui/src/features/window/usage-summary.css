@@ -129,7 +129,7 @@
   gap: var(--dani-space-3);
   margin: 0;
   overflow-y: auto;
-  padding-block: 0;
+  padding-block: 0 var(--dani-space-1);
   padding-inline: var(--dani-space-4);
   list-style: none;
   scrollbar-width: none;
@@ -208,7 +208,6 @@
   align-items: center;
   border-top: 1px solid var(--dani-border);
   column-gap: var(--dani-space-2);
-  margin-block-start: var(--dani-space-1);
   padding: var(--dani-space-2) var(--dani-space-4) 0;
 }
 
