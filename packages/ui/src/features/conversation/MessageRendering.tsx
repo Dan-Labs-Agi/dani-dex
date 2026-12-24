@@ -122,7 +122,10 @@ function createStreamingBody(message: () => AgentMessage, animate?: boolean) {
       const fades = previous ? continues && (streaming() || previous.streaming) : fadesIn;
       const trail =
         fades && text.length > before
-          ? [...(previous?.trail ?? []).slice(-8), { length: text.length - before, revealedAt: performance.now() }]
+          ? [
+              ...(previous && previous.trail !== untrack(settledTrail) ? previous.trail.slice(-8) : NO_TRAIL),
+              { length: text.length - before, revealedAt: performance.now() },
+            ]
           : continues
             ? previous.trail
             : NO_TRAIL;
