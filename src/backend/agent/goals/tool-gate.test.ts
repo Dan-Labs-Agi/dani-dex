@@ -10,6 +10,7 @@ import {
   engineCommand,
   engineQuestions,
   gatedTool,
+  hermesGateAnswer,
   SIGN_IN_MESSAGE,
   UNNAMED_CALL_MESSAGE,
 } from "./tool-gate";
@@ -217,6 +218,21 @@ describe("tool gate", () => {
     expect(engineCommand({ command: "rm -rf a" }, true)).toBe("rm -rf a");
     expect(engineCommand({ command: "<write to AGENTS.md>" }, false)).toBe("<write to AGENTS.md>");
     expect(engineCommand({ command: "Fill payment card 'Visa' on https://shop.example" }, false)).toBeNull();
+  });
+
+  it("finds the chat of a call that a script of the agent makes", () => {
+    const seen: string[] = [];
+    const gate = ({ threadId }: { threadId: string }) => {
+      seen.push(threadId);
+      return { decision: "allow", message: "" } as const;
+    };
+    for (const payload of [
+      { session_id: "chat", extra: { task_id: "task" } },
+      { session_id: "", extra: { task_id: "chat" } },
+      { session_id: "" },
+    ])
+      hermesGateAnswer(gate, { tool_name: "terminal", tool_input: {}, ...payload });
+    expect(seen).toEqual(["chat", "chat", ""]);
   });
 
   it("finds a request to ask first", () => {

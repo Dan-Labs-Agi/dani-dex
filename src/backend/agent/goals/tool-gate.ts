@@ -39,13 +39,17 @@ export function hermesGateAnswer(gate: ToolGate, payload: unknown): DynamicRecor
   if (!isDynamicRecord(payload) || !isString(payload.tool_name) || !isString(payload.session_id))
     return { action: "block", message: "The tool call has no name or session." };
   const verdict = gate({
-    threadId: payload.session_id,
+    threadId: payload.session_id || scriptSession(payload.extra),
     name: payload.tool_name,
     input: payload.tool_input,
     asksForEdits: true,
   });
   if (verdict.decision === "allow") return {};
   return { action: verdict.decision === "ask" ? "approve" : "block", message: verdict.message };
+}
+
+function scriptSession(extra: unknown): string {
+  return isDynamicRecord(extra) && isString(extra.task_id) ? extra.task_id : "";
 }
 
 export function describeCall(name: string, input: unknown): string {

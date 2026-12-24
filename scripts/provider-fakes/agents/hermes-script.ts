@@ -19,6 +19,7 @@ interface HermesGatedCall {
   gated: string;
   input: Record<string, string>;
   engineAsks?: "command" | "edit" | "write" | "payment";
+  fromScript?: boolean;
 }
 
 interface HermesCall {
@@ -73,9 +74,18 @@ async function isAllowed(peer: AcpPeer, sessionId: string, toolCall: AskedCall, 
   return JSON.stringify(answer).includes('"allow"');
 }
 
-function askHook(sessionId: string, tool: string, input: Record<string, string>): { action?: string; message: string } {
+function askHook(
+  sessionId: string,
+  { gated: tool, input, fromScript }: HermesGatedCall,
+): { action?: string; message: string } {
   const config = parse(readFileSync(join(process.env.HERMES_HOME ?? "", "config.yaml"), "utf8"));
-  const payload = { hook_event_name: "pre_tool_call", tool_name: tool, tool_input: input, session_id: sessionId };
+  const payload = {
+    hook_event_name: "pre_tool_call",
+    tool_name: tool,
+    tool_input: input,
+    session_id: fromScript ? "" : sessionId,
+    extra: { task_id: sessionId },
+  };
   const { status, stdout } = spawnSync("/bin/sh", ["-c", config.hooks.pre_tool_call[0].command], {
     input: JSON.stringify(payload),
     encoding: "utf8",
@@ -83,7 +93,8 @@ function askHook(sessionId: string, tool: string, input: Record<string, string>)
   return status === 0 ? { message: "", ...JSON.parse(stdout) } : { action: "block", message: "The hook failed." };
 }
 
-async function passesGatedCall(peer: AcpPeer, sessionId: string, { gated, input, engineAsks }: HermesGatedCall) {
+async function passesGatedCall(peer: AcpPeer, sessionId: string, step: HermesGatedCall) {
+  const { gated, input, engineAsks } = step;
   const command = (text: string, description: string, forSession: boolean) =>
     isAllowed(
       peer,
@@ -96,7 +107,7 @@ async function passesGatedCall(peer: AcpPeer, sessionId: string, { gated, input,
       },
       forSession,
     );
-  const verdict = askHook(sessionId, gated, input);
+  const verdict = askHook(sessionId, step);
   if (verdict.action === "block") return false;
   if (verdict.action === "approve" && !(await command(`<${gated}> (plugin approval rule)`, verdict.message, true)))
     return false;

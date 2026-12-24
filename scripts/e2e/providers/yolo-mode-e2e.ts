@@ -45,6 +45,7 @@ const instructions = join(root, "outside", "AGENTS.md");
 const SCRIPTS: Record<string, HermesStep[]> = {
   risky: [{ gated: "terminal", input: { command: "rm -rf build" }, engineAsks: "command" }],
   background: [{ gated: "terminal", input: { command: "rm -rf build &" }, engineAsks: "command" }],
+  script: [{ gated: "terminal", input: { command: "git push" }, engineAsks: "command", fromScript: true }],
   code: [{ gated: "execute_code", input: { code: "import os; os.remove('a')" } }],
   file: [{ gated: "write_file", input: { path: outside }, engineAsks: "edit" }],
   instructions: [{ gated: "write_file", input: { path: instructions }, engineAsks: "write" }],
@@ -62,6 +63,7 @@ type Asked = Pick<AgentApproval, "kind" | "command">;
 const EXPECTED: Record<string, Partial<Record<AgentMode, number>>> = {
   risky: { ask: 1, auto: 1, yolo: 0, bypass: 0 },
   background: { yolo: 0 },
+  script: { ask: 1, auto: 1, yolo: 0, bypass: 0 },
   code: { auto: 1, yolo: 0, bypass: 0 },
   file: { ask: 1, auto: 1, yolo: 0, bypass: 0 },
   instructions: { yolo: 0, bypass: 0 },
@@ -150,6 +152,21 @@ async function idle(agentId: string): Promise<void> {
   }
 }
 
+async function createAgent(name: string) {
+  const agent = await runCauseEffect(
+    agents.createAgent({
+      name,
+      description: "Shows what each mode asks.",
+      avatarSeed: "modes",
+      avatarHue: null,
+      initialMessage: "Start.",
+      provider: "dani",
+    }),
+  );
+  await idle(agent.id);
+  return agent;
+}
+
 async function run(agentId: string, script: string, text = ""): Promise<{ asked: Asked[]; ran: boolean }> {
   asked.length = 0;
   const readCalls = async () => {
@@ -173,17 +190,9 @@ try {
   for (const provider of ["dani", "hermes", "claude"] as const)
     assert.deepEqual(agentModes(provider), ["plan", "ask", "auto", "yolo", "bypass"]);
   for (const provider of ["codex", "acp"] as const) assert.deepEqual(agentModes(provider), ["ask", "bypass"]);
-  const agent = await runCauseEffect(
-    agents.createAgent({
-      name: "Modes",
-      description: "Shows what each mode asks.",
-      avatarSeed: "modes",
-      avatarHue: null,
-      initialMessage: "Start.",
-      provider: "dani",
-    }),
-  );
-  await idle(agent.id);
+  const agent = await createAgent("Modes");
+  const other = await createAgent("Asks first");
+  await runCauseEffect(settings.update(agentModeUpdate(other.id, "ask")));
   for (const mode of ["ask", "auto", "yolo", "bypass"] as const) {
     const saved = await runCauseEffect(settings.update(agentModeUpdate(agent.id, mode)));
     assert.equal(automation.mode(agent.id), mode);
