@@ -19,10 +19,8 @@ const absenceSchema = z.object({
   fixed: z.boolean(),
 });
 
-const lastLookSchema = z.object({
-  seenAt: z.number(),
-  servers: z.record(z.string(), z.object({ known: z.array(z.string()), absence: absenceSchema.optional() })),
-});
+const serverLookSchema = z.object({ known: z.array(z.string()), absence: absenceSchema.optional() });
+const lastLookSchema = z.object({ seenAt: z.number(), servers: z.record(z.string(), serverLookSchema) });
 
 export type AwayNews = z.infer<typeof awayNewsSchema>;
 export type Absence = z.infer<typeof absenceSchema>;
@@ -44,6 +42,20 @@ export function writeLastLook(look: LastLook): void {
   } catch {}
 }
 
+function nextAbsence(held: z.infer<typeof serverLookSchema>, since: number, until: number): Absence {
+  const open = held.absence;
+  if (open && !open.fixed) return { ...open, until };
+  const listed = open?.news ?? [];
+  const listedKeys = new Set(listed.map((item) => item.key));
+  return {
+    since,
+    until,
+    known: held.known.filter((key) => !listedKeys.has(key)),
+    news: listed.filter((item) => item.outcome !== "waiting"),
+    fixed: false,
+  };
+}
+
 export function lookAgain(
   last: LastLook,
   now: number,
@@ -51,8 +63,8 @@ export function lookAgain(
 ): LastLook {
   const servers = { ...last.servers };
   if (now - last.seenAt >= AWAY_MS) {
-    for (const [serverId, { known }] of Object.entries(servers))
-      servers[serverId] = { known, absence: { since: last.seenAt, until: now, known, news: [], fixed: false } };
+    for (const [serverId, held] of Object.entries(servers))
+      servers[serverId] = { known: held.known, absence: nextAbsence(held, last.seenAt, now) };
   }
   if (view) {
     const held = servers[view.serverId];

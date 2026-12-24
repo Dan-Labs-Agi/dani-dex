@@ -120,9 +120,10 @@ function heldEntry({ key, outcome, agentId, taskId, endedAt }: AwayNews, facts: 
 }
 
 function awayEntries(absence: Absence, facts: AwayFacts): AwayEntry[] {
+  const added = absence.fixed ? [] : newEntries(absence, facts);
+  const places = new Set(added.map(({ row }) => workPlaceKey(row.place)));
   const held = absence.news.flatMap((item) => heldEntry(item, facts) ?? []);
-  const entries = absence.fixed ? held : newEntries(absence, facts);
-  return entries.sort(
+  return [...added, ...held.filter(({ row }) => !places.has(workPlaceKey(row.place)))].sort(
     (left, right) =>
       OUTCOME_ORDER.indexOf(left.row.outcome) - OUTCOME_ORDER.indexOf(right.row.outcome) ||
       right.endedAt - left.endedAt,
