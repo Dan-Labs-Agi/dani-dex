@@ -136,7 +136,6 @@
     "zh"
   ],
   "app.rail.creditsBuy": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
-  "app.rail.customAgentUsage": ["ko"],
   "app.rail.workflows": ["ko"],
   "app.team.add": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "app.team.adding": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
