@@ -24,7 +24,7 @@ import { createEffect, createMemo, createSignal, onCleanup, untrack } from "soli
 import { groupAgentMessageMarkers, markOpenAgentMessages, teammateTurnAnswers } from "../agent-message-timeline";
 import type { ConversationProps, ConversationTarget } from "../conversation-types";
 import { summarizeHostedSiteMessages } from "../hosted-site-timeline";
-import { narrationRows, placeTurnRowsByTime, placeUpdatesAfterSteers, repeatsUpdate } from "../narration-rows";
+import { narrationRows, placeTurnRowsByTime, placeUpdatesAfterSteers } from "../narration-rows";
 import {
   expandRoutineRunGroups,
   groupRoutineRunMarkers,
@@ -126,7 +126,9 @@ export function createScrollStore(deps: ScrollStoreDeps) {
   const held = (message: AgentMessage): boolean =>
     deps.props.channel
       ? heldWhileWritten(message) && message.senderAgentId !== undefined && channelWriters().has(message.senderAgentId)
-      : turnHeld(message);
+      : turnHeld(message, () =>
+          deps.props.messages.flatMap((row) => (row.kind === "thinking" ? turnNarration(row) : [row])),
+        );
   const updateAnswers = createMemo(() => teammateTurnAnswers(deps.props.messages));
   const foldedAnswerIds = createMemo(
     () => new Set([...updateAnswers().values()].flatMap((answers) => answers.map((answer) => answer.id))),
@@ -151,9 +153,7 @@ export function createScrollStore(deps: ScrollStoreDeps) {
     const shown = deps.props.channel
       ? placeTurnRowsByTime(listed, turnRowsList)
       : placeUpdatesAfterSteers(listed, turnRowsList);
-    const complete = progressUpdates
-      ? shown.filter((message) => !held(message) && !repeatsUpdate(message, shown))
-      : shown;
+    const complete = progressUpdates ? shown.filter((message) => !held(message)) : shown;
     return summarizeHostedSiteMessages(
       withQuestionContext(complete, deps.props.messages, deps.props.prompt?.turnId, turnNarration),
     );

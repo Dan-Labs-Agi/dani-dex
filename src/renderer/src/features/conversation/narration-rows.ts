@@ -2,7 +2,6 @@ import type { AgentProviderRef } from "@dani-dex/contracts/agent-providers";
 import { isNarrationItemId, showsNarration } from "@dani-dex/contracts/conversation-narration";
 import type { AgentMessage } from "@dani-dex/ui/data";
 import { formatMessageTime } from "../../app-message-projection";
-import { heldWhileWritten } from "./turn-stream-hold";
 
 export function narrationRows(thinking: AgentMessage, provider: AgentProviderRef | undefined): AgentMessage[] {
   const items = thinking.items ?? [];
@@ -32,7 +31,7 @@ export function narrationRows(thinking: AgentMessage, provider: AgentProviderRef
 export function naturalThreadRows(
   messages: readonly AgentMessage[],
   provider: AgentProviderRef | undefined,
-  held: (message: AgentMessage) => boolean,
+  held: (message: AgentMessage, rows: () => readonly AgentMessage[]) => boolean,
 ): AgentMessage[] {
   const turns: AgentMessage[][] = [];
   const listed = messages.flatMap((message) => {
@@ -41,19 +40,7 @@ export function naturalThreadRows(
     turns.push(rows);
     return rows;
   });
-  return placeUpdatesAfterSteers(listed, turns).filter((message) => !held(message) && !repeatsUpdate(message, listed));
-}
-
-export function repeatsUpdate(message: AgentMessage, rows: readonly AgentMessage[]): boolean {
-  if (!heldWhileWritten(message)) return false;
-  const written = message.body.trim();
-  return rows.some(
-    (row) =>
-      row.id !== message.id &&
-      row.itemType === "commentary" &&
-      row.turnId === message.turnId &&
-      row.body.trim().startsWith(written),
-  );
+  return placeUpdatesAfterSteers(listed, turns).filter((message) => !held(message, () => listed));
 }
 
 export function placeTurnRowsByTime(rows: readonly AgentMessage[], turns: readonly AgentMessage[][]): AgentMessage[] {
