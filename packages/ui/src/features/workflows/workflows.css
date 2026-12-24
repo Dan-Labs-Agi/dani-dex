@@ -1517,23 +1517,6 @@
   color: var(--dani-text-muted);
 }
 
-.wfn-none-title .wfn-none-hand {
-  display: inline;
-  color: var(--dani-accent-text);
-  font-family: "Bradley Hand", "Noteworthy", "Segoe Print", cursive;
-  font-size-adjust: 0.62;
-  font-weight: var(--dani-weight-semibold);
-  line-height: 1;
-  clip-path: inset(-0.4em 100% -0.4em -0.2em);
-  animation: wfn-none-write 520ms linear 500ms forwards;
-}
-
-@keyframes wfn-none-write {
-  to {
-    clip-path: inset(-0.4em -0.2em -0.4em -0.2em);
-  }
-}
-
 .wfn-none-lines {
   display: grid;
   margin: 0;
@@ -1576,10 +1559,9 @@
 }
 
 .wfn-none[data-still],
-.wfn-none[data-still] :is(.wfn-none-world, .wfn-none-node, .wfn-none-edge, .wfn-none-hand, .wfn-card) {
+.wfn-none[data-still] :is(.wfn-none-world, .wfn-none-node, .wfn-none-edge, .wfn-card) {
   animation: none;
   transition: none;
-  clip-path: none;
 }
 
 .wfn-undo-toast-tile {
