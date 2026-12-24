@@ -8,14 +8,14 @@ const { toAgentMessages }: { toAgentMessages: (messages: readonly ConversationMe
   await rendererModule("app-message-projection.ts");
 const {
   presentQueueDeliveries,
-  createReturnedNotes,
+  withoutReturnedNotes,
 }: {
   presentQueueDeliveries: (input: {
     snapshot: QueueSnapshot | undefined;
     activeTurnId: string | null;
     renderedMessageIds: ReadonlySet<string>;
   }) => QueueDelivery[];
-  createReturnedNotes: () => (messages: readonly Row[], snapshot: QueueSnapshot | undefined) => readonly Row[];
+  withoutReturnedNotes: (messages: readonly Row[], snapshot: QueueSnapshot | undefined) => readonly Row[];
 } = await rendererModule("queue-reconciliation.ts");
 const { noteTurnEvent }: { noteTurnEvent: (lines: StepLines, event: TurnEvent, at: number) => StepLines } =
   await rendererModule("features/conversation/turn-step-lines.ts");
@@ -48,7 +48,7 @@ interface StepsInput {
   messages: () => readonly Row[];
   lines: () => StepLines;
   activeTurnId: () => string | null;
-  joinedServer: () => boolean;
+  joinedQueue: () => QueueSnapshot | undefined;
 }
 
 interface ChatInput {
@@ -69,6 +69,10 @@ interface ChatInput {
 
 export interface SteerNoteWindow {
   receive: (event: AgentEvent) => void;
+  openChat: () => void;
+  closeChat: () => void;
+  chatOpen: () => boolean;
+  received: (messageId: string) => boolean;
   rows: () => Row[];
   steps: (turnId: string) => Step[];
   liveSteps: (turnId: string) => number;
@@ -77,7 +81,22 @@ export interface SteerNoteWindow {
   dispose: () => void;
 }
 
-export function createSteerNoteWindow(agent: { id: string; provider: string }, hostClockAheadMs = 0): SteerNoteWindow {
+interface SteerNoteWindowOptions {
+  joinedServer: boolean;
+  hostClockAheadMs: number;
+  refreshesOnlyTheOpenChat: boolean;
+}
+
+interface OpenChat {
+  shown: () => readonly Row[];
+  steps: (turnId: string) => Step[];
+  close: () => void;
+}
+
+export function createSteerNoteWindow(
+  agent: { id: string; provider: string },
+  { joinedServer, hostClockAheadMs, refreshesOnlyTheOpenChat }: SteerNoteWindowOptions,
+): SteerNoteWindow {
   const none = () => undefined;
   const onHostClock = (createdAt: string) => new Date(Date.parse(createdAt) + hostClockAheadMs).toISOString();
   return createRoot((dispose) => {
@@ -85,14 +104,16 @@ export function createSteerNoteWindow(agent: { id: string; provider: string }, h
     const [queue, setQueue] = createSignal<QueueSnapshot>();
     const [activeTurnId, setActiveTurnId] = createSignal<string | null>(null);
     const [lines, setLines] = createSignal<StepLines>({});
-    const withoutReturnedNotes = createReturnedNotes();
-    const shown = createMemo(() => withoutReturnedNotes(messages(), queue()));
-    const turnSteps = createTurnSteps({
-      messages: shown,
-      lines,
-      activeTurnId,
-      joinedServer: () => hostClockAheadMs !== 0,
-    });
+    let latest: readonly Row[] = [];
+    const mountChat = () =>
+      createRoot((close): OpenChat => {
+        const shown = createMemo(() => withoutReturnedNotes(messages(), queue()));
+        const joinedQueue = () => (joinedServer ? queue() : undefined);
+        const turnSteps = createTurnSteps({ messages: shown, lines, activeTurnId, joinedQueue });
+        return { shown, steps: (turnId) => turnSteps.stepsOfTurn(turnId), close };
+      });
+    let chat: OpenChat | undefined = mountChat();
+    const shown = () => chat?.shown() ?? [];
     const rows = () =>
       createRoot((close) => {
         const { shownMessages } = createScrollStore({
@@ -121,15 +142,28 @@ export function createSteerNoteWindow(agent: { id: string; provider: string }, h
             ...message,
             createdAt: onHostClock(message.createdAt),
           }));
-          setMessages(toAgentMessages(received, agent.id));
+          latest = toAgentMessages(received, agent.id);
+          if (chat || !refreshesOnlyTheOpenChat) setMessages(latest);
           setActiveTurnId(event.snapshot.activeTurnId);
         } else if (event.type === "queue-changed" && event.snapshot.agentId === agent.id) setQueue(event.snapshot);
         else if (event.type === "turn-started" || event.type === "turn-progress" || event.type === "turn-completed")
           setLines((current) => noteTurnEvent(current, event, Date.now()));
         flush();
       },
+      openChat: () => {
+        chat ??= mountChat();
+        flush();
+        setMessages(latest);
+        flush();
+      },
+      closeChat: () => {
+        chat?.close();
+        chat = undefined;
+      },
+      chatOpen: () => chat !== undefined,
+      received: (messageId) => latest.some(({ id }) => id === messageId),
       rows,
-      steps: (turnId) => turnSteps.stepsOfTurn(turnId),
+      steps: (turnId) => chat?.steps(turnId) ?? [],
       liveSteps: (turnId) => lines()[turnId]?.lines.length ?? 0,
       queued: () =>
         presentQueueDeliveries({
@@ -139,7 +173,10 @@ export function createSteerNoteWindow(agent: { id: string; provider: string }, h
         }).map((delivery) => delivery.id),
       waits: (deliveryId) =>
         queue()?.deliveries.some(({ id, status }) => id === deliveryId && status === "queued") === true,
-      dispose,
+      dispose: () => {
+        chat?.close();
+        dispose();
+      },
     };
   });
 }

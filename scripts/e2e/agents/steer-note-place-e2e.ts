@@ -37,6 +37,13 @@ const REQUEST = "Make a plan.";
 const LATER_ANSWER = "I read the note now.";
 const LINE = "(line of the turn)";
 const LATE_QUEUE = "queue of the note is late";
+const STEPS_WITH_NOTE = [
+  `thinking: ${FIRST_UPDATE}`,
+  "progress: Reading the file notes.md…",
+  `note: ${NOTE}`,
+  "progress: Reading the file points.md…",
+  `thinking: ${SECOND_UPDATE}`,
+];
 const LATER_LINE = "(line of the next turn)";
 const GIVEN_CHAT = [REQUEST, LINE, FIRST_UPDATE, NOTE, SECOND_UPDATE, ANSWER];
 const ONLY_NOTE = [{ steer: "read" }, say(ANSWER, "final_answer")];
@@ -104,10 +111,24 @@ function placeOf(window: SteerNoteWindow, noteId: string): Place {
   return queued ? "queue" : "not shown";
 }
 
+interface CaseOptions {
+  clockDifferenceMs?: number;
+  joinedServer?: boolean;
+  lateQueue?: boolean;
+  away?: "when the note comes" | "when the note comes, old chat first" | "when the note returns";
+  deletesReturnedNote?: boolean;
+}
+
 async function runCase(
   name: string,
   work: readonly object[],
-  { clockDifferenceMs = 0, lateQueue = false } = {},
+  {
+    clockDifferenceMs = 0,
+    joinedServer = clockDifferenceMs !== 0,
+    lateQueue = false,
+    away,
+    deletesReturnedNote = false,
+  }: CaseOptions = {},
 ): Promise<CaseReport> {
   const firstTool = work.some((step) => "tool" in step);
   writeFileSync(stepsFile, JSON.stringify([say("Ready.", "final_answer")]));
@@ -121,7 +142,15 @@ async function runCase(
       provider: "codex",
     }),
   );
-  const window = createSteerNoteWindow({ id: agent.id, provider: "codex" }, clockDifferenceMs);
+  const window = createSteerNoteWindow(
+    { id: agent.id, provider: "codex" },
+    {
+      joinedServer,
+      hostClockAheadMs: clockDifferenceMs,
+      refreshesOnlyTheOpenChat: away === "when the note comes, old chat first",
+    },
+  );
+  let deletion: Promise<void> | undefined;
   const places: Place[] = [];
   const waitedOutsideQueue: Place[] = [];
   let noteId: string | undefined;
@@ -137,10 +166,20 @@ async function runCase(
       turnId = event.turnId;
       workStarted.resolve();
     }
-    if (!noteId) return;
+    if (!noteId || !turnId) return;
+    const back =
+      away === "when the note returns"
+        ? window.waits(noteId)
+        : window.received(noteId) && window.liveSteps(turnId) === 2;
+    if (!window.chatOpen() && back) window.openChat();
+    if (!window.chatOpen()) return;
     const place = placeOf(window, noteId);
+    const justGiven = place === "chat, given" && !places.includes(place);
     if (places.at(-1) !== place) places.push(place);
     if (place !== "queue" && window.waits(noteId)) waitedOutsideQueue.push(place);
+    if (away === "when the note returns" && justGiven) window.closeChat();
+    if (deletesReturnedNote && !deletion && places.length > 2 && window.waits(noteId))
+      deletion = runCauseEffect(agents.cancelQueuedMessage(agent.id, noteId));
   };
   const idle = async () => {
     const deadline = Date.now() + 30_000;
@@ -161,11 +200,13 @@ async function runCase(
     await runCauseEffect(agents.sendMessage({ agentId: agent.id, text: REQUEST }));
     await workStarted.promise;
     writeFileSync(stepsFile, JSON.stringify([say(LATER_ANSWER, "final_answer")]));
+    if (away && away !== "when the note returns") window.closeChat();
     const receipt = await runCauseEffect(agents.sendMessage({ agentId: agent.id, text: NOTE }));
     noteId = receipt.deliveries[0]?.id;
     assert.ok(noteId && turnId, "The note has a delivery, and the turn has an id.");
-    places.push(placeOf(window, noteId));
+    if (window.chatOpen()) places.push(placeOf(window, noteId));
     await idle();
+    await deletion;
     const rows = window.rows();
     const from = rows.findIndex((row) => row.body === REQUEST);
     const result: CaseReport = {
@@ -188,13 +229,7 @@ try {
   await runCauseEffect(agents.initialize());
   const read = await runCase("read", workWithNote("read"));
   assert.deepEqual(read.chat, GIVEN_CHAT, "The note stands under the line, after the update that came before it.");
-  assert.deepEqual(read.steps, [
-    `thinking: ${FIRST_UPDATE}`,
-    "progress: Reading the file notes.md…",
-    `note: ${NOTE}`,
-    "progress: Reading the file points.md…",
-    `thinking: ${SECOND_UPDATE}`,
-  ]);
+  assert.deepEqual(read.steps, STEPS_WITH_NOTE);
   assert.equal(read.places.at(-1), "chat, given");
 
   for (const [name, difference] of [
@@ -208,6 +243,15 @@ try {
       ["progress: Reading the file notes.md…", `note: ${NOTE}`, "progress: Reading the file points.md…"],
       "The note stands between the steps in the order of arrival.",
     );
+  }
+
+  for (const away of ["when the note comes", "when the note comes, old chat first"] as const) {
+    const opened = await runCase(`joined server, chat not open ${away}`, workWithNote("read"), {
+      joinedServer: true,
+      away,
+    });
+    assert.deepEqual(opened.chat, GIVEN_CHAT);
+    assert.deepEqual(opened.steps, STEPS_WITH_NOTE, `A note that came earlier keeps its place: ${away}.`);
   }
 
   const late = await runCase(LATE_QUEUE, workWithNote("read"), { lateQueue: true });
@@ -229,6 +273,24 @@ try {
   const given = unread.places.indexOf("chat, given");
   assert.ok(given >= 0 && unread.places[given + 1] === "queue", "The note goes from the chat to the queue panel.");
   assert.equal(unread.places.at(-1), "chat, own turn");
+
+  const away = "when the note returns";
+  const reopened = await runCase(`chat not open ${away}`, workWithNote("unread"), { away });
+  assert.deepEqual(reopened.places, unread.places);
+  assert.deepEqual(
+    reopened.waitedOutsideQueue,
+    [],
+    "A chat that opens again does not say that the agent has a returned note.",
+  );
+
+  const deleted = await runCase("unread, then deleted", workWithNote("unread"), { deletesReturnedNote: true });
+  assert.deepEqual(deleted.chat, [REQUEST, LINE, FIRST_UPDATE, SECOND_UPDATE, ANSWER]);
+  assert.deepEqual(
+    deleted.places,
+    ["queue", "chat, given", "queue", "not shown"],
+    "A note that the person deletes does not come back in the chat.",
+  );
+
   for (const [name, { waitedOutsideQueue }] of Object.entries(report.cases))
     if (name !== LATE_QUEUE)
       assert.deepEqual(waitedOutsideQueue, [], `A note that waits is in the queue panel only: ${name}.`);
