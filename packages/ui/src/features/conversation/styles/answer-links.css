@@ -11,8 +11,9 @@
   vertical-align: middle;
 }
 
-.message-link-chip[data-host] {
-  margin-inline-start: var(--dani-space-1);
+.message-link-gap {
+  display: inline-block;
+  width: var(--dani-space-1);
 }
 
 .message-link-chip[data-host]::after {
