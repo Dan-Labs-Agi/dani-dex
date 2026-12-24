@@ -164,7 +164,6 @@ export const messages = defineMessages("provider", {
   "provider.picker.custom": "Custom",
   "provider.picker.freeProxy": "Dani Proxy",
   "provider.picker.groupModel": "Dani Model",
-  "provider.picker.modelOne": "Model 1",
   "provider.picker.freeProxyReady": "Free, no key needed",
   "provider.picker.cliReady": "{cli} ready",
   "provider.picker.modelSourceProvider": "Uses {name} from your {cli} settings",

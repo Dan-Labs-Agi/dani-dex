@@ -77,7 +77,7 @@ export function isProxyEndpoint(id: string | null | undefined): boolean {
 }
 
 export function freeRouteName(modelId: string, t: AppTranslate): string | undefined {
-  return isProxyEndpoint(endpointOfModel(modelId)) ? t("provider.picker.modelOne") : undefined;
+  return isProxyEndpoint(endpointOfModel(modelId)) ? t("provider.picker.groupModel") : undefined;
 }
 
 function isRetiredProxyEndpoint(id: string | null | undefined): boolean {
@@ -383,7 +383,7 @@ export function createProviderModelRails(props: ProviderModelRailsOptions, text:
     };
   };
   const inProxyGroup = (key: RailKey): boolean => key === GROUP_KEY || isProxyEndpoint(endpointOfKey(key));
-  const proxyEntryName = (_id: string | null): string => t("provider.picker.modelOne");
+  const proxyEntryName = (_id: string | null): string => t("provider.picker.groupModel");
   const endpointName = (id: string): string =>
     isProxyEndpoint(id) || isRetiredProxyEndpoint(id)
       ? proxyEntryName(id)
