@@ -746,7 +746,7 @@ function createServerDock(serverId: string, options: { readWhenHidden: boolean }
     mainTabOf(agentId: string): string | undefined {
       const state = agentStates()[agentId];
       if (state?.kind === "waiting") return state.threadId;
-      if (state?.kind !== "unread" || state.count > 0) return undefined;
+      if (state?.kind !== "unread" || !state.threadsOnly) return undefined;
       let newest: { id: string; updatedAt: string } | undefined;
       for (const task of agentTasks.snapshot(agentId)?.tasks ?? []) {
         if (agentTasks.unreadCount(task) > 0 && (!newest || task.updatedAt > newest.updatedAt)) newest = task;
@@ -1101,7 +1101,7 @@ function dockSeatState(state: SidebarAgentState | undefined): AgentDockSeatState
     case "responded":
       return { kind: state.kind };
     case "unread":
-      return { kind: "unread", count: count(state.count) };
+      return { kind: "unread", count: state.threadsOnly ? 0 : count(state.count) };
     case "routine":
       return { kind: "routine", phase: state.phase, count: count(state.count) };
     case "limited":

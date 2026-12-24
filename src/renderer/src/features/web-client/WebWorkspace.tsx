@@ -2540,14 +2540,14 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
       if (agentId) await markAgentUnread(agentId, () => workspace.markUnreadFrom(agentId, messageId));
     };
   });
-  const sidebarUnreadAgentIds = createMemo(
-    () => new Set(Object.entries(workspace.state.reads).flatMap(([id, read]) => (read.unreadCount > 0 ? [id] : []))),
-  );
   const markSidebarAgentRead = () =>
     workspace.state.status === "online"
       ? (agentId: string) => {
           if (heldUnreadAgentId() === agentId) setHeldUnreadAgentId(null);
-          void workspace.markAgentRead(agentId).catch(() =>
+          void Promise.all([
+            (workspace.state.reads[agentId]?.unreadCount ?? 0) > 0 ? workspace.markAgentRead(agentId) : undefined,
+            agentThreads()?.tasks.markAllTasksRead(agentId),
+          ]).catch(() =>
             actionToast.error(t("chat.unread.markReadFailed"), {
               report: { operation: "other", source: "action", cause_code: "unknown" },
             }),
@@ -2691,8 +2691,20 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
     return ask && agent ? { agentId: agent.id, ask } : undefined;
   });
   const sidebarActiveAgentId = () => (tasksOpen() || channelOpen() ? "" : (workspace.state.selectedId ?? ""));
+  const unreadThreadReplies = createMemo(() => agentThreads()?.tasks.unreadTotals() ?? {});
+  const sidebarUnreadAgentIds = createMemo(
+    () =>
+      new Set([
+        ...Object.entries(workspace.state.reads).flatMap(([id, read]) => (read.unreadCount > 0 ? [id] : [])),
+        ...Object.keys(unreadThreadReplies()),
+      ]),
+  );
   const sidebarAgentStates = createMemo(() =>
-    computeSidebarAgentStates({ ...sidebarActivity(), threadWaits: agentThreads()?.threadWaits() ?? {} }),
+    computeSidebarAgentStates({
+      ...sidebarActivity(),
+      threadWaits: agentThreads()?.threadWaits() ?? {},
+      unreadThreadReplies: unreadThreadReplies(),
+    }),
   );
   const sidebarThreads = createMemo(() => {
     const current = agentThreads();
@@ -3437,7 +3449,11 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                       onMarkAllRead={
                         workspace.state.status === "online"
                           ? () => {
-                              void workspace.markAllRead().catch(() =>
+                              const { tasks } = agentThreads() ?? {};
+                              void Promise.all([
+                                workspace.markAllRead(),
+                                ...Object.keys(unreadThreadReplies()).map((id) => tasks?.markAllTasksRead(id)),
+                              ]).catch(() =>
                                 actionToast.error(t("chat.unread.markReadFailed"), {
                                   report: { operation: "other", source: "action", cause_code: "unknown" },
                                 }),
@@ -3451,8 +3467,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                       onMarkAgentUnread={markSidebarAgentUnread()}
                       hasUnread={
                         workspace.state.agents.some(
-                          (agent) =>
-                            !pausedAgentIds().has(agent.id) && (workspace.state.reads[agent.id]?.unreadCount ?? 0) > 0,
+                          (agent) => !pausedAgentIds().has(agent.id) && sidebarUnreadAgentIds().has(agent.id),
                         ) || channels.hasUnread()
                       }
                       serverName={workspace.state.host?.name ?? "dani-dex"}

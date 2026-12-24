@@ -42,11 +42,12 @@ export function computeSidebarAgentStates(input: SidebarAgentStatesInput): Recor
   const states: Record<string, SidebarAgentState> = {};
   for (const agentId of input.agentIds) {
     const marked = sidebarAgentWait(agentId, input) ?? routineBadge(agentId, input);
+    const unread = input.unreadReplies[agentId] ?? 0;
+    const unreadInThreads = input.unreadThreadReplies?.[agentId] ?? 0;
     if (marked) states[agentId] = marked;
     else if (isAgentWorking(agentId, input.activeTurns, input.queues)) states[agentId] = { kind: "working" };
-    else if ((input.unreadReplies[agentId] ?? 0) > 0) {
-      states[agentId] = { kind: "unread", count: input.unreadReplies[agentId] ?? 1 };
-    } else if ((input.unreadThreadReplies?.[agentId] ?? 0) > 0) states[agentId] = { kind: "unread", count: 0 };
+    else if (unread > 0) states[agentId] = { kind: "unread", count: unread + unreadInThreads };
+    else if (unreadInThreads > 0) states[agentId] = { kind: "unread", count: unreadInThreads, threadsOnly: true };
     else if (input.recentReplies[agentId]) states[agentId] = { kind: "responded" };
   }
   return states;
