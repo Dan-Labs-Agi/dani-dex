@@ -805,6 +805,13 @@
 
   .app-window > .app-frame-edge[data-window-page-kind="titled"] > .window-page .page-header {
     margin-inline-start: var(--top-row-tabs-start, var(--left-panel-width));
+    transition: margin-inline-start var(--panel-resize-duration, var(--dani-duration-overlay))
+      cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .app-window > .app-frame-edge .wfn-canvas[data-frame="window"] .wfn-hud-top {
+    transition: inset-inline-start var(--panel-resize-duration, var(--dani-duration-overlay))
+      cubic-bezier(0.32, 0.72, 0, 1);
   }
 
   .app-frame-edge[data-window-page-kind="titled"]
