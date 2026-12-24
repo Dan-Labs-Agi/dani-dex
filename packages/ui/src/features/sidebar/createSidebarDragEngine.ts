@@ -7,10 +7,10 @@ import {
   type ChatDragSlot,
   type DragOffset,
   type DragSlot,
+  gridOffsets,
   type PersonDragSlot,
   placementForSwap,
   pointInRect,
-  reorderOffsets,
   type SectionDragSlot,
   type SidebarDragFolders,
   type SidebarDragGeometry,
@@ -22,6 +22,7 @@ import {
   type SidebarNativeDragStart,
   sidebarDropTargetAt,
   sidebarDropTargetsEqual,
+  stackOffsets,
 } from "./sidebar-drag-model";
 import type { SidebarPinnedItem } from "./sidebar-pins";
 import type { SidebarChatItem, SidebarProps } from "./sidebar-types";
@@ -274,12 +275,11 @@ export function createSidebarDragEngine(deps: SidebarDragEngineDeps) {
       case "pinned": {
         if (source.kind !== "pinned" || !target.key) return {};
         const keys = visiblePinnedKeys();
-        return reorderOffsets(
+        return gridOffsets(
           keys,
           source.key,
           { id: target.key, placement: placementForSwap(keys, source.key, target.key) },
           (key) => pinnedDragSlots[keys.indexOf(key)],
-          "x-and-y",
         );
       }
       case "chat": {
@@ -288,7 +288,7 @@ export function createSidebarDragEngine(deps: SidebarDragEngineDeps) {
         const targetSlot = chatDragSlots.get(target.target.chatId);
         if (!sourceSlot || !targetSlot || sourceSlot.sectionId !== targetSlot.sectionId) return {};
         const chatIds = (filteredChatsBySection().get(sourceSlot.sectionId) ?? []).map((item) => item.id);
-        return reorderOffsets(
+        return stackOffsets(
           chatIds,
           source.id,
           {
@@ -296,27 +296,24 @@ export function createSidebarDragEngine(deps: SidebarDragEngineDeps) {
             placement: placementForSwap(chatIds, source.id, target.target.chatId),
           },
           (chatId) => chatDragSlots.get(chatId),
-          "y",
         );
       }
       case "person": {
         if (source.kind !== "person") return {};
-        return reorderOffsets(
+        return stackOffsets(
           orderedPeople().map((member) => member.id),
           source.id,
           { id: target.target.memberId, placement: target.target.placement },
           (memberId) => personDragSlots.get(memberId),
-          "y",
         );
       }
       case "section-order": {
         if (source.kind !== "section" || deps.folders()) return {};
-        return reorderOffsets(
+        return stackOffsets(
           visibleSectionIds(),
           source.id,
           { id: target.target.sectionId, placement: target.target.placement },
           (sectionId) => sectionDragSlots.get(sectionId),
-          "y",
         );
       }
       default:

@@ -17,8 +17,13 @@ export interface DragOffset {
 
 export const ZERO_DRAG_OFFSET: DragOffset = { x: 0, y: 0 };
 
-export interface ReorderSlot {
-  left?: number;
+export interface GridSlot {
+  left: number;
+  top: number;
+}
+
+export interface StackSlot {
+  bottom: number;
   top: number;
 }
 
@@ -367,17 +372,54 @@ function folderTargetAtPoint(
   return into ?? beside(y < slot.centerY ? "before" : "after");
 }
 
-export function reorderOffsets(
+function reorderedIds(
   currentIds: readonly string[],
   sourceId: string,
   target: { id: string; placement: "before" | "after" },
-  slotOf: (id: string) => ReorderSlot | undefined,
-  axis: "x-and-y" | "y",
+): string[] {
+  const ids = currentIds.filter((id) => id !== sourceId);
+  const targetIndex = ids.indexOf(target.id);
+  if (targetIndex < 0) return [];
+  ids.splice(targetIndex + (target.placement === "after" ? 1 : 0), 0, sourceId);
+  return ids;
+}
+
+export function stackOffsets(
+  currentIds: readonly string[],
+  sourceId: string,
+  target: { id: string; placement: "before" | "after" },
+  slotOf: (id: string) => StackSlot | undefined,
 ): Record<string, DragOffset> {
-  const desiredIds = currentIds.filter((id) => id !== sourceId);
-  const targetIndex = desiredIds.indexOf(target.id);
-  if (targetIndex < 0) return {};
-  desiredIds.splice(targetIndex + (target.placement === "after" ? 1 : 0), 0, sourceId);
+  const slots = currentIds.flatMap((id) => {
+    const slot = slotOf(id);
+    return slot ? [{ id, top: slot.top, height: slot.bottom - slot.top }] : [];
+  });
+  const slotById = new Map(slots.map((slot) => [slot.id, slot]));
+  const offsets: Record<string, DragOffset> = {};
+  let top = slots[0]?.top ?? 0;
+  const ids = reorderedIds(
+    slots.map((slot) => slot.id),
+    sourceId,
+    target,
+  );
+  for (const [index, id] of ids.entries()) {
+    const slot = slotById.get(id);
+    const place = slots[index];
+    if (!slot || !place) continue;
+    if (id !== sourceId && top !== slot.top) offsets[id] = { x: 0, y: top - slot.top };
+    const next = slots[index + 1];
+    top += slot.height + (next ? next.top - place.top - place.height : 0);
+  }
+  return offsets;
+}
+
+export function gridOffsets(
+  currentIds: readonly string[],
+  sourceId: string,
+  target: { id: string; placement: "before" | "after" },
+  slotOf: (id: string) => GridSlot | undefined,
+): Record<string, DragOffset> {
+  const desiredIds = reorderedIds(currentIds, sourceId, target);
   const desiredIndexById = new Map(desiredIds.map((id, index) => [id, index]));
   const offsets: Record<string, DragOffset> = {};
   for (const id of currentIds) {
@@ -387,7 +429,7 @@ export function reorderOffsets(
     const currentSlot = slotOf(id);
     const destinationSlot = destinationId === undefined ? undefined : slotOf(destinationId);
     if (!currentSlot || !destinationSlot) continue;
-    const x = axis === "x-and-y" ? (destinationSlot.left ?? 0) - (currentSlot.left ?? 0) : 0;
+    const x = destinationSlot.left - currentSlot.left;
     const y = destinationSlot.top - currentSlot.top;
     if (x !== 0 || y !== 0) offsets[id] = { x, y };
   }
