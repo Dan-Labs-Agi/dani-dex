@@ -9,10 +9,12 @@ import { LlmNode } from "@dani-dex/ui/features/workflows/WorkflowLlmNode";
 import { NoteNode } from "@dani-dex/ui/features/workflows/WorkflowNoteNode";
 import { OutputNode } from "@dani-dex/ui/features/workflows/WorkflowOutputNode";
 import { PromptNode } from "@dani-dex/ui/features/workflows/WorkflowPromptNode";
+import { WorkflowsEmpty } from "@dani-dex/ui/features/workflows/WorkflowsEmpty";
 import { TextNode } from "@dani-dex/ui/features/workflows/WorkflowTextNode";
 import { TriggerNode } from "@dani-dex/ui/features/workflows/WorkflowTriggerNode";
 import type { WorkflowCatalogs } from "@dani-dex/ui/features/workflows/workflow-model";
 import { createSignal, onCleanup } from "solid-js";
+import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { NodeGallery } from "./workflow-node-gallery";
 import { createStoryPresence } from "./workflow-presence-story";
@@ -186,6 +188,28 @@ export const FieldNames: Story = {
       features={STORY_ALL_FEATURES}
       catalogs={{ ...STORY_CATALOGS, answers: true }}
     />
+  ),
+};
+
+export const NoWorkflowOpen: Story = {
+  name: "No workflow open",
+  render: () => (
+    <div class="wfn-stage wfn-canvas">
+      <WorkflowsEmpty next={undefined} onOpen={fn()} onCreate={fn()} />
+    </div>
+  ),
+};
+
+export const NoWorkflowOpenWithNext: Story = {
+  name: "No workflow open, one to open",
+  render: () => (
+    <div class="wfn-stage wfn-canvas">
+      <WorkflowsEmpty
+        next={{ id: "competitor-watch", title: "Competitor watch", steps: 5, paused: false }}
+        onOpen={fn()}
+        onCreate={fn()}
+      />
+    </div>
   ),
 };
 
