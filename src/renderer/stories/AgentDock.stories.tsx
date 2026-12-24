@@ -17,6 +17,7 @@ import {
   type AgentDockShelfResult,
   agentDockSeatKey,
 } from "@dani-dex/ui/features/agent-dock/AgentDock";
+import type { ApprovalResult } from "@dani-dex/ui/features/conversation/approval-results";
 import type { SidebarAgentState } from "@dani-dex/ui/features/sidebar/sidebar-types";
 import { createSignal, createStore, onCleanup, onSettled, Show } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -265,6 +266,7 @@ function AgentDockStory(props: {
   requests?: StoryRequests;
 }) {
   const answered: string[] = [];
+  const approvalResults: ApprovalResult[] = [];
   const [state, setState] = createStore({
     seats: [...props.seats, ...(props.temporary ?? [])].map(agentDockSeatKey),
     temporary: (props.temporary ?? []).map(agentDockSeatKey),
@@ -276,6 +278,7 @@ function AgentDockStory(props: {
     takeover: props.requests?.takeover ? structuredClone(props.requests.takeover) : null,
     usageLimit: props.requests?.usageLimit ? structuredClone(props.requests.usageLimit) : null,
     answered,
+    approvalResults,
   });
   const timers = new Set<number>();
   onCleanup(() => {
@@ -352,6 +355,9 @@ function AgentDockStory(props: {
       working: asks ? false : (state.working[seat.id] ?? false),
       wait: asks?.kind === "waiting" ? asks.reason : activity?.kind === "waiting" ? activity.reason : null,
       approval: approval ? { approval, attempt: 0 } : null,
+      approvalLines: state.approvalResults
+        .filter((result) => result.turnId === seat.id)
+        .map((result) => ({ result, before: null })),
       prompt,
       takeover,
       usageLimit,
@@ -371,13 +377,25 @@ function AgentDockStory(props: {
       }, 600);
       timers.add(timer);
     });
+  const answerApproval = async (approval: AgentApproval, outcome: "allowed" | "always" | "denied") => {
+    const done = await answerLater(
+      approval.agentId,
+      "approval",
+      outcome === "denied" ? "OK, I did not push it." : "Pushed. Research can review the branch now.",
+    );
+    const agentName = AGENTS.find((agent) => agent.id === approval.agentId)?.name ?? "Agent";
+    setState((draft) => {
+      draft.approvalResults.push({ turnId: approval.agentId, agentName, outcome, at: Date.now() });
+    });
+    return done;
+  };
   const answers: AgentDockChatAnswers = {
-    approval: (approval, decision) =>
-      answerLater(
-        approval.agentId,
-        "approval",
-        decision === "accept" ? "Pushed. Research can review the branch now." : "OK, I did not push it.",
-      ),
+    approval: (approval, decision) => answerApproval(approval, decision === "accept" ? "allowed" : "denied"),
+    approvals: {
+      waiting: () => 1,
+      alwaysAllow: (approval) => () => answerApproval(approval, "always"),
+      results: () => [],
+    },
     prompt: (prompt, given) =>
       answerLater(
         prompt.agentId,

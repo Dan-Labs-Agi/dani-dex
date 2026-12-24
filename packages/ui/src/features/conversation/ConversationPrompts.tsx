@@ -24,6 +24,7 @@ import {
 import { type TextValue, useText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, createSignal, createUniqueId, For, Show, untrack } from "solid-js";
 import { type ApprovalAgent, ApprovalAgentRow } from "./ApprovalAgent";
+import type { ApprovalControls } from "./approval-results";
 import { CreditsHoldCard } from "./CreditsHoldCard";
 import { UiBlockCard } from "./ui-blocks/UiBlockCard";
 
@@ -35,6 +36,7 @@ export function ApprovalCard(props: {
   agent?: ApprovalAgent | undefined;
   sending?: boolean | undefined;
   media?: MediaApprovalControls | undefined;
+  approvals?: ApprovalControls | undefined;
 }) {
   const { t, errorMessage, sourceText } = useText();
   const fullAccessId = createUniqueId();
@@ -44,9 +46,10 @@ export function ApprovalCard(props: {
   let alwaysAllowButton: HTMLButtonElement | undefined;
   const report = createMemo(() => feedbackApproval(props.approval));
   const cut = () => approvalIsCut(props.approval);
-  const grantAlways = () => props.onAlwaysAllow ?? props.media?.approvals?.alwaysAllow(props.approval);
+  const approvals = () => props.approvals ?? props.media?.approvals;
+  const grantAlways = () => props.onAlwaysAllow ?? approvals()?.alwaysAllow(props.approval);
   const standing = () => grantAlways() !== undefined && !cut();
-  const who = () => <ApprovalAgentRow agent={props.agent} count={props.media?.approvals?.waiting(props.approval)} />;
+  const who = () => <ApprovalAgentRow agent={props.agent} count={approvals()?.waiting(props.approval)} />;
   const fullAccess = () =>
     props.agent ? t("prompt.approval.fullAccess", { name: props.agent.name }) : t("prompt.approval.fullAccessUnnamed");
   const mediaSource = () => {

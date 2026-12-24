@@ -3,9 +3,9 @@ import { leadingAddress } from "@dani-dex/contracts/chat-tag-references";
 import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   AGENT_DOCK_LIMITS,
-  type AgentApproval,
   type AgentDockAgent,
   type AgentDockApproval,
+  type AgentDockApprovalLine,
   type AgentDockBackupModel,
   type AgentDockChannel,
   type AgentDockChat,
@@ -43,6 +43,7 @@ import {
   agentDockSeatKey,
 } from "@dani-dex/ui/features/agent-dock/AgentDock";
 import { isDockAnswer, isDockMessage, isDockVisualReply } from "@dani-dex/ui/features/agent-dock/AgentDockChat";
+import { type PlacedApprovalResult, placeApprovalResults } from "@dani-dex/ui/features/conversation/approval-results";
 import type { UsageLimitAskCardProps } from "@dani-dex/ui/features/conversation/BackupModels";
 import { markdownPlainText } from "@dani-dex/ui/features/conversation/MarkdownMessageText";
 import { threadLists } from "@dani-dex/ui/features/conversation/threads/thread-items";
@@ -210,6 +211,7 @@ function createServerDock(serverId: string, options: { readWhenHidden: boolean }
     approvals,
     pendingPrompts,
     respondToApprovalRequest,
+    approvalControls,
     answerPromptRequest,
     respondToBrowserTakeoverRequest,
     queues,
@@ -437,6 +439,8 @@ function createServerDock(serverId: string, options: { readWhenHidden: boolean }
       approval,
       attempt: attemptOf(answerKey("approval", approval.agentId, approval.requestId)),
       cut: approvalIsCut(approval),
+      waiting: Math.min(approvalControls.controls.waiting(approval), AGENT_DOCK_LIMITS.count),
+      alwaysAllow: approvalControls.controls.alwaysAllow(approval) !== undefined,
     };
   };
   const promptOf = (seat: AgentDockSeatRef): AgentDockPrompt | null => {
@@ -533,7 +537,7 @@ function createServerDock(serverId: string, options: { readWhenHidden: boolean }
     };
   };
 
-  const chat = (seat: AgentDockSeatRef): AgentDockChatModel => {
+  const chat = (seat: AgentDockSeatRef): DockChat => {
     if (seat.kind === "channel") {
       const summary = shownChannels().find((channel) => channel.id === seat.id);
       return {
@@ -549,6 +553,7 @@ function createServerDock(serverId: string, options: { readWhenHidden: boolean }
     const state = agentStates()[seat.id];
     const thread = openThread(seat.id);
     const draft = draftShown(seat.id);
+    const messages = agentMessages(seat.id);
     return {
       threads: threadChoices(seat.id),
       thread: thread
@@ -557,7 +562,12 @@ function createServerDock(serverId: string, options: { readWhenHidden: boolean }
             title: thread.title.slice(0, INPUT_LIMITS.agentTaskTitle) || t("conversation.threads.new"),
           }
         : null,
-      messages: agentMessages(seat.id),
+      messages,
+      approvalLines: placeApprovalResults(
+        messages.filter(isDockMessage).slice(-AGENT_DOCK_LIMITS.messages),
+        approvalControls.controls.results(seat.id),
+        thread ? thread.activeTurnId : workingTurns()[seat.id],
+      ),
       working: draft ? false : thread ? isAgentTaskActive(thread) : Boolean(workingTurns()[seat.id]),
       wait: state?.kind === "waiting" ? state.reason : null,
       approval: approvalOf(seat),
@@ -773,6 +783,27 @@ function createServerDock(serverId: string, options: { readWhenHidden: boolean }
       const done = await respondToApprovalRequest(agentId, requestId, decision);
       if (!done) failed(answerKey("approval", agentId, requestId));
       return done;
+    },
+    async alwaysAllow(agentId: string, requestId: string | number): Promise<void> {
+      const approval = approvals().find(
+        (item) => item.agentId === agentId && String(item.requestId) === String(requestId),
+      );
+      const grant = approval && approvalControls.controls.alwaysAllow(approval);
+      try {
+        if (!(await grant?.())) failed(answerKey("approval", agentId, requestId));
+      } catch (error) {
+        if (!disposed) appendUiError(agentId, error, t("prompt.approval.grantFailed"), serverId);
+      }
+    },
+    async undoAlwaysAllow(agentId: string): Promise<void> {
+      try {
+        await approvalControls.controls
+          .results(agentId)
+          .find((result) => result.undo)
+          ?.undo?.();
+      } catch (error) {
+        if (!disposed) appendUiError(agentId, error, t("prompt.approval.result.undoFailed"), serverId);
+      }
     },
     async answerPrompt(
       agentId: string,
@@ -1009,6 +1040,12 @@ function ScreenAgentDock(props: { serverId: string }) {
         case "respond-approval":
           void dock.respondToApproval(action.agentId, action.requestId, action.decision);
           return;
+        case "always-allow-approval":
+          void dock.alwaysAllow(action.agentId, action.requestId);
+          return;
+        case "undo-always-allow":
+          void dock.undoAlwaysAllow(action.agentId);
+          return;
         case "answer-prompt":
           void dock.answerPrompt(action.agentId, action.threadId, action.requestId, action.answers);
           return;
@@ -1108,9 +1145,11 @@ function dockSeatState(state: SidebarAgentState | undefined): AgentDockSeatState
   }
 }
 
+type DockChat = AgentDockChatModel & { approval: AgentDockApproval | null };
+
 function openChats(
   seat: AgentDockSeatRef | null,
-  chat: (seat: AgentDockSeatRef) => AgentDockChatModel,
+  chat: (seat: AgentDockSeatRef) => DockChat,
   messages: (seat: AgentDockSeatRef) => readonly AgentMessage[],
 ): AgentDockChat[] {
   if (!seat) return [];
@@ -1126,6 +1165,7 @@ function openChats(
       working: model.working,
       wait: model.wait,
       approval: model.approval ? dockApproval(model.approval) : null,
+      approvalLines: (model.approvalLines ?? []).slice(-AGENT_DOCK_LIMITS.messages).map(dockApprovalLine),
       prompt: model.prompt ?? null,
       takeover: model.takeover ?? null,
       usageLimit: model.usageLimit ?? null,
@@ -1137,7 +1177,18 @@ function answerKey(kind: string, agentId: string, requestId: string | number): s
   return JSON.stringify([kind, agentId, String(requestId)]);
 }
 
-function dockApproval(current: { approval: AgentApproval; attempt: number }): AgentDockApproval {
+function dockApprovalLine({ result, before }: PlacedApprovalResult): AgentDockApprovalLine {
+  return {
+    turnId: result.turnId.slice(0, INPUT_LIMITS.identifier),
+    agentName: result.agentName.slice(0, INPUT_LIMITS.agentName),
+    outcome: result.outcome,
+    at: result.at,
+    undo: result.undo !== undefined,
+    before: before?.slice(0, INPUT_LIMITS.identifier) ?? null,
+  };
+}
+
+function dockApproval(current: AgentDockApproval): AgentDockApproval {
   const { approval } = current;
   return {
     approval: {
@@ -1161,7 +1212,9 @@ function dockApproval(current: { approval: AgentApproval; attempt: number }): Ag
         : null,
     },
     attempt: current.attempt,
-    cut: approvalIsCut(current.approval),
+    cut: current.cut,
+    waiting: current.waiting,
+    alwaysAllow: current.alwaysAllow,
   };
 }
 

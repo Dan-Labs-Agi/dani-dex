@@ -32,6 +32,8 @@ import type { AgentMessage, ComposerAgent } from "../../data";
 import { useText } from "../../text";
 import { AgentAvatar } from "../agents/AgentAvatar";
 import { ChannelAvatar } from "../channels/ChannelAvatar";
+import { ApprovalResultLine } from "../conversation/ApprovalResultLine";
+import type { ApprovalControls, PlacedApprovalResult } from "../conversation/approval-results";
 import { chatBubbleColor } from "../conversation/BackdropBubbles";
 import { UsageLimitAskCard } from "../conversation/BackupModels";
 import { ComposerEditor } from "../conversation/ComposerEditor";
@@ -61,6 +63,7 @@ export interface AgentDockChatModel {
   working: boolean;
   wait: SidebarWaitReason | null;
   approval?: { approval: AgentApproval; attempt: number } | null | undefined;
+  approvalLines?: readonly PlacedApprovalResult[] | undefined;
   prompt?: AgentDockPrompt | null | undefined;
   takeover?: AgentDockTakeover | null | undefined;
   usageLimit?: AgentDockUsageLimit | null | undefined;
@@ -76,6 +79,7 @@ export interface AgentDockChatAnswers {
   usageLimitSend: (limit: AgentDockUsageLimit, option: AgentDockBackupModel, remember: boolean) => Promise<void>;
   usageLimitWait: (limit: AgentDockUsageLimit) => void;
   media?: MediaApprovalControls | undefined;
+  approvals?: ApprovalControls | undefined;
 }
 
 export interface AgentDockPendingMessage {
@@ -242,6 +246,14 @@ export function AgentDockChat(props: {
     const current = usageLimit();
     return current ? `${current.agentId}:${current.resetsAt ?? ""}:${current.attempt}` : undefined;
   };
+  const approvalLinesBefore = (messageId: string | null) => (
+    <For
+      each={(props.chat.approvalLines ?? []).filter((placed) => placed.before === messageId)}
+      keyed={(placed) => placed.result.turnId}
+    >
+      {(placed) => <ApprovalResultLine result={placed().result} />}
+    </For>
+  );
   const answering = () => Boolean(approval() || prompt() || takeover() || usageLimit());
   const waitReason = () => (answering() ? null : props.chat.wait);
   const voicePhase = (): VoicePhase => props.voice?.phase ?? "idle";
@@ -482,59 +494,63 @@ export function AgentDockChat(props: {
                 {(message) => {
                   const tint = createMemo(() => agentTint(message));
                   return (
-                    <Bubble
-                      align={isOwn(message) ? "end" : "start"}
-                      variant={isOwn(message) ? "secondary" : "muted"}
-                      class={["agent-dock-bubble", { "message-bubble-colored": tint() !== undefined }]}
-                      style={tint() === undefined ? undefined : `--message-chat-color: ${tint()}`}
-                      data-error={message.kind === "error" ? "" : undefined}
-                    >
-                      <BubbleContent>
-                        <Show when={author(message)}>
-                          {(shown) => <span class="agent-dock-author">{shown()}</span>}
-                        </Show>
-                        <Show
-                          when={isDockVisualReply(message)}
-                          fallback={
-                            <Show
-                              when={hasDockText(message)}
-                              fallback={
-                                <AgentDockFileRow
-                                  names={(message.attachments ?? []).map((attachment) => attachment.name)}
-                                  onOpen={() => props.onOpenInMain()}
-                                />
-                              }
-                            >
-                              <div class="agent-dock-markdown message-markdown">
-                                <MarkdownMessageText
-                                  body={message.body}
-                                  agents={props.agents}
-                                  attachments={message.attachments}
-                                  onSelectAgent={(agentId) => props.onSelectAgent?.(agentId)}
-                                  onOpenAttachment={() => props.onOpenInMain()}
-                                  onOpenLink={(url) => props.onOpenLink?.(url)}
-                                />
-                              </div>
-                            </Show>
-                          }
-                        >
-                          <div class="agent-dock-visual">
-                            <p class="agent-dock-text">{message.body}</p>
-                            <Button
-                              variant="secondary"
-                              size="sm"
-                              aria-label={t("agent.dock.openPage", { title: message.body })}
-                              onClick={() => props.onOpenInMain()}
-                            >
-                              {t("common.open")}
-                            </Button>
-                          </div>
-                        </Show>
-                      </BubbleContent>
-                    </Bubble>
+                    <>
+                      {approvalLinesBefore(message.id)}
+                      <Bubble
+                        align={isOwn(message) ? "end" : "start"}
+                        variant={isOwn(message) ? "secondary" : "muted"}
+                        class={["agent-dock-bubble", { "message-bubble-colored": tint() !== undefined }]}
+                        style={tint() === undefined ? undefined : `--message-chat-color: ${tint()}`}
+                        data-error={message.kind === "error" ? "" : undefined}
+                      >
+                        <BubbleContent>
+                          <Show when={author(message)}>
+                            {(shown) => <span class="agent-dock-author">{shown()}</span>}
+                          </Show>
+                          <Show
+                            when={isDockVisualReply(message)}
+                            fallback={
+                              <Show
+                                when={hasDockText(message)}
+                                fallback={
+                                  <AgentDockFileRow
+                                    names={(message.attachments ?? []).map((attachment) => attachment.name)}
+                                    onOpen={() => props.onOpenInMain()}
+                                  />
+                                }
+                              >
+                                <div class="agent-dock-markdown message-markdown">
+                                  <MarkdownMessageText
+                                    body={message.body}
+                                    agents={props.agents}
+                                    attachments={message.attachments}
+                                    onSelectAgent={(agentId) => props.onSelectAgent?.(agentId)}
+                                    onOpenAttachment={() => props.onOpenInMain()}
+                                    onOpenLink={(url) => props.onOpenLink?.(url)}
+                                  />
+                                </div>
+                              </Show>
+                            }
+                          >
+                            <div class="agent-dock-visual">
+                              <p class="agent-dock-text">{message.body}</p>
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                aria-label={t("agent.dock.openPage", { title: message.body })}
+                                onClick={() => props.onOpenInMain()}
+                              >
+                                {t("common.open")}
+                              </Button>
+                            </div>
+                          </Show>
+                        </BubbleContent>
+                      </Bubble>
+                    </>
                   );
                 }}
               </For>
+              {approvalLinesBefore(null)}
               <For each={pending()}>
                 {(message) => (
                   <Bubble align="end" variant="secondary" class="agent-dock-bubble" data-pending="">
@@ -616,6 +632,7 @@ export function AgentDockChat(props: {
                         onApprove={() => respond(current().approval, "accept")}
                         onReject={() => respond(current().approval, "decline")}
                         media={props.answers?.media}
+                        approvals={props.answers?.approvals}
                       />
                     </div>
                   )}

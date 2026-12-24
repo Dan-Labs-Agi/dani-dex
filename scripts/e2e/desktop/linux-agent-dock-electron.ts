@@ -70,6 +70,7 @@ const PRESENTATION: AgentDockPresentation = {
     working: false,
     wait: null,
     approval: null,
+    approvalLines: [],
     prompt: null,
     takeover: null,
     usageLimit: null,
