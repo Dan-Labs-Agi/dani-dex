@@ -84,7 +84,27 @@
 .account-stage .account-login-description {
   max-width: 44ch;
   margin-top: var(--dani-space-3);
+  line-height: var(--dani-leading-lg);
   text-wrap: pretty;
+}
+
+.account-stage .account-login-language {
+  margin-inline-end: calc(-1 * (var(--dani-space-3) + 1px));
+}
+
+.account-stage .account-login-code-action-change {
+  margin-inline-start: calc(-1 * (var(--dani-space-3) + 1px));
+}
+
+.account-stage .account-login-local-data {
+  padding-inline-start: calc(var(--dani-icon-sm) + var(--dani-space-1-5));
+  line-height: var(--dani-leading-sm);
+  text-indent: calc(-1 * (var(--dani-icon-sm) + var(--dani-space-1-5)));
+}
+
+.account-stage .account-login-local-data svg {
+  width: var(--dani-icon-sm);
+  height: var(--dani-icon-sm);
 }
 
 .account-login-panel {
