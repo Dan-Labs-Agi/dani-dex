@@ -207,7 +207,6 @@ import {
   sidebarAgentWaits,
   sidebarChannelWaits,
 } from "@dani-dex/ui/features/sidebar/sidebar-agent-states";
-import { UsageLimits } from "@dani-dex/ui/features/usage/UsageLimits";
 import { PageRail, type PageRailPage } from "@dani-dex/ui/features/window/PageRail";
 import { useText } from "@dani-dex/ui/text";
 import { Effect } from "effect";
@@ -237,7 +236,6 @@ import { desktopAnalytics } from "../../analytics";
 import { ProviderSignInDialogs } from "../../components/ProviderSignInDialogs";
 import { LayoutProvider, useLayout } from "../../layout";
 import {
-  AgentUsagePanel,
   CrmScreen,
   ScheduleView,
   ServerLibrary,
@@ -379,6 +377,7 @@ import { WebAgentSettings } from "./WebAgentSettings";
 import { WebConnectComputer } from "./WebConnectComputer";
 import { WebMobileNavigation, type WebMobilePane } from "./WebMobileNavigation";
 import { WebServerOtherTab } from "./WebServerOtherTab";
+import { WebUsage } from "./WebUsage";
 import { createWebAccountCalls } from "./web-account";
 import { createWebAccountUsage } from "./web-account-usage";
 import { createWebAgentImportCalls } from "./web-agent-import";
@@ -944,7 +943,9 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
   let keyboardFocusNonce = 0;
   const [accountSettingsOpener, setAccountSettingsOpener] = createSignal<HTMLElement | null>(null);
   const [accountSettingsTab, setAccountSettingsTab] = createSignal<WebAccountSettingsTab>("profile");
-  const usageShown = () => page() === "settings" && accountSettingsTab() === "usage";
+  const usageServer = () => (blockedServer() ? undefined : server());
+  const settingsTab = () => (accountSettingsTab() === "usage" && !usageServer() ? "profile" : accountSettingsTab());
+  const usageShown = () => page() === "settings" && settingsTab() === "usage";
   createEffect(accountSettingsOpen, (open) => {
     if (open) return;
     setNotificationFocusRequest(null);
@@ -1311,6 +1312,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
     setAccountSettingsOpen(true);
   }
   function openUsage() {
+    if (!usageServer()) return;
     setAccountSettingsTab("usage");
     openAccountSettings();
   }
@@ -3700,27 +3702,18 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                         notificationFocusRequest={notificationFocusRequest()}
                         keyboardFocusRequest={keyboardFocusRequest()}
                         restoreFocusTarget={accountSettingsOpener()}
-                        tab={accountSettingsTab()}
+                        tab={settingsTab()}
                         onTabChange={setAccountSettingsTab}
-                        usageAvailable={server() !== undefined}
+                        usageAvailable={usageServer() !== undefined}
                         usage={
-                          <Show when={server()}>
-                            {(target) => (
-                              <AgentUsagePanel
-                                port={usageCalls}
-                                serverId={target().id}
-                                hostName={target().name}
-                                limits={
-                                  <UsageLimits
-                                    {...creditsCard.card}
-                                    usageRows={usageRows()}
-                                    mediaCredits={mediaCredits()}
-                                    onMediaCredits={openMediaService}
-                                  />
-                                }
-                              />
-                            )}
-                          </Show>
+                          <WebUsage
+                            server={usageServer()}
+                            port={usageCalls}
+                            {...creditsCard.card}
+                            usageRows={usageRows()}
+                            mediaCredits={mediaCredits()}
+                            onMediaCredits={openMediaService}
+                          />
                         }
                       />
                     </Loading>
