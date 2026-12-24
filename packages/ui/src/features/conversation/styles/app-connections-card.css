@@ -23,12 +23,6 @@
   border-top: 0;
 }
 
-.app-connections-row .app-connections-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--dani-radius-md);
-}
-
 .app-connections-text {
   display: grid;
   min-width: 0;

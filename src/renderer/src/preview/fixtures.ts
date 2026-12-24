@@ -1627,7 +1627,7 @@ const STORY_MARKETPLACE_PLUGIN_AAVE: MarketplacePluginDetail = {
   category: "data-analytics",
   creatorName: "Avara",
   creatorAvatarUrl: null,
-  iconUrl: skillPreviewIcon("👻", "#6b5ce7"),
+  composioSlug: null,
   version: "1.0.0",
   installs: 2_410,
   featured: true,
@@ -1647,7 +1647,6 @@ const STORY_MARKETPLACE_PLUGIN_AAVE: MarketplacePluginDetail = {
       name: "Aave",
       description:
         "Live V3 and V4 markets, wallet positions, DAO governance, and prepared transactions, over one MCP server.",
-      iconUrl: skillPreviewIcon("👻", "#6b5ce7"),
       server: { name: "aave", transport: "http", url: "https://mcp.aave.com/mcp" },
     },
   ],
@@ -1706,7 +1705,7 @@ export const STORY_MARKETPLACE_PLUGINS: MarketplacePluginDetail[] = [
     category: "productivity",
     creatorName: "Linear",
     creatorAvatarUrl: null,
-    iconUrl: skillPreviewIcon("📐", "#2f2f46"),
+    composioSlug: "linear",
     version: "2.3.1",
     installs: 5_180,
     featured: true,
@@ -1722,7 +1721,6 @@ export const STORY_MARKETPLACE_PLUGINS: MarketplacePluginDetail[] = [
         id: "app-linear-mcp",
         name: "Linear",
         description: "Issues, projects, cycles and comments, over the Linear MCP server.",
-        iconUrl: skillPreviewIcon("📐", "#2f2f46"),
         server: {
           name: "linear",
           transport: "http",
@@ -1779,7 +1777,7 @@ export const STORY_MARKETPLACE_PLUGINS: MarketplacePluginDetail[] = [
     category: "design",
     creatorName: "Figma",
     creatorAvatarUrl: null,
-    iconUrl: skillPreviewIcon("🎨", "#d4452c"),
+    composioSlug: "figma",
     version: "0.9.4",
     installs: 3_060,
     featured: false,
@@ -1796,7 +1794,6 @@ export const STORY_MARKETPLACE_PLUGINS: MarketplacePluginDetail[] = [
         description:
           "Design context, metadata, variables and screenshots, over the MCP server in the Figma desktop app. " +
           "Read-only for now.",
-        iconUrl: skillPreviewIcon("🎨", "#d4452c"),
         server: {
           name: "figma-desktop",
           transport: "http",
@@ -1844,7 +1841,7 @@ export const STORY_MARKETPLACE_PLUGINS: MarketplacePluginDetail[] = [
     category: "automation",
     creatorName: "Resend",
     creatorAvatarUrl: null,
-    iconUrl: skillPreviewIcon("✉️", "#1f1f1f"),
+    composioSlug: "resend",
     version: "1.0.0",
     installs: 1_420,
     featured: false,
@@ -1859,7 +1856,6 @@ export const STORY_MARKETPLACE_PLUGINS: MarketplacePluginDetail[] = [
         id: "app-resend-mcp",
         name: "Resend",
         description: "Email sending and delivery checks, over a local MCP server with a Resend API key.",
-        iconUrl: skillPreviewIcon("✉️", "#1f1f1f"),
         server: {
           name: "resend",
           transport: "stdio",
@@ -1902,7 +1898,7 @@ export const STORY_MARKETPLACE_PLUGINS: MarketplacePluginDetail[] = [
     category: "productivity",
     creatorName: "Notion",
     creatorAvatarUrl: null,
-    iconUrl: skillPreviewIcon("📓", "#3a3a3a"),
+    composioSlug: "notion",
     version: "1.0.0",
     installs: 4_270,
     featured: false,
@@ -1918,7 +1914,6 @@ export const STORY_MARKETPLACE_PLUGINS: MarketplacePluginDetail[] = [
         name: "Notion",
         description:
           "Page search, reading, writing, and workspace navigation, over Notion's MCP server with browser sign-in.",
-        iconUrl: skillPreviewIcon("📓", "#3a3a3a"),
         server: {
           name: "notion",
           transport: "http",
@@ -1943,7 +1938,7 @@ export const STORY_MARKETPLACE_PLUGINS: MarketplacePluginDetail[] = [
     category: "documents",
     creatorName: "Marta Kowalczyk",
     creatorAvatarUrl: null,
-    iconUrl: null,
+    composioSlug: null,
     version: "1.2.0",
     installs: 640,
     featured: false,

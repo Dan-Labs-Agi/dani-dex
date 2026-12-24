@@ -77,8 +77,7 @@ export function MarketplaceSuggestionChatCard(props: MarketplaceSuggestionChatCa
       kind="app"
       name={name()}
       description={description()}
-      iconUrl={plugin()?.iconUrl ?? null}
-      mark={listing()?.Mark()}
+      composioSlug={listing()?.composioSlug ?? plugin()?.composioSlug}
       state={state()}
       unavailableText={unavailableText()}
       dismissed={marketplaceSuggestionDismissed(props.messageId)}

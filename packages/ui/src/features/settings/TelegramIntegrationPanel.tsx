@@ -4,7 +4,7 @@ import type { AppTextKey } from "@dani-dex/i18n";
 import { Button, ExternalLink, ItemGroup, SettingsSection } from "@dani-dex/ui";
 import { createEffect, createSignal, For, Match, Switch } from "solid-js";
 import { useText } from "../../text";
-import { TelegramTile } from "./brand-marks";
+import { ConnectorLogo } from "../connectors/connector-catalog";
 import {
   type ChannelAgent,
   ChannelConnectChecklist,
@@ -155,7 +155,7 @@ export function TelegramIntegrationPanel(props: TelegramIntegrationPanelProps) {
   return (
     <ChannelPage
       text={TELEGRAM_TEXT}
-      logo={<TelegramTile />}
+      logo={<ConnectorLogo id="telegram" />}
       state={telegramIntegrationState(props.connections, props.agents, props.loadError)}
       connections={props.connections}
       unknown={messagingStateUnknown(props)}
@@ -189,7 +189,7 @@ export function TelegramIntegrationPanel(props: TelegramIntegrationPanelProps) {
                 {(connection) => (
                   <ChannelConnectionRow
                     text={TELEGRAM_TEXT}
-                    logo={<TelegramTile />}
+                    logo={<ConnectorLogo id="telegram" />}
                     connection={connection}
                     note={note(connection)}
                     busy={props.busy}
@@ -226,7 +226,7 @@ export function TelegramIntegrationPanel(props: TelegramIntegrationPanelProps) {
       />
       <ChannelDisconnectDialog
         text={TELEGRAM_TEXT}
-        logo={<TelegramTile />}
+        logo={<ConnectorLogo id="telegram" />}
         connection={disconnecting()}
         title={t("connector.telegram.disconnectTitle", { chat: disconnectingName() })}
         description={t("connector.telegram.leaveDescription", { chat: disconnectingName() })}
@@ -308,7 +308,7 @@ export function TelegramConnectDialog(props: {
       open={props.open}
       closeLabel={t("connector.telegram.close")}
       onClose={props.onClose}
-      logo={<TelegramTile />}
+      logo={<ConnectorLogo id="telegram" />}
       link={dialogLink()}
       title={copy().title}
       description={copy().description}

@@ -1,4 +1,3 @@
-import { composioLogoUrl } from "@dani-dex/contracts/composio-apps";
 import type { MarketplaceSkillSummary } from "@dani-dex/contracts/ipc";
 import type { MarketplaceListingLink } from "@dani-dex/contracts/marketplace-links";
 import {
@@ -9,7 +8,6 @@ import {
   IconButton,
   Link2,
   Plug,
-  Puzzle,
   Skeleton,
   Sparkles,
   Text,
@@ -19,12 +17,11 @@ import { SkillGradient } from "@dani-dex/ui/skill-gradient";
 import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import { createSignal, For, Match, Show, Switch } from "solid-js";
+import { ComposioLogo } from "../connectors/ComposioLogo";
 import { CONNECTOR_LISTINGS } from "../connectors/connector-catalog";
-import { XTile } from "../settings/brand-marks";
 import { LogoTile } from "../settings/IntegrationLayout";
 import type { MarketplaceListing } from "./marketplace-listing";
-import type { MarketplaceApp, MarketplaceModel } from "./marketplace-model";
-import { darkLogos } from "./marketplace-view";
+import { type MarketplaceApp, type MarketplaceModel, X_COMPOSIO_SLUG } from "./marketplace-model";
 
 export function DetailState(props: {
   status: "loading" | "loaded" | "failed";
@@ -125,33 +122,24 @@ export function SkillIcon(props: { url: string | null | undefined; onError?: (ur
   );
 }
 
+function composioSlugOf(app: Exclude<MarketplaceApp, { kind: "custom" }>): string | null {
+  switch (app.kind) {
+    case "plugin":
+      return app.plugin.composioSlug;
+    case "connector":
+      return CONNECTOR_LISTINGS[app.connector].composioSlug;
+    case "composio":
+      return app.slug;
+    case "x":
+      return X_COMPOSIO_SLUG;
+  }
+}
+
 export function AppMark(props: { app: MarketplaceApp }) {
-  const [failed, setFailed] = createSignal<string | null>(null);
-  const url = () => {
-    const app = props.app;
-    const icon =
-      app.kind === "plugin"
-        ? app.plugin.iconUrl
-        : app.kind === "composio"
-          ? composioLogoUrl(app.slug, darkLogos())
-          : null;
-    return icon && icon !== failed() ? icon : null;
-  };
   return (
-    <Switch fallback={<Puzzle aria-hidden="true" />}>
-      <Match when={props.app.kind === "connector" ? CONNECTOR_LISTINGS[props.app.connector] : undefined} keyed>
-        {(listing) => <listing.Mark />}
-      </Match>
-      <Match when={url()} keyed>
-        {(src) => <img src={src} alt="" loading="lazy" onError={() => setFailed(src)} />}
-      </Match>
-      <Match when={props.app.kind === "custom"}>
-        <Plug aria-hidden="true" />
-      </Match>
-      <Match when={props.app.kind === "x"}>
-        <XTile />
-      </Match>
-    </Switch>
+    <Show when={props.app.kind === "custom" ? null : props.app} fallback={<Plug aria-hidden="true" />}>
+      {(app) => <ComposioLogo slug={composioSlugOf(app())} />}
+    </Show>
   );
 }
 

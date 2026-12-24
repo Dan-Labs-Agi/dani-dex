@@ -45,6 +45,8 @@ export type AgentListingState = "add" | "added" | "update";
 
 export const X_APP_ID = "x";
 
+export const X_COMPOSIO_SLUG = "twitter";
+
 export type SkillRead = "idle" | "loading" | "loaded" | "failed";
 
 export type GithubSkillRead = { status: "found"; source: GithubSkillSource } | { status: "failed"; message: string };

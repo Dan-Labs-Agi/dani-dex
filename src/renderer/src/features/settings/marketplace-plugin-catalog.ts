@@ -37,7 +37,7 @@ const AAVE: MarketplacePluginDetail = {
     "Aave helps users explore live Aave V3 and V4 markets, review wallet positions and DAO governance, simulate lending actions, and prepare non-custodial transactions. Every transaction is returned unsigned: the plugin reads the markets and writes the call, and the wallet stays with the user.",
   category: "data-analytics",
   creatorName: "Avara",
-  iconUrl: "https://aave.com/images/icon-aave.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-stablecoin-yield", text: "Where can I earn the most on stablecoins across Aave right now?" },
@@ -53,7 +53,6 @@ const AAVE: MarketplacePluginDetail = {
       name: "Aave",
       description:
         "Live V3 and V4 markets, wallet positions, DAO governance, and prepared transactions, over one MCP server.",
-      iconUrl: "https://aave.com/images/icon-aave.png",
       server: { name: "aave", transport: "http", url: "https://mcp.aave.com/mcp" },
     },
   ],
@@ -76,7 +75,7 @@ const CANVA: MarketplacePluginDetail = {
     "Canva lets users create and edit designs in words, search their own design library, upload and organize assets, export in the format a channel needs, and leave comments where the work is. Each user signs in to their own Canva account, and the agent can do what that account can do.",
   category: "design",
   creatorName: "Canva",
-  iconUrl: "https://static.canva.com/static/images/apple-touch-icon-180x180.png",
+  composioSlug: "canva",
   version: "1.0.0",
   prompts: [
     { id: "prompt-recent-design", text: "Show me my most recently edited Canva design." },
@@ -89,7 +88,6 @@ const CANVA: MarketplacePluginDetail = {
       name: "Canva",
       description:
         "Design creation and editing, library search, asset and brand management, exports, and comments, over one MCP server.",
-      iconUrl: "https://static.canva.com/static/images/apple-touch-icon-180x180.png",
       server: {
         name: "canva",
         transport: "http",
@@ -117,7 +115,7 @@ const LINEAR: MarketplacePluginDetail = {
     "Linear lets agents list assigned issues, triage the backlog, update statuses, and draft new issues in the workspace the signed-in account belongs to. Each user signs in to their own Linear account through the browser.",
   category: "coding",
   creatorName: "Linear",
-  iconUrl: "https://linear.app/favicon.ico",
+  composioSlug: "linear",
   version: "1.0.0",
   prompts: [
     { id: "prompt-my-week", text: "What is assigned to me this week?" },
@@ -130,7 +128,6 @@ const LINEAR: MarketplacePluginDetail = {
       name: "Linear",
       description:
         "Issue search, triage, status updates, and issue creation, over Linear's MCP server with browser sign-in.",
-      iconUrl: "https://linear.app/favicon.ico",
       server: {
         name: "linear",
         transport: "http",
@@ -158,7 +155,7 @@ const NOTION: MarketplacePluginDetail = {
     "Notion lets agents read and write pages, search the workspace, and keep meeting notes and specs where the team already works. Each user signs in to their own Notion account through the browser.",
   category: "productivity",
   creatorName: "Notion",
-  iconUrl: "https://www.notion.com/front-static/logo-ios.png",
+  composioSlug: "notion",
   version: "1.0.0",
   prompts: [
     { id: "prompt-find-spec", text: "Find the current launch spec and summarize the open questions." },
@@ -171,7 +168,6 @@ const NOTION: MarketplacePluginDetail = {
       name: "Notion",
       description:
         "Page search, reading, writing, and workspace navigation, over Notion's MCP server with browser sign-in.",
-      iconUrl: "https://www.notion.com/front-static/logo-ios.png",
       server: {
         name: "notion",
         transport: "http",
@@ -199,7 +195,7 @@ const OBSIDIAN: MarketplacePluginDetail = {
     "Obsidian lets agents search, read and write the notes in your vault, so the vault can be their memory. The local server connects to the Local REST API plugin in the Obsidian app on this computer. The plugin's API key is passed to the local server as one environment variable. Keep Obsidian open while agents use it.",
   category: "productivity",
   creatorName: "Obsidian",
-  iconUrl: "https://obsidian.md/apple-touch-icon.png",
+  composioSlug: null,
   version: "1.1.0",
   prompts: [
     { id: "prompt-recall", text: "What do my notes say about the decisions on this project?" },
@@ -211,7 +207,6 @@ const OBSIDIAN: MarketplacePluginDetail = {
       id: "app-obsidian-mcp",
       name: "Obsidian",
       description: "Note search, reading and editing, over a local MCP server with the Local REST API plugin key.",
-      iconUrl: "https://obsidian.md/apple-touch-icon.png",
       server: {
         name: "obsidian",
         transport: "stdio",
@@ -257,7 +252,7 @@ const ATLASSIAN: MarketplacePluginDetail = {
     "Atlassian lets agents search and read Jira work items, Confluence pages and Bitbucket pull requests, and create or update work items, pages and comments. Each user signs in to their own Atlassian account through the browser and approves the access on a consent screen. Agents get the same permissions as the user: they can change work items and pages, change page permissions, and merge pull requests. Tools that delete Jira data stay off until an organization admin turns them on. Each tool call uses Rovo credits.",
   category: "productivity",
   creatorName: "Atlassian",
-  iconUrl: "https://www.atlassian.com/favicon.ico",
+  composioSlug: "atlassian_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-assigned", text: "Which open Jira work items are assigned to me?" },
@@ -269,7 +264,6 @@ const ATLASSIAN: MarketplacePluginDetail = {
       id: "app-atlassian-mcp",
       name: "Atlassian",
       description: "Jira, Confluence, and Bitbucket, over Atlassian's MCP server with browser sign-in.",
-      iconUrl: "https://www.atlassian.com/favicon.ico",
       server: {
         name: "atlassian",
         transport: "http",
@@ -297,7 +291,7 @@ const TODOIST: MarketplacePluginDetail = {
     "Todoist lets agents find tasks by date, text, label or filter, add and reschedule tasks, and manage projects, sections, labels, comments and reminders. Each user signs in to their own Todoist account through the browser. Agents get read and write access: they can change, complete and delete tasks, projects and other items.",
   category: "productivity",
   creatorName: "Doist",
-  iconUrl: "https://www.todoist.com/static/apple-touch-icon.png",
+  composioSlug: "todoist",
   version: "1.0.0",
   prompts: [
     { id: "prompt-today", text: "Which Todoist tasks are due today?" },
@@ -309,7 +303,6 @@ const TODOIST: MarketplacePluginDetail = {
       id: "app-todoist-mcp",
       name: "Todoist",
       description: "Tasks, projects, and reminders, over Todoist's MCP server with browser sign-in.",
-      iconUrl: "https://www.todoist.com/static/apple-touch-icon.png",
       server: {
         name: "todoist",
         transport: "http",
@@ -337,7 +330,7 @@ const TICKTICK: MarketplacePluginDetail = {
     "TickTick lets agents search and filter tasks, add and update tasks, and manage lists, sections, folders, tags and comments. Agents can also read and change habits and focus records, and read events from the calendars connected to TickTick. Each user signs in to their own TickTick account through the browser. Agents get read and write access: they can complete, move and delete tasks, and delete tags and focus records.",
   category: "productivity",
   creatorName: "TickTick",
-  iconUrl: "https://ticktick.com/static/img/apple-touch-icon.png",
+  composioSlug: "ticktick",
   version: "1.0.0",
   prompts: [
     { id: "prompt-today", text: "Which TickTick tasks are due today?" },
@@ -349,7 +342,6 @@ const TICKTICK: MarketplacePluginDetail = {
       id: "app-ticktick-mcp",
       name: "TickTick",
       description: "Tasks, lists, habits and focus records, over TickTick's MCP server with browser sign-in.",
-      iconUrl: "https://ticktick.com/static/img/apple-touch-icon.png",
       server: {
         name: "ticktick",
         transport: "http",
@@ -377,7 +369,7 @@ const TRELLO: MarketplacePluginDetail = {
     "Trello lets agents search and read boards, lists, cards, checklists and comments, create boards and cards, move lists and cards, mark cards done, and add checklists, comments and labels. Agents can also read and add cards in the user's Trello Inbox, and read Planner events, which can come from a connected Google or Outlook calendar. Each user signs in to their own Trello account through the browser and chooses the workspaces on a consent screen. Agents get the same permissions as the user in those workspaces. They can archive cards and lists, but the server cannot delete anything permanently.",
   category: "productivity",
   creatorName: "Atlassian",
-  iconUrl: "https://trello.com/favicon.ico",
+  composioSlug: "trello",
   version: "1.0.0",
   prompts: [
     { id: "prompt-my-cards", text: "Which Trello cards are assigned to me?" },
@@ -389,7 +381,6 @@ const TRELLO: MarketplacePluginDetail = {
       id: "app-trello-mcp",
       name: "Trello",
       description: "Boards, lists, and cards, over Trello's MCP server with browser sign-in.",
-      iconUrl: "https://trello.com/favicon.ico",
       server: {
         name: "trello",
         transport: "http",
@@ -417,7 +408,7 @@ const COBRAIN: MarketplacePluginDetail = {
     "Cobrain is a Markdown memory that every AI you connect can read and write. Agents load the context of a client or project before working, search past notes and decisions, and save what they learn so the next thread starts where the last one ended. Each user signs in to their own Cobrain account.",
   category: "productivity",
   creatorName: "Cobrain",
-  iconUrl: "https://cobrain.space/apple-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-start-session", text: "Load my Cobrain context for this project before we start." },
@@ -429,7 +420,6 @@ const COBRAIN: MarketplacePluginDetail = {
       id: "app-cobrain-mcp",
       name: "Cobrain",
       description: "Read, search and write notes in your Cobrain brain over one MCP server.",
-      iconUrl: "https://cobrain.space/apple-icon.png",
       server: {
         name: "cobrain",
         transport: "http",
@@ -457,7 +447,7 @@ const HONCHO: MarketplacePluginDetail = {
     "Honcho by Plastic Labs gives agents a long-term memory of you that other AI tools you connect can share. Agents save what they learn, and Honcho reasons over it to build a model of your preferences, goals and ways of working. Agents ask it questions before they start. dani-dex agents keep their own memory too; Honcho is the memory that follows you to other tools. Messages that agents save go to your Honcho account.",
   category: "productivity",
   creatorName: "Plastic Labs",
-  iconUrl: "https://honcho.dev/favicon.ico",
+  composioSlug: "honcho",
   version: "1.0.0",
   prompts: [
     { id: "prompt-recall", text: "Ask Honcho what it knows about how I like to work before we start." },
@@ -469,7 +459,6 @@ const HONCHO: MarketplacePluginDetail = {
       id: "app-honcho-mcp",
       name: "Honcho",
       description: "Save and query long-term memory in your Honcho workspaces over one MCP server.",
-      iconUrl: "https://honcho.dev/favicon.ico",
       server: {
         name: "honcho",
         transport: "http",
@@ -516,7 +505,7 @@ const HINDSIGHT: MarketplacePluginDetail = {
     "Hindsight by Vectorize gives agents a long-term memory in Hindsight Cloud. Agents retain facts and events, recall them by meaning, time and entity, and reflect on them to form mental models. Memories are kept in banks, and agents can make a bank for each project or person. dani-dex agents keep their own memory too; Hindsight is the memory that other AI tools you connect can share. What agents retain goes to your Hindsight Cloud account.",
   category: "productivity",
   creatorName: "Vectorize",
-  iconUrl: "https://ui.hindsight.vectorize.io/apple-touch-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-recall", text: "Recall from Hindsight what we know about this project before we start." },
@@ -531,7 +520,6 @@ const HINDSIGHT: MarketplacePluginDetail = {
       id: "app-hindsight-mcp",
       name: "Hindsight",
       description: "Retain, recall and reflect on memories in your Hindsight Cloud banks over one MCP server.",
-      iconUrl: "https://ui.hindsight.vectorize.io/apple-touch-icon.png",
       server: {
         name: "hindsight",
         transport: "http",
@@ -578,7 +566,7 @@ const MEM0: MarketplacePluginDetail = {
     "Mem0 gives agents a long-term memory in your Mem0 account. Agents add facts and preferences, search them by meaning, and update or delete them. Other AI tools that you connect to Mem0 share the same memories. To make Mem0 the only memory of an agent, turn off dani-dex memory in the agent's settings. What agents save goes to your Mem0 account.",
   category: "productivity",
   creatorName: "Mem0",
-  iconUrl: "https://app.mem0.ai/apple-icon.png",
+  composioSlug: "mem0",
   version: "1.0.0",
   prompts: [
     { id: "prompt-recall", text: "Search Mem0 for what you know about my current projects before we start." },
@@ -594,7 +582,6 @@ const MEM0: MarketplacePluginDetail = {
       name: "Mem0",
       description:
         "Add, search, update and delete memories in your Mem0 account over Mem0's MCP server with browser sign-in.",
-      iconUrl: "https://app.mem0.ai/apple-icon.png",
       server: {
         name: "mem0",
         transport: "http",
@@ -622,7 +609,7 @@ const FIGMA: MarketplacePluginDetail = {
     "Figma lets agents read design files, inspect components, styles and variables, and hand production specs to engineers. It connects to the MCP server in the Figma desktop app, on this computer. The server can read designs only; write support is in progress.",
   category: "design",
   creatorName: "Figma",
-  iconUrl: "https://static.figma.com/app/icon/2/icon-256.png",
+  composioSlug: "figma",
   version: "1.1.0",
   prompts: [
     { id: "prompt-handoff", text: "Hand off the checkout file: list screens, components, and styles." },
@@ -635,7 +622,6 @@ const FIGMA: MarketplacePluginDetail = {
       name: "Figma",
       description:
         "Design context, metadata, variables and screenshots, over the MCP server in the Figma desktop app. Read-only for now.",
-      iconUrl: "https://static.figma.com/app/icon/2/icon-256.png",
       server: {
         name: "figma-desktop",
         transport: "http",
@@ -677,7 +663,7 @@ const FIGMA_REMOTE: MarketplacePluginDetail = {
     "Sign in with Figma and agents can read your design files, components and variables through Figma's hosted server. Nothing to turn on in the Figma desktop app.",
   category: "design",
   creatorName: "Figma",
-  iconUrl: "https://static.figma.com/app/icon/2/icon-256.png",
+  composioSlug: "figma",
   version: "1.0.0",
   prompts: [
     { id: "prompt-handoff", text: "Hand off the checkout file: list screens, components, and styles." },
@@ -689,7 +675,6 @@ const FIGMA_REMOTE: MarketplacePluginDetail = {
       id: "app-figma-remote-mcp",
       name: "Figma (remote)",
       description: "Design context and screenshots from Figma's hosted server. Sign in with Figma.",
-      iconUrl: "https://static.figma.com/app/icon/2/icon-256.png",
       server: {
         name: "figma",
         transport: "http",
@@ -717,7 +702,7 @@ const PAPER: MarketplacePluginDetail = {
     "Paper lets agents read and write the design file that is open in Paper Desktop: inspect artboards, selections, computed styles, JSX and tokens, and create or change frames, text and styles. Install Paper Desktop, open it once, and open a file before you start. dani-dex starts the Paper CLI that Paper Desktop installs. Paper needs no key. Write tools change the open file, so review each write before you approve it.",
   category: "design",
   creatorName: "Paper",
-  iconUrl: "https://paper.design/apple-touch-icon.png",
+  composioSlug: "paper_mcp",
   version: "1.0.1",
   prompts: [
     { id: "prompt-implement", text: "Implement the selected Paper frame in this codebase, with our code conventions." },
@@ -730,7 +715,6 @@ const PAPER: MarketplacePluginDetail = {
       name: "Paper",
       description:
         "Reads and writes the open Paper Desktop file, over the local MCP server that the Paper CLI relays. Needs Paper Desktop with a file open.",
-      iconUrl: "https://paper.design/apple-touch-icon.png",
       server: { name: "paper", transport: "stdio", command: "~/.paper/bin/paper", args: ["mcp"] },
     },
   ],
@@ -753,7 +737,7 @@ const HIGGSFIELD: MarketplacePluginDetail = {
     "Higgsfield lets agents generate images, videos, characters and audio with Higgsfield models such as Seedance, Kling, Veo and MiniMax Hailuo, check the credit balance, and browse the Asset Library. Results are saved to the user's Higgsfield Assets. Each user signs in to their own Higgsfield account through the browser. Every generation uses credits of that account at standard rates, also on an unlimited plan.",
   category: "design",
   creatorName: "Higgsfield",
-  iconUrl: "https://higgsfield.ai/apple-touch-icon.png",
+  composioSlug: "higgsfield",
   version: "1.0.0",
   prompts: [
     { id: "prompt-credits", text: "How many Higgsfield credits do I have?" },
@@ -766,7 +750,6 @@ const HIGGSFIELD: MarketplacePluginDetail = {
       name: "Higgsfield",
       description:
         "Image, video and audio generation, characters, credits and assets, over Higgsfield's MCP server with browser sign-in.",
-      iconUrl: "https://higgsfield.ai/apple-touch-icon.png",
       server: {
         name: "higgsfield",
         transport: "http",
@@ -794,7 +777,7 @@ const SUNRA: MarketplacePluginDetail = {
     "Sunra lets agents make images, videos, audio and 3D models with models such as GPT Image, Nano Banana, Seedream, FLUX, Seedance, Kling and Veo, check the credit balance, and read the results. Results go to a project in the user's Sunra account. Each user signs in to their own Sunra account through the browser. Sunra first quotes the cost of each generation, and spends credits of that account only after it is confirmed.",
   category: "design",
   creatorName: "Sunra",
-  iconUrl: "https://sunra.ai/apple-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-balance", text: "How many Sunra credits do I have?" },
@@ -807,7 +790,6 @@ const SUNRA: MarketplacePluginDetail = {
       name: "Sunra",
       description:
         "Image, video, audio and 3D generation, credits and results, over Sunra's MCP server with browser sign-in.",
-      iconUrl: "https://sunra.ai/apple-icon.png",
       server: {
         name: "sunra",
         transport: "http",
@@ -835,7 +817,7 @@ const ELEVENLABS: MarketplacePluginDetail = {
     "ElevenLabs lets agents turn text into speech, work with voices, and create, test and review ElevenLabs voice agents and their conversations. Generated audio comes back as a short-lived download link. Each user signs in to their own ElevenLabs account through the browser, and each generation uses credits of that account.",
   category: "design",
   creatorName: "ElevenLabs",
-  iconUrl: "https://elevenlabs.io/favicon.ico",
+  composioSlug: "elevenlabs",
   version: "1.0.0",
   prompts: [
     { id: "prompt-speech", text: "Read this paragraph aloud with a calm ElevenLabs voice and give me the audio." },
@@ -848,7 +830,6 @@ const ELEVENLABS: MarketplacePluginDetail = {
       name: "ElevenLabs",
       description:
         "Text to speech, voices, and voice agent management, over ElevenLabs' MCP server with browser sign-in.",
-      iconUrl: "https://elevenlabs.io/favicon.ico",
       server: {
         name: "elevenlabs",
         transport: "http",
@@ -876,7 +857,7 @@ const APPLE_APPS: MarketplacePluginDetail = {
     "Apple apps lets agents use Mail, Calendar, Contacts, Reminders, Notes, Messages and Safari on this Mac. It works on macOS only. dani-dex starts mcp-icloud, a community server that is not made by Apple or dani-dex. The server controls the apps through AppleScript, on this computer, and needs no account and no key. When you install it, dani-dex can ask macOS for access to all of these apps at once, with one prompt for each app. If you do not, macOS asks the first time an agent uses an app. To change this later, open System Settings › Privacy & Security › Automation. Agents can send email and iMessages, and change or delete events, contacts and reminders, so review each write before you approve it. What the tools read, such as email text, goes to the model provider of the agent.",
   category: "productivity",
   creatorName: "MrGo2",
-  iconUrl: "https://www.apple.com/apple-touch-icon.png",
+  composioSlug: "apple",
   version: "1.1.1",
   prompts: [
     { id: "prompt-unread", text: "Summarize my unread email in Apple Mail from today." },
@@ -892,7 +873,6 @@ const APPLE_APPS: MarketplacePluginDetail = {
       name: "Apple apps",
       description:
         "Mail, Calendar, Contacts, Reminders, Notes, Messages and Safari, over the local mcp-icloud server. Needs macOS and Automation access.",
-      iconUrl: "https://www.apple.com/apple-touch-icon.png",
       server: { name: "apple-apps", transport: "stdio", command: "npx", args: ["-y", "mcp-icloud@2.1.4"] },
       macAutomation: ["calendar", "contacts", "mail", "notes", "reminders", "messages", "safari"],
     },
@@ -916,7 +896,7 @@ const SENTRY: MarketplacePluginDetail = {
     "Sentry lets agents search recent errors, inspect stack traces and affected releases, and summarize what broke after a deploy. Each user signs in to their own Sentry account through the browser.",
   category: "coding",
   creatorName: "Sentry",
-  iconUrl: "https://sentry.io/favicon.ico",
+  composioSlug: "sentry",
   version: "1.0.0",
   prompts: [
     { id: "prompt-new-errors", text: "What new errors appeared since yesterday's deploy?" },
@@ -928,7 +908,6 @@ const SENTRY: MarketplacePluginDetail = {
       id: "app-sentry-mcp",
       name: "Sentry",
       description: "Error search, issue inspection, and release health, over Sentry's MCP server with browser sign-in.",
-      iconUrl: "https://sentry.io/favicon.ico",
       server: {
         name: "sentry",
         transport: "http",
@@ -956,7 +935,7 @@ const APPSIGNAL: MarketplacePluginDetail = {
     "AppSignal lets agents search error incidents and stack traces, find slow actions and traces, read logs, metrics, check-ins and uptime monitors, and build dashboards. Each user signs in to their own AppSignal account through the browser. The sign-in gives all read and write tools, so agents can also change the state, severity and assignee of an incident and add notes.",
   category: "coding",
   creatorName: "AppSignal",
-  iconUrl: "https://www.appsignal.com/favicon.ico",
+  composioSlug: "appsignal",
   version: "1.0.0",
   prompts: [
     { id: "prompt-new-errors", text: "Which new errors did my production app get since the last deploy?" },
@@ -969,7 +948,6 @@ const APPSIGNAL: MarketplacePluginDetail = {
       name: "AppSignal",
       description:
         "Error incidents, performance, logs, metrics and dashboards, over AppSignal's MCP server with browser sign-in.",
-      iconUrl: "https://www.appsignal.com/favicon.ico",
       server: {
         name: "appsignal",
         transport: "http",
@@ -997,7 +975,7 @@ const GITLAB: MarketplacePluginDetail = {
     "GitLab lets agents search projects, read and create issues, review and update merge requests, read repository files and commits, and check CI pipelines and jobs on GitLab.com. Each user signs in to their own GitLab account through the browser. Agents get the same permissions as the user: they can push commits, change issues and merge requests, and merge them. For a self-hosted GitLab, add an MCP server with your GitLab address followed by /api/v4/mcp in the MCP servers settings, and sign in there.",
   category: "coding",
   creatorName: "GitLab",
-  iconUrl: "https://avatars.githubusercontent.com/u/1086321?s=256&v=4",
+  composioSlug: "gitlab",
   version: "1.0.0",
   prompts: [
     { id: "prompt-review-queue", text: "Which merge requests wait for my review?" },
@@ -1010,7 +988,6 @@ const GITLAB: MarketplacePluginDetail = {
       name: "GitLab",
       description:
         "Projects, issues, merge requests, repositories and CI pipelines, over GitLab's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/1086321?s=256&v=4",
       server: {
         name: "gitlab",
         transport: "http",
@@ -1038,7 +1015,7 @@ const VERCEL: MarketplacePluginDetail = {
     "Vercel lets agents list projects and recent deployments, read build and runtime logs, and find why a build failed. Each user signs in to their own Vercel account through the browser and chooses the teams that agents can use. In those teams, agents get the same rights as the user's account. They can also change environment variables, domains, DNS records and deployments, and buy domains.",
   category: "coding",
   creatorName: "Vercel",
-  iconUrl: "https://assets.vercel.com/image/upload/q_auto/front/favicon/vercel/apple-touch-icon-256x256.png",
+  composioSlug: "vercel",
   version: "1.0.0",
   prompts: [
     { id: "prompt-failed-build", text: "Why did the last production deployment fail?" },
@@ -1051,7 +1028,6 @@ const VERCEL: MarketplacePluginDetail = {
       name: "Vercel",
       description:
         "Projects, deployments, build logs, and runtime logs, over Vercel's MCP server with browser sign-in.",
-      iconUrl: "https://assets.vercel.com/image/upload/q_auto/front/favicon/vercel/apple-touch-icon-256x256.png",
       server: {
         name: "vercel",
         transport: "http",
@@ -1079,7 +1055,7 @@ const CLOUDFLARE: MarketplacePluginDetail = {
     "Cloudflare lets agents list and manage Workers, DNS records, R2, D1 and KV through the Cloudflare API, query Workers logs, and search the Cloudflare docs. Each user signs in to their own Cloudflare account through the browser. On Cloudflare's consent page, choose Read only: the default, Minimal, does not let agents see Workers, logs or DNS records. With write permissions, agents can deploy and delete Workers, change DNS records and change other account settings.",
   category: "coding",
   creatorName: "Cloudflare",
-  iconUrl: "https://developers.cloudflare.com/favicon.png",
+  composioSlug: "cloudflare",
   version: "1.0.1",
   prompts: [
     { id: "prompt-workers", text: "Which Workers are deployed in my Cloudflare account?" },
@@ -1091,7 +1067,6 @@ const CLOUDFLARE: MarketplacePluginDetail = {
       id: "app-cloudflare-mcp",
       name: "Cloudflare",
       description: "Workers, DNS, storage, and logs, over Cloudflare's API MCP server with browser sign-in.",
-      iconUrl: "https://developers.cloudflare.com/favicon.png",
       server: {
         name: "cloudflare",
         transport: "http",
@@ -1119,7 +1094,7 @@ const SUPABASE: MarketplacePluginDetail = {
     "Supabase lets agents list projects, run SQL, read table schemas and logs, check security and performance advisors, manage edge functions and branches, and search the Supabase docs. Each user signs in to their own Supabase account through the browser and chooses an organization. Agents get full access: they can run SQL that changes or deletes data, apply migrations, deploy edge functions, and create or pause projects.",
   category: "coding",
   creatorName: "Supabase",
-  iconUrl: "https://supabase.com/favicon/favicon.ico",
+  composioSlug: "supabase",
   version: "1.0.0",
   prompts: [
     { id: "prompt-projects", text: "Which projects are in my Supabase organization?" },
@@ -1131,7 +1106,6 @@ const SUPABASE: MarketplacePluginDetail = {
       id: "app-supabase-mcp",
       name: "Supabase",
       description: "Databases, logs, and edge functions, over Supabase's MCP server with browser sign-in.",
-      iconUrl: "https://supabase.com/favicon/favicon.ico",
       server: {
         name: "supabase",
         transport: "http",
@@ -1159,7 +1133,7 @@ const NEON: MarketplacePluginDetail = {
     "Neon lets agents list projects and branches, run SQL, read table schemas, test schema changes on a temporary branch, find slow queries, and search the Neon docs. Each user signs in to their own Neon account through the browser and can choose read-only access when they authorize. With full access, agents can run SQL that changes or deletes data, and create, reset or delete branches, databases and projects. Neon recommends its MCP server for development and testing, not for production databases.",
   category: "coding",
   creatorName: "Neon",
-  iconUrl: "https://neon.com/apple-touch-icon.png",
+  composioSlug: "neon",
   version: "1.0.0",
   prompts: [
     { id: "prompt-projects", text: "Which projects and branches are in my Neon account?" },
@@ -1174,7 +1148,6 @@ const NEON: MarketplacePluginDetail = {
       id: "app-neon-mcp",
       name: "Neon",
       description: "Postgres projects, branches, SQL, and migrations, over Neon's MCP server with browser sign-in.",
-      iconUrl: "https://neon.com/apple-touch-icon.png",
       server: {
         name: "neon",
         transport: "http",
@@ -1202,7 +1175,7 @@ const PRISMA: MarketplacePluginDetail = {
     "Prisma lets agents list and create Prisma Postgres databases, read schemas, run SQL, list backups and restore them to a new database, manage Object Storage buckets, read Compute builds and logs, and search the Prisma docs. Each user signs in to their own Prisma account through the browser and selects a workspace. Agents get full access: they can run SQL that changes or deletes data, update schemas, delete databases and buckets, and stop, roll back or delete Compute deployments.",
   category: "coding",
   creatorName: "Prisma",
-  iconUrl: "https://www.prisma.io/apple-icon.png",
+  composioSlug: "prisma",
   version: "1.0.0",
   prompts: [
     { id: "prompt-databases", text: "Which databases are in my Prisma workspace?" },
@@ -1214,7 +1187,6 @@ const PRISMA: MarketplacePluginDetail = {
       id: "app-prisma-mcp",
       name: "Prisma",
       description: "Databases, SQL, backups, and Compute apps, over Prisma's MCP server with browser sign-in.",
-      iconUrl: "https://www.prisma.io/apple-icon.png",
       server: {
         name: "prisma",
         transport: "http",
@@ -1242,7 +1214,7 @@ const NETLIFY: MarketplacePluginDetail = {
     "Netlify lets agents list projects and deploys, read edge request logs, create projects, and deploy code to an existing project. Each user signs in to their own Netlify account through the browser. Agents get the same access as the user's account: they can change environment variables, forms and visitor access, install or remove extensions, and delete form submissions and environment variables.",
   category: "coding",
   creatorName: "Netlify",
-  iconUrl: "https://www.netlify.com/favicon/apple-touch-icon.png",
+  composioSlug: "netlify_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-latest-deploy", text: "What is the status of the latest deploy of each of my Netlify projects?" },
@@ -1255,7 +1227,6 @@ const NETLIFY: MarketplacePluginDetail = {
       name: "Netlify",
       description:
         "Projects, deploys, request logs, and site settings, over Netlify's MCP server with browser sign-in.",
-      iconUrl: "https://www.netlify.com/favicon/apple-touch-icon.png",
       server: {
         name: "netlify",
         transport: "http",
@@ -1283,7 +1254,7 @@ const RAILWAY: MarketplacePluginDetail = {
     "Railway lets agents list projects and services, create projects, redeploy services, and manage feature flags. Agents can also give multi-step work to the Railway Agent, which reads logs, finds why a deploy failed, creates services and sets variables. Each user signs in to their own Railway account through the browser and chooses the workspaces and projects that agents can use. Agents get full access in those projects: they can deploy staged changes, delete feature flags, and change services, variables, databases and networking through the Railway Agent.",
   category: "coding",
   creatorName: "Railway",
-  iconUrl: "https://railway.com/apple-touch-icon.png",
+  composioSlug: "railway",
   version: "1.0.0",
   prompts: [
     { id: "prompt-projects", text: "Which projects and services are in my Railway workspace?" },
@@ -1295,7 +1266,6 @@ const RAILWAY: MarketplacePluginDetail = {
       id: "app-railway-mcp",
       name: "Railway",
       description: "Projects, services, and deployments, over Railway's MCP server with browser sign-in.",
-      iconUrl: "https://railway.com/apple-touch-icon.png",
       server: {
         name: "railway",
         transport: "http",
@@ -1323,7 +1293,7 @@ const RENDER: MarketplacePluginDetail = {
     "Render lets agents list workspaces and services, read logs, events and metrics, see the deploy history, trigger deploys, and run read-only SQL on Render Postgres. A Render API key goes into one Authorization header. The key reaches every workspace of the Render account. Agents can create web services, static sites, cron jobs, Postgres databases and Key Value instances, which can cost money, and they can replace the environment variables of a service. The server cannot delete a resource.",
   category: "coding",
   creatorName: "Render",
-  iconUrl: "https://avatars.githubusercontent.com/u/114033652?s=256&v=4",
+  composioSlug: "render",
   version: "1.0.0",
   prompts: [
     { id: "prompt-services", text: "Which services are in my Render workspace?" },
@@ -1335,7 +1305,6 @@ const RENDER: MarketplacePluginDetail = {
       id: "app-render-mcp",
       name: "Render",
       description: "Services, deploys, logs, and metrics, over Render's MCP server with an API key.",
-      iconUrl: "https://avatars.githubusercontent.com/u/114033652?s=256&v=4",
       server: {
         name: "render",
         transport: "http",
@@ -1381,7 +1350,7 @@ const CLOUD66: MarketplacePluginDetail = {
     "Cloud 66 lets agents list accounts, applications, servers and clouds, read deployments and their logs, start deployments, manage deployment profiles, and create Deploy v3 clusters. Each user signs in to their own Cloud 66 account through the browser and selects the permissions on the consent page. Agents cannot do more than the user's Cloud 66 role permits. Deploying and creating servers can cost money. To delete an application or a deployment profile, or to add a cloud, Cloud 66 asks the agent to show a confirmation link. When the chat cannot show it, do these actions in the Cloud 66 dashboard.",
   category: "coding",
   creatorName: "Cloud 66",
-  iconUrl: "https://app.cloud66.com/favicon.ico",
+  composioSlug: "cloud_66",
   version: "1.0.0",
   prompts: [
     { id: "prompt-applications", text: "Which applications are in my Cloud 66 accounts?" },
@@ -1394,7 +1363,6 @@ const CLOUD66: MarketplacePluginDetail = {
       name: "Cloud 66",
       description:
         "Applications, deployments, servers, clouds and clusters, over Cloud 66's MCP server with browser sign-in.",
-      iconUrl: "https://app.cloud66.com/favicon.ico",
       server: {
         name: "cloud66",
         transport: "http",
@@ -1422,7 +1390,7 @@ const CONTEXT7: MarketplacePluginDetail = {
     "Context7 fetches current documentation and API references for libraries and frameworks, so answers use the version the project actually runs. It needs no account and no key.",
   category: "research",
   creatorName: "Upstash",
-  iconUrl: "https://context7.com/favicon.ico",
+  composioSlug: "context7_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-api-check", text: "What is the current API for virtualized lists in this framework?" },
@@ -1434,7 +1402,6 @@ const CONTEXT7: MarketplacePluginDetail = {
       id: "app-context7-mcp",
       name: "Context7",
       description: "Current library documentation lookup, over the Context7 MCP server with no sign-in.",
-      iconUrl: "https://context7.com/favicon.ico",
       server: { name: "context7", transport: "http", url: "https://mcp.context7.com/mcp" },
     },
   ],
@@ -1457,7 +1424,7 @@ const HUGGINGFACE: MarketplacePluginDetail = {
     "Hugging Face lets agents search models, datasets, Spaces, collections and papers on the Hugging Face Hub, read model cards and repository files, preview datasets, and search the Hugging Face documentation. It uses public Hub data and needs no account and no key. The tools only read: agents cannot create repositories or run jobs.",
   category: "research",
   creatorName: "Hugging Face",
-  iconUrl: "https://huggingface.co/favicon.ico",
+  composioSlug: "hugging_face",
   version: "1.0.0",
   prompts: [
     { id: "prompt-models", text: "Find small open models for speech recognition on Hugging Face." },
@@ -1469,7 +1436,6 @@ const HUGGINGFACE: MarketplacePluginDetail = {
       id: "app-huggingface-mcp",
       name: "Hugging Face",
       description: "Model, dataset, Space, paper, and docs search, over Hugging Face's MCP server with no sign-in.",
-      iconUrl: "https://huggingface.co/favicon.ico",
       server: { name: "huggingface", transport: "http", url: "https://huggingface.co/mcp" },
     },
   ],
@@ -1492,7 +1458,7 @@ const STRIPE: MarketplacePluginDetail = {
     "Stripe lets agents look up payments, customers, and invoices, and draft payment links, in the account the signed-in user can reach. Each user signs in to their own Stripe account through the browser.",
   category: "other",
   creatorName: "Stripe",
-  iconUrl: "https://stripe.com/favicon.ico",
+  composioSlug: "stripe",
   version: "1.0.0",
   prompts: [
     { id: "prompt-payment", text: "Look up this payment and explain why it failed." },
@@ -1504,7 +1470,6 @@ const STRIPE: MarketplacePluginDetail = {
       id: "app-stripe-mcp",
       name: "Stripe",
       description: "Payment, customer, and invoice lookup, over Stripe's MCP server with browser sign-in.",
-      iconUrl: "https://stripe.com/favicon.ico",
       server: {
         name: "stripe",
         transport: "http",
@@ -1532,7 +1497,7 @@ const REVENUECAT: MarketplacePluginDetail = {
     "RevenueCat lets agents read and change the setup of your in-app subscriptions: apps, products, entitlements, offerings, packages, paywalls and experiments. Agents can also look up customers and their purchases, and read charts and metrics. A RevenueCat secret API key goes into one Authorization header. The key reaches one project. With a read-only key, agents can only read. With a write key, agents can submit products to the App Store for review, grant entitlements to customers, and delete packages, targeting rules and webhooks.",
   category: "other",
   creatorName: "RevenueCat",
-  iconUrl: "https://www.revenuecat.com/favicon/favicon-192x192.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-offerings", text: "Which offerings and packages does my RevenueCat project have?" },
@@ -1545,7 +1510,6 @@ const REVENUECAT: MarketplacePluginDetail = {
       name: "RevenueCat",
       description:
         "Products, entitlements, offerings, paywalls and metrics, over RevenueCat's MCP server with a secret API key.",
-      iconUrl: "https://www.revenuecat.com/favicon/favicon-192x192.png",
       server: {
         name: "revenuecat",
         transport: "http",
@@ -1591,7 +1555,7 @@ const POSTHOG: MarketplacePluginDetail = {
     "PostHog lets agents query events and funnels, inspect feature flags, and summarize what changed after a release. A personal API key from the project settings goes into one Authorization header.",
   category: "data-analytics",
   creatorName: "PostHog",
-  iconUrl: "https://app.posthog.com/static/icons/apple-touch-icon.png",
+  composioSlug: "posthog",
   version: "1.0.0",
   prompts: [
     { id: "prompt-funnel", text: "How does the signup funnel look for the last 14 days?" },
@@ -1603,7 +1567,6 @@ const POSTHOG: MarketplacePluginDetail = {
       id: "app-posthog-mcp",
       name: "PostHog",
       description: "Event, funnel, and feature-flag access, over PostHog's MCP server with a personal API key.",
-      iconUrl: "https://app.posthog.com/static/icons/apple-touch-icon.png",
       server: {
         name: "posthog",
         transport: "http",
@@ -1649,7 +1612,7 @@ const AIRTABLE: MarketplacePluginDetail = {
     "Airtable lets agents list bases, read and update records, and summarize table contents. An API key from the account page is passed to the local server as one environment variable.",
   category: "data-analytics",
   creatorName: "Airtable",
-  iconUrl: "https://static.airtable.com/images/favicon/baymax/apple-touch-icon.png",
+  composioSlug: "airtable",
   version: "1.0.1",
   prompts: [
     { id: "prompt-bases", text: "What bases do I have access to?" },
@@ -1661,7 +1624,6 @@ const AIRTABLE: MarketplacePluginDetail = {
       id: "app-airtable-mcp",
       name: "Airtable",
       description: "Base listing and record access, over a local MCP server with an Airtable API key.",
-      iconUrl: "https://static.airtable.com/images/favicon/baymax/apple-touch-icon.png",
       server: {
         name: "airtable",
         transport: "stdio",
@@ -1699,7 +1661,7 @@ const FIRECRAWL: MarketplacePluginDetail = {
     "Firecrawl lets agents scrape pages, extract structured data, and search the web through one API. An API key from the Firecrawl dashboard is passed to the local server as one environment variable.",
   category: "research",
   creatorName: "Firecrawl",
-  iconUrl: "https://www.firecrawl.dev/favicon.ico",
+  composioSlug: "firecrawl",
   version: "1.0.0",
   prompts: [
     { id: "prompt-scrape", text: "Extract the pricing table from this page as structured data." },
@@ -1711,7 +1673,6 @@ const FIRECRAWL: MarketplacePluginDetail = {
       id: "app-firecrawl-mcp",
       name: "Firecrawl",
       description: "Page scraping, extraction, and web search, over a local MCP server with a Firecrawl API key.",
-      iconUrl: "https://www.firecrawl.dev/favicon.ico",
       server: {
         name: "firecrawl",
         transport: "stdio",
@@ -1757,8 +1718,7 @@ const BRAVE_SEARCH: MarketplacePluginDetail = {
     "Brave Search lets agents search the web and local results without tracking. An API key from the Brave Search API dashboard is passed to the local server as one environment variable.",
   category: "research",
   creatorName: "Brave",
-  iconUrl:
-    "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9e/b3/b2/9eb3b277-5183-0072-1921-39787c42ab35/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
+  composioSlug: "brave_search",
   version: "1.0.0",
   prompts: [
     { id: "prompt-search", text: "What are reviewers saying about this framework version?" },
@@ -1770,8 +1730,6 @@ const BRAVE_SEARCH: MarketplacePluginDetail = {
       id: "app-brave-search-mcp",
       name: "Brave Search",
       description: "Web and local search, over a local MCP server with a Brave API key.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9e/b3/b2/9eb3b277-5183-0072-1921-39787c42ab35/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
       server: {
         name: "brave-search",
         transport: "stdio",
@@ -1811,7 +1769,7 @@ const RESEND: MarketplacePluginDetail = {
     "Resend lets agents send transactional email and check delivery through one API. An API key from the Resend dashboard is passed to the local server as one environment variable.",
   category: "automation",
   creatorName: "Resend",
-  iconUrl: "https://resend.com/static/favicons/favicon.ico",
+  composioSlug: "resend",
   version: "1.0.0",
   prompts: [
     { id: "prompt-send", text: "Send the launch announcement draft to the beta list." },
@@ -1823,7 +1781,6 @@ const RESEND: MarketplacePluginDetail = {
       id: "app-resend-mcp",
       name: "Resend",
       description: "Email sending and delivery checks, over a local MCP server with a Resend API key.",
-      iconUrl: "https://resend.com/static/favicons/favicon.ico",
       server: {
         name: "resend",
         transport: "stdio",
@@ -1863,7 +1820,7 @@ const OMNISEND: MarketplacePluginDetail = {
     "Omnisend lets agents read campaign and form reports, find contacts and segments, and create and edit campaigns, automations, email templates, forms and products. Each user connects with an API key from their own Omnisend account. Agents can do what the key allows, which can include sending campaigns and deleting data.",
   category: "automation",
   creatorName: "Omnisend",
-  iconUrl: "https://www.omnisend.com/wp-content/uploads/2022/07/cropped-favi-192x192.png",
+  composioSlug: "omnisend",
   version: "1.1.0",
   prompts: [
     { id: "prompt-last-campaign", text: "How did last week's campaigns perform compared to the week before?" },
@@ -1876,7 +1833,6 @@ const OMNISEND: MarketplacePluginDetail = {
       name: "Omnisend",
       description:
         "Campaigns, automations, contacts, segments, forms and reports, over Omnisend's MCP server with an API key.",
-      iconUrl: "https://www.omnisend.com/wp-content/uploads/2022/07/cropped-favi-192x192.png",
       server: {
         name: "omnisend",
         transport: "http",
@@ -1920,7 +1876,7 @@ const POSTIZ: MarketplacePluginDetail = {
     "Postiz lets agents list your social media channels, and draft, schedule and publish posts on more than 30 networks, such as X, LinkedIn, Instagram and TikTok. Agents can also upload media and make AI images and videos. Sign in to your Postiz account through the browser, or paste the API key from Settings › Developers in Postiz. All Postiz cloud plans include API access. Agents can publish a post immediately, so review each post before you approve it.",
   category: "automation",
   creatorName: "Postiz",
-  iconUrl: "https://postiz.com/favicon.ico",
+  composioSlug: "postiz_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-channels", text: "Which social media channels are connected to Postiz?" },
@@ -1933,7 +1889,6 @@ const POSTIZ: MarketplacePluginDetail = {
       name: "Postiz",
       description:
         "Channels, drafts, scheduled posts and media, over Postiz's MCP server with browser sign-in or an API key.",
-      iconUrl: "https://postiz.com/favicon.ico",
       server: {
         name: "postiz",
         transport: "http",
@@ -1979,7 +1934,7 @@ const TRYPOST: MarketplacePluginDetail = {
     "TryPost lets agents list your connected channels, and draft, schedule, queue and publish posts on X, LinkedIn, Instagram, Facebook, TikTok, YouTube, Threads, Bluesky, Mastodon, Pinterest and more. Agents can also read analytics, manage ideas and approvals, and set posting times. Sign in to your TryPost account through the browser and choose a workspace. Agents can publish a post immediately, so review each post before you approve it.",
   category: "automation",
   creatorName: "TryPost",
-  iconUrl: "https://app.trypost.it/images/integrations/openbot.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-week", text: "Which posts are scheduled for this week?" },
@@ -1991,7 +1946,6 @@ const TRYPOST: MarketplacePluginDetail = {
       id: "app-trypost-mcp",
       name: "TryPost",
       description: "Channels, posts, queue, ideas and analytics, over TryPost's MCP server with browser sign-in.",
-      iconUrl: "https://app.trypost.it/images/integrations/openbot.png",
       server: {
         name: "trypost",
         transport: "http",
@@ -2019,7 +1973,7 @@ const COMPOSIO: MarketplacePluginDetail = {
     "Sign in with your own Composio account, then pick any of its 1,800+ apps, including Gmail, Slack and GitHub. When an agent needs an app, it asks you to connect it.",
   category: "automation",
   creatorName: "Composio",
-  iconUrl: "https://composio.dev/favicon.ico",
+  composioSlug: "composio",
   version: "1.2.0",
   prompts: [
     { id: "prompt-inbox", text: "Summarize my unread email and draft replies to the urgent ones." },
@@ -2032,7 +1986,6 @@ const COMPOSIO: MarketplacePluginDetail = {
       name: "Composio",
       description:
         "The apps you connect in your Composio account. An agent asks you to connect an app when it needs it.",
-      iconUrl: "https://composio.dev/favicon.ico",
       server: {
         name: "composio",
         transport: "http",
@@ -2077,7 +2030,7 @@ const CLICKUP: MarketplacePluginDetail = {
     "ClickUp lets agents search tasks, docs, comments and chat, create and update tasks, lists and docs, post comments, send chat messages and track time. Each user signs in to their own ClickUp account through the browser. Agents get the same permissions as the user. They can move tasks to the trash and delete comments.",
   category: "productivity",
   creatorName: "ClickUp",
-  iconUrl: "https://clickup.com/favicons/apple-touch-icon.png",
+  composioSlug: "clickup",
   version: "1.0.0",
   prompts: [
     { id: "prompt-find-tasks", text: "Find my open ClickUp tasks due this week." },
@@ -2089,7 +2042,6 @@ const CLICKUP: MarketplacePluginDetail = {
       id: "app-clickup-mcp",
       name: "ClickUp",
       description: "Tasks, docs, comments, chat and time tracking, over ClickUp's MCP server with browser sign-in.",
-      iconUrl: "https://clickup.com/favicons/apple-touch-icon.png",
       server: {
         name: "clickup",
         transport: "http",
@@ -2117,8 +2069,7 @@ const COINBASE: MarketplacePluginDetail = {
     "Coinbase lets agents read prices, balances, portfolios, orders and fees in Coinbase Advanced Trade, preview and place orders, convert between assets, and move funds between portfolios. Each user signs in to their own Coinbase account through the browser. Agents get the same permissions as the user. Orders and conversions use real funds, and agents can pay for x402 requests from the USDC balance.",
   category: "data-analytics",
   creatorName: "Coinbase",
-  iconUrl:
-    "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/78/92/8c/78928ca2-63ef-1ae1-4b55-2be4bdc8f2e4/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/512x512bb.jpg",
+  composioSlug: "coinbase",
   version: "1.0.0",
   prompts: [
     { id: "prompt-balances", text: "What are my Coinbase balances in each portfolio?" },
@@ -2131,8 +2082,6 @@ const COINBASE: MarketplacePluginDetail = {
       name: "Coinbase",
       description:
         "Prices, balances, portfolios, orders and conversions, over Coinbase's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/78/92/8c/78928ca2-63ef-1ae1-4b55-2be4bdc8f2e4/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/512x512bb.jpg",
       server: {
         name: "coinbase",
         transport: "http",
@@ -2160,7 +2109,7 @@ const ROBINHOOD: MarketplacePluginDetail = {
     "Robinhood lets agents read the accounts, positions, balances, transaction history and watchlists of a Robinhood customer, read market data, and place stock, options and crypto orders. Each user signs in to their own Robinhood account through the browser. At the first sign-in, Robinhood asks the user to open a separate Agentic account. Agents can trade only in that account, and by default they place orders without asking the user to approve each one.",
   category: "data-analytics",
   creatorName: "Robinhood",
-  iconUrl: "https://robinhood.com/favicon.ico",
+  composioSlug: "robinhood",
   version: "1.0.0",
   prompts: [
     { id: "prompt-positions", text: "Summarize my Robinhood positions and how they moved today." },
@@ -2172,7 +2121,6 @@ const ROBINHOOD: MarketplacePluginDetail = {
       id: "app-robinhood-mcp",
       name: "Robinhood",
       description: "Accounts, positions, market data and trades, over Robinhood's MCP server with browser sign-in.",
-      iconUrl: "https://robinhood.com/favicon.ico",
       server: {
         name: "robinhood",
         transport: "http",
@@ -2200,7 +2148,7 @@ const PLUGIN_1INCH: MarketplacePluginDetail = {
     "1inch lets agents search the 1inch Business API documentation and read SDK code examples for swaps, limit orders, and other integrations. Documentation search and SDK examples need no account and no key.",
   category: "coding",
   creatorName: "1inch",
-  iconUrl: "https://business.1inch.com/favicon/apple-touch-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-swap-api", text: "How do I get a swap quote with the 1inch API? Show the request parameters." },
@@ -2212,7 +2160,6 @@ const PLUGIN_1INCH: MarketplacePluginDetail = {
       id: "app-1inch-mcp",
       name: "1inch",
       description: "1inch documentation search and SDK examples, over the 1inch MCP server with no sign-in.",
-      iconUrl: "https://business.1inch.com/favicon/apple-touch-icon.png",
       server: { name: "1inch", transport: "http", url: "https://api.1inch.com/mcp/protocol" },
     },
   ],
@@ -2235,7 +2182,7 @@ const PLUGIN_21ST: MarketplacePluginDetail = {
     "21st lets agents search a catalog of React UI components and add the chosen components to the project. Each user signs in to their own 21st account through the browser.",
   category: "coding",
   creatorName: "21st",
-  iconUrl: "https://21st.dev/apple-touch-icon.png",
+  composioSlug: "21st_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-pricing-table", text: "Find a pricing table component that fits this landing page." },
@@ -2247,7 +2194,6 @@ const PLUGIN_21ST: MarketplacePluginDetail = {
       id: "app-21st-mcp",
       name: "21st",
       description: "UI component search and install, over 21st's MCP server with browser sign-in.",
-      iconUrl: "https://21st.dev/apple-touch-icon.png",
       server: {
         name: "21st",
         transport: "http",
@@ -2275,7 +2221,7 @@ const PLUGIN_2CHAT: MarketplacePluginDetail = {
     "2Chat lets agents read WhatsApp and SMS conversations, look up and add contacts, and draft replies on the 2Chat numbers of the signed-in account. Each user signs in to their own 2Chat account through the browser.",
   category: "productivity",
   creatorName: "2Chat",
-  iconUrl: "https://2chat.co/favicon/apple-touch-icon.png",
+  composioSlug: "_2chat",
   version: "1.0.0",
   prompts: [
     { id: "prompt-unread", text: "Summarize the WhatsApp conversations that have no reply yet." },
@@ -2287,7 +2233,6 @@ const PLUGIN_2CHAT: MarketplacePluginDetail = {
       id: "app-2chat-mcp",
       name: "2Chat",
       description: "WhatsApp, SMS, contact, and call tools, over 2Chat's MCP server with browser sign-in.",
-      iconUrl: "https://2chat.co/favicon/apple-touch-icon.png",
       server: {
         name: "2chat",
         transport: "http",
@@ -2315,7 +2260,7 @@ const ADOBE_ANALYTICS: MarketplacePluginDetail = {
     "Adobe Analytics lets agents find report suites, dimensions, metrics, segments and Workspace projects, and run ranked and trended reports. Each user signs in with their own Adobe ID through the browser and selects an organization. An Adobe administrator must first give the account MCP Read-only Access or MCP Full Access. With MCP Full Access, agents can also create and update segments, calculated metrics, date ranges and Workspace projects.",
   category: "data-analytics",
   creatorName: "Adobe",
-  iconUrl: "https://www.adobe.com/favicon.ico",
+  composioSlug: "adobe",
   version: "1.0.0",
   prompts: [
     { id: "prompt-top-pages", text: "Which pages had the most visits last week?" },
@@ -2328,7 +2273,6 @@ const ADOBE_ANALYTICS: MarketplacePluginDetail = {
       name: "Adobe Analytics",
       description:
         "Report suites, reports, segments and Workspace projects, over Adobe's MCP server with browser sign-in.",
-      iconUrl: "https://www.adobe.com/favicon.ico",
       server: {
         name: "adobe-analytics",
         transport: "http",
@@ -2356,7 +2300,7 @@ const ADSPIRER: MarketplacePluginDetail = {
     "Adspirer lets agents read campaign performance and draft campaign changes across Google Ads, Meta Ads, LinkedIn Ads, and TikTok Ads accounts that the user connects in Adspirer. Each user signs in to their own Adspirer account through the browser.",
   category: "data-analytics",
   creatorName: "Adspirer",
-  iconUrl: "https://www.adspirer.com/apple-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-weekly", text: "How did my Google Ads campaigns perform last week compared to the week before?" },
@@ -2368,7 +2312,6 @@ const ADSPIRER: MarketplacePluginDetail = {
       id: "app-adspirer-mcp",
       name: "Adspirer",
       description: "Ad account reporting and campaign management, over Adspirer's MCP server with browser sign-in.",
-      iconUrl: "https://www.adspirer.com/apple-icon.png",
       server: {
         name: "adspirer",
         transport: "http",
@@ -2396,7 +2339,7 @@ const AFFINITY: MarketplacePluginDetail = {
     "Affinity lets agents search people, companies, and opportunities, read notes and interaction history, and update lists in the CRM of the signed-in account. Each user signs in to their own Affinity account through the browser.",
   category: "productivity",
   creatorName: "Affinity",
-  iconUrl: "https://cdn.prod.website-files.com/69e63af550c7ba21cdac9029/6a4bc0ce05a6646b5e61fbd1_Light.png",
+  composioSlug: "affinity",
   version: "1.0.0",
   prompts: [
     { id: "prompt-who-knows", text: "Who on my team has the strongest connection to this company?" },
@@ -2408,7 +2351,6 @@ const AFFINITY: MarketplacePluginDetail = {
       id: "app-affinity-mcp",
       name: "Affinity",
       description: "CRM search, notes, and list updates, over Affinity's MCP server with browser sign-in.",
-      iconUrl: "https://cdn.prod.website-files.com/69e63af550c7ba21cdac9029/6a4bc0ce05a6646b5e61fbd1_Light.png",
       server: {
         name: "affinity",
         transport: "http",
@@ -2436,7 +2378,7 @@ const AGENTMAIL: MarketplacePluginDetail = {
     "AgentMail lets agents create email inboxes, read threads, and draft and send messages from those inboxes. Each user signs in to their own AgentMail account through the browser.",
   category: "automation",
   creatorName: "AgentMail",
-  iconUrl: "https://www.agentmail.to/favicon.ico",
+  composioSlug: "agent_mail",
   version: "1.0.0",
   prompts: [
     { id: "prompt-new-inbox", text: "Create an inbox for the support agent." },
@@ -2448,7 +2390,6 @@ const AGENTMAIL: MarketplacePluginDetail = {
       id: "app-agentmail-mcp",
       name: "AgentMail",
       description: "Inbox, thread, and message tools, over AgentMail's MCP server with browser sign-in.",
-      iconUrl: "https://www.agentmail.to/favicon.ico",
       server: {
         name: "agentmail",
         transport: "http",
@@ -2476,7 +2417,7 @@ const AHREFS: MarketplacePluginDetail = {
     "Ahrefs lets agents research keywords, backlinks, organic traffic, and competitor sites with Ahrefs data. Each user signs in to their own Ahrefs account through the browser.",
   category: "research",
   creatorName: "Ahrefs",
-  iconUrl: "https://static.ahrefs.com/apple-touch-icon.png?v=2",
+  composioSlug: "ahrefs",
   version: "1.0.0",
   prompts: [
     { id: "prompt-keywords", text: "Find low-difficulty keywords about home espresso machines." },
@@ -2488,7 +2429,6 @@ const AHREFS: MarketplacePluginDetail = {
       id: "app-ahrefs-mcp",
       name: "Ahrefs",
       description: "Keyword, backlink, and site research, over Ahrefs's MCP server with browser sign-in.",
-      iconUrl: "https://static.ahrefs.com/apple-touch-icon.png?v=2",
       server: {
         name: "ahrefs",
         transport: "http",
@@ -2516,8 +2456,7 @@ const AIRWALLEX: MarketplacePluginDetail = {
     "Airwallex lets agents read balances and transactions, build cashflow reports, create beneficiaries, and issue cards in the production account of the signed-in user. Each user signs in to their own Airwallex account through the browser.",
   category: "other",
   creatorName: "Airwallex",
-  iconUrl:
-    "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/90/b5/18/90b5186a-c2cc-d29d-9511-832e2292175a/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg",
+  composioSlug: "airwallex",
   version: "1.0.0",
   prompts: [
     { id: "prompt-balances", text: "What are my balances in each currency today?" },
@@ -2530,8 +2469,6 @@ const AIRWALLEX: MarketplacePluginDetail = {
       name: "Airwallex",
       description:
         "Balances, transactions, reports, beneficiaries, and cards, over Airwallex's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/90/b5/18/90b5186a-c2cc-d29d-9511-832e2292175a/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg",
       server: {
         name: "airwallex",
         transport: "http",
@@ -2559,7 +2496,7 @@ const AKIFLOW: MarketplacePluginDetail = {
     "Akiflow lets agents read and add tasks, plan the day, and check calendar events in the signed-in account. Each user signs in to their own Akiflow account through the browser.",
   category: "productivity",
   creatorName: "Akiflow",
-  iconUrl: "https://framerusercontent.com/images/6iPdkAmt5PSRYjZma5sMZn2QrhM.png",
+  composioSlug: "akiflow_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-today", text: "What is on my plan for today?" },
@@ -2571,7 +2508,6 @@ const AKIFLOW: MarketplacePluginDetail = {
       id: "app-akiflow-mcp",
       name: "Akiflow",
       description: "Task, calendar, and planning tools, over Akiflow's MCP server with browser sign-in.",
-      iconUrl: "https://framerusercontent.com/images/6iPdkAmt5PSRYjZma5sMZn2QrhM.png",
       server: {
         name: "akiflow",
         transport: "http",
@@ -2599,7 +2535,7 @@ const ALEPH: MarketplacePluginDetail = {
     "Aleph lets agents query the financial data, reports, and models of the signed-in user's Aleph workspace. Each user signs in to their own Aleph account through the browser.",
   category: "data-analytics",
   creatorName: "Aleph",
-  iconUrl: "https://cdn.prod.website-files.com/6778d1207e03199a243dafef/6ababa65cb4c65e204c52e53_aleph-icon-512.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-variance", text: "Explain the variance between budget and actuals for last quarter." },
@@ -2611,8 +2547,6 @@ const ALEPH: MarketplacePluginDetail = {
       id: "app-aleph-mcp",
       name: "Aleph",
       description: "Financial data and report queries, over Aleph's MCP server with browser sign-in.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/6778d1207e03199a243dafef/6ababa65cb4c65e204c52e53_aleph-icon-512.png",
       server: {
         name: "aleph",
         transport: "http",
@@ -2640,7 +2574,7 @@ const ALGOLIA: MarketplacePluginDetail = {
     "Algolia lets agents search indices, read and update index settings, and check search analytics in the applications that the signed-in user can access. Each user signs in to their own Algolia account through the browser.",
   category: "coding",
   creatorName: "Algolia",
-  iconUrl: "https://avatars.githubusercontent.com/u/2034458?s=256&v=4",
+  composioSlug: "algolia",
   version: "1.0.0",
   prompts: [
     { id: "prompt-no-results", text: "Which search queries returned no results last week?" },
@@ -2652,7 +2586,6 @@ const ALGOLIA: MarketplacePluginDetail = {
       id: "app-algolia-mcp",
       name: "Algolia",
       description: "Index search, settings, and analytics, over Algolia's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/2034458?s=256&v=4",
       server: {
         name: "algolia",
         transport: "http",
@@ -2680,7 +2613,7 @@ const ALLO: MarketplacePluginDetail = {
     "Allo lets agents read call transcripts and SMS, look up and update contacts, and draft text messages in the signed-in workspace. Each user signs in to their own Allo account through the browser.",
   category: "productivity",
   creatorName: "Allo",
-  iconUrl: "https://www.withallo.com/favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-missed", text: "Which calls did I miss today, and what did the callers want?" },
@@ -2692,7 +2625,6 @@ const ALLO: MarketplacePluginDetail = {
       id: "app-allo-mcp",
       name: "Allo",
       description: "Call, SMS, and contact tools, over Allo's MCP server with browser sign-in.",
-      iconUrl: "https://www.withallo.com/favicon.ico",
       server: {
         name: "allo",
         transport: "http",
@@ -2720,7 +2652,7 @@ const ALPHAVANTAGE: MarketplacePluginDetail = {
     "Alpha Vantage lets agents look up stock prices, company fundamentals, forex and crypto rates, economic indicators, and technical indicators. Each user signs in to their own Alpha Vantage account through the browser.",
   category: "data-analytics",
   creatorName: "Alpha Vantage",
-  iconUrl: "https://www.alphavantage.co/static/img/favicon.ico",
+  composioSlug: "alpha_vantage",
   version: "1.0.0",
   prompts: [
     { id: "prompt-quote", text: "What is the latest price and daily change for MSFT?" },
@@ -2732,7 +2664,6 @@ const ALPHAVANTAGE: MarketplacePluginDetail = {
       id: "app-alphavantage-mcp",
       name: "Alpha Vantage",
       description: "Market prices, fundamentals, and indicators, over Alpha Vantage's MCP server with browser sign-in.",
-      iconUrl: "https://www.alphavantage.co/static/img/favicon.ico",
       server: {
         name: "alphavantage",
         transport: "http",
@@ -2760,7 +2691,7 @@ const AMPLEMARKET: MarketplacePluginDetail = {
     "Amplemarket lets agents find and research leads, enrich companies and contacts, review outreach activity, and add leads to lists in the signed-in account. Each user signs in to their own Amplemarket account through the browser.",
   category: "research",
   creatorName: "Amplemarket",
-  iconUrl: "https://cdn.prod.website-files.com/6350808bc45bd0c902af10e6/6703a3a5c41d8b7f3d96c0ce_am-webclip-256.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     {
@@ -2775,8 +2706,6 @@ const AMPLEMARKET: MarketplacePluginDetail = {
       id: "app-amplemarket-mcp",
       name: "Amplemarket",
       description: "Lead search, enrichment, and outreach data, over Amplemarket's MCP server with browser sign-in.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/6350808bc45bd0c902af10e6/6703a3a5c41d8b7f3d96c0ce_am-webclip-256.png",
       server: {
         name: "amplemarket",
         transport: "http",
@@ -2804,7 +2733,7 @@ const AMPLITUDE: MarketplacePluginDetail = {
     "Amplitude lets agents query events, charts, dashboards, and experiments in the projects that the signed-in user can access. Each user signs in to their own Amplitude account through the browser.",
   category: "data-analytics",
   creatorName: "Amplitude",
-  iconUrl: "https://avatars.githubusercontent.com/u/2291562?s=256&v=4",
+  composioSlug: "amplitude",
   version: "1.0.0",
   prompts: [
     { id: "prompt-retention", text: "How did week-one retention change after the last release?" },
@@ -2816,7 +2745,6 @@ const AMPLITUDE: MarketplacePluginDetail = {
       id: "app-amplitude-mcp",
       name: "Amplitude",
       description: "Product analytics queries and charts, over Amplitude's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/2291562?s=256&v=4",
       server: {
         name: "amplitude",
         transport: "http",
@@ -2844,7 +2772,7 @@ const ANDO: MarketplacePluginDetail = {
     "Ando lets agents join a workspace as a member, read channels and threads, and post messages. Each user signs in to their own Ando account through the browser.",
   category: "productivity",
   creatorName: "Ando",
-  iconUrl: "https://www.ando.so/icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-catch-up", text: "Summarize what happened in the product channel today." },
@@ -2856,7 +2784,6 @@ const ANDO: MarketplacePluginDetail = {
       id: "app-ando-mcp",
       name: "Ando",
       description: "Channel, thread, and message tools, over Ando's MCP server with browser sign-in.",
-      iconUrl: "https://www.ando.so/icon.png",
       server: {
         name: "ando",
         transport: "http",
@@ -2884,7 +2811,7 @@ const APIFY: MarketplacePluginDetail = {
     "Apify lets agents search the Apify Store, run Actors that scrape and extract web data, and read the results. Each user signs in to their own Apify account through the browser.",
   category: "research",
   creatorName: "Apify",
-  iconUrl: "https://apify.com/apple-icon.png?apple-icon.1qabm0kj8blk6.png?dpl=a834cddc87",
+  composioSlug: "apify",
   version: "1.0.0",
   prompts: [
     { id: "prompt-find-actor", text: "Find an Actor that extracts reviews from Google Maps." },
@@ -2896,7 +2823,6 @@ const APIFY: MarketplacePluginDetail = {
       id: "app-apify-mcp",
       name: "Apify",
       description: "Actor search, runs, and dataset results, over Apify's MCP server with browser sign-in.",
-      iconUrl: "https://apify.com/apple-icon.png?apple-icon.1qabm0kj8blk6.png?dpl=a834cddc87",
       server: {
         name: "apify",
         transport: "http",
@@ -2924,7 +2850,7 @@ const APOLLO: MarketplacePluginDetail = {
     "Apollo lets agents search B2B contacts and companies, enrich records, and review sequences in the signed-in account. Each user signs in to their own Apollo account through the browser.",
   category: "research",
   creatorName: "Apollo.io",
-  iconUrl: "https://www.apollo.io/apple-icon.png",
+  composioSlug: "apollo",
   version: "1.0.0",
   prompts: [
     { id: "prompt-find-contacts", text: "Find VPs of engineering at fintech companies in London." },
@@ -2936,7 +2862,6 @@ const APOLLO: MarketplacePluginDetail = {
       id: "app-apollo-mcp",
       name: "Apollo",
       description: "Contact search, enrichment, and sequences, over Apollo's MCP server with browser sign-in.",
-      iconUrl: "https://www.apollo.io/apple-icon.png",
       server: {
         name: "apollo",
         transport: "http",
@@ -2964,7 +2889,7 @@ const ARTIE: MarketplacePluginDetail = {
     "Artie lets agents create, check, and manage the real-time database replication pipelines of the signed-in account. Each user signs in to their own Artie account through the browser.",
   category: "data-analytics",
   creatorName: "Artie",
-  iconUrl: "https://www.artie.com/apple-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-status", text: "Which of my pipelines have errors or lag right now?" },
@@ -2976,7 +2901,6 @@ const ARTIE: MarketplacePluginDetail = {
       id: "app-artie-mcp",
       name: "Artie",
       description: "Pipeline setup, status, and management, over Artie's MCP server with browser sign-in.",
-      iconUrl: "https://www.artie.com/apple-icon.png",
       server: {
         name: "artie",
         transport: "http",
@@ -3004,7 +2928,7 @@ const ATLAN: MarketplacePluginDetail = {
     "Atlan lets agents search data assets, read lineage and ownership, and update asset metadata with the signed-in user's permissions. Each user signs in to their own Atlan account through the browser.",
   category: "data-analytics",
   creatorName: "Atlan",
-  iconUrl: "https://atlan.com/favicon-96x96.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-find-table", text: "Which table holds the certified revenue numbers?" },
@@ -3016,7 +2940,6 @@ const ATLAN: MarketplacePluginDetail = {
       id: "app-atlan-mcp",
       name: "Atlan",
       description: "Asset search, lineage, and metadata, over Atlan's MCP server with browser sign-in.",
-      iconUrl: "https://atlan.com/favicon-96x96.png",
       server: {
         name: "atlan",
         transport: "http",
@@ -3044,8 +2967,7 @@ const ATTIO: MarketplacePluginDetail = {
     "Attio lets agents search records, update deals, log notes, and create tasks in the workspace of the signed-in account. Each user signs in to their own Attio account through the browser.",
   category: "productivity",
   creatorName: "Attio",
-  iconUrl:
-    "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/4f/b8/5d/4fb85d1f-cdcb-578f-ad1e-376174daaa60/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x512bb.jpg",
+  composioSlug: "attio",
   version: "1.0.0",
   prompts: [
     { id: "prompt-stale-deals", text: "Which open deals had no activity in the last two weeks?" },
@@ -3057,8 +2979,6 @@ const ATTIO: MarketplacePluginDetail = {
       id: "app-attio-mcp",
       name: "Attio",
       description: "Record search, deal updates, notes, and tasks, over Attio's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/4f/b8/5d/4fb85d1f-cdcb-578f-ad1e-376174daaa60/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x512bb.jpg",
       server: {
         name: "attio",
         transport: "http",
@@ -3086,7 +3006,7 @@ const AWS_KNOWLEDGE: MarketplacePluginDetail = {
     "AWS Knowledge lets agents search and read current AWS documentation, and check which services and features are available in each AWS Region. It needs no account and no key.",
   category: "coding",
   creatorName: "Amazon Web Services",
-  iconUrl: "https://a0.awsstatic.com/libra-css/images/site/touch-icon-ipad-144-smile.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-region", text: "Is Amazon Bedrock available in eu-central-1?" },
@@ -3099,7 +3019,6 @@ const AWS_KNOWLEDGE: MarketplacePluginDetail = {
       name: "AWS Knowledge",
       description:
         "AWS documentation search and regional availability, over the AWS Knowledge MCP server with no sign-in.",
-      iconUrl: "https://a0.awsstatic.com/libra-css/images/site/touch-icon-ipad-144-smile.png",
       server: { name: "aws-knowledge", transport: "http", url: "https://knowledge-mcp.global.api.aws" },
     },
   ],
@@ -3122,8 +3041,7 @@ const BASE44: MarketplacePluginDetail = {
     "Base44 lets agents create and manage Base44 projects, edit an app's code in its sandbox, and call the Base44 platform API. Each user signs in to their own Base44 account through the browser.",
   category: "coding",
   creatorName: "Base44",
-  iconUrl:
-    "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/3b/b0/3f/3bb03faa-e63d-0fb0-9918-c92a4c4e3c41/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-list-apps", text: "List my Base44 apps and when each one changed last." },
@@ -3135,8 +3053,6 @@ const BASE44: MarketplacePluginDetail = {
       id: "app-base44-mcp",
       name: "Base44",
       description: "Project, app code, and platform tools, over Base44's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/3b/b0/3f/3bb03faa-e63d-0fb0-9918-c92a4c4e3c41/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
       server: {
         name: "base44",
         transport: "http",
@@ -3164,7 +3080,7 @@ const BASECAMP: MarketplacePluginDetail = {
     "Basecamp lets agents read projects and message threads, add to-dos, and post updates with the access the signed-in user already has. Each user signs in to their own Basecamp account through the browser.",
   category: "productivity",
   creatorName: "37signals",
-  iconUrl: "https://basecamp.com/assets/images/general/apple-touch-icon.png",
+  composioSlug: "basecamp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-catch-up", text: "Catch me up on the website redesign project this week." },
@@ -3176,7 +3092,6 @@ const BASECAMP: MarketplacePluginDetail = {
       id: "app-basecamp-mcp",
       name: "Basecamp",
       description: "Project, to-do, and message tools, over Basecamp's MCP server with browser sign-in.",
-      iconUrl: "https://basecamp.com/assets/images/general/apple-touch-icon.png",
       server: {
         name: "basecamp",
         transport: "http",
@@ -3204,7 +3119,7 @@ const BEEHIIV: MarketplacePluginDetail = {
     "beehiiv lets agents read posts, subscribers, and performance data, and draft posts in the publications of the signed-in account. Each user signs in to their own beehiiv account through the browser.",
   category: "productivity",
   creatorName: "beehiiv",
-  iconUrl: "https://avatars.githubusercontent.com/u/73256842?s=256&v=4",
+  composioSlug: "beehiiv",
   version: "1.0.0",
   prompts: [
     { id: "prompt-top-posts", text: "Which of my last ten posts had the best open and click rates?" },
@@ -3216,7 +3131,6 @@ const BEEHIIV: MarketplacePluginDetail = {
       id: "app-beehiiv-mcp",
       name: "beehiiv",
       description: "Post, subscriber, and analytics tools, over beehiiv's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/73256842?s=256&v=4",
       server: {
         name: "beehiiv",
         transport: "http",
@@ -3244,7 +3158,7 @@ const BETTERSTACK: MarketplacePluginDetail = {
     "Better Stack lets agents check monitors and incidents, query logs and metrics, and read on-call schedules in the signed-in team. Each user signs in to their own Better Stack account through the browser.",
   category: "coding",
   creatorName: "Better Stack",
-  iconUrl: "https://betterstack.com/assets/favicon-64296699.png",
+  composioSlug: "better_stack",
   version: "1.0.0",
   prompts: [
     { id: "prompt-incidents", text: "Which incidents are open, and what caused them?" },
@@ -3256,7 +3170,6 @@ const BETTERSTACK: MarketplacePluginDetail = {
       id: "app-betterstack-mcp",
       name: "Better Stack",
       description: "Monitor, incident, and log tools, over Better Stack's MCP server with browser sign-in.",
-      iconUrl: "https://betterstack.com/assets/favicon-64296699.png",
       server: {
         name: "betterstack",
         transport: "http",
@@ -3284,7 +3197,7 @@ const BIRD: MarketplacePluginDetail = {
     "Bird lets agents send email, SMS, and WhatsApp messages, verify domains, manage numbers, and inspect message delivery in the workspace of the signed-in account. Each user signs in to their own Bird account through the browser.",
   category: "automation",
   creatorName: "Bird",
-  iconUrl: "https://bird.com/favicon-light.png",
+  composioSlug: "bird_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-delivery", text: "Why did the last password reset email to this address fail?" },
@@ -3296,7 +3209,6 @@ const BIRD: MarketplacePluginDetail = {
       id: "app-bird-mcp",
       name: "Bird",
       description: "Messaging, domain, number, and delivery tools, over Bird's MCP server with browser sign-in.",
-      iconUrl: "https://bird.com/favicon-light.png",
       server: {
         name: "bird",
         transport: "http",
@@ -3324,7 +3236,7 @@ const BLOTATO: MarketplacePluginDetail = {
     "Blotato lets agents draft, schedule, and publish posts to the social accounts that the user connects in Blotato. Each user signs in to their own Blotato account through the browser.",
   category: "automation",
   creatorName: "Blotato",
-  iconUrl: "https://www.blotato.com/favicon.webp",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-draft-thread", text: "Draft a LinkedIn post from this blog article." },
@@ -3336,7 +3248,6 @@ const BLOTATO: MarketplacePluginDetail = {
       id: "app-blotato-mcp",
       name: "Blotato",
       description: "Post drafting, scheduling, and publishing, over Blotato's MCP server with browser sign-in.",
-      iconUrl: "https://www.blotato.com/favicon.webp",
       server: {
         name: "blotato",
         transport: "http",
@@ -3364,7 +3275,7 @@ const BREX: MarketplacePluginDetail = {
     "Brex lets agents look up expenses, users, cards, banking transactions, and bills in the account of the signed-in user. Each user signs in to their own Brex account through the browser.",
   category: "other",
   creatorName: "Brex",
-  iconUrl: "https://www.brex.com/favicon.ico",
+  composioSlug: "brex",
   version: "1.0.0",
   prompts: [
     { id: "prompt-missing-receipts", text: "Which of my expenses this month are missing receipts?" },
@@ -3376,7 +3287,6 @@ const BREX: MarketplacePluginDetail = {
       id: "app-brex-mcp",
       name: "Brex",
       description: "Expense, card, transaction, and bill lookup, over Brex's MCP server with browser sign-in.",
-      iconUrl: "https://www.brex.com/favicon.ico",
       server: {
         name: "brex",
         transport: "http",
@@ -3404,7 +3314,7 @@ const BRIGHTDATA: MarketplacePluginDetail = {
     "Bright Data lets agents search the web, read pages as Markdown, and collect structured data from public sites through Bright Data's unblocking and browser infrastructure. Each user signs in to their own Bright Data account through the browser, and requests use that account's quota.",
   category: "research",
   creatorName: "Bright Data",
-  iconUrl: "https://brightdata.com/wp-content/themes/brightdata/assets/images/favicon.png",
+  composioSlug: "brightdata",
   version: "1.0.0",
   prompts: [
     { id: "prompt-search", text: "Search the web for recent reviews of this product and summarize them." },
@@ -3420,7 +3330,6 @@ const BRIGHTDATA: MarketplacePluginDetail = {
       name: "Bright Data",
       description:
         "Web search, page scraping, and structured web data, over Bright Data's MCP server with browser sign-in.",
-      iconUrl: "https://brightdata.com/wp-content/themes/brightdata/assets/images/favicon.png",
       server: {
         name: "brightdata",
         transport: "http",
@@ -3448,7 +3357,7 @@ const BROWSERLESS: MarketplacePluginDetail = {
     "Browserless lets agents open pages in a hosted browser, read their content, take screenshots, and make PDFs, also on sites that need JavaScript. Each user signs in to their own Browserless account through the browser.",
   category: "automation",
   creatorName: "Browserless",
-  iconUrl: "https://avatars.githubusercontent.com/u/51244358?s=256&v=4",
+  composioSlug: "browserless",
   version: "1.0.0",
   prompts: [
     { id: "prompt-read-page", text: "Open this page in a browser and give me its main text." },
@@ -3461,7 +3370,6 @@ const BROWSERLESS: MarketplacePluginDetail = {
       name: "Browserless",
       description:
         "Hosted browser sessions, page content, screenshots, and PDFs, over Browserless' MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/51244358?s=256&v=4",
       server: {
         name: "browserless",
         transport: "http",
@@ -3489,7 +3397,7 @@ const BUFFER: MarketplacePluginDetail = {
     "Buffer lets agents read connected channels, the post queue, drafts and ideas, read post analytics, and draft, schedule or edit posts. Each user signs in to their own Buffer account through the browser.",
   category: "automation",
   creatorName: "Buffer",
-  iconUrl: "https://buffer.com/icons/apple-touch-icon.png",
+  composioSlug: "buffer",
   version: "1.0.0",
   prompts: [
     { id: "prompt-queue", text: "What is in my Buffer queue for this week?" },
@@ -3501,7 +3409,6 @@ const BUFFER: MarketplacePluginDetail = {
       id: "app-buffer-mcp",
       name: "Buffer",
       description: "Channels, queue, drafts, ideas, and post analytics, over Buffer's MCP server with browser sign-in.",
-      iconUrl: "https://buffer.com/icons/apple-touch-icon.png",
       server: {
         name: "buffer",
         transport: "http",
@@ -3529,7 +3436,7 @@ const BUILDKITE: MarketplacePluginDetail = {
     "Buildkite lets agents read pipelines, builds, jobs, logs and test results, and find why a build failed, in the organizations of the signed-in account. Each user signs in to their own Buildkite account through the browser.",
   category: "coding",
   creatorName: "Buildkite",
-  iconUrl: "https://buildkite.com/apple-touch-icon.png",
+  composioSlug: "buildkite",
   version: "1.0.0",
   prompts: [
     { id: "prompt-failed-build", text: "Why did the latest build on main fail?" },
@@ -3541,7 +3448,6 @@ const BUILDKITE: MarketplacePluginDetail = {
       id: "app-buildkite-mcp",
       name: "Buildkite",
       description: "Pipelines, builds, job logs, and test results, over Buildkite's MCP server with browser sign-in.",
-      iconUrl: "https://buildkite.com/apple-touch-icon.png",
       server: {
         name: "buildkite",
         transport: "http",
@@ -3569,7 +3475,7 @@ const CALENDLY: MarketplacePluginDetail = {
     "Calendly lets agents check availability, look up scheduled events and invitees, and manage event types and booking links. Each user signs in to their own Calendly account through the browser.",
   category: "productivity",
   creatorName: "Calendly",
-  iconUrl: "https://calendly.com/media/favicon/apple-touch-icon.png",
+  composioSlug: "calendly",
   version: "1.0.0",
   prompts: [
     { id: "prompt-week", text: "Which Calendly meetings do I have this week?" },
@@ -3582,7 +3488,6 @@ const CALENDLY: MarketplacePluginDetail = {
       name: "Calendly",
       description:
         "Availability, scheduled events, and booking links, over Calendly's MCP server with browser sign-in.",
-      iconUrl: "https://calendly.com/media/favicon/apple-touch-icon.png",
       server: {
         name: "calendly",
         transport: "http",
@@ -3610,7 +3515,7 @@ const CARTESIA: MarketplacePluginDetail = {
     "Cartesia lets agents turn text into speech, transcribe audio, and list, clone and localize voices. Each user signs in to their own Cartesia account through the browser, and each generation uses credits of that account.",
   category: "design",
   creatorName: "Cartesia",
-  iconUrl: "https://www.cartesia.ai/favicon.ico",
+  composioSlug: "cartesia",
   version: "1.0.0",
   prompts: [
     { id: "prompt-speech", text: "Read this paragraph aloud with a warm Cartesia voice and give me the audio." },
@@ -3623,7 +3528,6 @@ const CARTESIA: MarketplacePluginDetail = {
       name: "Cartesia",
       description:
         "Text to speech, transcription, and voice management, over Cartesia's MCP server with browser sign-in.",
-      iconUrl: "https://www.cartesia.ai/favicon.ico",
       server: {
         name: "cartesia",
         transport: "http",
@@ -3651,7 +3555,7 @@ const CIRCLEBACK: MarketplacePluginDetail = {
     "Circleback lets agents search meetings, read notes, transcripts and action items, and look up the people and companies in them. Each user signs in to their own Circleback account through the browser.",
   category: "productivity",
   creatorName: "Circleback",
-  iconUrl: "https://circleback.ai/apple-touch-icon.png",
+  composioSlug: "circleback_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-last-meeting", text: "Summarize my last meeting with Acme and its action items." },
@@ -3663,7 +3567,6 @@ const CIRCLEBACK: MarketplacePluginDetail = {
       id: "app-circleback-mcp",
       name: "Circleback",
       description: "Meetings, notes, transcripts, and action items, over Circleback's MCP server with browser sign-in.",
-      iconUrl: "https://circleback.ai/apple-touch-icon.png",
       server: {
         name: "circleback",
         transport: "http",
@@ -3691,7 +3594,7 @@ const CLARIFY: MarketplacePluginDetail = {
     "Clarify lets agents read signals, time series and events from the industrial data of the signed-in Clarify organization. Each user signs in to their own Clarify account through the browser.",
   category: "data-analytics",
   creatorName: "Searis",
-  iconUrl: "https://cdn.prod.website-files.com/6aa46e94abf07cb2df2e9aef/6ac0ffbae88ea428fe23ff0f_512.png",
+  composioSlug: "clarify_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-trend", text: "How did the temperature signals at this site change over the last 24 hours?" },
@@ -3703,7 +3606,6 @@ const CLARIFY: MarketplacePluginDetail = {
       id: "app-clarify-mcp",
       name: "Clarify",
       description: "Industrial signals, time series, and events, over Clarify's MCP server with browser sign-in.",
-      iconUrl: "https://cdn.prod.website-files.com/6aa46e94abf07cb2df2e9aef/6ac0ffbae88ea428fe23ff0f_512.png",
       server: {
         name: "clarify",
         transport: "http",
@@ -3731,7 +3633,7 @@ const CLERK: MarketplacePluginDetail = {
     "Clerk lets agents create and configure Clerk applications, view authentication settings, manage users, and check the DNS records of production instances. Each user signs in to their own Clerk account through the browser.",
   category: "coding",
   creatorName: "Clerk",
-  iconUrl: "https://avatars.githubusercontent.com/u/49538330?s=256&v=4",
+  composioSlug: "clerk",
   version: "1.0.0",
   prompts: [
     { id: "prompt-apps", text: "List my Clerk applications and their instances." },
@@ -3743,7 +3645,6 @@ const CLERK: MarketplacePluginDetail = {
       id: "app-clerk-mcp",
       name: "Clerk",
       description: "Applications, authentication settings, and users, over Clerk's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/49538330?s=256&v=4",
       server: {
         name: "clerk",
         transport: "http",
@@ -3771,7 +3672,7 @@ const CLICKHOUSE: MarketplacePluginDetail = {
     "ClickHouse Cloud lets agents list services, databases and tables, run read-only SELECT queries, and read backups, ClickPipes and costs. Each user signs in to their own ClickHouse Cloud account through the browser, and the remote MCP server must be turned on for each service.",
   category: "data-analytics",
   creatorName: "ClickHouse",
-  iconUrl: "https://clickhouse.com/favicon.ico",
+  composioSlug: "clickhouse",
   version: "1.0.0",
   prompts: [
     { id: "prompt-tables", text: "Which tables are in the analytics database of my production service?" },
@@ -3784,7 +3685,6 @@ const CLICKHOUSE: MarketplacePluginDetail = {
       name: "ClickHouse Cloud",
       description:
         "Services, schemas, read-only queries, and costs, over ClickHouse Cloud's MCP server with browser sign-in.",
-      iconUrl: "https://clickhouse.com/favicon.ico",
       server: {
         name: "clickhouse",
         transport: "http",
@@ -3812,8 +3712,7 @@ const CLOSE: MarketplacePluginDetail = {
     "Close lets agents search leads, contacts and opportunities, read activity history, and log notes and tasks. Each user signs in to their own Close account through the browser, and the user chooses the access scopes at sign-in.",
   category: "productivity",
   creatorName: "Close",
-  iconUrl:
-    "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7f/a9/a1/7fa9a154-25db-df87-4e7e-532e9be4661a/AppIcon-0-0-1x_U007ephone-0-6-0-85-220.png/512x512bb.jpg",
+  composioSlug: "close",
   version: "1.0.0",
   prompts: [
     { id: "prompt-stale", text: "Which open opportunities had no activity in the last two weeks?" },
@@ -3825,8 +3724,6 @@ const CLOSE: MarketplacePluginDetail = {
       id: "app-close-mcp",
       name: "Close",
       description: "Leads, contacts, opportunities, and activities, over Close's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7f/a9/a1/7fa9a154-25db-df87-4e7e-532e9be4661a/AppIcon-0-0-1x_U007ephone-0-6-0-85-220.png/512x512bb.jpg",
       server: {
         name: "close",
         transport: "http",
@@ -3854,7 +3751,7 @@ const CLOUDINARY: MarketplacePluginDetail = {
     "Cloudinary lets agents search, upload, tag and organize images, videos and files, and build transformation URLs. Each user signs in to their own Cloudinary account through the browser.",
   category: "design",
   creatorName: "Cloudinary",
-  iconUrl: "https://cloudinary.com/favicon.ico",
+  composioSlug: "cloudinary",
   version: "1.0.0",
   prompts: [
     { id: "prompt-find", text: "Find the product images tagged summer in my Cloudinary account." },
@@ -3866,7 +3763,6 @@ const CLOUDINARY: MarketplacePluginDetail = {
       id: "app-cloudinary-mcp",
       name: "Cloudinary",
       description: "Asset search, upload, tagging, and folders, over Cloudinary's MCP server with browser sign-in.",
-      iconUrl: "https://cloudinary.com/favicon.ico",
       server: {
         name: "cloudinary",
         transport: "http",
@@ -3894,7 +3790,7 @@ const CODA: MarketplacePluginDetail = {
     "Coda lets agents read and write docs, pages and tables in the workspace of the signed-in account. Each user signs in to their own Coda account through the browser.",
   category: "documents",
   creatorName: "Superhuman",
-  iconUrl: "https://avatars.githubusercontent.com/u/7737862?s=256&v=4",
+  composioSlug: "coda",
   version: "1.0.0",
   prompts: [
     { id: "prompt-summary", text: "Summarize the project plan doc in Coda." },
@@ -3906,7 +3802,6 @@ const CODA: MarketplacePluginDetail = {
       id: "app-coda-mcp",
       name: "Coda",
       description: "Docs, pages, and tables, over Coda's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/7737862?s=256&v=4",
       server: {
         name: "coda",
         transport: "http",
@@ -3934,8 +3829,7 @@ const COINGECKO: MarketplacePluginDetail = {
     "CoinGecko lets agents read current and historical crypto prices, market capitalization, trading volume, and token data from the CoinGecko API. The public server needs no account and no key.",
   category: "data-analytics",
   creatorName: "CoinGecko",
-  iconUrl:
-    "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/0a/b6/e7/0ab6e79d-7aee-d6dd-f978-88e5763e5af6/CoinGecko_Liquid_Glass-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
+  composioSlug: "coingecko",
   version: "1.0.0",
   prompts: [
     { id: "prompt-price", text: "What are the current prices of Bitcoin and Ethereum in EUR?" },
@@ -3947,8 +3841,6 @@ const COINGECKO: MarketplacePluginDetail = {
       id: "app-coingecko-mcp",
       name: "CoinGecko",
       description: "Crypto prices and market data, over the CoinGecko MCP server with no sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/0a/b6/e7/0ab6e79d-7aee-d6dd-f978-88e5763e5af6/CoinGecko_Liquid_Glass-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
       server: { name: "coingecko", transport: "http", url: "https://mcp.api.coingecko.com/mcp" },
     },
   ],
@@ -3971,7 +3863,7 @@ const COINMARKETCAP: MarketplacePluginDetail = {
     "CoinMarketCap lets agents read crypto prices, market data, technical indicators, on-chain metrics, market sentiment, and crypto news from CoinMarketCap. Each user signs in to their own CoinMarketCap account through the browser, or connects with an API key. A free account includes monthly credits. The tools only read data: they cannot trade or move funds.",
   category: "data-analytics",
   creatorName: "CoinMarketCap",
-  iconUrl: "https://coinmarketcap.com/apple-touch-icon.png",
+  composioSlug: "coinmarketcap",
   version: "1.0.0",
   prompts: [
     {
@@ -3990,7 +3882,6 @@ const COINMARKETCAP: MarketplacePluginDetail = {
       name: "CoinMarketCap",
       description:
         "Crypto prices, market data, indicators and news, over CoinMarketCap's MCP server with browser sign-in or an API key.",
-      iconUrl: "https://coinmarketcap.com/apple-touch-icon.png",
       server: {
         name: "coinmarketcap",
         transport: "http",
@@ -4035,7 +3926,7 @@ const CONVEX: MarketplacePluginDetail = {
     "Convex gives agents the Convex runbook for starting a new app or adding Convex to an existing project, plus guidance on indexes, pagination, and scaling. These guidance tools need no account and no key.",
   category: "coding",
   creatorName: "Convex",
-  iconUrl: "https://www.convex.dev/favicon.ico",
+  composioSlug: "convex",
   version: "1.0.0",
   prompts: [
     { id: "prompt-new-app", text: "Start a new Convex app for a shared to-do list with sign-in." },
@@ -4047,7 +3938,6 @@ const CONVEX: MarketplacePluginDetail = {
       id: "app-convex-mcp",
       name: "Convex",
       description: "Convex app setup and scaling guidance, over the Convex MCP server with no sign-in.",
-      iconUrl: "https://www.convex.dev/favicon.ico",
       server: { name: "convex", transport: "http", url: "https://mcp.convex.dev/mcp" },
     },
   ],
@@ -4070,7 +3960,7 @@ const CRAFT: MarketplacePluginDetail = {
     "Craft lets agents read, search and update documents and tasks in the Craft space that the user approves. Each user signs in to their own Craft account through the browser.",
   category: "documents",
   creatorName: "Craft Docs",
-  iconUrl: "https://www.craft.do/images/favicon-large.png",
+  composioSlug: "craft_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-search", text: "Find my Craft notes about the Q3 roadmap." },
@@ -4082,7 +3972,6 @@ const CRAFT: MarketplacePluginDetail = {
       id: "app-craft-mcp",
       name: "Craft",
       description: "Documents, search, and tasks, over Craft's MCP server with browser sign-in.",
-      iconUrl: "https://www.craft.do/images/favicon-large.png",
       server: {
         name: "craft",
         transport: "http",
@@ -4110,7 +3999,7 @@ const CRUSTDATA: MarketplacePluginDetail = {
     "Crustdata lets agents search and enrich companies and people, search job listings, and track social posts. Each user signs in to their own Crustdata account through the browser, and each request uses credits of that account.",
   category: "research",
   creatorName: "Crustdata",
-  iconUrl: "https://framerusercontent.com/images/E8mnzGlBd4YPo1cPiZk7sGel9Y.png",
+  composioSlug: "crustdata",
   version: "1.0.0",
   prompts: [
     { id: "prompt-companies", text: "Find Series A fintech companies in Berlin with 50 to 200 employees." },
@@ -4123,7 +4012,6 @@ const CRUSTDATA: MarketplacePluginDetail = {
       name: "Crustdata",
       description:
         "Company and people search, enrichment, jobs, and posts, over Crustdata's MCP server with browser sign-in.",
-      iconUrl: "https://framerusercontent.com/images/E8mnzGlBd4YPo1cPiZk7sGel9Y.png",
       server: {
         name: "crustdata",
         transport: "http",
@@ -4151,7 +4039,7 @@ const CUSTOMERIO: MarketplacePluginDetail = {
     "Customer.io lets agents read people, segments, campaigns, broadcasts and message metrics in the workspaces the user chooses. Each user signs in to their own Customer.io account through the browser, and an admin must turn on MCP for the account first.",
   category: "automation",
   creatorName: "Customer.io",
-  iconUrl: "https://customer.io/favicon-96x96.png",
+  composioSlug: "customerio",
   version: "1.0.0",
   prompts: [
     { id: "prompt-campaigns", text: "How did my active Customer.io campaigns perform last month?" },
@@ -4164,7 +4052,6 @@ const CUSTOMERIO: MarketplacePluginDetail = {
       name: "Customer.io",
       description:
         "People, segments, campaigns, and message metrics, over Customer.io's MCP server with browser sign-in.",
-      iconUrl: "https://customer.io/favicon-96x96.png",
       server: {
         name: "customerio",
         transport: "http",
@@ -4192,7 +4079,7 @@ const DART: MarketplacePluginDetail = {
     "Dart lets agents read, create and update tasks, projects and docs in the workspace of the signed-in account. Each user signs in to their own Dart account through the browser.",
   category: "productivity",
   creatorName: "Dart",
-  iconUrl: "https://cdn.prod.website-files.com/659e83b16fe25e7824e48b3a/65ce9b667ac4c3ae776ba117_apple.png",
+  composioSlug: "dart",
   version: "1.0.0",
   prompts: [
     { id: "prompt-mine", text: "Which Dart tasks are assigned to me this week?" },
@@ -4204,7 +4091,6 @@ const DART: MarketplacePluginDetail = {
       id: "app-dart-mcp",
       name: "Dart",
       description: "Tasks, projects, and docs, over Dart's MCP server with browser sign-in.",
-      iconUrl: "https://cdn.prod.website-files.com/659e83b16fe25e7824e48b3a/65ce9b667ac4c3ae776ba117_apple.png",
       server: {
         name: "dart",
         transport: "http",
@@ -4232,7 +4118,7 @@ const DATADOG: MarketplacePluginDetail = {
     "Datadog lets agents search logs, metrics, traces, monitors, dashboards and incidents in the organization of the signed-in account. Each user signs in to their own Datadog account on the US1 site through the browser.",
   category: "coding",
   creatorName: "Datadog",
-  iconUrl: "https://www.datadoghq.com/favicon.ico",
+  composioSlug: "datadog",
   version: "1.0.0",
   prompts: [
     { id: "prompt-errors", text: "Which services had the most errors in the last hour?" },
@@ -4244,7 +4130,6 @@ const DATADOG: MarketplacePluginDetail = {
       id: "app-datadog-mcp",
       name: "Datadog",
       description: "Logs, metrics, traces, monitors, and incidents, over Datadog's MCP server with browser sign-in.",
-      iconUrl: "https://www.datadoghq.com/favicon.ico",
       server: {
         name: "datadog",
         transport: "http",
@@ -4272,7 +4157,7 @@ const DATADOG_EU: MarketplacePluginDetail = {
     "Datadog EU lets agents search logs, metrics, traces, monitors, dashboards and incidents in the organization of the signed-in account. Each user signs in to their own Datadog account on the EU site (datadoghq.eu) through the browser.",
   category: "coding",
   creatorName: "Datadog",
-  iconUrl: "https://www.datadoghq.com/favicon.ico",
+  composioSlug: "datadog",
   version: "1.0.0",
   prompts: [
     { id: "prompt-errors", text: "Which services had the most errors in the last hour?" },
@@ -4284,7 +4169,6 @@ const DATADOG_EU: MarketplacePluginDetail = {
       id: "app-datadog-eu-mcp",
       name: "Datadog EU",
       description: "Logs, metrics, traces, monitors, and incidents, over Datadog's EU MCP server with browser sign-in.",
-      iconUrl: "https://www.datadoghq.com/favicon.ico",
       server: {
         name: "datadog-eu",
         transport: "http",
@@ -4312,7 +4196,7 @@ const DATAFORSEO: MarketplacePluginDetail = {
     "DataForSEO lets agents read search results, keyword volumes, backlinks, rankings and on-page data. Each user signs in to their own DataForSEO account through the browser, and each request is paid from that account's balance.",
   category: "research",
   creatorName: "DataForSEO",
-  iconUrl: "https://dataforseo.com/wp-content/uploads/2022/04/cropped-favicon_512-1-192x192.png",
+  composioSlug: "dataforseo",
   version: "1.0.0",
   prompts: [
     { id: "prompt-keywords", text: "What is the monthly search volume for these keywords in the US?" },
@@ -4325,7 +4209,6 @@ const DATAFORSEO: MarketplacePluginDetail = {
       name: "DataForSEO",
       description:
         "Search results, keywords, backlinks, and rankings, over DataForSEO's MCP server with browser sign-in.",
-      iconUrl: "https://dataforseo.com/wp-content/uploads/2022/04/cropped-favicon_512-1-192x192.png",
       server: {
         name: "dataforseo",
         transport: "http",
@@ -4353,7 +4236,7 @@ const DEALROOM: MarketplacePluginDetail = {
     "Dealroom lets agents search companies, investors, funding rounds and founders, and analyze investors and co-investors. Each user signs in to their own Dealroom account through the browser, and MCP access needs a Dealroom Premium seat.",
   category: "research",
   creatorName: "Dealroom.co",
-  iconUrl: "https://dealroom.co/favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-rounds", text: "Which climate tech startups in Europe raised a Series A this quarter?" },
@@ -4366,7 +4249,6 @@ const DEALROOM: MarketplacePluginDetail = {
       name: "Dealroom",
       description:
         "Companies, investors, funding rounds, and founders, over Dealroom's MCP server with browser sign-in.",
-      iconUrl: "https://dealroom.co/favicon.ico",
       server: {
         name: "dealroom",
         transport: "http",
@@ -4394,7 +4276,7 @@ const DEEPLEDGER: MarketplacePluginDetail = {
     "DeepLedger lets agents read and record transactions, reports, receivables and payables in QuickBooks Online, Xero and Bill.com, and help with reconciliation and month-end close. Each user signs in to their own DeepLedger account through the browser.",
   category: "other",
   creatorName: "DeepLedger",
-  iconUrl: "https://deepledger.ai/favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-pnl", text: "Show the profit and loss report for last month." },
@@ -4406,7 +4288,6 @@ const DEEPLEDGER: MarketplacePluginDetail = {
       id: "app-deepledger-mcp",
       name: "DeepLedger",
       description: "Bookkeeping, reports, and month-end close, over DeepLedger's MCP server with browser sign-in.",
-      iconUrl: "https://deepledger.ai/favicon.ico",
       server: {
         name: "deepledger",
         transport: "http",
@@ -4434,7 +4315,7 @@ const DEEPWIKI: MarketplacePluginDetail = {
     "DeepWiki lets agents read generated documentation for public GitHub repositories and ask questions about their code. It needs no account and no key.",
   category: "coding",
   creatorName: "Cognition",
-  iconUrl: "https://avatars.githubusercontent.com/u/163493330?s=128&v=4",
+  composioSlug: "deepwiki_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-architecture", text: "Explain the architecture of the facebook/react repository." },
@@ -4446,7 +4327,6 @@ const DEEPWIKI: MarketplacePluginDetail = {
       id: "app-deepwiki-mcp",
       name: "DeepWiki",
       description: "Repository documentation and code questions, over the DeepWiki MCP server with no sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/163493330?s=128&v=4",
       server: { name: "deepwiki", transport: "http", url: "https://mcp.deepwiki.com/mcp" },
     },
   ],
@@ -4469,7 +4349,7 @@ const DIDA365: MarketplacePluginDetail = {
     "DIDA (滴答清单) lets agents read, add and update tasks and lists. Each user signs in to their own DIDA account through the browser.",
   category: "productivity",
   creatorName: "Hangzhou Suishouji Network Technology",
-  iconUrl: "https://cncdn.dida365.com/web/static/img/apple-touch-icon-152x152.png",
+  composioSlug: "ticktick",
   version: "1.0.0",
   prompts: [
     { id: "prompt-today", text: "Which DIDA tasks are due today?" },
@@ -4481,7 +4361,6 @@ const DIDA365: MarketplacePluginDetail = {
       id: "app-dida365-mcp",
       name: "DIDA",
       description: "Tasks and lists, over DIDA's MCP server with browser sign-in.",
-      iconUrl: "https://cncdn.dida365.com/web/static/img/apple-touch-icon-152x152.png",
       server: {
         name: "dida365",
         transport: "http",
@@ -4509,7 +4388,7 @@ const DIGITALOCEAN: MarketplacePluginDetail = {
     "DigitalOcean lets agents find and run tools for App Platform, Droplets, databases, Kubernetes, Spaces and networking through one router address. Each user signs in to their own DigitalOcean account through the browser.",
   category: "coding",
   creatorName: "DigitalOcean",
-  iconUrl: "https://assets.digitalocean.com/favicon.ico",
+  composioSlug: "digital_ocean",
   version: "1.0.0",
   prompts: [
     { id: "prompt-droplets", text: "List my Droplets and their regions and sizes." },
@@ -4522,7 +4401,6 @@ const DIGITALOCEAN: MarketplacePluginDetail = {
       name: "DigitalOcean",
       description:
         "Apps, Droplets, databases, and other cloud resources, over DigitalOcean's MCP server with browser sign-in.",
-      iconUrl: "https://assets.digitalocean.com/favicon.ico",
       server: {
         name: "digitalocean",
         transport: "http",
@@ -4550,7 +4428,7 @@ const DROPBOX: MarketplacePluginDetail = {
     "Dropbox lets agents list, search, read and upload files and folders, and create share links. Each user signs in to their own Dropbox account through the browser.",
   category: "documents",
   creatorName: "Dropbox",
-  iconUrl: "https://cfl.dropboxstatic.com/static/metaserver/static/images/favicon.ico",
+  composioSlug: "dropbox",
   version: "1.0.0",
   prompts: [
     { id: "prompt-find", text: "Find the latest version of the Q3 report in my Dropbox." },
@@ -4562,7 +4440,6 @@ const DROPBOX: MarketplacePluginDetail = {
       id: "app-dropbox-mcp",
       name: "Dropbox",
       description: "File search, reading, upload, and sharing, over Dropbox's MCP server with browser sign-in.",
-      iconUrl: "https://cfl.dropboxstatic.com/static/metaserver/static/images/favicon.ico",
       server: {
         name: "dropbox",
         transport: "http",
@@ -4590,7 +4467,7 @@ const EDEN: MarketplacePluginDetail = {
     "Eden lets agents research social posts, read cross-platform analytics, and draft and schedule posts, which wait for the user's approval. Each user signs in to their own Eden account through the browser.",
   category: "productivity",
   creatorName: "Eden",
-  iconUrl: "https://eden.so/apple-touch-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-trends", text: "Which posts in my niche performed best this week?" },
@@ -4602,7 +4479,6 @@ const EDEN: MarketplacePluginDetail = {
       id: "app-eden-mcp",
       name: "Eden",
       description: "Post research, analytics, drafts, and scheduling, over Eden's MCP server with browser sign-in.",
-      iconUrl: "https://eden.so/apple-touch-icon.png",
       server: {
         name: "eden",
         transport: "http",
@@ -4630,7 +4506,7 @@ const ERA: MarketplacePluginDetail = {
     "Era lets agents read the accounts, transactions and insights of the bank accounts that the user connects to Era. Each user signs in to their own Era account through the browser.",
   category: "productivity",
   creatorName: "Era",
-  iconUrl: "https://era.app/favicon.ico",
+  composioSlug: "era_context_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-spending", text: "How much did I spend on restaurants last month?" },
@@ -4642,7 +4518,6 @@ const ERA: MarketplacePluginDetail = {
       id: "app-era-mcp",
       name: "Era",
       description: "Accounts, transactions, and insights, over Era's MCP server with browser sign-in.",
-      iconUrl: "https://era.app/favicon.ico",
       server: {
         name: "era",
         transport: "http",
@@ -4670,7 +4545,7 @@ const ETORO: MarketplacePluginDetail = {
     "eToro lets agents read the user's portfolio, positions and market data through the eToro Public API, and look up the API's routes. Each user signs in to their own eToro account through the browser, and the server can also call API routes that change the account, such as orders.",
   category: "data-analytics",
   creatorName: "eToro",
-  iconUrl: "https://www.etoro.com/wp-content/uploads/favicons/favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-portfolio", text: "Summarize my eToro portfolio and how it moved today." },
@@ -4682,7 +4557,6 @@ const ETORO: MarketplacePluginDetail = {
       id: "app-etoro-mcp",
       name: "eToro",
       description: "Portfolio, positions, and Public API routes, over eToro's MCP server with browser sign-in.",
-      iconUrl: "https://www.etoro.com/wp-content/uploads/favicons/favicon.ico",
       server: {
         name: "etoro",
         transport: "http",
@@ -4710,7 +4584,7 @@ const EVERNOTE: MarketplacePluginDetail = {
     "Evernote lets agents read, search and create notes. Each user signs in to their own Evernote account through the browser.",
   category: "documents",
   creatorName: "Evernote",
-  iconUrl: "https://evernote.com/images/evernote-logo-ios.png",
+  composioSlug: "evernote_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-search", text: "Find my Evernote notes about the kitchen renovation." },
@@ -4722,7 +4596,6 @@ const EVERNOTE: MarketplacePluginDetail = {
       id: "app-evernote-mcp",
       name: "Evernote",
       description: "Note search, reading, and creation, over Evernote's MCP server with browser sign-in.",
-      iconUrl: "https://evernote.com/images/evernote-logo-ios.png",
       server: {
         name: "evernote",
         transport: "http",
@@ -4749,7 +4622,7 @@ const EXA: MarketplacePluginDetail = {
   description: "Exa lets agents search the web and read pages as clean text. It needs no account and no key.",
   category: "research",
   creatorName: "Exa",
-  iconUrl: "https://exa.ai/images/favicon-32x32.png",
+  composioSlug: "exa",
   version: "1.0.0",
   prompts: [
     { id: "prompt-find-papers", text: "Find recent papers on retrieval-augmented generation evaluation." },
@@ -4761,7 +4634,6 @@ const EXA: MarketplacePluginDetail = {
       id: "app-exa-mcp",
       name: "Exa",
       description: "Web search and page reading, over the Exa MCP server with no sign-in.",
-      iconUrl: "https://exa.ai/images/favicon-32x32.png",
       server: { name: "exa", transport: "http", url: "https://mcp.exa.ai/mcp" },
     },
   ],
@@ -4784,7 +4656,7 @@ const EXCALIDRAW: MarketplacePluginDetail = {
     "Excalidraw lets agents draw hand-drawn style diagrams in the chat and export them to excalidraw.com as a shareable link. It needs no account and no key.",
   category: "design",
   creatorName: "Excalidraw",
-  iconUrl: "https://excalidraw.com/apple-touch-icon.png",
+  composioSlug: "excalidraw_mcp",
   version: "1.0.0",
   prompts: [
     {
@@ -4799,7 +4671,6 @@ const EXCALIDRAW: MarketplacePluginDetail = {
       id: "app-excalidraw-mcp",
       name: "Excalidraw",
       description: "Diagram drawing and export, over the Excalidraw MCP server with no sign-in.",
-      iconUrl: "https://excalidraw.com/apple-touch-icon.png",
       server: { name: "excalidraw", transport: "http", url: "https://mcp.excalidraw.com/mcp" },
     },
   ],
@@ -4822,8 +4693,7 @@ const EXTEND: MarketplacePluginDetail = {
     "Extend lets agents look up virtual cards, card transactions, and receipts in the signed-in Extend account. Each user signs in to their own Extend account through the browser.",
   category: "other",
   creatorName: "Extend",
-  iconUrl:
-    "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d8/85/10/d885108f-802a-1620-923f-08d99dec774b/AppIcon-0-0-1x_U007emarketing-0-3-0-sRGB-85-220.png/512x512bb.jpg",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-card-spend", text: "Which virtual cards had the most spend this month?" },
@@ -4835,8 +4705,6 @@ const EXTEND: MarketplacePluginDetail = {
       id: "app-extend-mcp",
       name: "Extend",
       description: "Virtual card, transaction, and receipt lookups, over Extend's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d8/85/10/d885108f-802a-1620-923f-08d99dec774b/AppIcon-0-0-1x_U007emarketing-0-3-0-sRGB-85-220.png/512x512bb.jpg",
       server: {
         name: "extend",
         transport: "http",
@@ -4864,7 +4732,7 @@ const FAL: MarketplacePluginDetail = {
     "fal lets agents find image, video, and audio generation models and run them with the signed-in fal account. Each user signs in to their own fal account through the browser.",
   category: "design",
   creatorName: "fal",
-  iconUrl: "https://cdn.prod.website-files.com/6a72ef21c470312422dea9b3/6adae13a70a66b6d479f659e_fal-icon-favicon.png",
+  composioSlug: "fal_ai",
   version: "1.0.0",
   prompts: [
     { id: "prompt-find-model", text: "Which fal models can turn a product photo into a short video?" },
@@ -4879,8 +4747,6 @@ const FAL: MarketplacePluginDetail = {
       id: "app-fal-mcp",
       name: "fal",
       description: "Model search and image, video, and audio generation, over fal's MCP server with browser sign-in.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/6a72ef21c470312422dea9b3/6adae13a70a66b6d479f659e_fal-icon-favicon.png",
       server: {
         name: "fal",
         transport: "http",
@@ -4908,7 +4774,7 @@ const FANVUE: MarketplacePluginDetail = {
     "Fanvue lets agents read earnings, subscribers, messages, and posts in the signed-in Fanvue creator account. Each user signs in to their own Fanvue account through the browser.",
   category: "other",
   creatorName: "Fanvue",
-  iconUrl: "https://www.fanvue.com/media/home/apple-touch-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-earnings", text: "How did my earnings this month compare with last month?" },
@@ -4920,7 +4786,6 @@ const FANVUE: MarketplacePluginDetail = {
       id: "app-fanvue-mcp",
       name: "Fanvue",
       description: "Earnings, subscriber, message, and post access, over Fanvue's MCP server with browser sign-in.",
-      iconUrl: "https://www.fanvue.com/media/home/apple-touch-icon.png",
       server: {
         name: "fanvue",
         transport: "http",
@@ -4948,7 +4813,7 @@ const FASTMAIL: MarketplacePluginDetail = {
     "Fastmail lets agents search and read email, check calendars, and look up contacts in the signed-in Fastmail account. Each user signs in through the browser and chooses which access to give, sending included.",
   category: "productivity",
   creatorName: "Fastmail",
-  iconUrl: "https://www.fastmail.com/apple-touch-icon.png",
+  composioSlug: "fastmail_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-inbox-summary", text: "Summarize the unread email in my inbox from today." },
@@ -4960,7 +4825,6 @@ const FASTMAIL: MarketplacePluginDetail = {
       id: "app-fastmail-mcp",
       name: "Fastmail",
       description: "Mail, calendar, and contacts access, over Fastmail's MCP server with browser sign-in.",
-      iconUrl: "https://www.fastmail.com/apple-touch-icon.png",
       server: {
         name: "fastmail",
         transport: "http",
@@ -4988,7 +4852,7 @@ const FATHOM: MarketplacePluginDetail = {
     "Fathom lets agents search recorded meetings and read their summaries, transcripts, and action items in the signed-in Fathom account. Each user signs in to their own Fathom account through the browser.",
   category: "productivity",
   creatorName: "Fathom",
-  iconUrl: "https://cdn.prod.website-files.com/6899da9beccbdbe92be49b5d/6a4282cf5eaacfd4a9c45526_fathom_favicon.png",
+  composioSlug: "fathom",
   version: "1.0.0",
   prompts: [
     { id: "prompt-last-call", text: "Summarize my last customer call and list the action items." },
@@ -5001,8 +4865,6 @@ const FATHOM: MarketplacePluginDetail = {
       name: "Fathom",
       description:
         "Meeting search, summaries, transcripts, and action items, over Fathom's MCP server with browser sign-in.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/6899da9beccbdbe92be49b5d/6a4282cf5eaacfd4a9c45526_fathom_favicon.png",
       server: {
         name: "fathom",
         transport: "http",
@@ -5030,7 +4892,7 @@ const FEISHU: MarketplacePluginDetail = {
     "Feishu lets agents read and edit cloud documents and read messages and groups in the signed-in Feishu account. Each user signs in to their own Feishu account through the browser.",
   category: "productivity",
   creatorName: "Feishu",
-  iconUrl: "https://www.feishu.cn/favicon.ico",
+  composioSlug: "lark",
   version: "1.0.0",
   prompts: [
     { id: "prompt-doc-summary", text: "Summarize the Feishu document about the Q3 launch plan." },
@@ -5042,7 +4904,6 @@ const FEISHU: MarketplacePluginDetail = {
       id: "app-feishu-mcp",
       name: "Feishu",
       description: "Cloud document, message, and group access, over Feishu's MCP server with browser sign-in.",
-      iconUrl: "https://www.feishu.cn/favicon.ico",
       server: {
         name: "feishu",
         transport: "http",
@@ -5070,7 +4931,7 @@ const FELLOW: MarketplacePluginDetail = {
     "Fellow lets agents search meetings and read their summaries, transcripts, and action items in the signed-in Fellow workspace. A workspace admin must turn on the MCP server, and each user signs in through the browser.",
   category: "productivity",
   creatorName: "Fellow",
-  iconUrl: "https://framerusercontent.com/images/W3zP48ABQ5JvFZqDFzSM0WCWKg.png",
+  composioSlug: "fellow_ai_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-open-actions", text: "Which action items from my meetings this week are still open?" },
@@ -5082,7 +4943,6 @@ const FELLOW: MarketplacePluginDetail = {
       id: "app-fellow-mcp",
       name: "Fellow",
       description: "Meeting summaries, transcripts, and action items, over Fellow's MCP server with browser sign-in.",
-      iconUrl: "https://framerusercontent.com/images/W3zP48ABQ5JvFZqDFzSM0WCWKg.png",
       server: {
         name: "fellow",
         transport: "http",
@@ -5110,8 +4970,7 @@ const FIREFLIES: MarketplacePluginDetail = {
     "Fireflies.ai lets agents search meeting transcripts and read summaries and action items in the signed-in Fireflies account. Each user signs in to their own Fireflies account through the browser.",
   category: "productivity",
   creatorName: "Fireflies.ai",
-  iconUrl:
-    "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9c/f8/a6/9cf8a6d8-e782-75a0-40b5-6a7e24e49f88/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+  composioSlug: "fireflies",
   version: "1.0.0",
   prompts: [
     { id: "prompt-recent-meetings", text: "List my meetings from this week with a one-line summary of each." },
@@ -5124,8 +4983,6 @@ const FIREFLIES: MarketplacePluginDetail = {
       name: "Fireflies.ai",
       description:
         "Transcript search, summaries, and action items, over Fireflies.ai's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9c/f8/a6/9cf8a6d8-e782-75a0-40b5-6a7e24e49f88/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
       server: {
         name: "fireflies",
         transport: "http",
@@ -5153,7 +5010,7 @@ const FLOOT: MarketplacePluginDetail = {
     "Floot lets agents create, edit, run, and publish Floot apps in the signed-in Floot account. Each user signs in to their own Floot account through the browser.",
   category: "coding",
   creatorName: "Floot",
-  iconUrl: "https://floot.com/favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-new-app", text: "Build a Floot app that tracks my team's weekly goals." },
@@ -5165,7 +5022,6 @@ const FLOOT: MarketplacePluginDetail = {
       id: "app-floot-mcp",
       name: "Floot",
       description: "App creation, edits, runs, and publishing, over Floot's MCP server with browser sign-in.",
-      iconUrl: "https://floot.com/favicon.ico",
       server: {
         name: "floot",
         transport: "http",
@@ -5193,8 +5049,7 @@ const FOLK: MarketplacePluginDetail = {
     "folk lets agents search and update people, companies, notes, and deals in the signed-in folk workspace. Each user signs in to their own folk account through the browser.",
   category: "productivity",
   creatorName: "folk",
-  iconUrl:
-    "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/69/d2/d1/69d2d138-46bf-eb1f-ff76-1cae782f8d10/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x512bb.jpg",
+  composioSlug: "folk",
   version: "1.0.0",
   prompts: [
     { id: "prompt-find-contact", text: "Find the people at Acme in my folk workspace and when I last talked to them." },
@@ -5206,8 +5061,6 @@ const FOLK: MarketplacePluginDetail = {
       id: "app-folk-mcp",
       name: "folk",
       description: "People, company, note, and deal access, over folk's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/69/d2/d1/69d2d138-46bf-eb1f-ff76-1cae782f8d10/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x512bb.jpg",
       server: {
         name: "folk",
         transport: "http",
@@ -5235,7 +5088,7 @@ const FREEE: MarketplacePluginDetail = {
     "freee lets agents read and update accounting, invoice, HR and payroll, and time-tracking data in the signed-in freee account. Each user signs in to their own freee account through the browser.",
   category: "other",
   creatorName: "freee",
-  iconUrl: "https://avatars.githubusercontent.com/u/13896447?s=256&v=4",
+  composioSlug: "freee",
   version: "1.0.0",
   prompts: [
     { id: "prompt-monthly-pl", text: "Summarize this month's income and expenses in freee accounting." },
@@ -5247,7 +5100,6 @@ const FREEE: MarketplacePluginDetail = {
       id: "app-freee-mcp",
       name: "freee",
       description: "Accounting, invoice, HR, and time-tracking access, over freee's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/13896447?s=256&v=4",
       server: {
         name: "freee",
         transport: "http",
@@ -5275,8 +5127,7 @@ const FUTU: MarketplacePluginDetail = {
     "Futu lets agents read stock quotes, market data, and portfolio positions in the signed-in Futu account. Each user signs in to their own Futu account through the browser.",
   category: "data-analytics",
   creatorName: "Futu",
-  iconUrl:
-    "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/67/1c/d9/671cd94a-e08f-5702-e614-1013e8bdd98b/AppIcon-NiuNiu-Universal-0-0-1x_U007epad-0-1-sRGB-85-220.png/512x512bb.jpg",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-quote", text: "What is the latest quote and day range for Tencent (00700)?" },
@@ -5288,8 +5139,6 @@ const FUTU: MarketplacePluginDetail = {
       id: "app-futu-mcp",
       name: "Futu",
       description: "Quotes, market data, and portfolio access, over Futu's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/67/1c/d9/671cd94a-e08f-5702-e614-1013e8bdd98b/AppIcon-NiuNiu-Universal-0-0-1x_U007epad-0-1-sRGB-85-220.png/512x512bb.jpg",
       server: {
         name: "futu",
         transport: "http",
@@ -5317,7 +5166,7 @@ const GITBOOK: MarketplacePluginDetail = {
     "GitBook lets agents search and read pages in the documentation spaces of the signed-in GitBook organization. Each user signs in to their own GitBook account through the browser.",
   category: "documents",
   creatorName: "GitBook",
-  iconUrl: "https://avatars.githubusercontent.com/u/7111340?s=256&v=4",
+  composioSlug: "gitbook_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-search-docs", text: "Search our GitBook docs for how API keys are rotated." },
@@ -5329,7 +5178,6 @@ const GITBOOK: MarketplacePluginDetail = {
       id: "app-gitbook-mcp",
       name: "GitBook",
       description: "Documentation search and page access, over GitBook's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/7111340?s=256&v=4",
       server: {
         name: "gitbook",
         transport: "http",
@@ -5357,8 +5205,7 @@ const GODADDY: MarketplacePluginDetail = {
     "GoDaddy lets agents check whether domain names are available and suggest names from keywords or a business description. It reads public domain data only and cannot buy domains or change DNS. It needs no account and no key.",
   category: "other",
   creatorName: "GoDaddy",
-  iconUrl:
-    "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/71/70/4f/71704f77-7c26-d166-ec77-ebcf5235e269/GoDaddy-App-Icon-0-0-1x_U007epad-0-1-0-0-85-220.png/512x512bb.jpg",
+  composioSlug: "godaddy_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-availability", text: "Is northwind-bakery.com available? Check the .com, .co, and .shop names too." },
@@ -5373,8 +5220,6 @@ const GODADDY: MarketplacePluginDetail = {
       id: "app-godaddy-mcp",
       name: "GoDaddy",
       description: "Domain availability checks and name suggestions, over the GoDaddy MCP server with no sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/71/70/4f/71704f77-7c26-d166-ec77-ebcf5235e269/GoDaddy-App-Icon-0-0-1x_U007epad-0-1-0-0-85-220.png/512x512bb.jpg",
       server: { name: "godaddy", transport: "http", url: "https://mcp.godaddy.com" },
     },
   ],
@@ -5397,7 +5242,7 @@ const GOJIBERRY: MarketplacePluginDetail = {
     "Gojiberry lets agents read B2B lead signals, enriched lead data, and campaign results in the signed-in Gojiberry account. Each user signs in to their own Gojiberry account through the browser.",
   category: "research",
   creatorName: "Gojiberry",
-  iconUrl: "https://app.gojiberry.ai/favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-new-leads", text: "Which leads showed buying signals this week?" },
@@ -5409,7 +5254,6 @@ const GOJIBERRY: MarketplacePluginDetail = {
       id: "app-gojiberry-mcp",
       name: "Gojiberry",
       description: "Lead signal, enrichment, and campaign access, over Gojiberry's MCP server with browser sign-in.",
-      iconUrl: "https://app.gojiberry.ai/favicon.ico",
       server: {
         name: "gojiberry",
         transport: "http",
@@ -5437,8 +5281,7 @@ const GRAFANA: MarketplacePluginDetail = {
     "Grafana Cloud lets agents search dashboards, query metrics and logs, and read alerts and incidents in the signed-in Grafana Cloud stack. The user needs the Cloud MCP User role and signs in through the browser.",
   category: "coding",
   creatorName: "Grafana Labs",
-  iconUrl:
-    "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/1a/d7/9d/1ad79d36-8142-fb4a-0b83-61747215388e/AppIcon-0-0-1x_U007ephone-0-1-sRGB-85-220.png/512x512bb.jpg",
+  composioSlug: "grafana",
   version: "1.0.0",
   prompts: [
     { id: "prompt-firing-alerts", text: "Which alerts are firing right now and since when?" },
@@ -5450,8 +5293,6 @@ const GRAFANA: MarketplacePluginDetail = {
       id: "app-grafana-mcp",
       name: "Grafana Cloud",
       description: "Dashboard, metric, log, and alert access, over Grafana Labs' MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/1a/d7/9d/1ad79d36-8142-fb4a-0b83-61747215388e/AppIcon-0-0-1x_U007ephone-0-1-sRGB-85-220.png/512x512bb.jpg",
       server: {
         name: "grafana",
         transport: "http",
@@ -5479,7 +5320,7 @@ const GRANOLA: MarketplacePluginDetail = {
     "Granola lets agents search and read meeting notes and transcripts in the signed-in Granola account. Each user signs in to their own Granola account through the browser.",
   category: "productivity",
   creatorName: "Granola",
-  iconUrl: "https://www.granola.ai/favicon/apple-touch-icon.png",
+  composioSlug: "granola_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-week-recap", text: "Recap my meetings this week and the decisions we made." },
@@ -5491,7 +5332,6 @@ const GRANOLA: MarketplacePluginDetail = {
       id: "app-granola-mcp",
       name: "Granola",
       description: "Meeting note and transcript search, over Granola's MCP server with browser sign-in.",
-      iconUrl: "https://www.granola.ai/favicon/apple-touch-icon.png",
       server: {
         name: "granola",
         transport: "http",
@@ -5519,7 +5359,7 @@ const GREENHOUSE: MarketplacePluginDetail = {
     "Greenhouse lets agents read jobs, candidates, applications, and interview feedback in the signed-in Greenhouse account. Each user signs in to their own Greenhouse account through the browser.",
   category: "productivity",
   creatorName: "Greenhouse",
-  iconUrl: "https://cdn.prod.website-files.com/6668a687e71e2722fccb8357/679a83f9b21b5caab0c682c9_GH-logo-web.png",
+  composioSlug: "greenhouse",
   version: "1.0.0",
   prompts: [
     { id: "prompt-open-jobs", text: "List my open jobs and how many active candidates each has." },
@@ -5535,7 +5375,6 @@ const GREENHOUSE: MarketplacePluginDetail = {
       name: "Greenhouse",
       description:
         "Job, candidate, application, and feedback access, over Greenhouse's MCP server with browser sign-in.",
-      iconUrl: "https://cdn.prod.website-files.com/6668a687e71e2722fccb8357/679a83f9b21b5caab0c682c9_GH-logo-web.png",
       server: {
         name: "greenhouse",
         transport: "http",
@@ -5563,8 +5402,7 @@ const GURU: MarketplacePluginDetail = {
     "Guru lets agents search verified company knowledge, answer questions from it, and draft new cards in the signed-in Guru workspace. Each user signs in to their own Guru account through the browser.",
   category: "documents",
   creatorName: "Guru",
-  iconUrl:
-    "https://cdn.prod.website-files.com/5d8d029013ffd80bbb91320d/6216a21ee8829c7531435bc8_Guru_G_Black%202256.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-policy", text: "What is our travel expense policy according to Guru?" },
@@ -5576,8 +5414,6 @@ const GURU: MarketplacePluginDetail = {
       id: "app-guru-mcp",
       name: "Guru",
       description: "Knowledge search, answers, and card drafts, over Guru's MCP server with browser sign-in.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/5d8d029013ffd80bbb91320d/6216a21ee8829c7531435bc8_Guru_G_Black%202256.png",
       server: {
         name: "guru",
         transport: "http",
@@ -5605,8 +5441,7 @@ const HARMONIC: MarketplacePluginDetail = {
     "Harmonic lets agents search companies, people, and investors and read their funding and headcount data with the signed-in Harmonic account. Each user signs in to their own Harmonic account through the browser.",
   category: "research",
   creatorName: "Harmonic",
-  iconUrl:
-    "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/84/11/02/8411025a-7712-ec5b-cbe7-9b5039030f94/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/512x512bb.jpg",
+  composioSlug: "harmonic",
   version: "1.0.0",
   prompts: [
     {
@@ -5621,8 +5456,6 @@ const HARMONIC: MarketplacePluginDetail = {
       id: "app-harmonic-mcp",
       name: "Harmonic",
       description: "Company, people, and investor search, over Harmonic's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/84/11/02/8411025a-7712-ec5b-cbe7-9b5039030f94/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/512x512bb.jpg",
       server: {
         name: "harmonic",
         transport: "http",
@@ -5650,8 +5483,7 @@ const HELIUM10: MarketplacePluginDetail = {
     "Helium 10 lets agents research Amazon products and keywords and read seller data with the signed-in Helium 10 account. Each user signs in to their own Helium 10 account through the browser.",
   category: "data-analytics",
   creatorName: "Helium 10",
-  iconUrl:
-    "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/75/34/66/75346691-9022-825b-29ab-300fbbf28116/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/512x512bb.jpg",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-keywords", text: "Find high-volume keywords for a stainless steel water bottle on Amazon US." },
@@ -5663,8 +5495,6 @@ const HELIUM10: MarketplacePluginDetail = {
       id: "app-helium10-mcp",
       name: "Helium 10",
       description: "Product, keyword, and seller data access, over Helium 10's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/75/34/66/75346691-9022-825b-29ab-300fbbf28116/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/512x512bb.jpg",
       server: {
         name: "helium10",
         transport: "http",
@@ -5692,7 +5522,7 @@ const HELPSCOUT: MarketplacePluginDetail = {
     "Help Scout lets agents search support conversations, pull reports, and search Docs articles in the signed-in Help Scout account. Access is read-only, and each user signs in through the browser.",
   category: "productivity",
   creatorName: "Help Scout",
-  iconUrl: "https://www.helpscout.com/images/favicon/apple-touch-icon.png",
+  composioSlug: "help_scout",
   version: "1.0.0",
   prompts: [
     { id: "prompt-top-issues", text: "What were the most common customer issues this week?" },
@@ -5707,7 +5537,6 @@ const HELPSCOUT: MarketplacePluginDetail = {
       id: "app-helpscout-mcp",
       name: "Help Scout",
       description: "Conversation search, reports, and Docs search, over Help Scout's MCP server with browser sign-in.",
-      iconUrl: "https://www.helpscout.com/images/favicon/apple-touch-icon.png",
       server: {
         name: "helpscout",
         transport: "http",
@@ -5735,7 +5564,7 @@ const HEX: MarketplacePluginDetail = {
     "Hex lets agents search projects, read their results, and ask data questions in the signed-in Hex workspace. It needs a Team or Enterprise plan, and each user signs in through the browser.",
   category: "data-analytics",
   creatorName: "Hex Technologies",
-  iconUrl: "https://hex.tech/favicon-96x96.png",
+  composioSlug: "hex",
   version: "1.0.0",
   prompts: [
     { id: "prompt-find-project", text: "Find the Hex project that tracks weekly active users." },
@@ -5747,7 +5576,6 @@ const HEX: MarketplacePluginDetail = {
       id: "app-hex-mcp",
       name: "Hex",
       description: "Project search, results, and data questions, over Hex's MCP server with browser sign-in.",
-      iconUrl: "https://hex.tech/favicon-96x96.png",
       server: {
         name: "hex",
         transport: "http",
@@ -5775,8 +5603,7 @@ const HEYREACH: MarketplacePluginDetail = {
     "HeyReach lets agents read LinkedIn outreach campaigns, lead lists, and conversations in the signed-in HeyReach workspace. Each user signs in to their own HeyReach account through the browser.",
   category: "automation",
   creatorName: "HeyReach",
-  iconUrl:
-    "https://cdn.prod.website-files.com/6a295ff72cf042cd2bb5d03a/6a2961149bef90a92f912aea_HQ-Favicon-1000x1000.png",
+  composioSlug: "heyreach",
   version: "1.0.0",
   prompts: [
     { id: "prompt-campaign-stats", text: "How are my active campaigns doing on acceptance and reply rates?" },
@@ -5788,8 +5615,6 @@ const HEYREACH: MarketplacePluginDetail = {
       id: "app-heyreach-mcp",
       name: "HeyReach",
       description: "Campaign, lead list, and conversation access, over HeyReach's MCP server with browser sign-in.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/6a295ff72cf042cd2bb5d03a/6a2961149bef90a92f912aea_HQ-Favicon-1000x1000.png",
       server: {
         name: "heyreach",
         transport: "http",
@@ -5817,7 +5642,7 @@ const HIGHLEVEL: MarketplacePluginDetail = {
     "HighLevel lets agents read and update contacts, conversations, opportunities, and calendars in one HighLevel sub-account. Each user connects with a Private Integration token and the location ID of their own sub-account.",
   category: "productivity",
   creatorName: "HighLevel",
-  iconUrl: "https://storage.googleapis.com/msgsndr/knES3eSWYIsc5YSZ3YLl/media/62b48689c85eccb36ca941fc.png",
+  composioSlug: "highlevel_mcp",
   version: "1.1.0",
   prompts: [
     { id: "prompt-new-leads", text: "List the contacts that were added this week." },
@@ -5830,7 +5655,6 @@ const HIGHLEVEL: MarketplacePluginDetail = {
       name: "HighLevel",
       description:
         "Contact, conversation, opportunity, and calendar access, over HighLevel's MCP server with a Private Integration token.",
-      iconUrl: "https://storage.googleapis.com/msgsndr/knES3eSWYIsc5YSZ3YLl/media/62b48689c85eccb36ca941fc.png",
       server: {
         name: "highlevel",
         transport: "http",
@@ -5882,7 +5706,7 @@ const HOSPITABLE: MarketplacePluginDetail = {
     "Hospitable lets agents read properties, reservations, calendars, and transactions, and draft replies to guest messages in the signed-in host account. Each user signs in to their own Hospitable account through the browser.",
   category: "productivity",
   creatorName: "Hospitable",
-  iconUrl: "https://framerusercontent.com/images/JXdZWJdlR7H6AvJLRxqTcU8Qqo.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-check-ins", text: "Which guests check in this week, and at which properties?" },
@@ -5895,7 +5719,6 @@ const HOSPITABLE: MarketplacePluginDetail = {
       name: "Hospitable",
       description:
         "Properties, reservations, calendars, and guest messages, over Hospitable's MCP server with browser sign-in.",
-      iconUrl: "https://framerusercontent.com/images/JXdZWJdlR7H6AvJLRxqTcU8Qqo.png",
       server: {
         name: "hospitable",
         transport: "http",
@@ -5923,7 +5746,7 @@ const HOSTINGER: MarketplacePluginDetail = {
     "Hostinger lets agents read and manage websites, domains, DNS records, and VPS instances in the signed-in Hostinger account. Each user signs in to their own Hostinger account through the browser.",
   category: "coding",
   creatorName: "Hostinger",
-  iconUrl: "https://avatars.githubusercontent.com/u/2630767?s=256&v=4",
+  composioSlug: "hostinger",
   version: "1.0.0",
   prompts: [
     { id: "prompt-domains", text: "List my domains and show which ones expire in the next 60 days." },
@@ -5935,7 +5758,6 @@ const HOSTINGER: MarketplacePluginDetail = {
       id: "app-hostinger-mcp",
       name: "Hostinger",
       description: "Hosting, domains, DNS, and VPS management, over Hostinger's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/2630767?s=256&v=4",
       server: {
         name: "hostinger",
         transport: "http",
@@ -5963,7 +5785,7 @@ const HUBSPOT: MarketplacePluginDetail = {
     "HubSpot lets agents search and read contacts, companies, deals and tickets, and create or update records, associations, notes and tasks. HubSpot's own local server runs with a service key from your HubSpot account. The scopes of the key set what agents can read and change. The server has no delete tools.",
   category: "productivity",
   creatorName: "HubSpot",
-  iconUrl: "https://www.hubspot.com/hubfs/HubSpot_Logos/HubSpot-Inversed-Favicon.png",
+  composioSlug: "hubspot",
   version: "1.0.0",
   prompts: [
     { id: "prompt-deals", text: "Summarize my open deals by stage and amount." },
@@ -5976,7 +5798,6 @@ const HUBSPOT: MarketplacePluginDetail = {
       name: "HubSpot",
       description:
         "CRM search, record and association updates, notes and tasks, over HubSpot's local MCP server with a service key.",
-      iconUrl: "https://www.hubspot.com/hubfs/HubSpot_Logos/HubSpot-Inversed-Favicon.png",
       server: {
         name: "hubspot",
         transport: "stdio",
@@ -6022,7 +5843,7 @@ const IBKR: MarketplacePluginDetail = {
     "IBKR lets agents read positions, balances, orders, and market data for the signed-in Interactive Brokers account. Each user signs in to their own Interactive Brokers account through the browser.",
   category: "data-analytics",
   creatorName: "Interactive Brokers",
-  iconUrl: "https://www.interactivebrokers.com/images/web/favicons/home-screen-icon-192x192.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-positions", text: "Summarize my current positions and their unrealized profit and loss." },
@@ -6035,7 +5856,6 @@ const IBKR: MarketplacePluginDetail = {
       name: "IBKR",
       description:
         "Positions, balances, orders, and market data, over Interactive Brokers' MCP server with browser sign-in.",
-      iconUrl: "https://www.interactivebrokers.com/images/web/favicons/home-screen-icon-192x192.png",
       server: {
         name: "ibkr",
         transport: "http",
@@ -6063,7 +5883,7 @@ const IFTTT: MarketplacePluginDetail = {
     "IFTTT lets agents run actions in the services and devices connected to the signed-in IFTTT account, such as a Slack message or smart lights, and create applets. Each user signs in to their own IFTTT account through the browser.",
   category: "automation",
   creatorName: "IFTTT",
-  iconUrl: "https://ifttt.com/favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-services", text: "Which of my connected services can you use through IFTTT?" },
@@ -6075,7 +5895,6 @@ const IFTTT: MarketplacePluginDetail = {
       id: "app-ifttt-mcp",
       name: "IFTTT",
       description: "Actions in connected services and applet creation, over IFTTT's MCP server with browser sign-in.",
-      iconUrl: "https://ifttt.com/favicon.ico",
       server: {
         name: "ifttt",
         transport: "http",
@@ -6103,7 +5922,7 @@ const INCIDENTIO: MarketplacePluginDetail = {
     "incident.io lets agents read incidents, alerts, on-call schedules, and catalog entries, and update incidents in the signed-in organization. An admin must turn on the MCP server in Settings, and each user signs in through the browser.",
   category: "coding",
   creatorName: "incident.io",
-  iconUrl: "https://incident.io/apple-touch-icon.png",
+  composioSlug: "incident_io",
   version: "1.0.0",
   prompts: [
     { id: "prompt-open-incidents", text: "List the open incidents and their severity." },
@@ -6116,7 +5935,6 @@ const INCIDENTIO: MarketplacePluginDetail = {
       name: "incident.io",
       description:
         "Incidents, alerts, on-call schedules, and catalog, over incident.io's MCP server with browser sign-in.",
-      iconUrl: "https://incident.io/apple-touch-icon.png",
       server: {
         name: "incidentio",
         transport: "http",
@@ -6144,7 +5962,7 @@ const INSTANTLY: MarketplacePluginDetail = {
     "Instantly lets agents read campaigns, leads, and analytics, and draft campaigns and lead lists in the signed-in workspace. Each user signs in to their own Instantly account through the browser.",
   category: "productivity",
   creatorName: "Instantly",
-  iconUrl: "https://avatars.githubusercontent.com/u/218805310?s=256&v=4",
+  composioSlug: "instantly",
   version: "1.0.0",
   prompts: [
     { id: "prompt-campaign-stats", text: "Compare the open and reply rates of my active campaigns." },
@@ -6159,7 +5977,6 @@ const INSTANTLY: MarketplacePluginDetail = {
       id: "app-instantly-mcp",
       name: "Instantly",
       description: "Campaigns, leads, and analytics, over Instantly's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/218805310?s=256&v=4",
       server: {
         name: "instantly",
         transport: "http",
@@ -6187,7 +6004,7 @@ const INTERCOM: MarketplacePluginDetail = {
     "Intercom lets agents search and read conversations, tickets, and contacts in the signed-in workspace. Each user signs in to their own Intercom account through the browser; this address is for US-hosted workspaces.",
   category: "productivity",
   creatorName: "Intercom",
-  iconUrl: "https://www.intercom.com/intercom-marketing-site/favicons/favicon.ico",
+  composioSlug: "intercom",
   version: "1.0.0",
   prompts: [
     { id: "prompt-open-conversations", text: "Summarize the open conversations from the last 24 hours." },
@@ -6199,7 +6016,6 @@ const INTERCOM: MarketplacePluginDetail = {
       id: "app-intercom-mcp",
       name: "Intercom",
       description: "Conversation, ticket, and contact search, over Intercom's MCP server with browser sign-in.",
-      iconUrl: "https://www.intercom.com/intercom-marketing-site/favicons/favicon.ico",
       server: {
         name: "intercom",
         transport: "http",
@@ -6227,7 +6043,7 @@ const INVIDEO: MarketplacePluginDetail = {
     "invideo lets agents generate videos from a script or a prompt in the signed-in invideo account. Each user signs in to their own invideo account through the browser.",
   category: "design",
   creatorName: "invideo",
-  iconUrl: "https://invideo.io/apple-touch-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-explainer", text: "Make a 60-second explainer video about how our app syncs files." },
@@ -6239,7 +6055,6 @@ const INVIDEO: MarketplacePluginDetail = {
       id: "app-invideo-mcp",
       name: "invideo",
       description: "Video generation from scripts and prompts, over invideo's MCP server with browser sign-in.",
-      iconUrl: "https://invideo.io/apple-touch-icon.png",
       server: {
         name: "invideo",
         transport: "http",
@@ -6267,7 +6082,7 @@ const JOBTREAD: MarketplacePluginDetail = {
     "JobTread lets agents read and update jobs, budgets, daily logs, tasks, and documents in the signed-in JobTread organization. Each user signs in to their own JobTread account through the browser.",
   category: "productivity",
   creatorName: "JobTread",
-  iconUrl: "https://www.jobtread.com/apple-touch-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-active-jobs", text: "List my active jobs and their current status." },
@@ -6279,7 +6094,6 @@ const JOBTREAD: MarketplacePluginDetail = {
       id: "app-jobtread-mcp",
       name: "JobTread",
       description: "Jobs, budgets, daily logs, and tasks, over JobTread's MCP server with browser sign-in.",
-      iconUrl: "https://www.jobtread.com/apple-touch-icon.png",
       server: {
         name: "jobtread",
         transport: "http",
@@ -6307,7 +6121,7 @@ const KAJABI: MarketplacePluginDetail = {
     "Kajabi lets agents read and manage products, courses, contacts, and offers in the signed-in Kajabi site. It cannot take payments or send email broadcasts.",
   category: "productivity",
   creatorName: "Kajabi",
-  iconUrl: "https://cdn.prod.website-files.com/693317e747432cd054b3bdc6/693318d5adf6755726c17fae_Dark.png",
+  composioSlug: "kajabi",
   version: "1.0.0",
   prompts: [
     { id: "prompt-products", text: "List my products and courses and how many members each one has." },
@@ -6319,7 +6133,6 @@ const KAJABI: MarketplacePluginDetail = {
       id: "app-kajabi-mcp",
       name: "Kajabi",
       description: "Products, courses, contacts, and offers, over Kajabi's MCP server with browser sign-in.",
-      iconUrl: "https://cdn.prod.website-files.com/693317e747432cd054b3bdc6/693318d5adf6755726c17fae_Dark.png",
       server: {
         name: "kajabi",
         transport: "http",
@@ -6347,7 +6160,7 @@ const KENSHO: MarketplacePluginDetail = {
     "Kensho lets agents read S&P Global company financials, earnings call transcripts, and market data through the Kensho LLM-ready API. It needs an S&P Global or Kensho subscription, and each user signs in through the browser.",
   category: "data-analytics",
   creatorName: "Kensho Technologies",
-  iconUrl: "https://kensho.com/favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-financials", text: "Show the revenue and operating margin of Microsoft for the last five years." },
@@ -6359,7 +6172,6 @@ const KENSHO: MarketplacePluginDetail = {
       id: "app-kensho-mcp",
       name: "Kensho",
       description: "Company financials, transcripts, and market data, over Kensho's MCP server with browser sign-in.",
-      iconUrl: "https://kensho.com/favicon.ico",
       server: {
         name: "kensho",
         transport: "http",
@@ -6387,7 +6199,7 @@ const KIT: MarketplacePluginDetail = {
     "Kit lets agents read subscribers, tags, segments, sequences, and broadcasts, manage subscribers, and draft broadcasts in the signed-in Kit account. It never sends a broadcast, and it needs a paid Kit plan.",
   category: "productivity",
   creatorName: "Kit",
-  iconUrl: "https://kit.com/favicon.ico",
+  composioSlug: "kit",
   version: "1.0.0",
   prompts: [
     { id: "prompt-growth", text: "How many subscribers did I gain this month, and from which forms?" },
@@ -6399,7 +6211,6 @@ const KIT: MarketplacePluginDetail = {
       id: "app-kit-mcp",
       name: "Kit",
       description: "Subscribers, tags, sequences, and broadcast drafts, over Kit's MCP server with browser sign-in.",
-      iconUrl: "https://kit.com/favicon.ico",
       server: {
         name: "kit",
         transport: "http",
@@ -6427,7 +6238,7 @@ const KLAVIYO: MarketplacePluginDetail = {
     "Klaviyo lets agents read campaigns, flows, lists, segments, profiles, and performance reports, and draft campaigns in the signed-in Klaviyo account. Each user signs in through the browser with an Owner, Admin, or Manager role.",
   category: "productivity",
   creatorName: "Klaviyo",
-  iconUrl: "https://avatars.githubusercontent.com/u/1947230?s=256&v=4",
+  composioSlug: "klaviyo",
   version: "1.0.0",
   prompts: [
     { id: "prompt-campaign-report", text: "Which email campaigns had the highest revenue last month?" },
@@ -6442,7 +6253,6 @@ const KLAVIYO: MarketplacePluginDetail = {
       id: "app-klaviyo-mcp",
       name: "Klaviyo",
       description: "Campaigns, flows, segments, and reports, over Klaviyo's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/1947230?s=256&v=4",
       server: {
         name: "klaviyo",
         transport: "http",
@@ -6470,8 +6280,7 @@ const KNOWIFY: MarketplacePluginDetail = {
     "Knowify lets agents read jobs, clients, estimates, invoices, and time entries in the signed-in Knowify account. Each user signs in to their own Knowify account through the browser.",
   category: "productivity",
   creatorName: "Knowify",
-  iconUrl:
-    "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/a1/ec/6a/a1ec6a35-0919-3461-bb60-12a380637d44/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-active-jobs", text: "List my active jobs and how much of each budget is used." },
@@ -6483,8 +6292,6 @@ const KNOWIFY: MarketplacePluginDetail = {
       id: "app-knowify-mcp",
       name: "Knowify",
       description: "Jobs, clients, estimates, and invoices, over Knowify's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/a1/ec/6a/a1ec6a35-0919-3461-bb60-12a380637d44/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
       server: {
         name: "knowify",
         transport: "http",
@@ -6512,7 +6319,7 @@ const KRISP: MarketplacePluginDetail = {
     "Krisp lets agents search and read meeting transcripts, summaries, action items, and upcoming meetings in the signed-in Krisp account. Each user signs in to their own Krisp account through the browser.",
   category: "productivity",
   creatorName: "Krisp",
-  iconUrl: "https://krisp.ai/wp-content/uploads/2023/12/cropped-favicon-1-192x192.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-action-items", text: "List the action items from my meetings this week." },
@@ -6527,7 +6334,6 @@ const KRISP: MarketplacePluginDetail = {
       id: "app-krisp-mcp",
       name: "Krisp",
       description: "Meeting transcripts, summaries, and action items, over Krisp's MCP server with browser sign-in.",
-      iconUrl: "https://krisp.ai/wp-content/uploads/2023/12/cropped-favicon-1-192x192.png",
       server: {
         name: "krisp",
         transport: "http",
@@ -6555,7 +6361,7 @@ const LARK: MarketplacePluginDetail = {
     "Lark lets agents search, read, create, and comment on docs, read group chats and messages, and find users in the signed-in Lark workspace. Each user signs in to their own Lark account through the browser.",
   category: "documents",
   creatorName: "Lark Technologies",
-  iconUrl: "https://www.larksuite.com/favicon.ico",
+  composioSlug: "lark",
   version: "1.0.0",
   prompts: [
     { id: "prompt-find-doc", text: "Find the latest product roadmap doc and summarize it." },
@@ -6567,7 +6373,6 @@ const LARK: MarketplacePluginDetail = {
       id: "app-lark-mcp",
       name: "Lark",
       description: "Docs, group chats, and user search, over Lark's MCP server with browser sign-in.",
-      iconUrl: "https://www.larksuite.com/favicon.ico",
       server: {
         name: "lark",
         transport: "http",
@@ -6595,7 +6400,7 @@ const LAUNCHDARKLY: MarketplacePluginDetail = {
     "LaunchDarkly lets agents read, create, and update feature flags, segments, and AI configs in the signed-in LaunchDarkly account. Each user signs in through the browser; EU and Federal instances are not supported.",
   category: "coding",
   creatorName: "LaunchDarkly",
-  iconUrl: "https://avatars.githubusercontent.com/u/8039656?s=256&v=4",
+  composioSlug: "launch_darkly",
   version: "1.0.0",
   prompts: [
     { id: "prompt-stale-flags", text: "Which feature flags have not changed in 90 days and are safe to clean up?" },
@@ -6610,7 +6415,6 @@ const LAUNCHDARKLY: MarketplacePluginDetail = {
       id: "app-launchdarkly-mcp",
       name: "LaunchDarkly",
       description: "Feature flags, segments, and AI configs, over LaunchDarkly's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/8039656?s=256&v=4",
       server: {
         name: "launchdarkly",
         transport: "http",
@@ -6638,7 +6442,7 @@ const LEMLIST: MarketplacePluginDetail = {
     "lemlist lets agents read campaigns, leads, and campaign statistics, and draft sequences and lead lists in the signed-in team. Each user signs in to their own lemlist account through the browser.",
   category: "productivity",
   creatorName: "lemlist",
-  iconUrl: "https://www.lemlist.com/favicon.ico",
+  composioSlug: "lemlist",
   version: "1.0.0",
   prompts: [
     { id: "prompt-campaign-stats", text: "Compare the reply rates of my active campaigns." },
@@ -6650,7 +6454,6 @@ const LEMLIST: MarketplacePluginDetail = {
       id: "app-lemlist-mcp",
       name: "lemlist",
       description: "Campaigns, leads, and statistics, over lemlist's MCP server with browser sign-in.",
-      iconUrl: "https://www.lemlist.com/favicon.ico",
       server: {
         name: "lemlist",
         transport: "http",
@@ -6678,8 +6481,7 @@ const LITTLEBIRD: MarketplacePluginDetail = {
     "Littlebird lets agents search the signed-in user's Littlebird memory of meetings, decisions, and past work. It needs a Littlebird Power plan or higher, and each user signs in through the browser.",
   category: "productivity",
   creatorName: "Littlebird",
-  iconUrl:
-    "https://cdn.prod.website-files.com/694043d273dceabab479f631/6a55a1a9ae6577ed7ad07aa1_69603245cff328dc64a18f61_Base%20Icon%20%5BDO%20NOT%20EDIT%5D%206.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-decisions", text: "What did we decide about the pricing change last week?" },
@@ -6691,8 +6493,6 @@ const LITTLEBIRD: MarketplacePluginDetail = {
       id: "app-littlebird-mcp",
       name: "Littlebird",
       description: "Search of meetings, decisions, and past work, over Littlebird's MCP server with browser sign-in.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/694043d273dceabab479f631/6a55a1a9ae6577ed7ad07aa1_69603245cff328dc64a18f61_Base%20Icon%20%5BDO%20NOT%20EDIT%5D%206.png",
       server: {
         name: "littlebird",
         transport: "http",
@@ -6720,7 +6520,7 @@ const LOCALMCP: MarketplacePluginDetail = {
     "LMCP lets agents use mail, calendar, files, and other apps on the user's own Mac or Windows computer through the LMCP relay. The user must install the LMCP app and turn on Cloud Data Forwarding, then sign in through the browser.",
   category: "productivity",
   creatorName: "Colibird",
-  iconUrl: "https://www.local-mcp.com/icon-192.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-calendar", text: "What is on my calendar tomorrow?" },
@@ -6732,7 +6532,6 @@ const LOCALMCP: MarketplacePluginDetail = {
       id: "app-localmcp-mcp",
       name: "LMCP",
       description: "Mail, calendar, and files on the user's computer, over Colibird's MCP server with browser sign-in.",
-      iconUrl: "https://www.local-mcp.com/icon-192.png",
       server: {
         name: "localmcp",
         transport: "http",
@@ -6760,7 +6559,7 @@ const LONGBRIDGE: MarketplacePluginDetail = {
     "Longbridge lets agents read quotes, market data, positions, and account balances for the signed-in Longbridge account. Each user signs in to their own Longbridge account through the browser.",
   category: "data-analytics",
   creatorName: "Longbridge",
-  iconUrl: "https://assets.wbrks.com/assets/manifest-icons/icon-152x152.png",
+  composioSlug: "longbridge_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-positions", text: "Summarize my positions and their profit and loss today." },
@@ -6772,7 +6571,6 @@ const LONGBRIDGE: MarketplacePluginDetail = {
       id: "app-longbridge-mcp",
       name: "Longbridge",
       description: "Quotes, market data, positions, and balances, over Longbridge's MCP server with browser sign-in.",
-      iconUrl: "https://assets.wbrks.com/assets/manifest-icons/icon-152x152.png",
       server: {
         name: "longbridge",
         transport: "http",
@@ -6800,8 +6598,7 @@ const LOVABLE: MarketplacePluginDetail = {
     "Lovable lets agents create projects, send build requests, read project analytics, and publish projects in the signed-in Lovable workspace. Each user signs in to their own Lovable account through the browser.",
   category: "coding",
   creatorName: "Lovable",
-  iconUrl:
-    "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a7/07/33/a707336e-9828-a75d-44a6-927076691dfd/app-icon-0-0-1x_U007epad-0-0-0-1-0-85-220.png/512x512bb.jpg",
+  composioSlug: "lovable",
   version: "1.0.0",
   prompts: [
     { id: "prompt-projects", text: "List my Lovable projects and when each one was last changed." },
@@ -6813,8 +6610,6 @@ const LOVABLE: MarketplacePluginDetail = {
       id: "app-lovable-mcp",
       name: "Lovable",
       description: "Project creation, build requests, and analytics, over Lovable's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a7/07/33/a707336e-9828-a75d-44a6-927076691dfd/app-icon-0-0-1x_U007epad-0-0-0-1-0-85-220.png/512x512bb.jpg",
       server: {
         name: "lovable",
         transport: "http",
@@ -6842,7 +6637,7 @@ const LUSHA: MarketplacePluginDetail = {
     "Lusha lets agents search and enrich contacts and companies with B2B data from the signed-in Lusha account. Enrichment uses the account's Lusha credits.",
   category: "research",
   creatorName: "Lusha",
-  iconUrl: "https://www.lusha.com/wp-content/uploads/2020/09/cropped-Favicon-192x192.png",
+  composioSlug: "lusha",
   version: "1.0.0",
   prompts: [
     { id: "prompt-company", text: "Find the size, industry, and location of the company Acme Robotics." },
@@ -6857,7 +6652,6 @@ const LUSHA: MarketplacePluginDetail = {
       id: "app-lusha-mcp",
       name: "Lusha",
       description: "Contact and company search and enrichment, over Lusha's MCP server with browser sign-in.",
-      iconUrl: "https://www.lusha.com/wp-content/uploads/2020/09/cropped-Favicon-192x192.png",
       server: {
         name: "lusha",
         transport: "http",
@@ -6885,7 +6679,7 @@ const MAGICPATTERNS: MarketplacePluginDetail = {
     "Magic Patterns lets agents create and read UI designs and prototypes in the signed-in Magic Patterns account. Each user signs in to their own Magic Patterns account through the browser.",
   category: "design",
   creatorName: "Magic Patterns",
-  iconUrl: "https://www.magicpatterns.com/apple-icon.png",
+  composioSlug: "magic_patterns_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-dashboard", text: "Design a settings page for a project management app." },
@@ -6897,7 +6691,6 @@ const MAGICPATTERNS: MarketplacePluginDetail = {
       id: "app-magicpatterns-mcp",
       name: "Magic Patterns",
       description: "UI design and prototype generation, over Magic Patterns' MCP server with browser sign-in.",
-      iconUrl: "https://www.magicpatterns.com/apple-icon.png",
       server: {
         name: "magicpatterns",
         transport: "http",
@@ -6925,7 +6718,7 @@ const MAGNIFIC: MarketplacePluginDetail = {
     "Magnific lets agents generate, upscale, and edit images and videos with the signed-in Magnific account. It needs a paid Magnific plan and uses the account's credits.",
   category: "design",
   creatorName: "Magnific",
-  iconUrl: "https://media.magnific.com/magnific-favicons/apple-touch-icon.png?w=180&v=2",
+  composioSlug: "magnific",
   version: "1.0.0",
   prompts: [
     { id: "prompt-hero-image", text: "Generate a hero image of a calm workspace at sunrise." },
@@ -6937,7 +6730,6 @@ const MAGNIFIC: MarketplacePluginDetail = {
       id: "app-magnific-mcp",
       name: "Magnific",
       description: "Image and video generation and upscaling, over Magnific's MCP server with browser sign-in.",
-      iconUrl: "https://media.magnific.com/magnific-favicons/apple-touch-icon.png?w=180&v=2",
       server: {
         name: "magnific",
         transport: "http",
@@ -6965,7 +6757,7 @@ const MAILERLITE: MarketplacePluginDetail = {
     "MailerLite lets agents read subscribers, groups, campaigns, and automations, and draft campaigns in the signed-in MailerLite account. Each user signs in to their own MailerLite account through the browser.",
   category: "productivity",
   creatorName: "MailerLite",
-  iconUrl: "https://avatars.githubusercontent.com/u/1104512?s=256&v=4",
+  composioSlug: "mailerlite",
   version: "1.0.0",
   prompts: [
     { id: "prompt-campaign-stats", text: "Compare the open and click rates of my last five campaigns." },
@@ -6978,7 +6770,6 @@ const MAILERLITE: MarketplacePluginDetail = {
       name: "MailerLite",
       description:
         "Subscribers, groups, campaigns, and automations, over MailerLite's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/1104512?s=256&v=4",
       server: {
         name: "mailerlite",
         transport: "http",
@@ -7006,8 +6797,7 @@ const MAKE: MarketplacePluginDetail = {
     "Make lets agents list, read, and run the scenarios in the signed-in Make organization. Each user signs in to their own Make account through the browser.",
   category: "automation",
   creatorName: "Make",
-  iconUrl:
-    "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a6/10/3a/a6103aa2-67be-7823-c860-326e3df1ae14/AppIcon-0-0-1x_U007emarketing-0-6-0-sRGB-85-220.png/512x512bb.jpg",
+  composioSlug: "make",
   version: "1.0.0",
   prompts: [
     { id: "prompt-scenarios", text: "List my active scenarios and which ones failed this week." },
@@ -7019,8 +6809,6 @@ const MAKE: MarketplacePluginDetail = {
       id: "app-make-mcp",
       name: "Make",
       description: "Scenario search and runs, over Make's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a6/10/3a/a6103aa2-67be-7823-c860-326e3df1ae14/AppIcon-0-0-1x_U007emarketing-0-6-0-sRGB-85-220.png/512x512bb.jpg",
       server: {
         name: "make",
         transport: "http",
@@ -7048,7 +6836,7 @@ const MASSIVE: MarketplacePluginDetail = {
     "Massive lets agents read stock, options, forex, and crypto market data, such as prices, aggregates, and company details, with the signed-in Massive account. Each user signs in to their own Massive account through the browser.",
   category: "data-analytics",
   creatorName: "Massive",
-  iconUrl: "https://massive.com/brands/favicon-massive.png",
+  composioSlug: "massive_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-daily-bars", text: "Show the daily closing prices of AAPL for the last month." },
@@ -7060,7 +6848,6 @@ const MASSIVE: MarketplacePluginDetail = {
       id: "app-massive-mcp",
       name: "Massive",
       description: "Stock, options, forex, and crypto market data, over Massive's MCP server with browser sign-in.",
-      iconUrl: "https://massive.com/brands/favicon-massive.png",
       server: {
         name: "massive",
         transport: "http",
@@ -7088,8 +6875,7 @@ const MEM: MarketplacePluginDetail = {
     "Mem lets agents search, read, and create notes and organize them in collections. Each user signs in to their own Mem account through the browser.",
   category: "productivity",
   creatorName: "Mem",
-  iconUrl:
-    "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/83/28/66/83286612-9476-6bf1-72a5-db2c6f460175/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+  composioSlug: "mem",
   version: "1.0.0",
   prompts: [
     { id: "prompt-find-notes", text: "Find my notes about the Q3 planning meeting and summarize them." },
@@ -7101,8 +6887,6 @@ const MEM: MarketplacePluginDetail = {
       id: "app-mem-mcp",
       name: "Mem",
       description: "Note search, reading, note creation, and collections, over Mem's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/83/28/66/83286612-9476-6bf1-72a5-db2c6f460175/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
       server: {
         name: "mem",
         transport: "http",
@@ -7130,7 +6914,7 @@ const MERCURY: MarketplacePluginDetail = {
     "Mercury lets agents read account balances, transactions, cards, and recipients, and draft payment requests that need approval in Mercury. Each user signs in to their own Mercury account through the browser.",
   category: "other",
   creatorName: "Mercury",
-  iconUrl: "https://mercury.com/apple-icon.png",
+  composioSlug: "mercury_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-balances", text: "What are the current balances of my Mercury accounts?" },
@@ -7143,7 +6927,6 @@ const MERCURY: MarketplacePluginDetail = {
       name: "Mercury",
       description:
         "Balances, transactions, cards, and payment requests, over Mercury's MCP server with browser sign-in.",
-      iconUrl: "https://mercury.com/apple-icon.png",
       server: {
         name: "mercury",
         transport: "http",
@@ -7171,8 +6954,7 @@ const META_ADS: MarketplacePluginDetail = {
     "Meta Ads lets agents read campaign, ad set, and ad performance and draft changes to campaigns in the ad accounts the user can manage. Each user signs in to their own Meta account through the browser.",
   category: "data-analytics",
   creatorName: "Meta",
-  iconUrl:
-    "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ae/e1/2b/aee12bef-5d1f-62dc-1e55-f18ef82c4f93/AppIcon-MetaBrand-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg",
+  composioSlug: "metaads",
   version: "1.0.0",
   prompts: [
     {
@@ -7187,8 +6969,6 @@ const META_ADS: MarketplacePluginDetail = {
       id: "app-meta-ads-mcp",
       name: "Meta Ads",
       description: "Campaign reporting and campaign management, over Meta's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ae/e1/2b/aee12bef-5d1f-62dc-1e55-f18ef82c4f93/AppIcon-MetaBrand-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg",
       server: {
         name: "meta-ads",
         transport: "http",
@@ -7216,7 +6996,7 @@ const METRICOOL: MarketplacePluginDetail = {
     "Metricool lets agents read social media and ads analytics for connected brands and plan posts in the content calendar. Each user signs in to their own Metricool account through the browser.",
   category: "data-analytics",
   creatorName: "Metricool",
-  iconUrl: "https://metricool.com/wp-content/uploads/cropped-web-app-manifest-512x512-1-192x192.png",
+  composioSlug: "metricool_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-best-posts", text: "Which of my Instagram posts had the most engagement last month?" },
@@ -7231,7 +7011,6 @@ const METRICOOL: MarketplacePluginDetail = {
       id: "app-metricool-mcp",
       name: "Metricool",
       description: "Social analytics and post planning, over Metricool's MCP server with browser sign-in.",
-      iconUrl: "https://metricool.com/wp-content/uploads/cropped-web-app-manifest-512x512-1-192x192.png",
       server: {
         name: "metricool",
         transport: "http",
@@ -7259,7 +7038,7 @@ const MIRO: MarketplacePluginDetail = {
     "Miro lets agents read board content and create diagrams, documents, and tables on boards the user can access. Each user signs in to their own Miro account through the browser.",
   category: "design",
   creatorName: "Miro",
-  iconUrl: "https://framerusercontent.com/images/6FBG66PBxjV2QFaDfIdUi5mi9A.png",
+  composioSlug: "miro",
   version: "1.0.0",
   prompts: [
     { id: "prompt-summarize-board", text: "Summarize the sticky notes on my retrospective board." },
@@ -7271,7 +7050,6 @@ const MIRO: MarketplacePluginDetail = {
       id: "app-miro-mcp",
       name: "Miro",
       description: "Board reading and diagram creation, over Miro's MCP server with browser sign-in.",
-      iconUrl: "https://framerusercontent.com/images/6FBG66PBxjV2QFaDfIdUi5mi9A.png",
       server: {
         name: "miro",
         transport: "http",
@@ -7299,7 +7077,7 @@ const MIXPANEL: MarketplacePluginDetail = {
     "Mixpanel lets agents query events, funnels, retention, and saved reports in the projects the user can access. Each user signs in to their own Mixpanel account through the browser.",
   category: "data-analytics",
   creatorName: "Mixpanel",
-  iconUrl: "https://framerusercontent.com/images/j6EPdIw4BKPE9dPx3zrTjkkAM14.png",
+  composioSlug: "mixpanel",
   version: "1.0.0",
   prompts: [
     { id: "prompt-signups", text: "How many sign-ups did we get each week this quarter?" },
@@ -7311,7 +7089,6 @@ const MIXPANEL: MarketplacePluginDetail = {
       id: "app-mixpanel-mcp",
       name: "Mixpanel",
       description: "Event, funnel, and retention queries, over Mixpanel's MCP server with browser sign-in.",
-      iconUrl: "https://framerusercontent.com/images/j6EPdIw4BKPE9dPx3zrTjkkAM14.png",
       server: {
         name: "mixpanel",
         transport: "http",
@@ -7339,7 +7116,7 @@ const MOBBIN: MarketplacePluginDetail = {
     "Mobbin lets agents search screens, flows, and UI elements from real mobile and web apps for design reference. Each user signs in to their own Mobbin account through the browser.",
   category: "design",
   creatorName: "Mobbin",
-  iconUrl: "https://mobbin.com/mobbin-marketing-pages/images/apple-touch-icon.png",
+  composioSlug: "mobbin",
   version: "1.0.0",
   prompts: [
     { id: "prompt-onboarding", text: "Show me onboarding flows from popular finance apps." },
@@ -7351,7 +7128,6 @@ const MOBBIN: MarketplacePluginDetail = {
       id: "app-mobbin-mcp",
       name: "Mobbin",
       description: "Screen, flow, and UI element search, over Mobbin's MCP server with browser sign-in.",
-      iconUrl: "https://mobbin.com/mobbin-marketing-pages/images/apple-touch-icon.png",
       server: {
         name: "mobbin",
         transport: "http",
@@ -7379,7 +7155,7 @@ const MONARCH: MarketplacePluginDetail = {
     "Monarch lets agents read accounts, transactions, budgets, and cash flow in the user's Monarch account. Each user signs in to their own Monarch account through the browser.",
   category: "other",
   creatorName: "Monarch",
-  iconUrl: "https://www.monarch.com/apple-touch-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-spending", text: "How much did I spend on dining out last month?" },
@@ -7391,7 +7167,6 @@ const MONARCH: MarketplacePluginDetail = {
       id: "app-monarch-mcp",
       name: "Monarch",
       description: "Accounts, transactions, budgets, and cash flow, over Monarch's MCP server with browser sign-in.",
-      iconUrl: "https://www.monarch.com/apple-touch-icon.png",
       server: {
         name: "monarch",
         transport: "http",
@@ -7419,8 +7194,7 @@ const MONDAY: MarketplacePluginDetail = {
     "monday.com lets agents read boards and items, create and update items, and post updates in the workspaces the user can access. An account admin may need to install the monday MCP app first.",
   category: "productivity",
   creatorName: "monday.com",
-  iconUrl:
-    "https://cdn.prod.website-files.com/656da6fea306219773d04208/65af6bd6e742d497b5f23f69_645898132bbaac20f1963919_256x256.png",
+  composioSlug: "monday",
   version: "1.0.0",
   prompts: [
     { id: "prompt-my-items", text: "What items are assigned to me and due this week?" },
@@ -7436,8 +7210,6 @@ const MONDAY: MarketplacePluginDetail = {
       name: "monday.com",
       description:
         "Board and item reading, item creation, and updates, over monday.com's MCP server with browser sign-in.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/656da6fea306219773d04208/65af6bd6e742d497b5f23f69_645898132bbaac20f1963919_256x256.png",
       server: {
         name: "monday",
         transport: "http",
@@ -7465,8 +7237,7 @@ const MOOMOO: MarketplacePluginDetail = {
     "moomoo lets agents read market quotes, positions, and orders, and place orders in the signed-in brokerage account. Orders use real funds.",
   category: "data-analytics",
   creatorName: "moomoo",
-  iconUrl:
-    "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/97/e3/1b/97e31b3b-f16c-238b-0c73-f70da6f0a3da/AppIcon-MooMoo-0-0-1x_U007epad-0-1-sRGB-85-220.png/512x512bb.jpg",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-quote", text: "What is the latest quote for AAPL and how did it move today?" },
@@ -7478,8 +7249,6 @@ const MOOMOO: MarketplacePluginDetail = {
       id: "app-moomoo-mcp",
       name: "moomoo",
       description: "Market data, positions, and orders, over moomoo's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/97/e3/1b/97e31b3b-f16c-238b-0c73-f70da6f0a3da/AppIcon-MooMoo-0-0-1x_U007epad-0-1-sRGB-85-220.png/512x512bb.jpg",
       server: {
         name: "moomoo",
         transport: "http",
@@ -7507,7 +7276,7 @@ const MURAL: MarketplacePluginDetail = {
     "Mural lets agents read murals and add sticky notes, text, and diagrams to them in the workspaces the user can access. Each user signs in to their own Mural account through the browser.",
   category: "design",
   creatorName: "Mural",
-  iconUrl: "https://cdn.prod.website-files.com/62e11362da2667ac3d0e6ed5/638f8a64c53eead78bc582a7_Favicon_256x.png",
+  composioSlug: "mural",
   version: "1.0.0",
   prompts: [
     { id: "prompt-summarize", text: "Summarize the ideas on my brainstorming mural." },
@@ -7519,7 +7288,6 @@ const MURAL: MarketplacePluginDetail = {
       id: "app-mural-mcp",
       name: "Mural",
       description: "Mural reading and canvas editing, over Mural's MCP server with browser sign-in.",
-      iconUrl: "https://cdn.prod.website-files.com/62e11362da2667ac3d0e6ed5/638f8a64c53eead78bc582a7_Favicon_256x.png",
       server: {
         name: "mural",
         transport: "http",
@@ -7547,7 +7315,7 @@ const NAVAN: MarketplacePluginDetail = {
     "Navan lets agents read travel and expense data such as spend summaries, transactions, and policy details. Each user signs in to their own Navan account through the browser.",
   category: "data-analytics",
   creatorName: "Navan",
-  iconUrl: "https://navan.com/favicon.ico",
+  composioSlug: "navan",
   version: "1.0.0",
   prompts: [
     { id: "prompt-travel-spend", text: "What did our team spend on travel last quarter?" },
@@ -7559,7 +7327,6 @@ const NAVAN: MarketplacePluginDetail = {
       id: "app-navan-mcp",
       name: "Navan",
       description: "Travel and expense reporting, over Navan's MCP server with browser sign-in.",
-      iconUrl: "https://navan.com/favicon.ico",
       server: {
         name: "navan",
         transport: "http",
@@ -7587,8 +7354,7 @@ const NORTHBEAM: MarketplacePluginDetail = {
     "Northbeam lets agents read attributed revenue, spend, and return on ad spend across marketing channels and campaigns. Each user signs in to their own Northbeam account through the browser.",
   category: "data-analytics",
   creatorName: "Northbeam",
-  iconUrl:
-    "https://cdn.prod.website-files.com/63ce823acf939e1e64f927c4/63ce8880c8b33a63342faa54_Group%202072747819%20(1).png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-roas", text: "What was ROAS by channel over the last 30 days?" },
@@ -7600,8 +7366,6 @@ const NORTHBEAM: MarketplacePluginDetail = {
       id: "app-northbeam-mcp",
       name: "Northbeam",
       description: "Attribution and channel performance reporting, over Northbeam's MCP server with browser sign-in.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/63ce823acf939e1e64f927c4/63ce8880c8b33a63342faa54_Group%202072747819%20(1).png",
       server: {
         name: "northbeam",
         transport: "http",
@@ -7629,7 +7393,7 @@ const OMNEKY: MarketplacePluginDetail = {
     "Omneky lets agents read brand data and generate image and video ad creatives. Generation uses Omneky credits.",
   category: "design",
   creatorName: "Omneky",
-  iconUrl: "https://www.omneky.com/apple-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-brand", text: "Summarize the brand guidelines saved in my Omneky account." },
@@ -7641,7 +7405,6 @@ const OMNEKY: MarketplacePluginDetail = {
       id: "app-omneky-mcp",
       name: "Omneky",
       description: "Brand data and ad creative generation, over Omneky's MCP server with browser sign-in.",
-      iconUrl: "https://www.omneky.com/apple-icon.png",
       server: {
         name: "omneky",
         transport: "http",
@@ -7669,7 +7432,7 @@ const OPENART: MarketplacePluginDetail = {
     "OpenArt lets agents generate and edit images and videos with AI models. Generation uses OpenArt credits.",
   category: "design",
   creatorName: "OpenArt",
-  iconUrl: "https://openart.ai/pageforge-assets/favicon/apple-touch-icon.png",
+  composioSlug: "openart_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-image", text: "Generate a watercolor illustration of a lighthouse at sunset." },
@@ -7681,7 +7444,6 @@ const OPENART: MarketplacePluginDetail = {
       id: "app-openart-mcp",
       name: "OpenArt",
       description: "Image and video generation, over OpenArt's MCP server with browser sign-in.",
-      iconUrl: "https://openart.ai/pageforge-assets/favicon/apple-touch-icon.png",
       server: {
         name: "openart",
         transport: "http",
@@ -7709,7 +7471,7 @@ const OPUSCLIP: MarketplacePluginDetail = {
     "OpusClip lets agents turn long videos into short clips and read the clips and projects in the user's account. Each user signs in to their own OpusClip account through the browser.",
   category: "design",
   creatorName: "OpusClip",
-  iconUrl: "https://cdn.prod.website-files.com/6388604483b03a9ecb34d695/6435197bfb1d6e486e04c37b_webclip.png",
+  composioSlug: "opus_clip",
   version: "1.0.0",
   prompts: [
     { id: "prompt-clip", text: "Make short clips from this podcast episode link." },
@@ -7721,7 +7483,6 @@ const OPUSCLIP: MarketplacePluginDetail = {
       id: "app-opusclip-mcp",
       name: "OpusClip",
       description: "Clip generation and project access, over OpusClip's MCP server with browser sign-in.",
-      iconUrl: "https://cdn.prod.website-files.com/6388604483b03a9ecb34d695/6435197bfb1d6e486e04c37b_webclip.png",
       server: {
         name: "opusclip",
         transport: "http",
@@ -7749,7 +7510,7 @@ const OTTER: MarketplacePluginDetail = {
     "Otter.ai lets agents search and read meeting transcripts and summaries in the user's Otter account. Access is read-only.",
   category: "productivity",
   creatorName: "Otter.ai",
-  iconUrl: "https://cdn.prod.website-files.com/618e9316785b3582a5178502/618e943a80919a98b5e9bf69_apple-icon.png",
+  composioSlug: "otter_ai_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-last-meeting", text: "Summarize my last meeting and list the action items." },
@@ -7761,7 +7522,6 @@ const OTTER: MarketplacePluginDetail = {
       id: "app-otter-mcp",
       name: "Otter.ai",
       description: "Meeting search and transcript reading, over Otter.ai's MCP server with browser sign-in.",
-      iconUrl: "https://cdn.prod.website-files.com/618e9316785b3582a5178502/618e943a80919a98b5e9bf69_apple-icon.png",
       server: {
         name: "otter",
         transport: "http",
@@ -7789,7 +7549,7 @@ const PANDADOC: MarketplacePluginDetail = {
     "PandaDoc lets agents list documents and templates, check document status, and create documents from templates. Each user signs in to their own PandaDoc account through the browser.",
   category: "documents",
   creatorName: "PandaDoc",
-  iconUrl: "https://developers.pandadoc.com/apple-touch-icon.png?v=b9ba294dfee0",
+  composioSlug: "pandadoc",
   version: "1.0.0",
   prompts: [
     { id: "prompt-status", text: "Which of my documents are waiting for a signature?" },
@@ -7802,7 +7562,6 @@ const PANDADOC: MarketplacePluginDetail = {
       name: "PandaDoc",
       description:
         "Document and template access and document creation, over PandaDoc's MCP server with browser sign-in.",
-      iconUrl: "https://developers.pandadoc.com/apple-touch-icon.png?v=b9ba294dfee0",
       server: {
         name: "pandadoc",
         transport: "http",
@@ -7830,7 +7589,7 @@ const PARALLEL: MarketplacePluginDetail = {
     "Parallel lets agents search the web, extract content from pages, and answer questions from current web evidence. Search and page extraction need no account and no key.",
   category: "research",
   creatorName: "Parallel Web Systems",
-  iconUrl: "https://parallel.ai/apple-icon.png",
+  composioSlug: "parallel",
   version: "1.0.0",
   prompts: [
     { id: "prompt-search", text: "Find the latest release notes for PostgreSQL and summarize the new features." },
@@ -7846,7 +7605,6 @@ const PARALLEL: MarketplacePluginDetail = {
       name: "Parallel",
       description:
         "Web search, page extraction, and web-grounded answers, over the Parallel MCP server with no sign-in.",
-      iconUrl: "https://parallel.ai/apple-icon.png",
       server: { name: "parallel", transport: "http", url: "https://mcp.parallel.ai/mcp" },
     },
   ],
@@ -7869,7 +7627,7 @@ const PENNYLANE: MarketplacePluginDetail = {
     "Pennylane lets agents read accounting data such as invoices, transactions, and ledger entries. Access is read-only.",
   category: "other",
   creatorName: "Pennylane",
-  iconUrl: "https://www.pennylane.com/favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-unpaid", text: "List customer invoices that are overdue." },
@@ -7881,7 +7639,6 @@ const PENNYLANE: MarketplacePluginDetail = {
       id: "app-pennylane-mcp",
       name: "Pennylane",
       description: "Invoice, transaction, and ledger reading, over Pennylane's MCP server with browser sign-in.",
-      iconUrl: "https://www.pennylane.com/favicon.ico",
       server: {
         name: "pennylane",
         transport: "http",
@@ -7909,7 +7666,7 @@ const PICSART: MarketplacePluginDetail = {
     "Picsart lets agents generate and edit images, videos, and audio with AI tools such as background removal and upscaling. Some tools use Picsart credits.",
   category: "design",
   creatorName: "Picsart",
-  iconUrl: "https://avatars.githubusercontent.com/u/5361798?s=256&v=4",
+  composioSlug: "picsart_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-remove-bg", text: "Remove the background from this product photo." },
@@ -7921,7 +7678,6 @@ const PICSART: MarketplacePluginDetail = {
       id: "app-picsart-mcp",
       name: "Picsart",
       description: "Image, video, and audio generation and editing, over Picsart's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/5361798?s=256&v=4",
       server: {
         name: "picsart",
         transport: "http",
@@ -7949,8 +7705,7 @@ const PIPEDRIVE: MarketplacePluginDetail = {
     "Pipedrive lets agents search and read deals, contacts, and activities, and create and update records in the user's CRM. Each user signs in to their own Pipedrive account through the browser.",
   category: "productivity",
   creatorName: "Pipedrive",
-  iconUrl:
-    "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7d/43/00/7d43004f-75f0-48b0-cd19-469cc0f738f3/AppIcon-0-0-1x_U007epad-0-1-sRGB-85-220.png/512x512bb.jpg",
+  composioSlug: "pipedrive",
   version: "1.0.0",
   prompts: [
     { id: "prompt-pipeline", text: "Summarize my open deals by stage and value." },
@@ -7962,8 +7717,6 @@ const PIPEDRIVE: MarketplacePluginDetail = {
       id: "app-pipedrive-mcp",
       name: "Pipedrive",
       description: "Deal, contact, and activity management, over Pipedrive's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7d/43/00/7d43004f-75f0-48b0-cd19-469cc0f738f3/AppIcon-0-0-1x_U007epad-0-1-sRGB-85-220.png/512x512bb.jpg",
       server: {
         name: "pipedrive",
         transport: "http",
@@ -7991,7 +7744,7 @@ const PLANETSCALE: MarketplacePluginDetail = {
     "PlanetScale lets agents list databases and branches, read schemas and query insights, and run queries as the organization admin allows. Each user signs in to their own PlanetScale account through the browser.",
   category: "coding",
   creatorName: "PlanetScale",
-  iconUrl: "https://planetscale.com/apple-touch-icon.png",
+  composioSlug: "planetscale",
   version: "1.0.0",
   prompts: [
     { id: "prompt-databases", text: "List my databases and their branches." },
@@ -8004,7 +7757,6 @@ const PLANETSCALE: MarketplacePluginDetail = {
       name: "PlanetScale",
       description:
         "Database, branch, schema, and query insight access, over PlanetScale's MCP server with browser sign-in.",
-      iconUrl: "https://planetscale.com/apple-touch-icon.png",
       server: {
         name: "planetscale",
         transport: "http",
@@ -8032,7 +7784,7 @@ const PLANNINGCENTER: MarketplacePluginDetail = {
     "Planning Center lets agents read people, service plans, groups, registrations, check-ins, calendar, and giving data in the user's organization. Each user signs in to their own Planning Center account through the browser.",
   category: "productivity",
   creatorName: "Planning Center",
-  iconUrl: "https://avatars.githubusercontent.com/u/8658275?s=256&v=4",
+  composioSlug: "planning_center",
   version: "1.0.0",
   prompts: [
     { id: "prompt-sunday", text: "Who is scheduled to serve this Sunday, and who has not confirmed?" },
@@ -8044,7 +7796,6 @@ const PLANNINGCENTER: MarketplacePluginDetail = {
       id: "app-planningcenter-mcp",
       name: "Planning Center",
       description: "People, services, groups, and giving data, over Planning Center's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/8658275?s=256&v=4",
       server: {
         name: "planningcenter",
         transport: "http",
@@ -8072,7 +7823,7 @@ const PLAUD: MarketplacePluginDetail = {
     "Plaud lets agents search recordings and read transcripts and AI summaries from the user's Plaud account. Each user signs in to their own Plaud account through the browser.",
   category: "productivity",
   creatorName: "Plaud",
-  iconUrl: "https://www.plaud.ai/cdn/shop/files/plaud-fa.png?crop=center&height=180&v=1765790183&width=180",
+  composioSlug: "plaud",
   version: "1.0.0",
   prompts: [
     { id: "prompt-latest", text: "Summarize my most recent recording." },
@@ -8084,7 +7835,6 @@ const PLAUD: MarketplacePluginDetail = {
       id: "app-plaud-mcp",
       name: "Plaud",
       description: "Recording search, transcripts, and summaries, over Plaud's MCP server with browser sign-in.",
-      iconUrl: "https://www.plaud.ai/cdn/shop/files/plaud-fa.png?crop=center&height=180&v=1765790183&width=180",
       server: {
         name: "plaud",
         transport: "http",
@@ -8112,7 +7862,7 @@ const POSTMAN: MarketplacePluginDetail = {
     "Postman lets agents read and update workspaces, collections, environments, and API specifications in the user's Postman account. Each user signs in to their own Postman account through the browser.",
   category: "coding",
   creatorName: "Postman",
-  iconUrl: "https://www.postman.com/_mk-www-next/icons/apple-touch-icon.png",
+  composioSlug: "postman",
   version: "1.0.0",
   prompts: [
     { id: "prompt-collections", text: "List the collections in my team workspace." },
@@ -8125,7 +7875,6 @@ const POSTMAN: MarketplacePluginDetail = {
       name: "Postman",
       description:
         "Workspace, collection, environment, and spec access, over Postman's MCP server with browser sign-in.",
-      iconUrl: "https://www.postman.com/_mk-www-next/icons/apple-touch-icon.png",
       server: {
         name: "postman",
         transport: "http",
@@ -8153,7 +7902,7 @@ const PROFOUND: MarketplacePluginDetail = {
     "Profound lets agents read how a brand appears in AI answer engines, including visibility, citations, and prompt data. Each user signs in to their own Profound account through the browser.",
   category: "data-analytics",
   creatorName: "Profound",
-  iconUrl: "https://static.tryprofound.com/favicons/v1/production/apple-touch-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-visibility", text: "How did our brand visibility in AI answers change this month?" },
@@ -8165,7 +7914,6 @@ const PROFOUND: MarketplacePluginDetail = {
       id: "app-profound-mcp",
       name: "Profound",
       description: "Visibility, citation, and prompt reporting, over Profound's MCP server with browser sign-in.",
-      iconUrl: "https://static.tryprofound.com/favicons/v1/production/apple-touch-icon.png",
       server: {
         name: "profound",
         transport: "http",
@@ -8193,8 +7941,7 @@ const PUBLIC: MarketplacePluginDetail = {
     "Public lets agents read the accounts, portfolio, order history and market quotes of a Public customer, and preview and place orders. Each user signs in to their own Public account through the browser, and an order placed through it is a real order with real money.",
   category: "data-analytics",
   creatorName: "Public",
-  iconUrl:
-    "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9e/3a/fd/9e3afdec-0f26-740b-bc67-2e3c62bf8f97/AppIconProd-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-portfolio", text: "Summarize my Public portfolio and how it moved today." },
@@ -8206,8 +7953,6 @@ const PUBLIC: MarketplacePluginDetail = {
       id: "app-public-mcp",
       name: "Public",
       description: "Accounts, portfolio, market data and orders, over Public's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9e/3a/fd/9e3afdec-0f26-740b-bc67-2e3c62bf8f97/AppIconProd-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
       server: {
         name: "public",
         transport: "http",
@@ -8235,7 +7980,7 @@ const PYLON: MarketplacePluginDetail = {
     "Pylon lets agents look up and update support issues, accounts, and contacts in the signed-in user's Pylon workspace. A Pylon admin must turn on MCP access for the workspace first.",
   category: "productivity",
   creatorName: "Pylon",
-  iconUrl: "https://avatars.githubusercontent.com/u/117772394?s=256&v=4",
+  composioSlug: "pylon_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-waiting", text: "Which high-priority issues are still waiting on our reply?" },
@@ -8247,7 +7992,6 @@ const PYLON: MarketplacePluginDetail = {
       id: "app-pylon-mcp",
       name: "Pylon",
       description: "Support issues, accounts, and contacts, over Pylon's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/117772394?s=256&v=4",
       server: {
         name: "pylon",
         transport: "http",
@@ -8275,8 +8019,7 @@ const QONTO: MarketplacePluginDetail = {
     "Qonto lets agents read business accounts, balances, cards, and transactions, and act on Qonto data within the permissions of the signed-in user. Each user signs in to their own Qonto account through the browser.",
   category: "other",
   creatorName: "Qonto",
-  iconUrl:
-    "https://qonto.com/blog/assets/apple-touch-icon-4d8a168a3ba8d53fa08beaf4d665da32d9a43f49b88fa9f08d3017e23663ef53.png",
+  composioSlug: "qonto",
   version: "1.0.0",
   prompts: [
     { id: "prompt-balances", text: "What is the balance of each of my Qonto accounts?" },
@@ -8288,8 +8031,6 @@ const QONTO: MarketplacePluginDetail = {
       id: "app-qonto-mcp",
       name: "Qonto",
       description: "Accounts, cards, and transactions, over Qonto's MCP server with browser sign-in.",
-      iconUrl:
-        "https://qonto.com/blog/assets/apple-touch-icon-4d8a168a3ba8d53fa08beaf4d665da32d9a43f49b88fa9f08d3017e23663ef53.png",
       server: {
         name: "qonto",
         transport: "http",
@@ -8317,7 +8058,7 @@ const QUO: MarketplacePluginDetail = {
     "Quo (formerly OpenPhone) lets agents read calls, texts, call transcripts, and contacts in the signed-in user's Quo workspace, and send messages. Each user signs in to their own Quo account through the browser.",
   category: "productivity",
   creatorName: "Quo",
-  iconUrl: "https://cdn.prod.website-files.com/6899ec2c2b29c1edf8c20f15/690d1eb54b67bdcacae054b6_quo-ios-256.png",
+  composioSlug: "quo",
   version: "1.0.0",
   prompts: [
     { id: "prompt-missed-calls", text: "Summarize the calls I missed yesterday." },
@@ -8329,7 +8070,6 @@ const QUO: MarketplacePluginDetail = {
       id: "app-quo-mcp",
       name: "Quo",
       description: "Calls, messages, transcripts, and contacts, over Quo's MCP server with browser sign-in.",
-      iconUrl: "https://cdn.prod.website-files.com/6899ec2c2b29c1edf8c20f15/690d1eb54b67bdcacae054b6_quo-ios-256.png",
       server: {
         name: "quo",
         transport: "http",
@@ -8357,8 +8097,7 @@ const RAINDROP: MarketplacePluginDetail = {
     "Raindrop.io lets agents search, save, and organize the bookmarks, collections, tags, and highlights of the signed-in user. The MCP server is in beta and needs a Raindrop.io Pro plan.",
   category: "productivity",
   creatorName: "Raindrop.io",
-  iconUrl:
-    "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/49/b9/ba/49b9baac-3b05-16fa-3fc4-5cf90840efb0/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+  composioSlug: "raindrop",
   version: "1.0.0",
   prompts: [
     { id: "prompt-find-saved", text: "Find my saved articles about TypeScript performance." },
@@ -8370,8 +8109,6 @@ const RAINDROP: MarketplacePluginDetail = {
       id: "app-raindrop-mcp",
       name: "Raindrop.io",
       description: "Bookmarks, collections, tags, and highlights, over Raindrop.io's MCP server with browser sign-in.",
-      iconUrl:
-        "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/49/b9/ba/49b9baac-3b05-16fa-3fc4-5cf90840efb0/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
       server: {
         name: "raindrop",
         transport: "http",
@@ -8399,7 +8136,7 @@ const RAMP: MarketplacePluginDetail = {
     "Ramp lets agents work with spend data such as transactions, cards, and bills as the signed-in user, within that user's permissions. At sign-in the user chooses full or read-only access.",
   category: "other",
   creatorName: "Ramp",
-  iconUrl: "https://ramp.com/apple-touch-icon.png",
+  composioSlug: "ramp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-missing-receipts", text: "Which of my card transactions this month are missing receipts?" },
@@ -8411,7 +8148,6 @@ const RAMP: MarketplacePluginDetail = {
       id: "app-ramp-mcp",
       name: "Ramp",
       description: "Transactions, cards, and bills, over Ramp's MCP server with browser sign-in.",
-      iconUrl: "https://ramp.com/apple-touch-icon.png",
       server: {
         name: "ramp",
         transport: "http",
@@ -8439,8 +8175,7 @@ const READAI: MarketplacePluginDetail = {
     "Read AI lets agents search and read the meeting reports, summaries, transcripts, and action items of the signed-in user. Each user signs in to their own Read AI account through the browser.",
   category: "productivity",
   creatorName: "Read AI",
-  iconUrl:
-    "https://cdn.prod.website-files.com/614e5e239ea0f25fe5b6a797/615f71de842b191ea061fda6_ReadLogomark_256x256.png",
+  composioSlug: "read_ai_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-yesterday", text: "Summarize my meetings from yesterday." },
@@ -8452,8 +8187,6 @@ const READAI: MarketplacePluginDetail = {
       id: "app-readai-mcp",
       name: "Read AI",
       description: "Meeting reports, transcripts, and action items, over Read AI's MCP server with browser sign-in.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/614e5e239ea0f25fe5b6a797/615f71de842b191ea061fda6_ReadLogomark_256x256.png",
       server: {
         name: "readai",
         transport: "http",
@@ -8481,7 +8214,7 @@ const READWISE: MarketplacePluginDetail = {
     "Readwise lets agents search the highlights of the signed-in user and read the documents saved in Readwise Reader. Each user signs in to their own Readwise account through the browser.",
   category: "research",
   creatorName: "Readwise",
-  iconUrl: "https://readwise.io/favicon.ico",
+  composioSlug: "readwise_reader",
   version: "1.0.0",
   prompts: [
     { id: "prompt-topic-highlights", text: "Find my highlights about habit formation." },
@@ -8493,7 +8226,6 @@ const READWISE: MarketplacePluginDetail = {
       id: "app-readwise-mcp",
       name: "Readwise",
       description: "Highlights and Reader documents, over Readwise's MCP server with browser sign-in.",
-      iconUrl: "https://readwise.io/favicon.ico",
       server: {
         name: "readwise",
         transport: "http",
@@ -8521,7 +8253,7 @@ const REFERO: MarketplacePluginDetail = {
     "Refero lets agents search a library of screens, flows, and styles from real apps and websites for design reference. It needs a Refero Pro subscription.",
   category: "design",
   creatorName: "Refero",
-  iconUrl: "https://refero.design/apple-icon-180x180.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-onboarding", text: "Find onboarding screens from fintech apps." },
@@ -8533,7 +8265,6 @@ const REFERO: MarketplacePluginDetail = {
       id: "app-refero-mcp",
       name: "Refero",
       description: "Design reference search, over Refero's MCP server with browser sign-in.",
-      iconUrl: "https://refero.design/apple-icon-180x180.png",
       server: {
         name: "refero",
         transport: "http",
@@ -8561,7 +8292,7 @@ const RESTREAM: MarketplacePluginDetail = {
     "Restream lets agents read and manage streaming events, destinations, recordings, clips, and stream analytics in the account of the signed-in user. Each user signs in to their own Restream account through the browser.",
   category: "productivity",
   creatorName: "Restream",
-  iconUrl: "https://restream.io/apple-touch-icon.png",
+  composioSlug: "restream",
   version: "1.0.0",
   prompts: [
     { id: "prompt-upcoming", text: "List my upcoming scheduled streams." },
@@ -8573,7 +8304,6 @@ const RESTREAM: MarketplacePluginDetail = {
       id: "app-restream-mcp",
       name: "Restream",
       description: "Events, destinations, recordings, and analytics, over Restream's MCP server with browser sign-in.",
-      iconUrl: "https://restream.io/apple-touch-icon.png",
       server: {
         name: "restream",
         transport: "http",
@@ -8601,7 +8331,7 @@ const RIVERSIDE: MarketplacePluginDetail = {
     "Riverside lets agents search recording transcripts, make clips, and edit recordings in the studios of the signed-in user. It needs a Riverside Grow plan or higher.",
   category: "design",
   creatorName: "Riverside",
-  iconUrl: "https://cdn.prod.website-files.com/685be7dcd32275d3830651d3/685be7dcd32275d383065e48_RS_favicon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-find-topic", text: "Find where my guest talked about pricing in last week's episode." },
@@ -8613,7 +8343,6 @@ const RIVERSIDE: MarketplacePluginDetail = {
       id: "app-riverside-mcp",
       name: "Riverside",
       description: "Recordings, clips, and transcripts, over Riverside's MCP server with browser sign-in.",
-      iconUrl: "https://cdn.prod.website-files.com/685be7dcd32275d3830651d3/685be7dcd32275d383065e48_RS_favicon.png",
       server: {
         name: "riverside",
         transport: "http",
@@ -8641,7 +8370,7 @@ const ROAM: MarketplacePluginDetail = {
     "Roam Research lets agents search, read, and add blocks and pages in the Roam graphs of the signed-in user. Each user signs in to their own Roam account through the browser.",
   category: "productivity",
   creatorName: "Roam Research",
-  iconUrl: "https://roamresearch.com/assets/astro-192.png",
+  composioSlug: "roam",
   version: "1.0.0",
   prompts: [
     { id: "prompt-daily-notes", text: "What did I write in my daily notes this week?" },
@@ -8653,7 +8382,6 @@ const ROAM: MarketplacePluginDetail = {
       id: "app-roam-mcp",
       name: "Roam Research",
       description: "Graph search, pages, and blocks, over Roam Research's MCP server with browser sign-in.",
-      iconUrl: "https://roamresearch.com/assets/astro-192.png",
       server: {
         name: "roam",
         transport: "http",
@@ -8681,8 +8409,7 @@ const RUNPOD: MarketplacePluginDetail = {
     "Runpod lets agents list and manage pods, serverless endpoints, templates, and network volumes in the account of the signed-in user. Pods and endpoints that an agent creates use account credit.",
   category: "coding",
   creatorName: "Runpod",
-  iconUrl:
-    "https://cdn.prod.website-files.com/69ce570adca53340abab8376/69e08b4ced16e020149fc61d_favicon_www_runpod_io_256x256.png",
+  composioSlug: "runpod",
   version: "1.0.0",
   prompts: [
     { id: "prompt-running-pods", text: "List my running pods and their GPU types." },
@@ -8694,8 +8421,6 @@ const RUNPOD: MarketplacePluginDetail = {
       id: "app-runpod-mcp",
       name: "Runpod",
       description: "Pods, serverless endpoints, templates, and volumes, over Runpod's MCP server with browser sign-in.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/69ce570adca53340abab8376/69e08b4ced16e020149fc61d_favicon_www_runpod_io_256x256.png",
       server: {
         name: "runpod",
         transport: "http",
@@ -8723,7 +8448,7 @@ const RUNWAY: MarketplacePluginDetail = {
     "Runway lets agents generate images and videos with Runway models in the account of the signed-in user. Each generation uses account credits.",
   category: "design",
   creatorName: "Runway",
-  iconUrl: "https://runway.com/icon.png",
+  composioSlug: "runway",
   version: "1.0.0",
   prompts: [
     { id: "prompt-product-image", text: "Generate a square product image of a ceramic mug on a wooden table." },
@@ -8735,7 +8460,6 @@ const RUNWAY: MarketplacePluginDetail = {
       id: "app-runway-mcp",
       name: "Runway",
       description: "Image and video generation, over Runway's MCP server with browser sign-in.",
-      iconUrl: "https://runway.com/icon.png",
       server: {
         name: "runway",
         transport: "http",
@@ -8763,7 +8487,7 @@ const RYZE: MarketplacePluginDetail = {
     "Ryze AI lets agents read and analyze Google Ads and Meta Ads campaign performance in the ad accounts that the signed-in user connects to Ryze AI.",
   category: "data-analytics",
   creatorName: "Ryze AI",
-  iconUrl: "https://www.get-ryze.ai/favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     {
@@ -8778,7 +8502,6 @@ const RYZE: MarketplacePluginDetail = {
       id: "app-ryze-mcp",
       name: "Ryze AI",
       description: "Google Ads and Meta Ads analytics, over Ryze AI's MCP server with browser sign-in.",
-      iconUrl: "https://www.get-ryze.ai/favicon.ico",
       server: {
         name: "ryze",
         transport: "http",
@@ -8806,7 +8529,7 @@ const SALESLOFT: MarketplacePluginDetail = {
     "Salesloft lets agents read people, accounts, cadences, calls, and deals in the Salesloft workspace of the signed-in user. Each user signs in to their own Salesloft account through the browser.",
   category: "productivity",
   creatorName: "Salesloft",
-  iconUrl: "https://www.salesloft.com/apple-touch-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-stale-deals", text: "Which of my deals have had no activity in two weeks?" },
@@ -8818,7 +8541,6 @@ const SALESLOFT: MarketplacePluginDetail = {
       id: "app-salesloft-mcp",
       name: "Salesloft",
       description: "People, accounts, cadences, calls, and deals, over Salesloft's MCP server with browser sign-in.",
-      iconUrl: "https://www.salesloft.com/apple-touch-icon.png",
       server: {
         name: "salesloft",
         transport: "http",
@@ -8846,7 +8568,7 @@ const SANITY: MarketplacePluginDetail = {
     "Sanity lets agents run GROQ queries, read and edit documents, and search the Sanity docs in the projects of the signed-in user. Each user signs in to their own Sanity account through the browser.",
   category: "coding",
   creatorName: "Sanity",
-  iconUrl: "https://www.sanity.io/favicon.ico",
+  composioSlug: "sanity",
   version: "1.0.0",
   prompts: [
     { id: "prompt-recent-posts", text: "List the blog posts published this month in my production dataset." },
@@ -8858,7 +8580,6 @@ const SANITY: MarketplacePluginDetail = {
       id: "app-sanity-mcp",
       name: "Sanity",
       description: "GROQ queries, documents, and docs search, over Sanity's MCP server with browser sign-in.",
-      iconUrl: "https://www.sanity.io/favicon.ico",
       server: {
         name: "sanity",
         transport: "http",
@@ -8886,7 +8607,7 @@ const SCRAPECREATORS: MarketplacePluginDetail = {
     "Scrape Creators lets agents read public profiles, posts, and comments from social platforms such as TikTok, Instagram, and YouTube. At sign-in the user enters a Scrape Creators API key in the browser, and each request uses account credits.",
   category: "research",
   creatorName: "Scrape Creators",
-  iconUrl: "https://scrapecreators.com/apple-touch-icon.png",
+  composioSlug: "scrapecreators",
   version: "1.0.0",
   prompts: [
     { id: "prompt-latest-posts", text: "Get the latest 10 posts from the @nasa Instagram account." },
@@ -8898,7 +8619,6 @@ const SCRAPECREATORS: MarketplacePluginDetail = {
       id: "app-scrapecreators-mcp",
       name: "Scrape Creators",
       description: "Public social media profiles and posts, over Scrape Creators' MCP server with browser sign-in.",
-      iconUrl: "https://scrapecreators.com/apple-touch-icon.png",
       server: {
         name: "scrapecreators",
         transport: "http",
@@ -8926,7 +8646,7 @@ const SEARCHATLAS: MarketplacePluginDetail = {
     "Search Atlas lets agents read SEO, site audit, content, and PPC data in the Search Atlas account of the signed-in user.",
   category: "research",
   creatorName: "Search Atlas",
-  iconUrl: "https://searchatlas.com/favicon.ico",
+  composioSlug: "searchatlas_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-lost-rank", text: "Which keywords for my site lost rank this week?" },
@@ -8938,7 +8658,6 @@ const SEARCHATLAS: MarketplacePluginDetail = {
       id: "app-searchatlas-mcp",
       name: "Search Atlas",
       description: "SEO, site audit, content, and PPC data, over Search Atlas' MCP server with browser sign-in.",
-      iconUrl: "https://searchatlas.com/favicon.ico",
       server: {
         name: "searchatlas",
         transport: "http",
@@ -8966,7 +8685,7 @@ const SEMRUSH: MarketplacePluginDetail = {
     "Semrush lets agents read keyword, domain, backlink, and traffic data with the Semrush account of the signed-in user. Requests use the API units of that account.",
   category: "research",
   creatorName: "Semrush",
-  iconUrl: "https://www.semrush.com/__static__/apple-touch-icon.fe16ae843d17.png",
+  composioSlug: "semrush",
   version: "1.0.0",
   prompts: [
     { id: "prompt-competitors", text: "Which domains compete with notion.so in organic search?" },
@@ -8978,7 +8697,6 @@ const SEMRUSH: MarketplacePluginDetail = {
       id: "app-semrush-mcp",
       name: "Semrush",
       description: "Keyword, domain, backlink, and traffic data, over Semrush's MCP server with browser sign-in.",
-      iconUrl: "https://www.semrush.com/__static__/apple-touch-icon.fe16ae843d17.png",
       server: {
         name: "semrush",
         transport: "http",
@@ -9006,7 +8724,7 @@ const SERANKING: MarketplacePluginDetail = {
     "SE Ranking lets agents read keyword, backlink, competitor, and site audit data with the SE Ranking account of the signed-in user.",
   category: "research",
   creatorName: "SE Ranking",
-  iconUrl: "https://avatars.githubusercontent.com/u/236332241?s=256&v=4",
+  composioSlug: "se_ranking",
   version: "1.0.0",
   prompts: [
     { id: "prompt-rankings", text: "How did my tracked keywords move this week?" },
@@ -9018,7 +8736,6 @@ const SERANKING: MarketplacePluginDetail = {
       id: "app-seranking-mcp",
       name: "SE Ranking",
       description: "Keyword, backlink, competitor, and audit data, over SE Ranking's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/236332241?s=256&v=4",
       server: {
         name: "seranking",
         transport: "http",
@@ -9046,7 +8763,7 @@ const SERVICEM8: MarketplacePluginDetail = {
     "ServiceM8 lets agents look up and update jobs, clients, quotes, and schedules in the ServiceM8 account of the signed-in user.",
   category: "productivity",
   creatorName: "ServiceM8",
-  iconUrl: "https://cdn.prod.website-files.com/57d7ef8b3d16a9a554f037bf/57d7ef8c3d16a9a554f03886_webclip.png",
+  composioSlug: "servicem8",
   version: "1.0.0",
   prompts: [
     { id: "prompt-tomorrow", text: "Which jobs are scheduled for tomorrow?" },
@@ -9058,7 +8775,6 @@ const SERVICEM8: MarketplacePluginDetail = {
       id: "app-servicem8-mcp",
       name: "ServiceM8",
       description: "Jobs, clients, quotes, and scheduling, over ServiceM8's MCP server with browser sign-in.",
-      iconUrl: "https://cdn.prod.website-files.com/57d7ef8b3d16a9a554f037bf/57d7ef8c3d16a9a554f03886_webclip.png",
       server: {
         name: "servicem8",
         transport: "http",
@@ -9086,7 +8802,7 @@ const SMARTLEAD: MarketplacePluginDetail = {
     "Smartlead lets agents read and manage email campaigns, leads, and sending accounts, and check campaign statistics and deliverability, in the Smartlead account of the signed-in user.",
   category: "automation",
   creatorName: "Smartlead",
-  iconUrl: "https://cdn.prod.website-files.com/6204a703ff61516512c04f55/6a6af43a690fcb45072c8410_512.png",
+  composioSlug: "smartlead",
   version: "1.0.0",
   prompts: [
     { id: "prompt-reply-rates", text: "Which campaigns had the highest reply rate last week?" },
@@ -9101,7 +8817,6 @@ const SMARTLEAD: MarketplacePluginDetail = {
       id: "app-smartlead-mcp",
       name: "Smartlead",
       description: "Campaigns, leads, and deliverability, over Smartlead's MCP server with browser sign-in.",
-      iconUrl: "https://cdn.prod.website-files.com/6204a703ff61516512c04f55/6a6af43a690fcb45072c8410_512.png",
       server: {
         name: "smartlead",
         transport: "http",
@@ -9129,7 +8844,7 @@ const SNAPTRADE: MarketplacePluginDetail = {
     "SnapTrade lets agents read balances, positions, orders, and account activity from the brokerage accounts that the signed-in user connects to SnapTrade. This server is read-only and cannot place trades.",
   category: "data-analytics",
   creatorName: "SnapTrade",
-  iconUrl: "https://snaptrade.com/favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-positions", text: "Summarize my positions across all my connected brokerage accounts." },
@@ -9141,7 +8856,6 @@ const SNAPTRADE: MarketplacePluginDetail = {
       id: "app-snaptrade-mcp",
       name: "SnapTrade",
       description: "Balances, positions, orders, and activity, over SnapTrade's MCP server with browser sign-in.",
-      iconUrl: "https://snaptrade.com/favicon.ico",
       server: {
         name: "snaptrade",
         transport: "http",
@@ -9169,7 +8883,7 @@ const SONARQUBE: MarketplacePluginDetail = {
     "SonarQube Cloud lets agents read issues, security hotspots, quality gate status, and metrics for projects in the organizations of the signed-in user. This address is for the EU region of SonarQube Cloud.",
   category: "coding",
   creatorName: "SonarSource",
-  iconUrl: "https://www.sonarsource.com/app-icon.png",
+  composioSlug: "sonarcloud",
   version: "1.0.0",
   prompts: [
     { id: "prompt-quality-gate", text: "Did the quality gate pass on the main branch of my project?" },
@@ -9182,7 +8896,6 @@ const SONARQUBE: MarketplacePluginDetail = {
       name: "SonarQube Cloud",
       description:
         "Issues, security hotspots, and quality gates, over SonarQube Cloud's MCP server with browser sign-in.",
-      iconUrl: "https://www.sonarsource.com/app-icon.png",
       server: {
         name: "sonarqube",
         transport: "http",
@@ -9210,7 +8923,7 @@ const SPACEFAST: MarketplacePluginDetail = {
     "Spacefast lets agents publish websites, reports, and dashboards as Spaces, and list and update the Spaces of the signed-in user.",
   category: "productivity",
   creatorName: "Automattic",
-  iconUrl: "https://spacefast.com/apple-touch-icon.png;sf-icon",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-publish-report", text: "Publish this report as a Space." },
@@ -9222,7 +8935,6 @@ const SPACEFAST: MarketplacePluginDetail = {
       id: "app-spacefast-mcp",
       name: "Spacefast",
       description: "Space publishing and updates, over Spacefast's MCP server with browser sign-in.",
-      iconUrl: "https://spacefast.com/apple-touch-icon.png;sf-icon",
       server: {
         name: "spacefast",
         transport: "http",
@@ -9250,7 +8962,7 @@ const SPEKO: MarketplacePluginDetail = {
     "Speko lets agents build and manage voice AI agents, and read their calls, sessions, knowledge bases, and evaluations, in the Speko account of the signed-in user.",
   category: "automation",
   creatorName: "Speko",
-  iconUrl: "https://speko.ai/apple-icon.png",
+  composioSlug: "speko",
   version: "1.0.0",
   prompts: [
     { id: "prompt-list-agents", text: "List my voice agents and their phone numbers." },
@@ -9262,7 +8974,6 @@ const SPEKO: MarketplacePluginDetail = {
       id: "app-speko-mcp",
       name: "Speko",
       description: "Voice agents, calls, and knowledge bases, over Speko's MCP server with browser sign-in.",
-      iconUrl: "https://speko.ai/apple-icon.png",
       server: {
         name: "speko",
         transport: "http",
@@ -9290,7 +9001,7 @@ const SQUARE: MarketplacePluginDetail = {
     "Square lets agents read and manage payments, orders, catalog items, customers, and inventory in the Square account of the signed-in seller.",
   category: "other",
   creatorName: "Block",
-  iconUrl: "https://squareup.com/favicon.ico",
+  composioSlug: "square",
   version: "1.0.0",
   prompts: [
     { id: "prompt-sales", text: "What were my total sales yesterday?" },
@@ -9302,7 +9013,6 @@ const SQUARE: MarketplacePluginDetail = {
       id: "app-square-mcp",
       name: "Square",
       description: "Payments, orders, catalog, and customers, over Square's MCP server with browser sign-in.",
-      iconUrl: "https://squareup.com/favicon.ico",
       server: {
         name: "square",
         transport: "http",
@@ -9330,7 +9040,7 @@ const STATSIG: MarketplacePluginDetail = {
     "Statsig lets agents look up feature gates, dynamic configs, experiments, and metrics in a Statsig project, and draft changes that the project's review rules still apply to. Each user signs in to their own Statsig account through the browser.",
   category: "coding",
   creatorName: "Statsig",
-  iconUrl: "https://statsig.com/images/favicons/favicon256.png",
+  composioSlug: "statsig",
   version: "1.0.0",
   prompts: [
     {
@@ -9349,7 +9059,6 @@ const STATSIG: MarketplacePluginDetail = {
       name: "Statsig",
       description:
         "Feature gate, experiment, and metric lookup and edits, over Statsig's MCP server with browser sign-in.",
-      iconUrl: "https://statsig.com/images/favicons/favicon256.png",
       server: {
         name: "statsig",
         transport: "http",
@@ -9377,7 +9086,7 @@ const SUNSAMA: MarketplacePluginDetail = {
     "Sunsama lets agents read the daily plan, create and update tasks and subtasks, and organize them into channels. Each user signs in to their own Sunsama account through the browser.",
   category: "productivity",
   creatorName: "Sunsama",
-  iconUrl: "https://pub-f7ae218077e542729e28e6f8f45a9a40.r2.dev/images/62f64efc18d02fdccc4c7723_favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-today", text: "What is on my plan for today, and how much time is planned?" },
@@ -9392,7 +9101,6 @@ const SUNSAMA: MarketplacePluginDetail = {
       id: "app-sunsama-mcp",
       name: "Sunsama",
       description: "Daily plan, task, and subtask management, over Sunsama's MCP server with browser sign-in.",
-      iconUrl: "https://pub-f7ae218077e542729e28e6f8f45a9a40.r2.dev/images/62f64efc18d02fdccc4c7723_favicon.ico",
       server: {
         name: "sunsama",
         transport: "http",
@@ -9420,7 +9128,7 @@ const SUPERHUMAN: MarketplacePluginDetail = {
     "Superhuman Mail lets agents search the inbox, read threads, draft replies, and look up calendar events in the signed-in Superhuman account. Drafts appear in Superhuman Mail for the user to review.",
   category: "productivity",
   creatorName: "Superhuman",
-  iconUrl: "https://superhumanstatic.com/super-funnel/main/public/images/v4/favicons/superhuman-apple-touch-icon.png",
+  composioSlug: "superhuman_docs_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-inbox-summary", text: "Summarize the unread emails from this morning that need a reply." },
@@ -9433,8 +9141,6 @@ const SUPERHUMAN: MarketplacePluginDetail = {
       name: "Superhuman Mail",
       description:
         "Inbox search, thread reading, reply drafts, and calendar lookup, over Superhuman's MCP server with browser sign-in.",
-      iconUrl:
-        "https://superhumanstatic.com/super-funnel/main/public/images/v4/favicons/superhuman-apple-touch-icon.png",
       server: {
         name: "superhuman",
         transport: "http",
@@ -9462,7 +9168,7 @@ const SUPERME: MarketplacePluginDetail = {
     "SuperMe lets agents ask questions to AI profiles that professionals train on their own writing and work, and get answers based on their experience. Each user signs in to their own SuperMe account through the browser.",
   category: "research",
   creatorName: "SuperMe",
-  iconUrl: "https://www.superme.ai/apple-touch-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-pricing-advice", text: "Ask people who have run B2B startups how they set their first prices." },
@@ -9480,7 +9186,6 @@ const SUPERME: MarketplacePluginDetail = {
       id: "app-superme-mcp",
       name: "SuperMe",
       description: "Questions to experts' AI profiles, over SuperMe's MCP server with browser sign-in.",
-      iconUrl: "https://www.superme.ai/apple-touch-icon.png",
       server: {
         name: "superme",
         transport: "http",
@@ -9508,7 +9213,7 @@ const SUPERMEMORY: MarketplacePluginDetail = {
     "Supermemory lets agents save facts and preferences, and recall them later in other conversations and tools. Each user signs in to their own Supermemory account through the browser.",
   category: "productivity",
   creatorName: "Supermemory",
-  iconUrl: "https://supermemory.ai/apple-touch-icon.png",
+  composioSlug: "supermemory",
   version: "1.0.0",
   prompts: [
     { id: "prompt-recall", text: "What do you remember about my preferences for code reviews?" },
@@ -9520,7 +9225,6 @@ const SUPERMEMORY: MarketplacePluginDetail = {
       id: "app-supermemory-mcp",
       name: "Supermemory",
       description: "Memory save and recall, over Supermemory's MCP server with browser sign-in.",
-      iconUrl: "https://supermemory.ai/apple-touch-icon.png",
       server: {
         name: "supermemory",
         transport: "http",
@@ -9548,7 +9252,7 @@ const SVELTE: MarketplacePluginDetail = {
     "Svelte gives agents the current Svelte 5 and SvelteKit documentation, checks Svelte components for issues, and makes Playground links. It needs no account and no key.",
   category: "coding",
   creatorName: "Svelte",
-  iconUrl: "https://svelte.dev/favicon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-runes", text: "How do I migrate this component from stores to runes?" },
@@ -9561,7 +9265,6 @@ const SVELTE: MarketplacePluginDetail = {
       name: "Svelte",
       description:
         "Svelte documentation, component checks, and Playground links, over the Svelte MCP server with no sign-in.",
-      iconUrl: "https://svelte.dev/favicon.png",
       server: { name: "svelte", transport: "http", url: "https://mcp.svelte.dev/mcp" },
     },
   ],
@@ -9584,7 +9287,7 @@ const SYNCRO: MarketplacePluginDetail = {
     "Syncro lets agents read and update tickets, customers, assets, and invoices in the Syncro PSA and RMM account. Each user signs in to their own Syncro account through the browser.",
   category: "productivity",
   creatorName: "Syncro",
-  iconUrl: "https://syncrosecure.com/wp-content/uploads/2024/09/Favicon-300x300.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-open-tickets", text: "Which open tickets have had no update for three days?" },
@@ -9596,7 +9299,6 @@ const SYNCRO: MarketplacePluginDetail = {
       id: "app-syncro-mcp",
       name: "Syncro",
       description: "Ticket, customer, asset, and invoice access, over Syncro's MCP server with browser sign-in.",
-      iconUrl: "https://syncrosecure.com/wp-content/uploads/2024/09/Favicon-300x300.png",
       server: {
         name: "syncro",
         transport: "http",
@@ -9624,7 +9326,7 @@ const TABLEAU: MarketplacePluginDetail = {
     "Tableau lets agents find published data sources, query them, and read workbooks, views, and Pulse metrics on Tableau Cloud with the permissions of the signed-in user. Each user signs in to their own Tableau Cloud site through the browser.",
   category: "data-analytics",
   creatorName: "Tableau",
-  iconUrl: "https://avatars.githubusercontent.com/u/828667?s=128&v=4",
+  composioSlug: "tableau",
   version: "1.0.0",
   prompts: [
     {
@@ -9640,7 +9342,6 @@ const TABLEAU: MarketplacePluginDetail = {
       name: "Tableau",
       description:
         "Data source queries, workbook and view lookup, and Pulse metrics, over Tableau's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/828667?s=128&v=4",
       server: {
         name: "tableau",
         transport: "http",
@@ -9668,7 +9369,7 @@ const TAVILY: MarketplacePluginDetail = {
     "Tavily lets agents search the web, extract the content of pages, and crawl or map a site. Each user signs in to their own Tavily account through the browser, and searches use that account's credits.",
   category: "research",
   creatorName: "Tavily",
-  iconUrl: "https://www.tavily.com/apple-icon.png",
+  composioSlug: "tavily",
   version: "1.0.0",
   prompts: [
     { id: "prompt-news", text: "Search for this week's news about EU AI regulation and summarize it with sources." },
@@ -9680,7 +9381,6 @@ const TAVILY: MarketplacePluginDetail = {
       id: "app-tavily-mcp",
       name: "Tavily",
       description: "Web search, page extraction, and site crawling, over Tavily's MCP server with browser sign-in.",
-      iconUrl: "https://www.tavily.com/apple-icon.png",
       server: {
         name: "tavily",
         transport: "http",
@@ -9708,8 +9408,7 @@ const TESSIE: MarketplacePluginDetail = {
     "Tessie lets agents read the state of the user's Tesla vehicles, such as battery, charging, location, and drive history, and send vehicle commands that the account allows. Each user connects with an access token from their own Tessie account. The token can control the vehicles, so give it only to agents that you trust.",
   category: "other",
   creatorName: "Tessie",
-  iconUrl:
-    "https://cdn.prod.website-files.com/636438cc25b4915a5b7bc573/6552b78d94db7398c3281d27_square_crop_centered.png",
+  composioSlug: null,
   version: "1.1.0",
   prompts: [
     { id: "prompt-battery", text: "What is my car's battery level and range right now?" },
@@ -9721,8 +9420,6 @@ const TESSIE: MarketplacePluginDetail = {
       id: "app-tessie-mcp",
       name: "Tessie",
       description: "Vehicle state, drive history, and vehicle commands, over Tessie's MCP server with an access token.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/636438cc25b4915a5b7bc573/6552b78d94db7398c3281d27_square_crop_centered.png",
       server: {
         name: "tessie",
         transport: "http",
@@ -9767,7 +9464,7 @@ const TINYFISH: MarketplacePluginDetail = {
     "TinyFish lets agents search the web, fetch pages, and run browser agents that navigate sites and extract data. Each user signs in to their own TinyFish account through the browser, and browser and agent runs use that account's credits.",
   category: "automation",
   creatorName: "TinyFish",
-  iconUrl: "https://www.tinyfish.ai/favicon-for-app/apple-icon.png",
+  composioSlug: "tinyfish",
   version: "1.0.0",
   prompts: [
     { id: "prompt-compare-prices", text: "Compare the listed prices for this laptop model on three retail sites." },
@@ -9779,7 +9476,6 @@ const TINYFISH: MarketplacePluginDetail = {
       id: "app-tinyfish-mcp",
       name: "TinyFish",
       description: "Web search, page fetch, and browser agents, over TinyFish's MCP server with browser sign-in.",
-      iconUrl: "https://www.tinyfish.ai/favicon-for-app/apple-icon.png",
       server: {
         name: "tinyfish",
         transport: "http",
@@ -9807,7 +9503,7 @@ const TRADINGVIEW: MarketplacePluginDetail = {
     "TradingView lets agents read market data and analytics for symbols, such as prices and technical indicators, with the signed-in TradingView account. It does not place trades.",
   category: "data-analytics",
   creatorName: "TradingView",
-  iconUrl: "https://static.tradingview.com/static/images/favicon/apple-touch-icon-180x180.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-symbol-overview", text: "Give me an overview of AAPL's price action over the last month." },
@@ -9819,7 +9515,6 @@ const TRADINGVIEW: MarketplacePluginDetail = {
       id: "app-tradingview-mcp",
       name: "TradingView",
       description: "Market data and technical analysis, over TradingView's MCP server with browser sign-in.",
-      iconUrl: "https://static.tradingview.com/static/images/favicon/apple-touch-icon-180x180.png",
       server: {
         name: "tradingview",
         transport: "http",
@@ -9847,7 +9542,7 @@ const TRANSCRIPTAPI: MarketplacePluginDetail = {
     "TranscriptAPI lets agents get the transcripts of YouTube videos and search YouTube videos and channels. Each user signs in to their own TranscriptAPI account through the browser, and requests use that account's credits.",
   category: "research",
   creatorName: "TranscriptAPI",
-  iconUrl: "https://transcriptapi.com/brand/logo-180.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-summarize-video", text: "Get the transcript of this YouTube video and summarize the main points." },
@@ -9859,7 +9554,6 @@ const TRANSCRIPTAPI: MarketplacePluginDetail = {
       id: "app-transcriptapi-mcp",
       name: "TranscriptAPI",
       description: "YouTube transcripts and video search, over TranscriptAPI's MCP server with browser sign-in.",
-      iconUrl: "https://transcriptapi.com/brand/logo-180.png",
       server: {
         name: "transcriptapi",
         transport: "http",
@@ -9887,7 +9581,7 @@ const TRUTHIFI: MarketplacePluginDetail = {
     "Truthifi lets agents read the user's linked investment accounts, holdings, fees, and performance. Access is read-only, and each user signs in to their own Truthifi account through the browser.",
   category: "data-analytics",
   creatorName: "Truthifi",
-  iconUrl: "https://framerusercontent.com/images/u37AxMviOa9x9r67PQkR35LJQ.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-allocation", text: "What is my current asset allocation across all accounts?" },
@@ -9899,7 +9593,6 @@ const TRUTHIFI: MarketplacePluginDetail = {
       id: "app-truthifi-mcp",
       name: "Truthifi",
       description: "Read-only investment account data, over Truthifi's MCP server with browser sign-in.",
-      iconUrl: "https://framerusercontent.com/images/u37AxMviOa9x9r67PQkR35LJQ.png",
       server: {
         name: "truthifi",
         transport: "http",
@@ -9927,7 +9620,7 @@ const TURSO: MarketplacePluginDetail = {
     "Turso lets agents list and manage databases in a Turso Cloud account and run SQL against them. Each user signs in to their own Turso account through the browser.",
   category: "coding",
   creatorName: "Turso",
-  iconUrl: "https://avatars.githubusercontent.com/u/139391156?s=256&v=4",
+  composioSlug: "turso",
   version: "1.0.0",
   prompts: [
     { id: "prompt-list-dbs", text: "List my Turso databases and the regions they run in." },
@@ -9939,7 +9632,6 @@ const TURSO: MarketplacePluginDetail = {
       id: "app-turso-mcp",
       name: "Turso",
       description: "Database management and SQL queries, over Turso's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/139391156?s=256&v=4",
       server: {
         name: "turso",
         transport: "http",
@@ -9967,7 +9659,7 @@ const TWILIO_DOCS: MarketplacePluginDetail = {
     "Twilio Docs lets agents search the Twilio documentation and read full parameter schemas for Twilio API operations, such as Messaging, Voice, and Verify. It needs no account and no key.",
   category: "coding",
   creatorName: "Twilio",
-  iconUrl: "https://www.twilio.com/content/dam/twilio-com/core-assets/social/apple-touch-icon.png",
+  composioSlug: "twilio",
   version: "1.0.0",
   prompts: [
     { id: "prompt-send-sms", text: "What parameters does the Twilio API need to send an SMS with a status callback?" },
@@ -9979,7 +9671,6 @@ const TWILIO_DOCS: MarketplacePluginDetail = {
       id: "app-twilio-docs-mcp",
       name: "Twilio Docs",
       description: "Twilio documentation and API schema lookup, over the Twilio MCP server with no sign-in.",
-      iconUrl: "https://www.twilio.com/content/dam/twilio-com/core-assets/social/apple-touch-icon.png",
       server: { name: "twilio-docs", transport: "http", url: "https://mcp.twilio.com/docs" },
     },
   ],
@@ -10002,7 +9693,7 @@ const TYPEFORM: MarketplacePluginDetail = {
     "Typeform lets agents create and edit forms, and read and analyze form responses in the signed-in account. Each user signs in to their own Typeform account through the browser.",
   category: "productivity",
   creatorName: "Typeform",
-  iconUrl: "https://cdn.prod.website-files.com/66ffe2174aa8e8d5661c2708/68b6f00951eb33cd19b77288_Frame%201867174.png",
+  composioSlug: "typeform",
   version: "1.0.0",
   prompts: [
     {
@@ -10017,8 +9708,6 @@ const TYPEFORM: MarketplacePluginDetail = {
       id: "app-typeform-mcp",
       name: "Typeform",
       description: "Form creation and response analysis, over Typeform's MCP server with browser sign-in.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/66ffe2174aa8e8d5661c2708/68b6f00951eb33cd19b77288_Frame%201867174.png",
       server: {
         name: "typeform",
         transport: "http",
@@ -10046,7 +9735,7 @@ const TYPEFULLY: MarketplacePluginDetail = {
     "Typefully lets agents write and edit drafts, manage the posting queue, and schedule posts for the signed-in user's social accounts. Each user signs in to their own Typefully account through the browser.",
   category: "productivity",
   creatorName: "Typefully",
-  iconUrl: "https://typefully.com/icon/apple-icon.png",
+  composioSlug: "typefully",
   version: "1.0.0",
   prompts: [
     { id: "prompt-thread-draft", text: "Draft a thread about what we shipped this week from these release notes." },
@@ -10058,7 +9747,6 @@ const TYPEFULLY: MarketplacePluginDetail = {
       id: "app-typefully-mcp",
       name: "Typefully",
       description: "Draft writing, queue management, and scheduling, over Typefully's MCP server with browser sign-in.",
-      iconUrl: "https://typefully.com/icon/apple-icon.png",
       server: {
         name: "typefully",
         transport: "http",
@@ -10086,7 +9774,7 @@ const UBERSUGGEST: MarketplacePluginDetail = {
     "Ubersuggest lets agents read keyword ideas, search volume, domain traffic, backlinks, and site audit data. Access is read-only, and each user signs in to their own Ubersuggest account through the browser.",
   category: "data-analytics",
   creatorName: "NP Digital",
-  iconUrl: "https://ubersuggest.com/apple-icon.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-keywords", text: "Find keyword ideas for project management software with their search volume." },
@@ -10099,7 +9787,6 @@ const UBERSUGGEST: MarketplacePluginDetail = {
       name: "Ubersuggest",
       description:
         "Keyword, traffic, backlink, and site audit data, over NP Digital's MCP server with browser sign-in.",
-      iconUrl: "https://ubersuggest.com/apple-icon.png",
       server: {
         name: "ubersuggest",
         transport: "http",
@@ -10127,7 +9814,7 @@ const UPWORK: MarketplacePluginDetail = {
     "Upwork lets agents search jobs and freelancers, draft job posts, and review proposals and contracts in the signed-in Upwork account. Each user signs in to their own Upwork account through the browser.",
   category: "other",
   creatorName: "Upwork",
-  iconUrl: "https://avatars.githubusercontent.com/u/11737042?s=256&v=4",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     {
@@ -10143,7 +9830,6 @@ const UPWORK: MarketplacePluginDetail = {
       name: "Upwork",
       description:
         "Job and talent search, job post drafts, and proposal review, over Upwork's MCP server with browser sign-in.",
-      iconUrl: "https://avatars.githubusercontent.com/u/11737042?s=256&v=4",
       server: {
         name: "upwork",
         transport: "http",
@@ -10171,7 +9857,7 @@ const VIDEOGEN: MarketplacePluginDetail = {
     "VideoGen lets agents create videos, images, voiceovers, and music from a script or prompt in the signed-in VideoGen account. Each user signs in to their own VideoGen account through the browser.",
   category: "design",
   creatorName: "VideoGen",
-  iconUrl: "https://videogen.io/favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-explainer", text: "Make a 60-second explainer video from this product description." },
@@ -10183,7 +9869,6 @@ const VIDEOGEN: MarketplacePluginDetail = {
       id: "app-videogen-mcp",
       name: "VideoGen",
       description: "Video, image, and voiceover generation, over VideoGen's MCP server with browser sign-in.",
-      iconUrl: "https://videogen.io/favicon.ico",
       server: {
         name: "videogen",
         transport: "http",
@@ -10211,7 +9896,7 @@ const VIDIQ: MarketplacePluginDetail = {
     "vidIQ lets agents read YouTube channel and video statistics, keyword data, and trends. Access is read-only, and each user signs in to their own vidIQ account through the browser.",
   category: "data-analytics",
   creatorName: "vidIQ",
-  iconUrl: "https://vidiq.com/favicons/apple-icon-180x180.png",
+  composioSlug: "vidiq_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-top-videos", text: "Which of my videos got the most views in the last 90 days?" },
@@ -10223,7 +9908,6 @@ const VIDIQ: MarketplacePluginDetail = {
       id: "app-vidiq-mcp",
       name: "vidIQ",
       description: "YouTube channel analytics and keyword research, over vidIQ's MCP server with browser sign-in.",
-      iconUrl: "https://vidiq.com/favicons/apple-icon-180x180.png",
       server: {
         name: "vidiq",
         transport: "http",
@@ -10251,7 +9935,7 @@ const WEBFLOW: MarketplacePluginDetail = {
     "Webflow lets agents read and update sites, pages, and CMS collections in the Webflow workspaces the signed-in user authorizes. Each user signs in to their own Webflow account through the browser.",
   category: "design",
   creatorName: "Webflow",
-  iconUrl: "https://cdn.prod.website-files.com/686294e263eb7e215bd232f7/686d53d0446d4237b2f38c5f_webclip.png",
+  composioSlug: "webflow",
   version: "1.0.0",
   prompts: [
     { id: "prompt-cms-items", text: "List the draft items in the blog collection and when they were last edited." },
@@ -10263,7 +9947,6 @@ const WEBFLOW: MarketplacePluginDetail = {
       id: "app-webflow-mcp",
       name: "Webflow",
       description: "Site, page, and CMS management, over Webflow's MCP server with browser sign-in.",
-      iconUrl: "https://cdn.prod.website-files.com/686294e263eb7e215bd232f7/686d53d0446d4237b2f38c5f_webclip.png",
       server: {
         name: "webflow",
         transport: "http",
@@ -10291,7 +9974,7 @@ const WELLNESSPROJECT: MarketplacePluginDetail = {
     "Wellness Project lets agents read and log workouts, nutrition, sleep, body metrics, and wearable data in the signed-in account. Each user signs in to their own Wellness Project account through the browser.",
   category: "other",
   creatorName: "Wellness Project",
-  iconUrl: "https://wellnessproject.ai/apple-icon.png",
+  composioSlug: "wellness_project_mcp",
   version: "1.0.0",
   prompts: [
     { id: "prompt-training-week", text: "Summarize my training volume this week compared with last week." },
@@ -10304,7 +9987,6 @@ const WELLNESSPROJECT: MarketplacePluginDetail = {
       name: "Wellness Project",
       description:
         "Workout, nutrition, sleep, and wearable data, over Wellness Project's MCP server with browser sign-in.",
-      iconUrl: "https://wellnessproject.ai/apple-icon.png",
       server: {
         name: "wellnessproject",
         transport: "http",
@@ -10332,7 +10014,7 @@ const WHOP: MarketplacePluginDetail = {
     "Whop lets agents read and change live data in the signed-in Whop account, such as products, memberships, and payments, and search the Whop developer documentation. Each user signs in to their own Whop account through the browser.",
   category: "other",
   creatorName: "Whop",
-  iconUrl: "https://whop.com/apple-icon.png",
+  composioSlug: "whop",
   version: "1.0.0",
   prompts: [
     { id: "prompt-members", text: "How many active memberships does each of my products have?" },
@@ -10344,7 +10026,6 @@ const WHOP: MarketplacePluginDetail = {
       id: "app-whop-mcp",
       name: "Whop",
       description: "Live Whop data and documentation search, over Whop's MCP server with browser sign-in.",
-      iconUrl: "https://whop.com/apple-icon.png",
       server: {
         name: "whop",
         transport: "http",
@@ -10372,7 +10053,7 @@ const WINDSOR: MarketplacePluginDetail = {
     "Windsor.ai lets agents query marketing and analytics data from the sources connected to the user's Windsor.ai account, such as Google Ads, Meta Ads, GA4, and HubSpot. Each user signs in to their own Windsor.ai account through the browser.",
   category: "data-analytics",
   creatorName: "Windsor.ai",
-  iconUrl: "https://windsor.ai/wp-content/uploads/2020/02/favicon-310-300x300.png",
+  composioSlug: "windsor_ai",
   version: "1.0.0",
   prompts: [
     { id: "prompt-ad-spend", text: "Compare ad spend and conversions across Google Ads and Meta Ads last month." },
@@ -10384,7 +10065,6 @@ const WINDSOR: MarketplacePluginDetail = {
       id: "app-windsor-mcp",
       name: "Windsor.ai",
       description: "Marketing and analytics data queries, over Windsor.ai's MCP server with browser sign-in.",
-      iconUrl: "https://windsor.ai/wp-content/uploads/2020/02/favicon-310-300x300.png",
       server: {
         name: "windsor",
         transport: "http",
@@ -10412,8 +10092,7 @@ const WITHINGS: MarketplacePluginDetail = {
     "Withings lets agents read the user's weight, body composition, blood pressure, sleep, and activity data, and log measurements after the user approves. It needs an active Withings+ membership, and each user signs in to their own Withings account through the browser.",
   category: "other",
   creatorName: "Withings",
-  iconUrl:
-    "https://www.withings.com/cdn/shop/files/favicon_www_withings_com_64x64_213c642c-0ccc-4d46-ab87-f3e7cf7ec36d.png",
+  composioSlug: "withings",
   version: "1.0.0",
   prompts: [
     { id: "prompt-weight-trend", text: "How has my weight changed over the last three months?" },
@@ -10425,8 +10104,6 @@ const WITHINGS: MarketplacePluginDetail = {
       id: "app-withings-mcp",
       name: "Withings",
       description: "Weight, blood pressure, sleep, and activity data, over Withings's MCP server with browser sign-in.",
-      iconUrl:
-        "https://www.withings.com/cdn/shop/files/favicon_www_withings_com_64x64_213c642c-0ccc-4d46-ab87-f3e7cf7ec36d.png",
       server: {
         name: "withings",
         transport: "http",
@@ -10454,7 +10131,7 @@ const WIX: MarketplacePluginDetail = {
     "Wix lets agents search the Wix developer documentation, list the sites in the signed-in account, and call Wix APIs on a selected site. Each user signs in to their own Wix account through the browser.",
   category: "coding",
   creatorName: "Wix",
-  iconUrl: "https://www.wix.com/favicon.ico",
+  composioSlug: "wix",
   version: "1.0.0",
   prompts: [
     { id: "prompt-list-sites", text: "List the sites in my Wix account and when each one was last published." },
@@ -10467,7 +10144,6 @@ const WIX: MarketplacePluginDetail = {
       name: "Wix",
       description:
         "Wix documentation search, site lookup, and site API calls, over Wix's MCP server with browser sign-in.",
-      iconUrl: "https://www.wix.com/favicon.ico",
       server: {
         name: "wix",
         transport: "http",
@@ -10495,7 +10171,7 @@ const WORDPRESS: MarketplacePluginDetail = {
     "WordPress.com lets agents read posts, pages, comments, and site settings, and draft content on the sites of the signed-in account. Each user signs in to their own WordPress.com account through the browser and chooses full or read-only access.",
   category: "productivity",
   creatorName: "Automattic",
-  iconUrl: "https://wordpress.com/favicon.ico",
+  composioSlug: "wordpress_com",
   version: "1.0.0",
   prompts: [
     { id: "prompt-recent-posts", text: "List my ten most recent posts and their publish status." },
@@ -10507,7 +10183,6 @@ const WORDPRESS: MarketplacePluginDetail = {
       id: "app-wordpress-mcp",
       name: "WordPress.com",
       description: "Site, post, and comment access, over WordPress.com's MCP server with browser sign-in.",
-      iconUrl: "https://wordpress.com/favicon.ico",
       server: {
         name: "wordpress",
         transport: "http",
@@ -10535,7 +10210,7 @@ const WORKABLE: MarketplacePluginDetail = {
     "Workable lets agents look up jobs, candidates, and pipeline stages, and read employee and time-off records in the signed-in account. The signed-in user's Workable permissions limit what the agent can see and do.",
   category: "productivity",
   creatorName: "Workable",
-  iconUrl: "https://www.workable.com/static/apple-touch-icon.png",
+  composioSlug: "workable",
   version: "1.0.0",
   prompts: [
     { id: "prompt-open-jobs", text: "List our open jobs and how many candidates are in each stage." },
@@ -10550,7 +10225,6 @@ const WORKABLE: MarketplacePluginDetail = {
       id: "app-workable-mcp",
       name: "Workable",
       description: "Job, candidate, and HR record access, over Workable's MCP server with browser sign-in.",
-      iconUrl: "https://www.workable.com/static/apple-touch-icon.png",
       server: {
         name: "workable",
         transport: "http",
@@ -10578,7 +10252,7 @@ const WORKOS: MarketplacePluginDetail = {
     "WorkOS lets agents manage organizations, users, SSO connections, and directories, and review recent sign-in activity in the signed-in WorkOS workspace. The agent acts with the user's own dashboard role and uses the sandbox environment by default.",
   category: "coding",
   creatorName: "WorkOS",
-  iconUrl: "https://workos.com/favicon.ico",
+  composioSlug: "workos",
   version: "1.0.0",
   prompts: [
     { id: "prompt-draft-sso", text: "Which SSO connections are still in draft, and for which organizations?" },
@@ -10590,7 +10264,6 @@ const WORKOS: MarketplacePluginDetail = {
       id: "app-workos-mcp",
       name: "WorkOS",
       description: "Organization, user, SSO, and directory management, over WorkOS's MCP server with browser sign-in.",
-      iconUrl: "https://workos.com/favicon.ico",
       server: {
         name: "workos",
         transport: "http",
@@ -10618,7 +10291,7 @@ const WPVIBE: MarketplacePluginDetail = {
     "WPVibe lets agents read and edit posts, media, SEO fields, WooCommerce data, and theme files on a self-hosted WordPress site that runs the WPVibe plugin. Each user signs in to their WPVibe account through the browser and authorizes their site.",
   category: "productivity",
   creatorName: "SeedProd",
-  iconUrl: "https://wpvibe.ai/wp-content/uploads/2026/06/cropped-favicon-transparent-192x192.png",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-seo-audit", text: "Which published posts have no meta description?" },
@@ -10630,7 +10303,6 @@ const WPVIBE: MarketplacePluginDetail = {
       id: "app-wpvibe-mcp",
       name: "WPVibe",
       description: "WordPress content, media, and store access, over WPVibe's MCP server with browser sign-in.",
-      iconUrl: "https://wpvibe.ai/wp-content/uploads/2026/06/cropped-favicon-transparent-192x192.png",
       server: {
         name: "wpvibe",
         transport: "http",
@@ -10658,7 +10330,7 @@ const YNAB: MarketplacePluginDetail = {
     "YNAB lets agents read the budgets, categories, accounts, and transactions of the signed-in account, so they can answer questions about spending and plans. Each user signs in to their own YNAB account through the browser.",
   category: "productivity",
   creatorName: "YNAB",
-  iconUrl: "https://cdn.prod.website-files.com/640f69143ec11b21d42015c6/6732b255e4999d561f33e7bb_Frame%202%20(1).png",
+  composioSlug: "ynab",
   version: "1.0.0",
   prompts: [
     { id: "prompt-overspent", text: "Which categories are overspent this month?" },
@@ -10670,8 +10342,6 @@ const YNAB: MarketplacePluginDetail = {
       id: "app-ynab-mcp",
       name: "YNAB",
       description: "Budget, category, and transaction lookup, over YNAB's MCP server with browser sign-in.",
-      iconUrl:
-        "https://cdn.prod.website-files.com/640f69143ec11b21d42015c6/6732b255e4999d561f33e7bb_Frame%202%20(1).png",
       server: {
         name: "ynab",
         transport: "http",
@@ -10699,7 +10369,7 @@ const YOU: MarketplacePluginDetail = {
     "You.com lets agents search the web, read page contents, and run multi-step research with cited sources. Each user signs in to their own You.com account through the browser.",
   category: "research",
   creatorName: "You.com",
-  iconUrl: "https://you.com/apple-icon.png?apple-icon.04pft1wem7rx8.png",
+  composioSlug: "yousearch",
   version: "1.0.0",
   prompts: [
     { id: "prompt-news", text: "What changed in EU AI regulation this month? Cite the sources." },
@@ -10711,7 +10381,6 @@ const YOU: MarketplacePluginDetail = {
       id: "app-you-mcp",
       name: "You.com",
       description: "Web search, page contents, and research, over You.com's MCP server with browser sign-in.",
-      iconUrl: "https://you.com/apple-icon.png?apple-icon.04pft1wem7rx8.png",
       server: {
         name: "you",
         transport: "http",
@@ -10739,7 +10408,7 @@ const ZAPIER: MarketplacePluginDetail = {
     "Zapier lets agents run actions in the apps that the signed-in user connected in Zapier, such as finding a spreadsheet row or drafting an email. Each user signs in to their own Zapier account through the browser and picks the actions the agent can use.",
   category: "automation",
   creatorName: "Zapier",
-  iconUrl: "https://zapier.com/favicon.ico",
+  composioSlug: null,
   version: "1.0.0",
   prompts: [
     { id: "prompt-list-actions", text: "Which Zapier actions can you use for me right now?" },
@@ -10754,7 +10423,6 @@ const ZAPIER: MarketplacePluginDetail = {
       id: "app-zapier-mcp",
       name: "Zapier",
       description: "Actions in connected apps, over Zapier's MCP server with browser sign-in.",
-      iconUrl: "https://zapier.com/favicon.ico",
       server: {
         name: "zapier",
         transport: "http",
@@ -10782,7 +10450,7 @@ const ZOOMINFO: MarketplacePluginDetail = {
     "ZoomInfo lets agents look up companies and contacts, enrich account records, and find buying signals in ZoomInfo data. Each user signs in to their own ZoomInfo account through the browser, and the account's plan and entitlements limit the data.",
   category: "research",
   creatorName: "ZoomInfo",
-  iconUrl: "https://www.zoominfo.com/favicon.ico",
+  composioSlug: "zoominfo",
   version: "1.0.0",
   prompts: [
     { id: "prompt-company-profile", text: "Give me a profile of Acme Robotics: size, industry, and recent funding." },
@@ -10797,7 +10465,6 @@ const ZOOMINFO: MarketplacePluginDetail = {
       id: "app-zoominfo-mcp",
       name: "ZoomInfo",
       description: "Company and contact search and enrichment, over ZoomInfo's MCP server with browser sign-in.",
-      iconUrl: "https://www.zoominfo.com/favicon.ico",
       server: {
         name: "zoominfo",
         transport: "http",

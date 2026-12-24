@@ -27,9 +27,9 @@ import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import { createSignal, For, Match, onSettled, Show, Switch, untrack } from "solid-js";
 import { AgentAvatar } from "../agents/AgentAvatar";
-import { XTile } from "../settings/brand-marks";
+import { ComposioLogo } from "../connectors/ComposioLogo";
 import { IntegrationPage, LogoTile, Stepper, WizardDialog } from "../settings/IntegrationLayout";
-import type { MarketplaceApp } from "./marketplace-model";
+import { type MarketplaceApp, X_COMPOSIO_SLUG } from "./marketplace-model";
 import type { MarketplaceScope } from "./marketplace-view";
 
 type XApp = Extract<MarketplaceApp, { kind: "x" }>;
@@ -111,7 +111,7 @@ export function MarketplaceXAppPage(props: {
   return (
     <IntegrationPage
       class="marketplace-x-page"
-      logo={<XTile />}
+      logo={<ComposioLogo slug={X_COMPOSIO_SLUG} />}
       name={props.app.name}
       status={props.app.agent ? "connected" : "idle"}
       statusLabel={t(props.app.agent ? "marketplace.app.connected" : "marketplace.xApp.notSetUp")}
@@ -216,7 +216,7 @@ export function MarketplaceXAppPage(props: {
         dismissible={!busy()}
         closeDisabled={busy()}
         onClose={() => setOpen(false)}
-        logo={<XTile />}
+        logo={<ComposioLogo slug={X_COMPOSIO_SLUG} />}
         link={step() === 2 ? "connected" : "connecting"}
         title={t(STEP_COPY[step()][0])}
         description={t(STEP_COPY[step()][1])}

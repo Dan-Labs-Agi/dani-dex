@@ -1,5 +1,6 @@
 import { McpSignInPageDialog, McpSignInRelayDialog } from "@dani-dex/ui/features/settings/McpSignInPage";
 import { createEffect, createMemo, Show } from "solid-js";
+import { composioSlugOfServer } from "../settings/marketplace-plugin-source";
 import type { McpServerTools } from "./mcp-server-tools";
 import type { McpServerConfig } from "./mcp-servers";
 
@@ -14,7 +15,9 @@ export function McpRelaySignIn(props: {
       const relay = props.tools.signIn()?.relay;
       const pending = props.pending;
       const page = relay && pending ? relay.page(pending.url) : undefined;
-      return relay && pending && page ? { relay, url: pending.url, name: pending.name, page } : null;
+      return relay && pending && page
+        ? { relay, url: pending.url, name: pending.name, composioSlug: composioSlugOfServer(pending), page }
+        : null;
     },
     {
       equals: (previous, next) =>
@@ -31,7 +34,13 @@ export function McpRelaySignIn(props: {
       const pending = props.pending;
       const page = hostTab && pending ? hostTab.page(pending.url) : undefined;
       return hostTab && pending && page
-        ? { hostName: hostTab.hostName, url: pending.url, name: pending.name, page }
+        ? {
+            hostName: hostTab.hostName,
+            url: pending.url,
+            name: pending.name,
+            composioSlug: composioSlugOfServer(pending),
+            page,
+          }
         : null;
     },
     { equals: (previous, next) => previous?.url === next?.url && previous?.page.tabId === next?.page.tabId },
@@ -55,6 +64,7 @@ export function McpRelaySignIn(props: {
         {(open) => (
           <McpSignInPageDialog
             name={open.name}
+            composioSlug={open.composioSlug}
             hostName={open.hostName}
             page={open.page}
             onCancel={() => props.onCancel(open.url)}
@@ -65,6 +75,7 @@ export function McpRelaySignIn(props: {
         {(open) => (
           <McpSignInRelayDialog
             name={open.name}
+            composioSlug={open.composioSlug}
             hostName={open.relay.hostName}
             page={open.page}
             onOpen={() => open.relay.open(open.url)}

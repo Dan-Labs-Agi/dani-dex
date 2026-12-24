@@ -20,6 +20,7 @@ const scriptRoot = dirname(fileURLToPath(import.meta.url));
 const projectRoot = resolve(scriptRoot, "../..");
 
 const slugPattern = /^[a-z0-9][a-z0-9-]{0,62}$/u;
+const composioSlugPattern = /^[a-z0-9_][a-z0-9_-]{0,99}$/u;
 const secretPattern =
   /(ghp_[A-Za-z0-9]{8,}|github_pat_[A-Za-z0-9_]{8,}|sk-(?:live|test|proj)-[A-Za-z0-9]{8,}|xox[bpas]-[A-Za-z0-9-]{8,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|phx_[A-Za-z0-9]{8,}|re_[A-Za-z0-9]{8,})/u;
 
@@ -129,6 +130,7 @@ export interface PluginDetail {
   category: SkillCategory;
   creatorName: string;
   iconUrl: string | null;
+  composioSlug: string | null;
   version: string;
   prompts: PluginPrompt[];
   apps: PluginApp[];
@@ -248,6 +250,7 @@ export function validatePlugin(slug: string, value: unknown, featured: boolean, 
     category: value.category,
     creatorName: text("creatorName"),
     iconUrl: link("iconUrl"),
+    composioSlug: parseComposioSlug(slug, value.composioSlug),
     version: text("version"),
     prompts,
     apps: [parseApp(slug, value.apps[0])],
@@ -257,6 +260,13 @@ export function validatePlugin(slug: string, value: unknown, featured: boolean, 
     featured,
     updatedAt,
   };
+}
+
+function parseComposioSlug(slug: string, value: unknown): string | null {
+  if (value === undefined) return null;
+  if (!isString(value) || !composioSlugPattern.test(value))
+    throw new Error(`Plugin ${slug} has an invalid composioSlug.`);
+  return value;
 }
 
 function parsePrompt(slug: string, value: unknown): PluginPrompt {
@@ -616,10 +626,11 @@ function constName(slug: string): string {
 
 function renderRendererModule(plugins: PluginDetail[]): string {
   const blocks = plugins.map((plugin) => {
-    const { featured: _featured, updatedAt: _updatedAt, ...detail } = plugin;
+    const { featured: _featured, updatedAt: _updatedAt, iconUrl: _iconUrl, ...detail } = plugin;
     return `const ${constName(plugin.slug)}: MarketplacePluginDetail = ${tsLiteral({
       id: `plugin-${plugin.slug}`,
       ...detail,
+      apps: plugin.apps.map(({ iconUrl: _appIconUrl, ...app }) => app),
       skills: [],
       installs: 0,
       featured: plugin.featured,
@@ -668,7 +679,7 @@ export const MARKETPLACE_PLUGINS: MarketplacePluginDetail[] = [
 
 function renderMobileModule(plugins: PluginDetail[]): string {
   const listings = plugins.map((plugin) => {
-    const { iconUrl: _iconUrl, updatedAt: _updatedAt, apps, ...detail } = plugin;
+    const { iconUrl: _iconUrl, composioSlug: _composioSlug, updatedAt: _updatedAt, apps, ...detail } = plugin;
     return {
       ...detail,
       apps: apps.map(({ iconUrl: _appIconUrl, macAutomation, ...app }) =>
@@ -761,11 +772,17 @@ export const MOBILE_PLUGINS: readonly MobilePlugin[] = ${tsLiteral(listings)};
 `;
 }
 
+type ServedPluginDetail = Omit<PluginDetail, "composioSlug" | "featured" | "updatedAt"> & { skills: never[] };
+
+function servedDetail(plugin: PluginDetail): ServedPluginDetail {
+  const { composioSlug: _composioSlug, featured: _featured, updatedAt: _updatedAt, ...detail } = plugin;
+  return { ...detail, skills: [] };
+}
+
 function renderWorkerModule(spec: PluginCatalogSpec, plugins: PluginDetail[]): string {
-  const details: Record<string, Omit<PluginDetail, "featured" | "updatedAt"> & { skills: never[] }> = {};
+  const details: Record<string, ServedPluginDetail> = {};
   for (const plugin of plugins) {
-    const { featured: _featured, updatedAt: _updatedAt, ...detail } = plugin;
-    details[plugin.slug] = { ...detail, skills: [] };
+    details[plugin.slug] = servedDetail(plugin);
   }
   const entries = plugins.map((plugin) => ({
     slug: plugin.slug,
@@ -846,10 +863,9 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = ${tsL
 
 function renderSnapshot(spec: PluginCatalogSpec, plugins: PluginDetail[]): Array<{ path: string; content: string }> {
   const files: Array<{ path: string; content: string }> = [];
-  const details: Record<string, Omit<PluginDetail, "featured" | "updatedAt"> & { skills: never[] }> = {};
+  const details: Record<string, ServedPluginDetail> = {};
   for (const plugin of plugins) {
-    const { featured: _featured, updatedAt: _updatedAt, ...detail } = plugin;
-    details[plugin.slug] = { ...detail, skills: [] };
+    details[plugin.slug] = servedDetail(plugin);
     files.push({ path: `${plugin.slug}/${plugin.version}.json`, content: jsonLiteral(details[plugin.slug]) });
   }
   files.push({
