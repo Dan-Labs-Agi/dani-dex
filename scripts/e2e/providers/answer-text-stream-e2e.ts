@@ -284,6 +284,7 @@ function checkAnswerRule(): void {
   for (const [name, message] of Object.entries({
     "The message of a person": row({ author: "you" }),
     "An error": row({ kind: "error" }),
+    "A note of the app": row({ kind: "action-marker" }),
     "A short update": row({ itemType: "commentary" }),
     "The message of a teammate": teammateMessageRow(incoming),
   }))

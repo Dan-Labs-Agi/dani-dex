@@ -7,7 +7,10 @@ export const MessageLinkLookContext = createContext<() => MessageLinkLook>(() =>
 
 export function isAnswer(message: Pick<AgentMessage, "author" | "kind" | "itemType" | "exchange">): boolean {
   return (
-    message.author === "agent" && message.kind !== "error" && message.itemType !== "commentary" && !message.exchange
+    message.author === "agent" &&
+    (message.kind ?? "text") === "text" &&
+    message.itemType !== "commentary" &&
+    !message.exchange
   );
 }
 
