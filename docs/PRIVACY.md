@@ -1473,7 +1473,8 @@ Network traffic can also occur when:
   `docs.composio.dev`, at most once an hour, and loads the logos of the shown apps from
   `logos.composio.dev`. The address of a logo holds the name of the app, so that server can see which
   apps are shown: at the start of a chat, up to three of the connected apps, or the first three
-  apps of the list when no app is connected. The requests carry no account and no conversation text;
+  apps of the list when no app is connected. The request for the list carries no sign-in. None of these
+  requests carries conversation text;
 - a user opens an explicitly labeled external support or setup link;
 - a Slack workspace is connected. See [Slack connections](#slack-connections);
 - a Discord server is connected. See [Discord connections](#discord-connections);
