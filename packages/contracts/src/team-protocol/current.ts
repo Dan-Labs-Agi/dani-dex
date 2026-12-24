@@ -35,7 +35,7 @@ import { AGENT_SESSION_SETTINGS_CAPABILITY } from "./agent-session-settings-v1";
 import { AGENT_SPEED_CAPABILITY } from "./agent-speed-v1";
 import { AGENT_TASK_LIMIT_CAPABILITY } from "./agent-task-limit-v1";
 import { AGENT_TASK_UI_BLOCKS_CAPABILITY } from "./agent-task-ui-blocks-v1";
-import { AGENT_TASKS_CAPABILITY } from "./agent-tasks-v1";
+import { AGENT_TASK_WORK_CAPABILITY, AGENT_TASKS_CAPABILITY } from "./agent-tasks-v1";
 import { AGENT_THREAD_BRANCHES_CAPABILITY } from "./agent-thread-branches-v1";
 import { AGENT_THREAD_FILES_CAPABILITY } from "./agent-thread-files-v1";
 import { AGENT_THREAD_PAGES_CAPABILITY } from "./agent-thread-pages-v1";
@@ -355,6 +355,7 @@ export {
   AGENT_SPEED_CAPABILITY,
   AGENT_TASK_LIMIT_CAPABILITY,
   AGENT_TASK_UI_BLOCKS_CAPABILITY,
+  AGENT_TASK_WORK_CAPABILITY,
   AGENT_TASKS_CAPABILITY,
   AGENT_THREAD_BRANCHES_CAPABILITY,
   AGENT_THREAD_FILES_CAPABILITY,
@@ -909,6 +910,7 @@ const TEAM_CAPABILITY_REGISTRY = [
   [TEAM_ATTACHMENT_DIMENSIONS_CAPABILITY, V10],
   [PROVIDER_MANY_ACCOUNTS_V2_CAPABILITY, V10],
   [AGENT_PERSONAS_CAPABILITY, V10],
+  [AGENT_TASK_WORK_CAPABILITY, V10],
 ] as const satisfies readonly (readonly [string, TeamCapabilityPlacement])[];
 
 export const TEAM_CURRENT_CAPABILITIES = TEAM_CAPABILITY_REGISTRY.map(([capability]) => capability);

@@ -116,6 +116,8 @@ export const messages = defineMessages("status.agent", {
     other: "Searched its memories: {count} found",
   },
   "status.agent.memoriesUpdating": "Updating its memories…",
+  "status.agent.imageMaking": "Making a picture…",
+  "status.agent.videoMaking": "Making a video…",
   "status.agent.skillUsing": "Using the skill {name}…",
   "status.agent.backdropSetting": "Changing the backdrop…",
   "status.agent.skillReading": "Reading a skill…",

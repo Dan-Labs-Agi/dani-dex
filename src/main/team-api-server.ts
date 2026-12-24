@@ -55,7 +55,7 @@ import { AGENT_SESSION_SETTINGS_CAPABILITY } from "@dani-dex/contracts/team-prot
 import { AGENT_SPEED_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-speed-v1";
 import { AGENT_TASK_LIMIT_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-task-limit-v1";
 import { AGENT_TASK_UI_BLOCKS_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-task-ui-blocks-v1";
-import { AGENT_TASKS_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-tasks-v1";
+import { AGENT_TASK_WORK_CAPABILITY, AGENT_TASKS_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-tasks-v1";
 import { AGENT_THREAD_BRANCHES_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-thread-branches-v1";
 import { AGENT_THREAD_FILES_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-thread-files-v1";
 import { AGENT_THREAD_PAGES_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-thread-pages-v1";
@@ -3239,6 +3239,7 @@ export class TeamApiServer {
         if (capability === AGENT_COLORS_CAPABILITY) return true;
         if (capability === CHAT_COLORS_CAPABILITY) return true;
         if (capability === AGENT_TASKS_CAPABILITY) return this.#options.agentTasks !== undefined;
+        if (capability === AGENT_TASK_WORK_CAPABILITY) return this.#options.agentTasks !== undefined;
         if (capability === AGENT_QUEUE_TASK_CAPABILITY) return this.#options.agentTasks !== undefined;
         if (capability === AGENT_THREAD_QUEUE_CAPABILITY) return this.#options.agentTasks !== undefined;
         if (capability === AGENT_THREAD_REQUESTS_CAPABILITY) return this.#options.agentTasks !== undefined;

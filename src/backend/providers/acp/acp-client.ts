@@ -4866,6 +4866,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
         {
           threadId: params.sessionId,
           turnId,
+          itemId: toolCallId,
           command: gated ?? (toolKind === "execute" ? printableInput(toolCall.rawInput) : null),
           reason: gated === null ? (toolCall.title ?? null) : null,
           ...(gated === null ? {} : { alwaysAsk: true }),

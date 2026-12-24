@@ -2,7 +2,7 @@ import { RequestError } from "@agentclientprotocol/sdk";
 import { isKeyOnlyProvider, isStandaloneBlockedProvider } from "@dani-dex/contracts/agent-providers";
 import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
-  type AgentStepActivity,
+  type AgentStepKind,
   agentProviderName,
   COMPUTER_USE_MCP_SERVER_NAME,
   CONVERSATION_TRACE_TEXT_LIMIT,
@@ -451,7 +451,7 @@ function bridgedTool(item: ThreadItem) {
   return name ? BUILTIN_TOOL_CATALOG.find((entry) => entry.name === name) : acpBridgedTool(item);
 }
 
-const TOOL_RESULT_PROGRESS = sourceText("status.agent.toolResultReviewing");
+export const TOOL_RESULT_PROGRESS = sourceText("status.agent.toolResultReviewing");
 
 export function daniDexTool(item: ThreadItem): string | null {
   const bridged = bridgedToolName(item);
@@ -530,6 +530,26 @@ export function toolFailed(item: ThreadItem): boolean {
   return status === "failed" || status === "declined" || (typeof exitCode === "number" && exitCode !== 0);
 }
 
+export type ToolStepEnd = "worked" | "declined" | "exited" | "failed";
+
+const NON_ZERO_EXIT = /\bexit(?:ed with)?[\s_]*(?:code|status)[^\d\n-]{0,8}[1-9]/iu;
+
+export function toolStepEnd(item: ThreadItem): ToolStepEnd {
+  if (!toolFailed(item)) return "worked";
+  if (getString(item, "status") === "declined") return "declined";
+  const exited =
+    typeof item.exitCode === "number"
+      ? item.exitCode !== 0 && item.exitCode !== -1
+      : isShellCommand(item) && NON_ZERO_EXIT.test(resultText(item) ?? "");
+  return exited ? "exited" : "failed";
+}
+
+export function toolTryName(item: ThreadItem): string {
+  const kind = getString(item, "toolKind");
+  const ownTool = kind !== null && kind !== "other" && !bridgedToolName(item) && !acpBridgedTool(item);
+  return (ownTool ? kind : toolCallName(item)) ?? item.type;
+}
+
 const RESULT_TEXT_KEYS = [
   "error",
   "aggregatedOutput",
@@ -599,10 +619,6 @@ export function isToolItem(item: ThreadItem): boolean {
 
 export function toolProgressText(item: ThreadItem, completed: boolean): string | null {
   if (!isToolItem(item)) return null;
-  if (completed && getString(item, "status") === "failed") {
-    return sourceText("status.agent.toolStepFailed");
-  }
-
   const descriptor = [
     item.type,
     getString(item, "name"),
@@ -626,6 +642,8 @@ export function toolProgressText(item: ThreadItem, completed: boolean): string |
   if (daniDex === "remember" || daniDex === "forget_memory" || daniDex === "set_memory_inclusion") {
     return completed ? TOOL_RESULT_PROGRESS : sourceText("status.agent.memoriesUpdating");
   }
+  if (!completed && daniDex === "generate_image") return sourceText("status.agent.imageMaking");
+  if (!completed && daniDex === "generate_video") return sourceText("status.agent.videoMaking");
   if (daniDex === "set_backdrop") return completed ? TOOL_RESULT_PROGRESS : sourceText("status.agent.backdropSetting");
   if (daniDex === "read_local_skill") return completed ? TOOL_RESULT_PROGRESS : sourceText("status.agent.skillReading");
   if (daniDex === "send_feedback") return completed ? TOOL_RESULT_PROGRESS : sourceText("status.agent.feedbackSending");
@@ -667,36 +685,91 @@ export function toolProgressText(item: ThreadItem, completed: boolean): string |
   return completed ? TOOL_RESULT_PROGRESS : sourceText("status.agent.toolStepWorking");
 }
 
-const TOOL_USAGE_ACTIVITIES: Readonly<Record<ToolUsageKind, AgentStepActivity>> = {
+const TOOL_USAGE_ACTIVITIES: Readonly<Record<ToolUsageKind, AgentStepKind>> = {
   command: "running",
   file_change: "editing",
   file_read: "reading",
   web_search: "searching",
   web_fetch: "browsing",
   mcp: "working",
-  image_generation: "editing",
-  video_generation: "editing",
+  image_generation: "media",
+  video_generation: "media",
   subagent: "delegating",
   other: "working",
 };
 
-const READING_DANI_DEX_TOOLS = new Set([
-  "search_memories",
-  "list_memories",
-  "read_local_skill",
-  "history_search",
-  "history_read",
+const DANI_DEX_TOOL_ACTIVITIES: ReadonlyMap<string, AgentStepKind> = new Map([
+  ["send_message", "delegating"],
+  ["web_search", "searching"],
+  ["history_search", "reading"],
+  ["history_read", "reading"],
+  ["search_memories", "memory"],
+  ["list_memories", "memory"],
+  ["remember", "memory"],
+  ["forget_memory", "memory"],
+  ["set_memory_inclusion", "memory"],
+  ["read_local_skill", "skill"],
+  ["generate_image", "media"],
+  ["generate_video", "media"],
+  ["capture_screen", "computer"],
 ]);
 
-export function toolActivity(item: ThreadItem, completed: boolean): AgentStepActivity | null {
-  if (!isToolItem(item)) return null;
-  if (completed) return "reviewing";
+const DANI_ENGINE_TITLES: readonly (readonly [RegExp, AgentStepKind])[] = [
+  [/^skills? (?:\w+: |view \(|list\b)/u, "skill"],
+  [/^memory \w+: /u, "memory"],
+  [/^generate image\b/u, "media"],
+  [/^delegate(?:: | task$| batch \()/u, "delegating"],
+  [/^web search: /u, "searching"],
+];
+
+export const CODEX_APPS_MCP_SERVER_NAME = "codex_apps";
+const OWN_TOOL_SERVERS: ReadonlySet<string> = new Set([DANI_DEX_DYNAMIC_TOOLS.name, DANI_DEX_BROWSER_NAMESPACE]);
+const DANI_ENGINE_TOOL_SERVER = /^mcp__editor_(.+?)_[0-9a-f]{8}(?=__)/u;
+
+export function withPlainToolServer(item: ThreadItem): ThreadItem {
+  if (item.type !== "toolCall") return item;
+  const name = getString(item, "name");
+  const called = getRecord(item, "arguments");
+  const calledName = getString(called, "name");
+  return {
+    ...item,
+    ...(name === null ? {} : { name: plainToolServer(name) }),
+    ...(calledName === null ? {} : { arguments: { ...called, name: plainToolServer(calledName) } }),
+  };
+}
+
+function plainToolServer(name: string): string {
+  return name.replace(DANI_ENGINE_TOOL_SERVER, "mcp__$1");
+}
+
+function appServer(item: ThreadItem): string | null {
+  const usage = toolUsage(item);
+  const name = getString(item, "name") ?? "";
+  const called = bridgedToolName(item) ?? (/^mcp__/u.test(name) ? qualifiedToolName(name) : "");
+  const server = (usage?.kind === "mcp" ? usage.server : null) ?? /^([^.]+)\.[^.]+$/u.exec(called)?.[1] ?? null;
+  return server === null || OWN_TOOL_SERVERS.has(server) ? null : server;
+}
+
+export function toolActivity(item: ThreadItem): AgentStepKind {
+  const app = appServer(item);
+  if (app === COMPUTER_USE_MCP_SERVER_NAME || /^computeraction$/iu.test(item.type)) return "computer";
   if (browserTool(item) !== null) return "browsing";
-  const daniDex = daniDexTool(item);
-  if (daniDex === "send_message") return "delegating";
-  if (daniDex === "web_search") return "searching";
-  if (READING_DANI_DEX_TOOLS.has(daniDex ?? "")) return "reading";
-  return TOOL_USAGE_ACTIVITIES[toolUsage(item)?.kind ?? "other"];
+  const known = DANI_DEX_TOOL_ACTIVITIES.get(daniDexTool(item) ?? "");
+  if (known) return known;
+  const name = getString(item, "name") ?? "";
+  if (name === "Skill") return "skill";
+  if (app !== null) return "app";
+  const titled =
+    getString(item, "toolKind") === null ? undefined : DANI_ENGINE_TITLES.find(([title]) => title.test(name));
+  return titled?.[1] ?? TOOL_USAGE_ACTIVITIES[toolUsage(item)?.kind ?? "other"];
+}
+
+export function toolApp(item: ThreadItem): string | null {
+  if (toolActivity(item) !== "app") return null;
+  const server = appServer(item);
+  return server === CODEX_APPS_MCP_SERVER_NAME
+    ? null
+    : (server?.replace(/^openbot_/u, "").slice(0, INPUT_LIMITS.identifier) ?? null);
 }
 
 export function agentProviderAccount(agent: { providerAccountId?: string | undefined }): string | null {

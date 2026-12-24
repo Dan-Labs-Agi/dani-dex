@@ -12,6 +12,7 @@ import {
   type AgentTaskBranch,
   type AgentTaskHold,
   type AgentTasksSnapshot,
+  type AgentTaskWork,
   type AgentTurnCompletedEvent,
   type ArchivedAgentTasksCursor,
   type ArchivedAgentTasksPage,
@@ -127,7 +128,7 @@ export class AgentTasks implements TaskLanes {
   readonly #mailbox: MailboxStore;
   readonly #conversation: ConversationRuntime;
   readonly #hooks: AgentTasksHooks;
-  readonly #progress = new Map<string, string>();
+  readonly #progress = new Map<string, { detail: string | null; work: AgentTaskWork }>();
   readonly #stoppedTurns = new Map<string, string>();
   readonly #userStops = new Map<string, string>();
   readonly #progressPublish = new Map<string, NodeJS.Timeout>();
@@ -801,14 +802,27 @@ export class AgentTasks implements TaskLanes {
       case "turn-progress": {
         const task = this.#taskOf(event.threadId);
         if (!task) return false;
-        this.#progress.set(task.taskId, event.detail.slice(0, INPUT_LIMITS.agentTaskProgress));
+        const work = this.#progress.get(task.taskId)?.work;
+        const kind = event.stepActivity ?? event.activity;
+        const lastKind = {
+          ...(work?.activity ? { activity: work.activity } : {}),
+          ...(work?.app ? { app: work.app } : {}),
+        };
+        this.#progress.set(task.taskId, {
+          detail: event.detail.slice(0, INPUT_LIMITS.agentTaskProgress),
+          work: {
+            startedAt: event.startedAt ?? work?.startedAt ?? new Date().toISOString(),
+            steps: event.steps ?? work?.steps ?? 0,
+            ...(kind ? { activity: kind, ...(event.app ? { app: event.app } : {}) } : lastKind),
+          },
+        });
         this.#progressChanged(task.agentId);
         return true;
       }
       case "turn-started": {
         const task = this.#taskOf(event.threadId);
         if (!task) return false;
-        this.#progress.delete(task.taskId);
+        this.#progress.set(task.taskId, { detail: null, work: { startedAt: new Date().toISOString(), steps: 0 } });
         if (this.#userStops.get(task.taskId) !== event.turnId) this.#userStops.delete(task.taskId);
         if (task.error !== null) this.#store.setError(task.taskId, null);
         this.#store.touch(task.taskId);
@@ -1011,7 +1025,8 @@ export class AgentTasks implements TaskLanes {
       outcome: task.outcome,
       hold,
       activeTurnId,
-      progress: activeTurnId ? (this.#progress.get(task.taskId) ?? null) : null,
+      progress: (activeTurnId && this.#progress.get(task.taskId)?.detail) || null,
+      work: (activeTurnId && this.#progress.get(task.taskId)?.work) || null,
       error: task.outcome === "failed" ? task.error : null,
       queuedMessages,
       queue: taskWork?.queue ?? [],

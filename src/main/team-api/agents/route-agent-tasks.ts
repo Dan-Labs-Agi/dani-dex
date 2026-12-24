@@ -6,7 +6,11 @@ import {
   type TeamMemberSummary,
 } from "@dani-dex/contracts/ipc";
 import { type DynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
-import { AGENT_TASKS_CAPABILITY, AGENT_TASKS_ROUTES } from "@dani-dex/contracts/team-protocol/agent-tasks-v1";
+import {
+  AGENT_TASK_WORK_CAPABILITY,
+  AGENT_TASKS_CAPABILITY,
+  AGENT_TASKS_ROUTES,
+} from "@dani-dex/contracts/team-protocol/agent-tasks-v1";
 import { QUEUE_HOLD_SIGN_IN_CAPABILITY } from "@dani-dex/contracts/team-protocol/queue-hold-v1";
 import { sourceText } from "@dani-dex/i18n/source";
 import { runCauseEffect } from "../../../backend/effect-boundary";
@@ -22,10 +26,12 @@ import {
   stringField,
 } from "../request-helpers";
 
-export function agentTaskWire(task: AgentTask, capabilities: ReadonlySet<string>): AgentTask {
-  return task.hold === "sign-in" && !capabilities.has(QUEUE_HOLD_SIGN_IN_CAPABILITY)
-    ? { ...task, hold: "agent-busy" }
-    : task;
+export function agentTaskWire({ work, ...task }: AgentTask, capabilities: ReadonlySet<string>): AgentTask {
+  return {
+    ...task,
+    ...(task.hold === "sign-in" && !capabilities.has(QUEUE_HOLD_SIGN_IN_CAPABILITY) ? { hold: "agent-busy" } : {}),
+    ...(work !== undefined && capabilities.has(AGENT_TASK_WORK_CAPABILITY) ? { work } : {}),
+  };
 }
 
 export function agentTasksWireSnapshot(

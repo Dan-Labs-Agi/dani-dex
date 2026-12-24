@@ -4,6 +4,7 @@ import {
   type ConversationMessage,
   type ConversationSnapshot,
 } from "@dani-dex/contracts/ipc";
+import { isString } from "@dani-dex/contracts/runtime-values";
 
 export function dropPlaceholderAnswers(snapshot: ConversationSnapshot, turnId: string): void {
   for (let index = snapshot.messages.length - 1; index >= 0; index -= 1) {
@@ -32,4 +33,24 @@ export function isEmptyAttemptText(message: ConversationMessage | undefined, tur
     !message.imageGeneration &&
     !message.videoGeneration
   );
+}
+
+export function isRepeatedWork(item: {
+  type?: unknown;
+  phase?: unknown;
+  text?: unknown;
+  failureReport?: unknown;
+}): boolean {
+  if (item.type === "userMessage" || item.type === "reasoning" || item.type === "contextCompaction") return false;
+  if (item.type !== "agentMessage") return true;
+  if (item.failureReport === true) return false;
+  return item.phase !== "commentary" && hasText(item);
+}
+
+export function isEmptyAnswer(item: { type?: unknown; phase?: unknown; text?: unknown }): boolean {
+  return item.type === "agentMessage" && item.phase !== "commentary" && !hasText(item);
+}
+
+function hasText(item: { text?: unknown }): boolean {
+  return isString(item.text) && item.text.trim() !== "";
 }

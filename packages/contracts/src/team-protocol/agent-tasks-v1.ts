@@ -4,6 +4,7 @@ import { isDynamicRecord } from "../runtime-values";
 import {
   type AdminDecoder,
   adminRoute,
+  count,
   empty,
   fields,
   identifier,
@@ -21,6 +22,7 @@ import { isProviderAwareConversationSnapshot, projectProviderAwareConversation }
 import type { TeamProtocolV2Json } from "./webrtc-framing";
 
 export const AGENT_TASKS_CAPABILITY = "agent-tasks-v1";
+export const AGENT_TASK_WORK_CAPABILITY = "agent-task-work-v1";
 export const AGENT_TASKS_ROUTES = {
   list: "/v1/agent-tasks/list",
   read: "/v1/agent-tasks/read",
@@ -54,25 +56,29 @@ const queuedMessages: AdminDecoder = (input) => {
   if (!Array.isArray(input)) throw new Error("Invalid agent task queue.");
   return input.slice(0, 1_000).map(queuedMessage);
 };
-const task = fields({
-  id: identifier,
-  agentId: identifier,
-  threadId: identifier,
-  origin: oneOf("user", "agent"),
-  title: string(120),
-  state: oneOf("running", "queued", "idle", "closed"),
-  outcome: nullable(oneOf("completed", "failed", "interrupted")),
-  hold: nullable(
-    oneOf("task-limit", "agent-restarting", "usage-limit", "server-busy", "agent-busy", "one-turn", "sign-in"),
-  ),
-  activeTurnId: nullable(identifier),
-  progress: nullable(string(500)),
-  error: nullable(string(2_000)),
-  queuedMessages,
-  createdAt: time,
-  updatedAt: time,
-  closedAt: nullable(time),
-});
+const work = fields({ startedAt: time, steps: count }, { activity: string(128), app: string(128) });
+const task = fields(
+  {
+    id: identifier,
+    agentId: identifier,
+    threadId: identifier,
+    origin: oneOf("user", "agent"),
+    title: string(120),
+    state: oneOf("running", "queued", "idle", "closed"),
+    outcome: nullable(oneOf("completed", "failed", "interrupted")),
+    hold: nullable(
+      oneOf("task-limit", "agent-restarting", "usage-limit", "server-busy", "agent-busy", "one-turn", "sign-in"),
+    ),
+    activeTurnId: nullable(identifier),
+    progress: nullable(string(500)),
+    error: nullable(string(2_000)),
+    queuedMessages,
+    createdAt: time,
+    updatedAt: time,
+    closedAt: nullable(time),
+  },
+  { work: nullable(work) },
+);
 const snapshot = fields({ agentId: identifier, tasks: list(task, 50), limit: taskLimit });
 const conversation: AdminDecoder = (input) => {
   if (!isDynamicRecord(input)) throw new Error("Invalid agent task conversation.");

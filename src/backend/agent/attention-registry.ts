@@ -31,7 +31,7 @@ import {
   NEAR_PAYMENT_ITEM_TYPE,
   NEAR_WALLET_LIMITS,
 } from "@dani-dex/contracts/ipc";
-import { type DynamicRecord, isDynamicRecord, isOneOf, isString } from "@dani-dex/contracts/runtime-values";
+import { isDynamicRecord, isOneOf, isString } from "@dani-dex/contracts/runtime-values";
 import { normalizeTwoStepKey, twoStepKeySecret } from "@dani-dex/contracts/two-step-code";
 import {
   type ConversationUiBlock,
@@ -142,6 +142,7 @@ import {
   vaultRequestFormSpec,
 } from "./instructions/prompts";
 import { nearPaymentText } from "./near-payment-message";
+import { approvalReply, deniedAnswer, type PersonAnswer, promptAnswer, welcomeAnswerText } from "./person-answers";
 import { compactRuntimeApproval, compactRuntimeQuestion } from "./turns/runtime-snapshot";
 
 const logger = createDaniDexLogger("attention-registry");
@@ -595,6 +596,7 @@ export type LocalAttentionResponse =
   | { kind: "approval"; requestId: string; decision: "accept" | "decline" };
 
 export class AttentionRegistry {
+  onAnswer: (answer: PersonAnswer) => void = () => {};
   readonly #localHandles = new WeakMap<PendingPrompt | PendingApproval | PendingBrowserTakeover, string>();
   readonly #conversation: AttentionConversation;
   readonly #browser: AttentionBrowserHost;
@@ -736,7 +738,9 @@ export class AttentionRegistry {
     const canEnable = respondsAsAdmin(responder);
     const via = automatic ? "automatic" : answerVia(responder);
     if (input.action === "skip" || input.action === "mute") {
-      this.#resolveCreditsHolds(this.#creditsHoldGroup(pending), {
+      const skipped = this.#creditsHoldGroup(pending);
+      if (!automatic) for (const other of skipped) this.onAnswer(deniedAnswer(other.approval, other.params));
+      this.#resolveCreditsHolds(skipped, {
         action: input.action,
         via,
         ...(responder ? { responder } : {}),
@@ -955,6 +959,8 @@ export class AttentionRegistry {
       clearTimeout(pending.autoAnswer?.timer);
       clearTimeout(pending.detach?.timer);
       clearTimeout(pending.expireTimer);
+      const personAnswer = promptAnswer(pending, answers, result);
+      if (personAnswer) this.onAnswer(personAnswer);
       this.#emitInputResolved("prompt", input.requestId, pending.agentId);
       try {
         if (pending.uiBlock) {
@@ -1164,6 +1170,7 @@ export class AttentionRegistry {
       );
     }
     this.#approvals.delete(input.requestId);
+    if (input.decision === "decline") this.onAnswer(deniedAnswer(pending.approval, pending.params));
     this.#emitInputResolved("approval", input.requestId, pending.approval.agentId);
     this.#emitRuntimeSnapshot();
   }, Effect.uninterruptible).bind(this);
@@ -3058,13 +3065,6 @@ const NEAR_PAYMENT_RESULT_STATE = {
   uncertain: "uncertain",
 } as const satisfies Record<NearPaymentResult["status"], ConversationNearPayment["state"]>;
 
-function welcomeAnswerText(questions: AgentPromptQuestion[], resolution: AgentPromptResolution): string {
-  const [question] = questions;
-  if (questions.length !== 1 || !question || question.isSecret || resolution.status !== "answered") return "";
-  const response = resolution.responses[question.id];
-  return response?.status === "answered" && response.answers ? response.answers.join(", ").trim() : "";
-}
-
 function uiBlockAnswer(
   spec: UiBlockSpec,
   answers: Readonly<Record<string, readonly string[]>>,
@@ -3112,21 +3112,3 @@ function localQuestionNeedsDaniDex(question: AgentPromptQuestion): boolean {
 }
 
 const { sync: attentionStep, rewrap: toAttentionOperationFailed } = causeHelpers(AttentionOperationFailed);
-
-type ApprovalReply =
-  | { permissions: DynamicRecord; scope: "turn" }
-  | { decision: "approved" | { denied: { rejection: string } } }
-  | { decision: "accept" | "decline" };
-
-function approvalReply(
-  method: string,
-  params: unknown,
-  decision: "accept" | "decline",
-  rejection: string,
-): ApprovalReply {
-  if (method === "item/permissions/requestApproval")
-    return { permissions: decision === "accept" ? (getRecord(params, "permissions") ?? {}) : {}, scope: "turn" };
-  if (method === "applyPatchApproval" || method === "execCommandApproval")
-    return { decision: decision === "accept" ? "approved" : { denied: { rejection } } };
-  return { decision };
-}

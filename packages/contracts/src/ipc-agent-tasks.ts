@@ -66,6 +66,23 @@ export function isAgentTaskAwaitedReply(value: unknown): value is AgentTaskAwait
   );
 }
 
+export interface AgentTaskWork {
+  startedAt: string;
+  steps: number;
+  activity?: string;
+  app?: string;
+}
+
+function isAgentTaskWork(value: unknown): value is AgentTaskWork {
+  return (
+    isDynamicRecord(value) &&
+    isBoundedString(value.startedAt, 160) &&
+    integerInRange(value.steps, 0, Number.MAX_SAFE_INTEGER) &&
+    (value.activity === undefined || isBoundedString(value.activity, INPUT_LIMITS.identifier)) &&
+    (value.app === undefined || isBoundedString(value.app, INPUT_LIMITS.identifier))
+  );
+}
+
 export interface AgentTaskQueuedMessage {
   deliveryId: string;
   text: string;
@@ -83,6 +100,7 @@ export interface AgentTask {
   hold: AgentTaskHold | null;
   activeTurnId: string | null;
   progress: string | null;
+  work?: AgentTaskWork | null;
   error: string | null;
   queuedMessages: AgentTaskQueuedMessage[];
   queue?: QueueDelivery[];
@@ -222,6 +240,7 @@ export function isAgentTask(value: unknown): value is AgentTask {
     (value.hold === null || isOneOf(AGENT_TASK_HOLDS, value.hold)) &&
     (value.activeTurnId === null || isIdentifier(value.activeTurnId)) &&
     (value.progress === null || isBoundedString(value.progress, INPUT_LIMITS.agentTaskProgress)) &&
+    (value.work === undefined || value.work === null || isAgentTaskWork(value.work)) &&
     (value.error === null || isBoundedString(value.error, INPUT_LIMITS.agentTaskError)) &&
     Array.isArray(value.queuedMessages) &&
     value.queuedMessages.every(isAgentTaskQueuedMessage) &&
