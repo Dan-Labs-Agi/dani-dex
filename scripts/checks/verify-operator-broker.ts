@@ -53,11 +53,15 @@ function assertPortable(text: string): void {
 function assertRuns(broker: string): void {
   const folder = mkdtempSync(join(tmpdir(), "dani-dex-operator-broker-"));
   try {
-    const answer = execFileSync(broker, ["mode", "--db", join(folder, "check.db")], {
+    const answer = execFileSync(broker, ["brief", "--db", join(folder, "check.db"), "--task", "owner"], {
+      cwd: folder,
       encoding: "utf8",
+      env: { PATH: process.env.PATH ?? "", HOME: folder, LANG: process.env.LANG ?? "C.UTF-8" },
       timeout: 60_000,
     });
-    if (!answer.startsWith("mode: ")) throw new Error(`The Autopilot broker gave a wrong answer: ${answer}`);
+    if (!answer.includes('"task_id": "owner"')) {
+      throw new Error(`The Autopilot broker gave a wrong answer: ${answer}`);
+    }
   } finally {
     rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
   }
