@@ -45,10 +45,14 @@ export function naturalThreadRows(
 }
 
 export function repeatsUpdate(message: AgentMessage, rows: readonly AgentMessage[]): boolean {
-  if (!heldWhileWritten(message) || message.itemType === "commentary") return false;
+  if (!heldWhileWritten(message)) return false;
   const written = message.body.trim();
   return rows.some(
-    (row) => row.itemType === "commentary" && row.turnId === message.turnId && row.body.trim().startsWith(written),
+    (row) =>
+      row.id !== message.id &&
+      row.itemType === "commentary" &&
+      row.turnId === message.turnId &&
+      row.body.trim().startsWith(written),
   );
 }
 
