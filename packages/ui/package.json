@@ -34,6 +34,7 @@
     "./switch": "./src/switch.tsx",
     "./pointer-focus": "./src/pointer-focus.ts",
     "./document-color-scheme": "./src/document-color-scheme.ts",
+    "./document-focus": "./src/document-focus.ts",
     "./document-rendering": "./src/document-rendering.ts",
     "./activity-icon": "./src/activity-icon.tsx",
     "./ambient-motion": "./src/ambient-motion.tsx",

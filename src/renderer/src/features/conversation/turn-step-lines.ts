@@ -19,7 +19,7 @@ export interface TurnStepLine {
   error?: string | undefined;
 }
 
-export interface TurnStepRecord {
+interface TurnStepRecord {
   startedAt?: number | undefined;
   lines: readonly TurnStepLine[];
 }

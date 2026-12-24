@@ -176,7 +176,7 @@ interface TurnMoment {
 
 const RESULT_SHOWN_MS = 1_500;
 
-export function turnWork(
+function turnWork(
   steps: readonly AgentStep[],
   startedAt: number | undefined,
   { waiting, writing, now }: TurnMoment,
