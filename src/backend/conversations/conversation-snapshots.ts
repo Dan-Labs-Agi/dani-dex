@@ -379,11 +379,12 @@ function reconcileClaudeHistoryMessages(
       if (aggregate && answer.text) appended.push({ ...answer, text });
       continue;
     }
-    if (!answer.text || !(aggregate || text.startsWith(answer.text))) continue;
+    const keepsLongerText = !aggregate && answer.text.startsWith(text);
+    if (!answer.text || !(aggregate || keepsLongerText || text.startsWith(answer.text))) continue;
     const first = parts[0];
     const last = parts.at(-1);
     if (!first || !last) continue;
-    replacements.set(first.id, { ...answer, text, status: last.status });
+    replacements.set(first.id, { ...answer, text: keepsLongerText ? answer.text : text, status: last.status });
     for (const part of parts.slice(1)) omitted.add(part.id);
     if (!storedNarrationTurns.has(turnId)) continue;
     for (const part of narration) {

@@ -148,6 +148,14 @@ const scenarios = {
     say(" seven eight.");
     done("Four five six seven eight.");
   },
+  async shorter({ open, say, done }) {
+    open();
+    say("Red green blue");
+    await gate("shorter");
+    open();
+    say("Red green");
+    done("Red green");
+  },
   async background({ open, words, say, tool, done }) {
     open();
     const task = tool("Agent", { description: "Look around", prompt: "Look.", run_in_background: true }, "Started.",
@@ -366,6 +374,8 @@ class ChatWindow {
   }
 
   #show(message: ShownMessage): void {
+    const before = this.messages.get(message.id)?.text ?? "";
+    if (!message.text.startsWith(before)) this.vanished.push(before);
     this.messages.set(message.id, message);
     const texts = this.texts.get(message.id) ?? [];
     if (texts.at(-1) !== message.text) texts.push(message.text);
@@ -521,12 +531,23 @@ try {
   const old = await live("One two three");
   openGate("rewrite");
   const rewritten = await ended("Four five six seven eight.");
-  assert.equal(rewritten.id, old.id, "A different second attempt replaces the text in the same message.");
-  assert.ok(
-    (window.texts.get(rewritten.id) ?? []).every((text) => !text.includes("One") || !text.includes("Four")),
-    "The window never joins the two attempts.",
+  assert.notEqual(rewritten.id, old.id, "A different second attempt is a new message.");
+  assert.equal(window.messages.get(old.id)?.itemType, "commentary", "The cut attempt becomes a short update.");
+  assert.deepEqual(
+    turnTexts(rewritten.turnId),
+    ["One two three", "Four five six seven eight."],
+    "Each attempt shows one time.",
   );
-  report.checks.rewrite = window.texts.get(rewritten.id) ?? [];
+  assertOnlyGrows("rewrite", window.texts.get(rewritten.id) ?? []);
+  report.checks.rewrite = turnTexts(rewritten.turnId);
+
+  await send("shorter");
+  const long = await live("Red green blue");
+  openGate("shorter");
+  const kept = await ended("Red green blue");
+  assert.equal(kept.id, long.id, "A shorter second attempt keeps the text that a person saw.");
+  assert.deepEqual(turnTexts(kept.turnId), ["Red green blue"], "A shorter second attempt leaves no second copy.");
+  report.checks.shorter = turnTexts(kept.turnId);
 
   await send("background");
   await live("First part second part");

@@ -49,22 +49,23 @@ export class ClaudeTurnOutput {
   startMessage(): void {
     const confirmedText = this.#confirmedText();
     if (this.#seenText().length <= confirmedText.length || !confirmedText.startsWith(this.#publishedText)) return;
-    this.#text = confirmedText.slice(this.#publishedText.length);
+    this.#text = this.#confirmedOpenText();
     this.#cutText = this.#shownText;
   }
 
   streamText(delta: string): void {
     this.#text += delta;
+    this.#settleCutText(this.#text);
     this.#showText();
   }
 
   appendText(text: string): void {
-    this.#cutText = "";
     this.#text += text;
+    this.#settleCutText(this.#text);
   }
 
   confirmText(messageUuid: string, text: string): void {
-    this.#cutText = "";
+    if (!this.#confirmedTexts.has(messageUuid)) this.#settleCutText(`${this.#confirmedOpenText()}${text}`);
     this.#confirmedTexts.set(messageUuid, text);
     this.reconcileText();
   }
@@ -135,16 +136,30 @@ export class ClaudeTurnOutput {
     return [...this.#confirmedTexts.values()].join("");
   }
 
+  #confirmedOpenText(): string {
+    return this.#confirmedText().slice(this.#publishedText.length);
+  }
+
+  #settleCutText(text: string): void {
+    const cutText = this.#cutText;
+    if (cutText.startsWith(text)) return;
+    this.#cutText = "";
+    if (text.startsWith(cutText)) return;
+    const newText = text.slice(this.#confirmedOpenText().length);
+    this.#text = cutText;
+    this.closeInterruptedText();
+    this.#text = newText;
+  }
+
   #showText(): void {
     const text = this.#text;
     const shown = this.#shownText;
-    if (text.length <= shown.length) return;
-    if (!shown && (startsNoUpdateAnswer(text) || !/[\p{L}\p{N}]/u.test(text))) return;
-    if (!text.startsWith(shown)) this.#emitItem("item/started", { id: this.#itemId, text });
-    else {
-      if (!shown) this.#emitItem("item/started", { id: this.#itemId });
-      this.#emitDelta(this.#itemId, text.slice(shown.length));
+    if (text.length <= shown.length || !text.startsWith(shown)) return;
+    if (!shown) {
+      if (startsNoUpdateAnswer(text) || !/[\p{L}\p{N}]/u.test(text)) return;
+      this.#emitItem("item/started", { id: this.#itemId });
     }
+    this.#emitDelta(this.#itemId, text.slice(shown.length));
     this.#shownText = text;
   }
 
