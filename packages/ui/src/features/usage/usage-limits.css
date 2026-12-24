@@ -104,6 +104,11 @@
   white-space: nowrap;
 }
 
+.usage-limits-line > .usage-limits-name {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
 .usage-limits-name:has(+ .usage-limits-value) {
   grid-column: 1 / 3;
 }
