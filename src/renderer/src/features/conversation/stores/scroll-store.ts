@@ -171,7 +171,9 @@ export function createScrollStore(deps: ScrollStoreDeps) {
       : placeUpdatesAfterSteers(listed, turnRowsList);
     const complete = progressUpdates ? shown.filter((message) => !held(message)) : shown;
     const questioned = withQuestionContext(complete, deps.props.messages, deps.props.prompt?.turnId, turnNarration);
-    return summarizeHostedSiteMessages(placeTurnLines(questioned, lineTurns(), deps.props.messages));
+    return summarizeHostedSiteMessages(
+      placeTurnLines(questioned, lineTurns(), deps.props.messages, deps.props.activeTurnId),
+    );
   });
   const unplacedLine = (rows: readonly AgentMessage[]): AgentMessage[] => {
     const turnId = deps.props.channel ? undefined : deps.props.activeTurnId;

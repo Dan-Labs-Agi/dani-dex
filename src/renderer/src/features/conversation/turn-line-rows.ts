@@ -56,6 +56,7 @@ export function placeTurnLines(
   rows: readonly AgentMessage[],
   turns: ReadonlySet<string>,
   messages: readonly AgentMessage[],
+  activeTurnId: string | null | undefined,
 ): AgentMessage[] {
   const quietIds = new Map(
     messages.flatMap((message) =>
@@ -63,20 +64,30 @@ export function placeTurnLines(
     ),
   );
   const lastRows = new Map(rows.flatMap((row, index) => (row.turnId ? [[row.turnId, index] as const] : [])));
+  const startedTurns = new Set(rows.flatMap((row) => (row.turnId && startsTurn(row) ? [row.turnId] : [])));
+  const droppedAttempt = (row: AgentMessage | undefined) =>
+    row?.turnId !== undefined && row.turnId !== activeTurnId && !startedTurns.has(row.turnId);
   const placed = new Set<string>();
-  const lined = rows.flatMap((row, index) => {
+  const linesBefore = new Map<number, AgentMessage[]>();
+  for (const [index, row] of rows.entries()) {
     const turnId = row.turnId;
-    if (!turnId || placed.has(turnId) || !turns.has(turnId)) return [row];
+    if (!turnId || placed.has(turnId) || !turns.has(turnId)) continue;
     const starts = startsTurn(row);
-    if (starts && lastRows.get(turnId) !== index) return [row];
+    if (starts && lastRows.get(turnId) !== index) continue;
     placed.add(turnId);
-    const line = turnLineRow(turnId, row, quietIds.get(turnId));
-    return starts ? [row, line] : [line, row];
-  });
+    let at = starts ? index + 1 : index;
+    if (starts && turnId === activeTurnId) while (droppedAttempt(rows[at])) at += 1;
+    linesBefore.set(at, [...(linesBefore.get(at) ?? []), turnLineRow(turnId, row, quietIds.get(turnId))]);
+  }
+  const lined = rows.flatMap((row, index) => [...(linesBefore.get(index) ?? []), row]);
+  lined.push(...(linesBefore.get(rows.length) ?? []));
   const order = new Map<string, number>();
+  if (activeTurnId) order.set(turnLineId(activeTurnId), messages.length);
   for (const [index, message] of messages.entries()) {
+    const lineId = message.turnId === undefined ? undefined : turnLineId(message.turnId);
+    if (lineId && !startsTurn(message) && (order.get(lineId) ?? messages.length) === messages.length)
+      order.set(lineId, index);
     order.set(message.id, index);
-    if (message.turnId && !order.has(turnLineId(message.turnId))) order.set(turnLineId(message.turnId), index);
   }
   for (const [index, message] of messages.entries()) {
     const turnId = message.turnId;
