@@ -31,6 +31,8 @@ A loop has its own time. The loops of `ActivityIcon`, its check and its shake us
 
 `ActivityIcon` shows the kind of work that an agent does. It has eleven drawings. They are our own, because the parts of a Lucide icon cannot move one by one. It moves only while the work runs, and it stands still with reduced motion, in a window without focus and off screen. Do not put a second loader beside it. Put the words beside the icon, because the icon is hidden from screen readers.
 
+`WorkLine` is the one line of a turn. It stands above the answer from the start of the turn to its end, and it does not move. Its first part is the icon of the current step. When a step ends, its still icon joins the stack beside it: one icon for each kind of work, the newest first, four at most, then a number. The end mark comes from the result of the turn, not from the result of a step. A new step does not open or close the list of steps. The status text for screen readers has no count while the turn runs, so it changes only with the kind of work, a wait and the end.
+
 `bun run check:ui` blocks native buttons and switches, hand-rolled dialogs/menus/tabs/listboxes, direct Kobalte/Lucide imports outside the UI layer, and colour literals along with untokenized text sizes, radii and transition durations. The check covers every renderer stylesheet as well as inline declarations in TSX; the only place a colour literal is allowed is the shared palette `packages/brand/src/tokens.css`. It also checks that the complex namespaces have not gone back to direct Kobalte aliases. Every migration budget is zero, including the `data-testid` budget.
 
 ## Verification

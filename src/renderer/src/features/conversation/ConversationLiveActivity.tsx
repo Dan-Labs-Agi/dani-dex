@@ -1,7 +1,8 @@
 import { ChannelActivityIndicator, type ChannelWorker } from "@dani-dex/ui/features/channels/ChannelActivityIndicator";
-import { AgentActivityIndicator, type AgentWork } from "@dani-dex/ui/features/conversation/AgentActivity";
+import { createElapsed } from "@dani-dex/ui/features/conversation/AgentActivity";
 import type { AgentStep } from "@dani-dex/ui/features/conversation/AgentSteps";
 import { agentActivityExitDelay, agentActivityExitDuration } from "@dani-dex/ui/features/conversation/activity-timing";
+import { WorkLine } from "@dani-dex/ui/features/conversation/WorkLine";
 import { useText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, createSignal, Show, untrack } from "solid-js";
 import { useShowAgentSteps } from "../../agent-steps-preference";
@@ -9,34 +10,41 @@ import { useConversationViewScope } from "./conversation-scope";
 import type { createTurnSteps } from "./turn-steps";
 
 export function ConversationLiveActivity(own: { turnSteps: ReturnType<typeof createTurnSteps> }) {
-  const {
-    activityClock,
-    agentActivity,
-    agentActivitySpaceReserved,
-    agentProviderName,
-    channel,
-    props,
-    providerOffline,
-    providerSilentMinutes,
-    renderedAgentActivity,
-    setAgentActivitySlotElement,
-    writingAnswer,
-  } = useConversationViewScope();
-  const { t, sourceText } = useText();
-  const showAgentSteps = useShowAgentSteps();
-  const work = createMemo<AgentWork>((previous) => {
-    if (previous && !agentActivity()) return previous;
-    return own.turnSteps.work(props.activeTurnId, {
-      waiting: Boolean(props.prompt || props.approval || props.browserTakeover),
-      writing: writingAnswer(),
-      now: activityClock(),
-    });
-  });
-  const notice = () => {
-    const text = work().notice;
-    return text === undefined ? null : sourceText(text);
+  const { channel } = useConversationViewScope();
+  return (
+    <Show when={channel} fallback={<WorkWithoutTurn />}>
+      <ChannelLiveActivity turnSteps={own.turnSteps} />
+    </Show>
+  );
+}
+
+function WorkWithoutTurn() {
+  const { activeDeliveries, agentActivity, props, renderedAgentActivity } = useConversationViewScope();
+  const { t } = useText();
+  const starting = () => {
+    if (props.activeTurnId || !agentActivity() || activeDeliveries().some((delivery) => delivery.turnId)) return null;
+    return renderedAgentActivity();
   };
-  const waitingFor = () => (providerSilentMinutes() !== null || providerOffline() ? agentProviderName() : undefined);
+  const backgroundWorkSince = () =>
+    props.activeTurnId || agentActivity() ? undefined : props.backgroundWorkSince?.(null);
+  const elapsed = createElapsed(backgroundWorkSince);
+  const detail = () => (backgroundWorkSince() === undefined ? starting()?.detail : t("chat.activity.backgroundWork"));
+  return (
+    <Show when={starting() || backgroundWorkSince() !== undefined}>
+      <div class="work-line-alone">
+        <WorkLine
+          agentName={props.agent?.name}
+          work={{ state: "working", kind: "think", steps: 0, ms: elapsed() }}
+          detail={detail()}
+        />
+      </div>
+    </Show>
+  );
+}
+
+function ChannelLiveActivity(own: { turnSteps: ReturnType<typeof createTurnSteps> }) {
+  const { channel } = useConversationViewScope();
+  const showAgentSteps = useShowAgentSteps();
   const channelSteps = createMemo(() => (channel ? own.turnSteps.workingSteps(channel.workingTurns()) : []));
   const [channelActivity, setChannelActivity] = createSignal<{
     workers: ChannelWorker[];
@@ -66,55 +74,17 @@ export function ConversationLiveActivity(own: { turnSteps: ReturnType<typeof cre
     if (untrack(channelActivity)?.phase === "active" && untrack(() => channel?.workers().length))
       setChannelActivity((latest) => latest && { ...latest, steps });
   });
-  const backgroundWorkSince = () => (props.activeTurnId ? undefined : props.backgroundWorkSince?.(null));
   return (
-    <div
-      class="agent-activity-slot"
-      data-reserved={agentActivitySpaceReserved() ? "true" : "false"}
-      ref={setAgentActivitySlotElement}
-    >
-      <Show
-        when={!channel}
-        fallback={
-          <Show when={channelActivity()}>
-            {(activity) => (
-              <ChannelActivityIndicator
-                workers={activity().workers}
-                steps={activity().steps}
-                phase={activity().phase}
-                stepsOpenByDefault={showAgentSteps()}
-              />
-            )}
-          </Show>
-        }
-      >
-        <Show
-          when={renderedAgentActivity()}
-          fallback={
-            <Show when={backgroundWorkSince()}>
-              {(since) => (
-                <AgentActivityIndicator
-                  agent={props.agent}
-                  detail={t("chat.activity.backgroundWork")}
-                  since={since()}
-                />
-              )}
-            </Show>
-          }
-        >
-          {(activity) => (
-            <AgentActivityIndicator
-              agent={activity().agent}
-              work={work()}
-              detail={activity().detail ?? notice()}
-              phase={activity().phase}
-              steps={own.turnSteps.activeSteps()}
-              stepsOpenByDefault={showAgentSteps()}
-              waitingFor={waitingFor()}
-              plain={props.responseStyle === "natural"}
-            />
-          )}
-        </Show>
+    <div class="agent-activity-slot">
+      <Show when={channelActivity()}>
+        {(activity) => (
+          <ChannelActivityIndicator
+            workers={activity().workers}
+            steps={activity().steps}
+            phase={activity().phase}
+            stepsOpenByDefault={showAgentSteps()}
+          />
+        )}
       </Show>
     </div>
   );

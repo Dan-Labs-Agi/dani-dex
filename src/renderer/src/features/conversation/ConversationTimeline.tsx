@@ -13,7 +13,7 @@ import { feedbackApproval } from "@dani-dex/team-client/feedback-approval";
 import { Button } from "@dani-dex/ui";
 import type { AgentMessage, ChatActionMarkerModel, MessageKind } from "@dani-dex/ui/data";
 import { AgentChatEmptyState } from "@dani-dex/ui/features/conversation/AgentChatEmptyState";
-import { AgentStepsDisclosure, type AgentStepsTrace } from "@dani-dex/ui/features/conversation/AgentSteps";
+import { AgentStepsDisclosure } from "@dani-dex/ui/features/conversation/AgentSteps";
 import { AttachmentCards } from "@dani-dex/ui/features/conversation/AttachmentCards";
 import { UsageLimitAskCard } from "@dani-dex/ui/features/conversation/BackupModels";
 import { branchPointIds } from "@dani-dex/ui/features/conversation/branch-points";
@@ -102,6 +102,7 @@ import { AutopilotSetupChatCard, SettingLinkChatCard } from "./SettingLinkChatCa
 import { SkillSuggestionChatCard, skillSuggestionOutcome } from "./SkillSuggestionChatCard";
 import { PENDING_SEND_ID_PREFIX, pendingSendRetrySafe } from "./stores/pending-send-store";
 import { createSubagentDock } from "./subagent-dock";
+import { TurnLine } from "./TurnLine";
 import { createTurnSteps, SUBAGENT_SPAN_PREFIX } from "./turn-steps";
 import { useTurnTrace } from "./turn-trace";
 
@@ -727,21 +728,17 @@ export function ConversationTimeline() {
     )
       return undefined;
     if (!rowContinuesRun(next, current, rowDayMarker(next, current) !== null)) return undefined;
-    const agentEntry = next.author !== "you";
-    const stepsInRow = agentEntry && (Boolean(channel) || !showAgentSteps());
-    if (!stepsInRow && turnSteps.stepsAbove(next.id)) return undefined;
-    return agentEntry ? "agent" : "user";
+    return next.author === "you" ? "user" : "agent";
   };
   const bubbleStyle = useChatBubbleStyle();
   const turnTrace = useTurnTrace({ turnSteps, agentName: () => props.agent?.name, agents: () => props.agents });
-  const traceAbove = (messageId: string | undefined, agentName?: string): AgentStepsTrace => ({
-    ...turnTrace(messageId, agentName),
-    canSelectSpan: (id) => id.startsWith(SUBAGENT_SPAN_PREFIX),
-    onSelectSpan: (id) => {
+  const subagentSpans = {
+    canSelectSpan: (id: string) => id.startsWith(SUBAGENT_SPAN_PREFIX),
+    onSelectSpan: (id: string) => {
       const subagentId = id.slice(SUBAGENT_SPAN_PREFIX.length);
       if (shownSubagentId() !== subagentId) toggleSubagentPanel(subagentId);
     },
-  });
+  };
   const emptyAgent = createMemo(() =>
     !channel &&
     timelineMessages().length === 0 &&
@@ -1391,6 +1388,9 @@ export function ConversationTimeline() {
                   );
                 }
                 if (untrack(() => initialMessage.kind === "memory-changes" || initialMessage.kind === "thinking")) {
+                  const lineTurnId = untrack(() =>
+                    channel || initialMessage.kind !== "thinking" ? undefined : initialMessage.turnId,
+                  );
                   return (
                     <div
                       data-index={virtualRow.index}
@@ -1402,6 +1402,16 @@ export function ConversationTimeline() {
                           : "none",
                       }}
                     >
+                      <Show when={message()?.id === compactionBefore()}>
+                        <CompactionMarker />
+                      </Show>
+                      <Show when={dayMarker()}>
+                        {(label) => (
+                          <div class="time-marker">
+                            <span>{label()}</span>
+                          </div>
+                        )}
+                      </Show>
                       <Show when={message()?.id === unreadBoundaryMessageId()}>
                         <UnreadMessagesDivider
                           animateIn={unreadDividerArrives}
@@ -1413,10 +1423,18 @@ export function ConversationTimeline() {
                       </Show>
                       <ChatRowBoundary>
                         <article data-chat-search-message={message()?.id}>
-                          <AgentStepsDisclosure
-                            steps={turnSteps.stepsOfTurn((message() ?? initialMessage).turnId)}
-                            defaultOpen={showAgentSteps()}
-                          />
+                          {lineTurnId ? (
+                            <TurnLine
+                              turnId={lineTurnId}
+                              turnSteps={turnSteps}
+                              trace={{ ...turnTrace.traceOf(() => lineTurnId), ...subagentSpans }}
+                            />
+                          ) : (
+                            <AgentStepsDisclosure
+                              steps={turnSteps.stepsOfTurn((message() ?? initialMessage).turnId)}
+                              defaultOpen={showAgentSteps()}
+                            />
+                          )}
                         </article>
                       </ChatRowBoundary>
                     </div>
@@ -1501,20 +1519,19 @@ export function ConversationTimeline() {
                     if (currentMessage) void copyMessage(currentMessage);
                   },
                 };
-                const stepsInRow = () =>
-                  author().kind === "agent" && !message()?.questionPrompt && (Boolean(channel) || !showAgentSteps());
+                const stepsInRow = () => author().kind === "agent" && !message()?.questionPrompt;
                 const actionsBeside = () => stepsInRow() || author().kind === "you";
                 const stepsDisclosure = () => (
-                  <Show when={turnSteps.stepsAbove(message()?.id)}>
+                  <Show when={channel && turnSteps.stepsAbove(message()?.id)}>
                     {(steps) => (
                       <AgentStepsDisclosure
                         steps={steps()}
                         defaultOpen={showAgentSteps()}
                         list={!stepsInRow()}
-                        trace={traceAbove(
-                          message()?.id,
-                          channel && author().kind === "agent" ? author().name : undefined,
-                        )}
+                        trace={{
+                          ...turnTrace.traceAbove(message()?.id, author().kind === "agent" ? author().name : undefined),
+                          ...subagentSpans,
+                        }}
                         facts={turnSteps.factsAbove(message()?.id)}
                       />
                     )}
@@ -1575,7 +1592,7 @@ export function ConversationTimeline() {
                         }}
                       />
                     </Show>
-                    <Show when={!stepsInRow() && turnSteps.stepsAbove(message()?.id)}>
+                    <Show when={channel && !stepsInRow() && turnSteps.stepsAbove(message()?.id)}>
                       <ChatRowBoundary>{stepsDisclosure()}</ChatRowBoundary>
                     </Show>
                     <ChatRowBoundary>

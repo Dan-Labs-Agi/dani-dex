@@ -141,6 +141,7 @@ import {
 } from "../subagent-updates";
 import { collectProviderUsage } from "../usage/usage-collection";
 import { USAGE_LIMIT_METHOD, type UsageLimitGate } from "../usage/usage-limit-gate";
+import { dropPlaceholderAnswers, isEmptyAttemptText } from "./attempt-text";
 import { type ToolOutcome, TurnTraces, traceMessage } from "./turn-traces";
 
 const logger = createDaniDexLogger("turn-lifecycle");
@@ -3218,6 +3219,7 @@ export class TurnLifecycle {
       turnId,
       status: "interrupted",
       origin: deliveries[0]?.delivery.sender.kind ?? "unknown",
+      requeued: true,
     });
   }, Effect.uninterruptible);
 
@@ -3746,6 +3748,7 @@ export class TurnLifecycle {
         completed,
         failed,
         text: toolProgress,
+        activity: toolActivity(item, false),
         error: failure,
         ...toolTraceDetail(item),
         ...(this.#hooks.checkFinish === undefined
@@ -3812,35 +3815,6 @@ function answeredRequestTurn(
     deliveries.length > 0 &&
     deliveries.every(({ delivery }) => teammateRequest(delivery)) &&
     writesNoAnswer(snapshot, turnId)
-  );
-}
-
-function dropPlaceholderAnswers(snapshot: ConversationSnapshot, turnId: string): void {
-  for (let index = snapshot.messages.length - 1; index >= 0; index -= 1) {
-    const message = snapshot.messages[index];
-    if (message?.author !== "assistant" || message.turnId !== turnId) continue;
-    if (
-      message.itemType === "commentary" ||
-      message.itemType === "question_prompt" ||
-      message.itemType === CONVERSATION_PLAN_ITEM_TYPE ||
-      message.itemType === CONVERSATION_SUBAGENTS_ITEM_TYPE
-    )
-      continue;
-    if (message.attachments?.length || message.imageGeneration || message.videoGeneration) continue;
-    if (!message.text.trim() || /[\p{L}\p{N}]/u.test(message.text)) continue;
-    snapshot.messages.splice(index, 1);
-  }
-}
-
-function isEmptyAttemptText(message: ConversationMessage | undefined, turnId: string): boolean {
-  return (
-    message?.author === "assistant" &&
-    message.turnId === turnId &&
-    (message.itemType === "agentMessage" || message.itemType === "commentary") &&
-    !message.text.trim() &&
-    !message.attachments?.length &&
-    !message.imageGeneration &&
-    !message.videoGeneration
   );
 }
 

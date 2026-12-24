@@ -293,7 +293,10 @@ try {
   report.cases.push({ name: "a credential change ends a hold", details: null, passed: true });
 
   const notices: number[] = [];
+  const refusedEnds: Array<{ status: string; requeued: boolean }> = [];
   const onEvent = (event: AgentEvent) => {
+    if (event.type === "turn-completed" && event.agentId === agent.id && event.status !== "completed")
+      refusedEnds.push({ status: event.status, requeued: event.requeued === true });
     if (event.type === "usage-limit-reached" && event.agentId === agent.id) notices.push(event.agentCount);
   };
   agents.on("event", onEvent);
@@ -330,9 +333,13 @@ try {
   );
   assert.equal(consumed().length, 2, "A try spends no reset credit.");
   agents.off("event", onEvent);
+  assert.ok(
+    refusedEnds.length > 0 && refusedEnds.every(({ status, requeued }) => status === "interrupted" && requeued),
+    `A turn that the limit refuses says that dani-dex runs it again: ${JSON.stringify(refusedEnds)}`,
+  );
   report.cases.push({
     name: "a message from the user tries one turn before the reset",
-    details: { spentHold, stillHeld, notices },
+    details: { spentHold, stillHeld, notices, refusedEnds },
     passed: true,
   });
 

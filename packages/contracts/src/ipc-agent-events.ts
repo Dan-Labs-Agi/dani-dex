@@ -64,6 +64,7 @@ export interface AgentTurnCompletedEvent {
   origin?: AgentTurnOrigin;
   quiet?: true;
   continues?: true;
+  requeued?: true;
 }
 
 export type AgentEvent =
@@ -342,7 +343,8 @@ export function isAgentEvent(value: unknown): value is AgentEvent {
         isString(value.turnId) &&
         (value.origin === undefined || isAgentTurnOrigin(value.origin)) &&
         (value.quiet === undefined || value.quiet === true) &&
-        (value.continues === undefined || value.continues === true)
+        (value.continues === undefined || value.continues === true) &&
+        (value.requeued === undefined || value.requeued === true)
       );
     case "prompt":
       return (

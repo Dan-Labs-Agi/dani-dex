@@ -12,6 +12,7 @@ export interface FakeCodexOptions {
   corpus?: FakeCodexCorpus;
   reasoning?: boolean;
   commands?: boolean;
+  approval?: boolean;
 }
 
 export interface FakeCodex {
@@ -105,6 +106,7 @@ const DELTAS = Number(process.env.OPENBOT_BENCH_CODEX_DELTAS || "400");
 const MARKDOWN = process.env.OPENBOT_BENCH_CODEX_CORPUS === "markdown";
 const REASONING = process.env.OPENBOT_BENCH_CODEX_REASONING === "1";
 const COMMANDS = process.env.OPENBOT_BENCH_CODEX_COMMANDS === "1";
+const APPROVAL = process.env.OPENBOT_BENCH_CODEX_APPROVAL === "1";
 const REASONING_DELTAS = 40;
 const COMMAND_COUNT = 5;
 const COMMAND_OUTPUT_DELTAS = 4;
@@ -172,6 +174,12 @@ const commandSteps = (threadId, turnId) => {
   for (let index = 0; index < COMMAND_COUNT; index += 1) {
     const command = { type: "commandExecution", id: "command-" + turnId + "-" + index, command: "ls -la", cwd: "/tmp", status: "inProgress" };
     let output = "";
+    if (APPROVAL && index === 1) {
+      steps.push((turn) => {
+        turn.approvalId = "approval-" + turnId;
+        write({ id: turn.approvalId, method: "item/commandExecution/requestApproval", params: { threadId, turnId, itemId: command.id, command: command.command, cwd: command.cwd, reason: null, alwaysAsk: true } });
+      });
+    }
     steps.push(() => write({ method: "item/started", params: { threadId, turnId, item: command } }));
     for (let part = 0; part < COMMAND_OUTPUT_DELTAS; part += 1) {
       steps.push((turn) => {
@@ -196,6 +204,7 @@ const stream = (threadId, turnId) => {
   log({ streamStarted: turnId, at: Date.now() });
   const thirds = [Math.floor(DELTAS / 3), Math.floor((DELTAS * 2) / 3)];
   turn.timer = setInterval(() => {
+    if (turn.approvalId) return;
     const step = steps.shift();
     if (step) return step(turn);
     if (turn.sent >= DELTAS) return finish(turnId, "completed");
@@ -214,6 +223,9 @@ const answerSideTurn = (threadId, turnId) => {
   write({ method: "item/completed", params: { threadId, turnId, item } });
   write({ method: "turn/completed", params: { threadId, turn: { id: turnId, status: "completed" } } });
   log({ sideTurnEnded: turnId });
+};
+const approvalAnswered = (id) => {
+  for (const turn of running.values()) if (turn.approvalId === id) turn.approvalId = undefined;
 };
 const answer = (message) => {
   const params = message.params || {};
@@ -274,10 +286,11 @@ process.stdin.on("data", (chunk) => {
     if (!line) continue;
     const message = JSON.parse(line);
     if (message.method && message.id !== undefined) answer(message);
-    else if (approvals.has(message.id)) {
+    else if (!message.method) {
       const resume = approvals.get(message.id);
       approvals.delete(message.id);
-      resume();
+      resume?.();
+      approvalAnswered(message.id);
     }
   }
 });
@@ -304,6 +317,7 @@ export async function writeFakeCodex(directory: string, options: FakeCodexOption
       OPENBOT_BENCH_CODEX_CORPUS: options.corpus ?? "words",
       OPENBOT_BENCH_CODEX_REASONING: options.reasoning ? "1" : "0",
       OPENBOT_BENCH_CODEX_COMMANDS: options.commands ? "1" : "0",
+      OPENBOT_BENCH_CODEX_APPROVAL: options.approval ? "1" : "0",
     },
   };
 }

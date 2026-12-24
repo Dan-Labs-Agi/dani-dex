@@ -180,7 +180,13 @@ export function placeRoutineRunTurns(
 
 function routineRunOpenByDefault(marker: RoutineRunMarker, messages: readonly AgentMessage[]): boolean {
   if (marker.status === "queued" || marker.status === "running" || marker.status === "needs-attention") return true;
-  return messages.some((message) => message.itemType !== ROUTINE_QUIET_ANSWER_ITEM_TYPE && !quietRunStepsRow(message));
+  const quiet = messages.some((message) => message.itemType === ROUTINE_QUIET_ANSWER_ITEM_TYPE);
+  return messages.some(
+    (message) =>
+      message.itemType !== ROUTINE_QUIET_ANSWER_ITEM_TYPE &&
+      !quietRunStepsRow(message) &&
+      !(quiet && message.kind === "thinking"),
+  );
 }
 
 export function quietRunStepsRow(message: AgentMessage): boolean {

@@ -334,6 +334,7 @@ export function AgentEventBridge() {
         return;
       case "turn-completed": {
         completedTurnByAgent.set(event.agentId, event.turnId);
+        setTurnStepLines((current) => noteTurnEvent(current, event));
         if (promptListRead !== "idle") endedDuringPromptListRead.add(`turn:${event.turnId}`);
         const bannerKey = composerDraftKey({ agentId: event.agentId, serverId: activeServerId() });
         errorBanners.clearAtTurnEnd(

@@ -40,6 +40,7 @@ export class TurnTraces {
       failed?: boolean;
       text?: string | null;
       command?: string | null;
+      activity?: string | null;
       recipientAgentIds?: string[] | null;
       error?: string | null;
       tool?: string | null;
@@ -62,6 +63,7 @@ export class TurnTraces {
     const command = event.command?.trim();
     if (kind === "tool" && step.command === undefined && command)
       step.command = redactText(command).slice(0, CONVERSATION_TRACE_TEXT_LIMIT);
+    if (kind === "tool" && step.activity === undefined && event.activity) step.activity = event.activity;
     if (kind === "tool" && step.recipientAgentIds === undefined && event.recipientAgentIds?.length)
       step.recipientAgentIds = [...event.recipientAgentIds];
     if (kind === "tool" && step.error === undefined && event.error) step.error = event.error;

@@ -8,14 +8,14 @@ export function useTurnTrace(deps: {
   turnSteps: ReturnType<typeof createTurnSteps>;
   agentName: () => string | undefined;
   agents: () => readonly Pick<AgentProfile, "id" | "name">[];
-}): (messageId: string | undefined, agentName?: string) => AgentStepsTrace {
+}) {
   const { t, format, sourceText } = useText();
   const keyboard = currentDevicePlatform() === "darwin" ? "mac" : "pc";
   const nameOf = (id: string) =>
     deps.agents().find((candidate) => candidate.id === id)?.name ?? t("chat.message.agentFallback");
-  return (messageId, agentName) => ({
+  const traceOf = (turnId: () => string | undefined, agentName?: string): AgentStepsTrace => ({
     spans: () =>
-      deps.turnSteps.traceAbove(messageId, {
+      deps.turnSteps.traceOf(turnId(), {
         agent: agentName ?? deps.agentName() ?? t("chat.message.agentFallback"),
         thinking: t("chat.trace.step.thinking"),
         answer: t("chat.trace.step.answer"),
@@ -27,4 +27,9 @@ export function useTurnTrace(deps: {
       }),
     keyboard,
   });
+  return {
+    traceOf,
+    traceAbove: (messageId: string | undefined, agentName?: string) =>
+      traceOf(() => deps.turnSteps.turnAbove(messageId), agentName),
+  };
 }
