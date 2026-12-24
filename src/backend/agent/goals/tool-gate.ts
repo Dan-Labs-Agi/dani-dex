@@ -52,7 +52,7 @@ function scriptSession(extra: unknown): string {
   return isDynamicRecord(extra) && isString(extra.task_id) ? extra.task_id : "";
 }
 
-export function describeCall(name: string, input: unknown): string {
+function describeCall(name: string, input: unknown): string {
   const args = isDynamicRecord(input) ? input : {};
   const wrapped = wrappedCalls(name.toLowerCase(), args);
   if (wrapped)
@@ -75,7 +75,7 @@ export interface ToolGateAgent {
   asksFirst?: boolean;
 }
 
-export const PLAN_MODE_MESSAGE =
+const PLAN_MODE_MESSAGE =
   "Plan mode is on, so this call did not run. You can read and search. You cannot change files, run commands that change things, or act in connected apps. Give the user your plan as the answer, then stop. To let you do it, the user changes the mode next to the message box.";
 
 export const SIGN_IN_MESSAGE =
