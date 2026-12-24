@@ -339,13 +339,13 @@ export function MessageLink(props: {
   onOpenLink: (url: string) => void;
 }) {
   const look = useContext(MessageLinkLookContext);
-  if (look === "words") return <>{props.children}</>;
-  const chip = look === "chip";
-  const address = createMemo(() => (chip ? writtenAddress(props.written ?? "", props.url) : null));
+  if (untrack(look) === "words") return <>{props.children}</>;
+  const chip = () => look() === "chip";
+  const address = createMemo(() => (chip() ? writtenAddress(props.written ?? "", props.url) : null));
   const icon = () => <MessageLinkIcon url={props.url} favicon={props.favicon} />;
   const wordsWithChip = () => (
     <>
-      <MessageLinkLookContext value="words">{props.children}</MessageLinkLookContext>
+      <MessageLinkLookContext value={() => "words"}>{props.children}</MessageLinkLookContext>
       <span class="message-citation-mark message-link-chip" data-host={linkHost(props.url)}>
         {icon()}
       </span>
@@ -364,13 +364,13 @@ export function MessageLink(props: {
       dir={props.isolate ? "auto" : undefined}
       data-cuelume-navigate=""
       data-cuelume-emphasis="subtle"
-      title={props.title ?? (chip ? props.url : undefined)}
+      title={props.title ?? (chip() ? props.url : undefined)}
       onClick={(event) => {
         event.preventDefault();
         props.onOpenLink(props.url);
       }}
     >
-      <Show when={address()} fallback={chip ? wordsWithChip() : plainLink()}>
+      <Show when={address()} fallback={chip() ? wordsWithChip() : plainLink()}>
         {(written) => (
           <span class="message-citation-mark message-link-chip" dir="ltr">
             {icon()}

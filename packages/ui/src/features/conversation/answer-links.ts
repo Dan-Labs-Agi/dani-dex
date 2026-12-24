@@ -1,8 +1,15 @@
 import { createContext } from "solid-js";
+import type { AgentMessage } from "../../data";
 
 export type MessageLinkLook = "plain" | "chip" | "words";
 
-export const MessageLinkLookContext = createContext<MessageLinkLook>("plain");
+export const MessageLinkLookContext = createContext<() => MessageLinkLook>(() => "plain");
+
+export function isAnswer(message: Pick<AgentMessage, "author" | "kind" | "itemType" | "exchange">): boolean {
+  return (
+    message.author === "agent" && message.kind !== "error" && message.itemType !== "commentary" && !message.exchange
+  );
+}
 
 export interface WrittenAddress {
   scheme: string;

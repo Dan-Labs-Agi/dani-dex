@@ -29,7 +29,7 @@ import type { AgentMessage, AgentProfile } from "../../data";
 import { useText } from "../../text";
 import { AnswerLinks } from "./AnswerLinks";
 import { AttachmentCards, type AttachmentDownloads, type AttachmentMediaSource } from "./AttachmentCards";
-import { MessageLinkLookContext } from "./answer-links";
+import { isAnswer, MessageLinkLookContext } from "./answer-links";
 import { CodeBlock } from "./CodeBlock";
 import { CodePreview } from "./CodePreview";
 import { ComparisonTable } from "./ComparisonTable";
@@ -99,17 +99,24 @@ export function conversationBubbleVariant(message: AgentMessage): BubbleVariant 
   return "muted";
 }
 
+export function teammateMessageRow(message: AgentMessage): AgentMessage {
+  return {
+    id: message.id,
+    author: "agent",
+    body: message.body,
+    time: message.time,
+    ...(message.createdAt === undefined ? {} : { createdAt: message.createdAt }),
+    exchange: message.exchange,
+    kind: "text",
+  };
+}
+
 function cssDurationMs(style: CSSStyleDeclaration, property: string, fallback: number): number {
   const value = style.getPropertyValue(property).trim();
   if (!value) return fallback;
   const amount = Number.parseFloat(value);
   if (!Number.isFinite(amount)) return fallback;
   return value.endsWith("s") && !value.endsWith("ms") ? amount * 1000 : amount;
-}
-
-function finishedAnswer(message: AgentMessage): string {
-  const answer = message.author === "agent" && message.kind !== "error" && message.itemType !== "commentary";
-  return answer && message.streaming !== true ? message.body : "";
 }
 
 const PAUSED_STREAM_MS = 600;
@@ -235,7 +242,7 @@ export function MessageBody(props: {
     untrack(() => props.animate),
   );
   const streamedBody = streamingBody.body;
-  const linkLook = untrack(() => (props.message.author === "agent" ? "chip" : "plain"));
+  const answer = createMemo(() => isAnswer(props.message));
   const referenceOpens = () => Boolean(props.onOpenReference);
   const referenceTextId = `message-reply-${createUniqueId()}`;
   const selectionInstruction = createMemo(() =>
@@ -361,7 +368,7 @@ export function MessageBody(props: {
       };
     },
   );
-  const answerText = createMemo(() => finishedAnswer(props.message));
+  const answerText = createMemo(() => (answer() && props.message.streaming !== true ? props.message.body : ""));
   const answerLinks = createMemo(() => messageLinks(messageContentBlocks(answerText(), false)));
   const writtenHere = createMemo((before?: boolean) => before === true || props.message.streaming === true);
   const answerLinksShown = () => answerLinks().length > 1 && !(writtenHere() && streamingBody.trail().length > 0);
@@ -674,7 +681,7 @@ export function MessageBody(props: {
         ref={(element) => (messageContentResize = element)}
       >
         <div class="message-content-blocks" ref={(element) => (messageContent = element)}>
-          <MessageLinkLookContext value={linkLook}>
+          <MessageLinkLookContext value={() => (answer() ? "chip" : "plain")}>
             <StreamingRevealContext value={streamingBody.trail}>
               <Show when={props.message.author === "agent" ? streamedBody() : props.message.body}>
                 <For each={contentBlocks()} keyed={false}>
