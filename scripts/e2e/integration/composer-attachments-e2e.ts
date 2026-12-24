@@ -149,6 +149,42 @@ async function images(editor: Locator): Promise<{ id: string; bytes: number[]; l
   );
 }
 
+const modelButton = page.locator(".composer-toolbar").getByRole("button", { name: /^Agent model: /u });
+const modelPanel = page.getByRole("dialog", { name: "Choose agent model", exact: true });
+const modeButton = page.locator(".composer-toolbar").getByRole("button", { name: /^Mode: /u });
+
+async function pickModel(name: string): Promise<void> {
+  if (!(await modelPanel.isVisible())) await modelButton.click();
+  await modelPanel.waitFor();
+  const search = modelPanel.getByPlaceholder("Search models", { exact: true });
+  await search.click();
+  await search.pressSequentially(name);
+  assert.equal(await search.inputValue(), name, "The search of the picker keeps the focus.");
+  await modelPanel
+    .getByRole("option")
+    .filter({ has: page.getByText(name, { exact: true }) })
+    .first()
+    .click();
+  await page.waitForFunction(
+    (expected) =>
+      document
+        .querySelector(".composer-toolbar .provider-model-trigger")
+        ?.getAttribute("aria-label")
+        ?.startsWith(`Agent model: ${expected}`) === true,
+    name,
+  );
+  if (await modelPanel.isVisible()) await page.keyboard.press("Escape");
+  await modelPanel.waitFor({ state: "hidden" });
+}
+
+async function pickMode(name: string): Promise<void> {
+  await modeButton.click();
+  await page
+    .getByRole("menuitemradio")
+    .filter({ has: page.getByText(name, { exact: true }) })
+    .click();
+}
+
 try {
   const source = await openAgent("Chief");
   await clearTestDraft(source);
@@ -323,6 +359,54 @@ try {
   results.push("At the attachment limit, a long text paste shows the error and keeps the text in the message.");
   await page.screenshot({ path: resolve(out, "long-paste-limit.png") });
   await clearTestDraft(longTarget);
+
+  assert.equal(await page.locator(".conversation-header .provider-model-trigger").count(), 0);
+  await longTarget.fill("Draft next to the picker");
+  await modelButton.click();
+  await modelPanel.waitFor();
+  const panelBox = await modelPanel.boundingBox();
+  const buttonBox = await modelButton.boundingBox();
+  assert.ok(panelBox && buttonBox && panelBox.y >= 0 && panelBox.y + panelBox.height <= buttonBox.y);
+  await page.screenshot({ path: resolve(out, "model-picker.png") });
+  const options = modelPanel.getByRole("option");
+  const names = await options.locator(".provider-model-option-name > span:first-child").allTextContents();
+  const current = await modelPanel
+    .locator(".provider-model-option-selected .provider-model-option-name > span:first-child")
+    .first()
+    .textContent();
+  const other = names.find((name) => name !== current);
+  assert.ok(current && other, "The provider of this agent needs two models.");
+  await page.keyboard.press("Escape");
+  await modelPanel.waitFor({ state: "hidden" });
+  await pickModel(other);
+  await pickModel(current);
+  assert.equal(await layout(longTarget), "Draft next to the picker");
+  results.push("The picker in the message box opens upward, keeps the focus in its search, and changes the model.");
+
+  const startMode = (await modeButton.getAttribute("aria-label"))?.replace("Mode: ", "") ?? "";
+  await modeButton.click();
+  assert.deepEqual(await page.getByRole("menuitemradio").locator("strong").allTextContents(), [
+    "Ask",
+    "Auto",
+    "Plan",
+    "Bypass",
+  ]);
+  await page.screenshot({ path: resolve(out, "mode-menu.png") });
+  await page.keyboard.press("Escape");
+  if (startMode !== "Bypass") {
+    await pickMode("Bypass");
+    const question = page.getByRole("alertdialog", { name: "Let this agent work without asking?", exact: true });
+    await question.getByRole("button", { name: "Cancel", exact: true }).click();
+    await question.waitFor({ state: "hidden" });
+    assert.equal(await modeButton.getAttribute("aria-label"), `Mode: ${startMode}`);
+    const nextMode = startMode === "Plan" ? "Ask" : "Plan";
+    await pickMode(nextMode);
+    await page.getByRole("button", { name: `Mode: ${nextMode}`, exact: true }).waitFor();
+    await pickMode(startMode);
+    await page.getByRole("button", { name: `Mode: ${startMode}`, exact: true }).waitFor();
+    results.push("The mode menu has the four modes in order. Bypass asks first, and Cancel keeps the mode.");
+  }
+  await longTarget.fill("");
   passed = true;
 } finally {
   writeFileSync(resolve(out, "report.json"), `${JSON.stringify({ results, passed }, null, 2)}\n`);
