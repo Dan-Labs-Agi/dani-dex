@@ -609,6 +609,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       store,
       conversation: () => this.#conversation,
       policy: approvalAutomation,
+      stateDirectory: credentials.providerStateDirectory,
     });
     this.#mcp = new McpGateway({
       servers: new McpServerStore(store.database),

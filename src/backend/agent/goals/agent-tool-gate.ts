@@ -2,10 +2,10 @@ import {
   type AgentApprovalKind,
   type AgentMode,
   type AgentSummary,
-  agentAsksWhenTold,
   workspaceAccessEnforced,
 } from "@dani-dex/contracts/ipc";
 import { createDaniDexLogger } from "@dani-dex/logging";
+import { toolCallsAreGated } from "../../providers/hermes/hermes-settings";
 import type { AgentStore } from "../../stores/agent-store";
 import type { ConversationRuntime } from "../conversation/conversation-runtime";
 import { providerForAgent } from "../conversation/thread-items";
@@ -34,18 +34,21 @@ export interface AgentToolGateOptions {
   store: Pick<AgentStore, "get" | "list" | "sharedRoot">;
   conversation: () => Pick<ConversationRuntime, "agentForThread" | "ensureSnapshot">;
   policy: ApprovalAutomationPolicy | undefined;
+  stateDirectory: string | undefined;
 }
 
 export class AgentToolGate {
   readonly #store: AgentToolGateOptions["store"];
   readonly #conversation: AgentToolGateOptions["conversation"];
   readonly #policy: ApprovalAutomationPolicy | undefined;
+  readonly #stateDirectory: string | undefined;
   readonly #seenQuestions = new Set<string>();
 
-  constructor({ store, conversation, policy }: AgentToolGateOptions) {
+  constructor({ store, conversation, policy, stateDirectory }: AgentToolGateOptions) {
     this.#store = store;
     this.#conversation = conversation;
     this.#policy = policy;
+    this.#stateDirectory = stateDirectory;
   }
 
   decide(call: ToolCall): ToolVerdict {
@@ -66,7 +69,9 @@ export class AgentToolGate {
   #mode(agent: AgentSummary): AgentMode {
     const mode = this.#policy?.mode?.(agent.id) ?? "bypass";
     if (workspaceAccessEnforced(agent) && mode !== "plan") return "bypass";
-    return mode === "yolo" && !agentAsksWhenTold(providerForAgent(agent)) ? "auto" : mode;
+    return mode === "yolo" && !toolCallsAreGated(providerForAgent(agent), process.env, this.#stateDirectory)
+      ? "auto"
+      : mode;
   }
 
   #gateAgent(agent: AgentSummary): ToolGateAgent {

@@ -220,6 +220,18 @@ try {
       assert.equal(result.ran, answer === "accept");
     }
   }
+  decision = "decline";
+  const daniStatus = () => agents.getStatus().providers?.find((status) => status.id === "dani");
+  assert.equal(daniStatus()?.toolsUngated, undefined, "The gate sees the calls of the app's own Hermes home.");
+  process.env.HERMES_HOME = join(root, "own-hermes");
+  assert.equal(daniStatus()?.toolsUngated, true, "The gate sees no call of a Hermes home that the person set.");
+  assert.deepEqual(agentModes("dani", daniStatus()?.toolsUngated), ["plan", "ask", "auto", "bypass"]);
+  const ungated: Record<string, Asked[]> = {};
+  report.table["yolo, HERMES_HOME of the person"] = ungated;
+  for (const script of ["risky", "file"]) {
+    ungated[script] = (await run(agent.id, script)).asked;
+    assert.equal(ungated[script].length, 1, `${script}: YOLO works as Auto when the gate sees no call.`);
+  }
   report.passed = true;
 } catch (error) {
   report.error = error instanceof Error ? (error.stack ?? error.message) : String(error);

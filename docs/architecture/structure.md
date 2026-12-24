@@ -151,6 +151,9 @@ SolidJS, provider, Cloudflare, and application code; and the account server to d
   the whole session: a payment, a spend limit and a form of an MCP server never do, so they stay a
   question for the user. Do not switch on the YOLO setting of the Hermes engine: with it, the engine
   also skips the questions of the gate. On an agent of another engine, a held YOLO works as Auto.
+  When `HERMES_HOME` is set on the computer, dani-dex does not write its hook into that Hermes home, so
+  the gate sees no call of Dani and Hermes (`toolCallsAreGated`). The status of the two providers then has
+  `toolsUngated`, `agentModes` leaves YOLO out, and a held YOLO works as Auto.
 - A Workspace only agent can change files in its workspace, the shared folder, and the folders that the
   user added (`AgentSummary.additionalFolders`, in `agent_json`, real paths, at most 32). One function,
   `workspaceWritableRoots`, gives these roots to every provider sandbox, and the agent's developer

@@ -65,8 +65,9 @@ export function agentAsksWhenTold(provider: AgentProviderId | undefined): boolea
   return provider !== undefined && GATED_PROVIDERS.includes(provider);
 }
 
-export function agentModes(provider: AgentProviderId | undefined): readonly AgentMode[] {
-  return agentAsksWhenTold(provider) ? AGENT_MODES : ["ask", "bypass"];
+export function agentModes(provider: AgentProviderId | undefined, toolsUngated = false): readonly AgentMode[] {
+  if (!agentAsksWhenTold(provider)) return ["ask", "bypass"];
+  return toolsUngated ? AGENT_MODES.filter((mode) => mode !== "yolo") : AGENT_MODES;
 }
 
 export function agentModeUpdate(agentId: string, mode: AgentMode): UpdateAgentAdminSettingsInput {
