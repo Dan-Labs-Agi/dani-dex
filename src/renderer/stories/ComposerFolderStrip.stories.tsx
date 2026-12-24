@@ -76,13 +76,15 @@ function ChatStart(props: ChatStartProps) {
   });
   onSettled(() => {
     if (!root || !props.menuOpen) return;
-    const observer = new MutationObserver(() => {
+    const openMenu = () => {
       const trigger = root?.querySelector(".composer-folder-trigger");
       if (!trigger) return;
       observer.disconnect();
       trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-    });
+    };
+    const observer = new MutationObserver(openMenu);
     observer.observe(root, { subtree: true, childList: true });
+    openMenu();
     return () => observer.disconnect();
   });
   const messages = createMemo(() => toAgentMessages(props.messages, STORY_AGENT.id));
