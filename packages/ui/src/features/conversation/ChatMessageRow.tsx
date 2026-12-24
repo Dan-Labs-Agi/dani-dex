@@ -323,6 +323,9 @@ export function ChatMessageRow(props: ChatMessageRowProps): JSX.Element {
           </Show>
           <Show when={props.actionRow !== false && beside()}>{actionRow()}</Show>
         </div>
+        <Show when={person() && props.message.steered}>
+          <span class="message-given">{t("chat.row.givenToAgent")}</span>
+        </Show>
         <Show when={props.actionRow !== false && !beside()}>{actionRow()}</Show>
       </MessageContent>
     </>

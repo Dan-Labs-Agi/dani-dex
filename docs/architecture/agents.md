@@ -1142,6 +1142,13 @@ that fails or that does not stop the turn records the turn in `#failedStops`. Th
 then join the running turn. The stop mark stays, so a late interrupted end still counts as a stop.
 `scripts/e2e/agents/steer-before-turn-id-e2e.ts` checks both.
 
+"Stop and send" in the message box asks for the stop first, waits for the result, and then sends
+(`queueSend` in `composer-actions.ts`). The stop mark keeps the message out of the stopped turn, so it
+starts a turn of its own. When the stop fails, the window does not send. The message stays in the chat
+with Retry, Edit and Dismiss. The window must not send first: a provider does not give back a steer that
+it did not read before a Stop. A stop that finds no turn also resolves, and then the message can join the
+turn that runs. So the window shows "Stopped and sent" only when the message has a turn of its own.
+
 A custom agent (`acp`) uses the same extension (#4977). Its descriptor has `steer: "reported"`: each
 agent process reports at `initialize` whether it steers, so the provider alone does not tell.
 `AcpAgentClient` adds `steersTurns` to its `model/list` answer, `CustomAcpAgentsClient` puts it on

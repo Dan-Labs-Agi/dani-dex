@@ -381,6 +381,10 @@ export function createWebConversationRuntime(
         if (serverId !== hostId()) throw new Error(currentText().t("webClient.error.hostChanged"));
         return remote.editQueue(input);
       },
+      interrupt: async ({ agentId, turnId }, serverId) => {
+        if (serverId !== hostId()) throw new Error(currentText().t("webClient.error.hostChanged"));
+        await remote.stop(agentId, turnId);
+      },
       listInstalledSkills: async (agentId) =>
         adminRequest
           ? Effect.runPromise(

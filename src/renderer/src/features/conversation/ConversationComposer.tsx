@@ -13,6 +13,7 @@ import {
   customProviderOfModel,
   DEFAULT_PROVIDER_ACCOUNT_ID,
   LOCAL_SERVER_ID,
+  type QueueDelivery,
   type QueueSnapshot,
   queueHoldWorker,
   routineRunsTurn,
@@ -27,9 +28,10 @@ import {
   TEAM_SVG_ATTACHMENTS_CAPABILITY,
   TEAM_ZIP_ATTACHMENTS_CAPABILITY,
 } from "@dani-dex/contracts/team-protocol/current";
+import type { AppTextKey } from "@dani-dex/i18n";
 import { sourceText } from "@dani-dex/i18n/source";
 import { spentUsageWindow } from "@dani-dex/team-client/plan-limits";
-import { Button, CopyButton, Input, toast } from "@dani-dex/ui";
+import { Button, CopyButton, Input, Kbd, toast } from "@dani-dex/ui";
 import { AwaitingReplies } from "@dani-dex/ui/features/conversation/AwaitingReplies";
 import { ComposerAddMenu } from "@dani-dex/ui/features/conversation/ComposerAddMenu";
 import { ComposerAttachmentRow } from "@dani-dex/ui/features/conversation/ComposerAttachmentRow";
@@ -52,13 +54,19 @@ import {
 import { LOCAL_AGENT_COMMANDS } from "@dani-dex/ui/features/conversation/composer-picker";
 import { type OpenWaitItem, OpenWaits } from "@dani-dex/ui/features/conversation/OpenWaits";
 import { SpeakingBar } from "@dani-dex/ui/features/conversation/SpeakingBar";
+import { SHORTCUT_KEY_TEXT } from "@dani-dex/ui/features/conversation/send-shortcut";
 import { ComposerVoiceControls } from "@dani-dex/ui/features/conversation/VoiceRecordingMorph";
 import { useText } from "@dani-dex/ui/text";
 import { usesTouchLayout } from "@dani-dex/ui/utils";
 import { createEffect, createMemo, createSignal, createStore, Loading, lazy, Show, snapshot } from "solid-js";
 import { reportErrorBanner, reportNotification } from "../../error-reports";
 import { usePlatform } from "../../platform";
-import { deviceSendShortcut, sendShortcutAriaKey, sendShortcutHintKey } from "../../send-shortcut-preference";
+import {
+  deviceSendShortcut,
+  deviceStopSendShortcut,
+  sendShortcutAriaKey,
+  sendShortcutHintKey,
+} from "../../send-shortcut-preference";
 import { readableAgentError } from "../agents/agent-error-text";
 import { customProviderRestartMessage } from "../custom-providers/custom-provider-restart";
 import { speechReading } from "../speech/speech-playback";
@@ -70,11 +78,13 @@ import { copyComposerSelection, readComposerCopy } from "./composer-clipboard";
 import { createComposerResize } from "./composer-resize";
 import { useConversationController } from "./conversation-controller-context";
 import { composerDraftKey } from "./conversation-keys";
+import { conversationRuntime } from "./conversation-runtime";
 import { useConversationViewScope } from "./conversation-scope";
 import { conversationOwnerId, currentConversationTarget } from "./stores/composer-store";
 
 const [dismissedCompactions, setDismissedCompactions] = createSignal<Record<string, string>>({});
 const [dismissedUsageLimits, setDismissedUsageLimits] = createStore<Record<string, Record<string, string>>>({});
+const givenNoteIds = new Set<string>();
 
 export function ConversationComposer() {
   const {
@@ -225,11 +235,6 @@ export function ConversationComposer() {
   );
   const composerAttachmentRow = () =>
     rowDraftAttachments().length > 0 || currentPastePreviews().length > 0 || uploadFiles().length > 0;
-  const composerResize = createComposerResize({
-    full: () => currentDraft().text.includes("\n") || composerAttachmentRow(),
-    empty: () => currentDraft().text.length === 0,
-    conversationKey: () => currentChatConversationKey() ?? "",
-  });
   const platform = usePlatform();
   const localAgentCommands = () =>
     LOCAL_AGENT_COMMANDS.filter((command) => command.name !== "autopilot" || platform.appInfo()?.autopilot);
@@ -358,20 +363,47 @@ export function ConversationComposer() {
   const sendQueued = () => (steers() ? props.onSteerQueuedMessage : props.onSendQueuedMessageNow);
   const routineTurn = () => routineRunsTurn(props.queue?.deliveries, props.activeTurnId);
   const steerRefused = () => steers() && routineTurn();
-  const steerOnTab = () =>
-    props.activeTurnId &&
+  const noteOutcome = (): "steer" | "wait" | undefined => {
+    if (!props.activeTurnId || channel) return undefined;
+    if (!steers() || routineTurn()) return "wait";
+    const mode = props.agent?.busyMessageMode ?? props.defaultBusyMessageMode;
+    return mode && (mode === "steer" ? "steer" : "wait");
+  };
+  const noteReady = () =>
+    Boolean(props.activeTurnId) &&
     !channel &&
-    sendQueued() &&
-    !steerRefused() &&
     !editingDeliveryId() &&
-    composerHasContent() &&
     sharedVoicePhase() === "idle" &&
     agentReady() &&
     !attachmentBusy() &&
     !uploadFailed() &&
-    !submitting()
-      ? steerComposer
-      : undefined;
+    !submitting();
+  const steerOnTab = () =>
+    noteReady() && composerHasContent() && sendQueued() && !steerRefused() ? () => steerComposer() : undefined;
+  const stopAndSendOffered = () =>
+    noteReady() &&
+    Boolean(conversationRuntime(props).agent.interrupt) &&
+    !providerUpdateRequired() &&
+    !composerAnswersPrompt() &&
+    !localGoalDraft();
+  const stopAndSend = () => {
+    const turnId = props.activeTurnId;
+    if (!turnId || !composerHasContent() || !stopAndSendOffered()) return undefined;
+    return { shortcut: deviceStopSendShortcut(props.platform), run: () => steerComposer(turnId) };
+  };
+  createEffect(
+    () => props.messages.flatMap((message) => (message.steered ? [message.id] : [])),
+    (ids) => {
+      for (const id of ids) givenNoteIds.add(id);
+    },
+  );
+  const composerResize = createComposerResize({
+    full: () => currentDraft().text.includes("\n") || composerAttachmentRow(),
+    empty: () => currentDraft().text.length === 0,
+    keyHint: () => stopAndSendOffered(),
+    conversationKey: () => currentChatConversationKey() ?? "",
+  });
+  const cameBack = (delivery: QueueDelivery) => givenNoteIds.has(delivery.id);
   const textOnlyCustomModel = createMemo(() => {
     const agent = props.agent;
     if (channel || agent?.provider !== "pi" || !props.onUpdateCustomProvider) return undefined;
@@ -639,6 +671,7 @@ export function ConversationComposer() {
                       editingDeliveryId={editingDeliveryId()}
                       canSteer={Boolean(props.activeTurnId) && !steerRefused()}
                       onSteer={sendQueued()}
+                      cameBack={cameBack}
                       sendsNow={!steers()}
                       routineRuns={props.queue?.deliveries.some(
                         (delivery) =>
@@ -912,7 +945,11 @@ export function ConversationComposer() {
                     ? t("composer.placeholder.reply")
                     : composerAnswersPrompt()
                       ? t("composer.placeholder.answer")
-                      : messageLabel()
+                      : noteOutcome() === "steer"
+                        ? t("composer.placeholder.steer")
+                        : noteOutcome() === "wait"
+                          ? t("composer.placeholder.next")
+                          : messageLabel()
               }
               ariaLabel={channel ? t("channel.composer.label") : messageLabel()}
               focusRequest={composerFocusRequest()}
@@ -929,6 +966,7 @@ export function ConversationComposer() {
               }}
               onSubmit={submitComposer}
               onSteer={steerOnTab()}
+              stopAndSend={stopAndSend()}
               sendShortcut={deviceSendShortcut(props.platform)}
               dictation={{ text: voiceLiveText(), final: voicePhase() === "transcribing" }}
               onPasteFiles={(files, selection, text) => pasteFiles(files, selection, undefined, text)}
@@ -1017,11 +1055,29 @@ export function ConversationComposer() {
               </Show>
             </div>
           </div>
+          <Show when={stopAndSendOffered()}>
+            <p class="composer-key-hint">
+              <span>
+                <Kbd>{t(SHORTCUT_KEY_TEXT[deviceSendShortcut(props.platform)])}</Kbd>
+                {t(NOTE_KEY_TEXT[noteOutcome() ?? "send"])}
+              </span>
+              <span>
+                <Kbd>{t(SHORTCUT_KEY_TEXT[deviceStopSendShortcut(props.platform)])}</Kbd>
+                {t("composer.stopAndSend.action")}
+              </span>
+            </p>
+          </Show>
         </div>
       </div>
     );
   }
 }
+
+const NOTE_KEY_TEXT = {
+  steer: "queue.item.steer",
+  wait: "composer.placeholder.next",
+  send: "composer.send.message",
+} as const satisfies Record<"steer" | "wait" | "send", AppTextKey>;
 
 function openWaitItems(waits: readonly AgentWait[], queue: QueueSnapshot | undefined): OpenWaitItem[] {
   const pending = new Set(

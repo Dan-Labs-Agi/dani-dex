@@ -2,8 +2,10 @@ import type { QuoteShortcutModifier } from "@dani-dex/ui/features/conversation/S
 import {
   parseSendShortcutMode,
   resolveSendShortcut,
+  resolveStopSendShortcut,
   type SendShortcut,
   type SendShortcutMode,
+  type StopSendShortcut,
   sendShortcutAriaKey,
   sendShortcutHintKey,
 } from "@dani-dex/ui/features/conversation/send-shortcut";
@@ -73,6 +75,10 @@ export function setSendShortcutMode(mode: SendShortcutMode): void {
 
 export function deviceSendShortcut(appPlatform?: "darwin" | "win32" | "linux"): SendShortcut {
   return resolveSendShortcut(sendShortcutMode(), appPlatform ?? currentDevicePlatform());
+}
+
+export function deviceStopSendShortcut(appPlatform?: "darwin" | "win32" | "linux"): StopSendShortcut {
+  return resolveStopSendShortcut(sendShortcutMode(), appPlatform ?? currentDevicePlatform());
 }
 
 export function deviceQuoteShortcut(appPlatform?: "darwin" | "win32" | "linux"): QuoteShortcutModifier {

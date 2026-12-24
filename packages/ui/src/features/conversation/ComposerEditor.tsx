@@ -92,7 +92,13 @@ import {
   trackPickerHighlight,
   trackPickerScrollFades,
 } from "./mention-picker-motion";
-import { isSendShortcutKey, type SendShortcut } from "./send-shortcut";
+import {
+  isSendShortcutKey,
+  isStopSendShortcutKey,
+  type SendShortcut,
+  STOP_SEND_ARIA_KEY,
+  type StopSendShortcut,
+} from "./send-shortcut";
 
 const COMMAND_HIGHLIGHT = "dani-dex-composer-command";
 
@@ -134,6 +140,7 @@ interface ComposerEditorProps {
   onValueChange: (value: string) => void;
   onSubmit: () => void;
   onSteer?: (() => void) | undefined;
+  stopAndSend?: { shortcut: StopSendShortcut; run: () => void } | undefined;
   sendShortcut?: SendShortcut | undefined;
   onOpenAttachment?: ((attachment: DraftAttachment) => void) | undefined;
   onPasteFiles?:
@@ -965,11 +972,25 @@ export function ComposerEditor(props: ComposerEditorProps) {
     return true;
   }
 
+  let stopSendKeyHeld = false;
+
   function handleKeyDown(event: KeyboardEvent) {
     if (props.disabled) return;
     const sendShortcut: SendShortcut = props.sendShortcut ?? "enter";
     if (isComposing || event.isComposing || event.keyCode === 229 || event.key === "Process") return;
+    if (!event.repeat) stopSendKeyHeld = false;
+    else if (stopSendKeyHeld) {
+      event.preventDefault();
+      return;
+    }
     if (handleMentionPickerKeyDown(event)) return;
+    if (props.stopAndSend && isStopSendShortcutKey(event, props.stopAndSend.shortcut)) {
+      event.preventDefault();
+      if (event.repeat) return;
+      stopSendKeyHeld = true;
+      props.stopAndSend.run();
+      return;
+    }
     if (event.key === "Tab" && props.onSteer && !event.shiftKey && !event.altKey && !event.metaKey && !event.ctrlKey) {
       event.preventDefault();
       props.onSteer();
@@ -1084,6 +1105,14 @@ export function ComposerEditor(props: ComposerEditorProps) {
     updateMention();
   }
 
+  function keyShortcuts(): string | undefined {
+    const keys = [
+      ...(props.onSteer ? ["Tab"] : []),
+      ...(props.stopAndSend ? [STOP_SEND_ARIA_KEY[props.stopAndSend.shortcut]] : []),
+    ];
+    return keys.length > 0 ? keys.join(" ") : undefined;
+  }
+
   function finishPaste(pasted: undefined | Promise<ComposerPasteResult | undefined>) {
     if (!pasted) return;
     const agentId = props.agentId;
@@ -1142,7 +1171,7 @@ export function ComposerEditor(props: ComposerEditorProps) {
         aria-autocomplete={props.disabled ? undefined : "list"}
         aria-haspopup={props.disabled ? undefined : "listbox"}
         aria-controls={activePickerOptionId() ? pickerListId : undefined}
-        aria-keyshortcuts={props.onSteer ? "Tab" : undefined}
+        aria-keyshortcuts={keyShortcuts()}
         spellcheck="true"
         data-cuelume-type=""
         onFocus={ensureEditorSelection}

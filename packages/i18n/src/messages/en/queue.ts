@@ -18,6 +18,8 @@ export const messages = defineMessages("queue", {
   "queue.item.sendNowLabel": "Stop the agent and send queued message {position} now",
   "queue.item.sendNowTooltip": "Stop the agent and send this message now",
   "queue.item.sendNow": "Send now",
+  "queue.item.cameBack": "Back in the queue",
+  "queue.item.cameBackReason": "This message was given to the agent and came back. The agent may not have read it.",
   "queue.item.notSteered": "Not steered",
   "queue.item.steerFallback.providerUnsupported":
     "This provider cannot steer a running turn, so the message waits in the queue.",
