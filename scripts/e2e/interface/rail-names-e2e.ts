@@ -21,6 +21,8 @@ const WAIT_MS = 60_000;
 const LARGE = { width: 1400, height: 1000 };
 const NARROW = { width: 1000, height: 1000 };
 const LOW = { width: 1400, height: 480 };
+const HEIGHT_STEP = 10;
+const SETTLE_MS = 200;
 
 const english = translateFor("en");
 const logger = createDaniDexLogger(NAME);
@@ -116,14 +118,63 @@ async function expectWholeNames(page: Page): Promise<void> {
   }
 }
 
+async function expectOneColumn(page: Page): Promise<void> {
+  const layout = await rail(page).evaluate((nav) => {
+    const centre = (element: Element) => {
+      const box = element.getBoundingClientRect();
+      return box.left + box.width / 2;
+    };
+    const style = getComputedStyle(nav);
+    return {
+      centre: centre(nav),
+      inside: nav.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight),
+      buttons: [...nav.querySelectorAll("button")].map((button) => {
+        const named = button.querySelector(".window-rail-name") !== null;
+        return {
+          label: button.getAttribute("aria-label"),
+          width: button.getBoundingClientRect().width,
+          named,
+          middle: centre((named && button.firstElementChild) || button),
+        };
+      }),
+    };
+  });
+  assert.ok(layout.buttons.length > PAGES.length, "The rail has no server button.");
+  for (const { label, width, named, middle } of layout.buttons) {
+    assert.ok(Math.abs(middle - layout.centre) <= 1, `${label} is not in the centre of the rail.`);
+    if (named) assert.ok(Math.abs(width - layout.inside) <= 1, `The button ${label} does not have the full width.`);
+  }
+}
+
+async function expectServerName(page: Page): Promise<void> {
+  const server = rail(page).locator(".window-rail-server .window-rail-name");
+  const name = await server.evaluate((element) => ({
+    text: element.textContent,
+    width: element.clientWidth,
+    room: element.parentElement?.clientWidth ?? 0,
+  }));
+  assert.ok(name.text, "The server button has no name.");
+  assert.ok(name.width >= name.room - 8, `The server name has only ${name.width} of ${name.room} px.`);
+}
+
+async function lowestHeightWithNames(page: Page): Promise<number> {
+  for (let height = LARGE.height; height >= LOW.height; height -= HEIGHT_STEP) {
+    await page.setViewportSize({ width: LARGE.width, height });
+    await pause(SETTLE_MS);
+    if (!(await railName(page, english("app.rail.agents")).isVisible())) return height + HEIGHT_STEP;
+  }
+  throw new Error("A low window shows the names.");
+}
+
 async function openNamesSetting(page: Page): Promise<void> {
   await railButton(page, english("app.rail.settings")).click();
   const title = english("settings.iconNames.title");
   await page.getByRole("searchbox", { name: english("app.settingsPage.search"), exact: true }).fill(title);
-  await page
+  const result = page
     .getByRole("list", { name: english("app.settingsPage.results"), exact: true })
-    .getByRole("button", { name: new RegExp(`${title}$`, "u") })
-    .click();
+    .getByRole("button", { name: new RegExp(`${title}$`, "u") });
+  await result.or(namesSwitch(page)).first().waitFor({ timeout: WAIT_MS });
+  if (await result.isVisible()) await result.click();
   await namesSwitch(page).waitFor({ timeout: WAIT_MS });
 }
 
@@ -145,6 +196,10 @@ async function run(page: Page): Promise<void> {
   await page.screenshot({ path: join(OUT, "names.png") });
   pass("A large window shows each page name in full.");
 
+  await expectOneColumn(page);
+  await expectServerName(page);
+  pass("The icons are in one column, and the server name can be read.");
+
   await page.setViewportSize(NARROW);
   await expectNames(page, false);
   await page.screenshot({ path: join(OUT, "narrow.png") });
@@ -158,6 +213,16 @@ async function run(page: Page): Promise<void> {
   await page.setViewportSize(LARGE);
   await expectNames(page, true);
   pass("A low window shows only the icons, and the names come back.");
+
+  const tight = { width: LARGE.width, height: await lowestHeightWithNames(page) };
+  await page.setViewportSize(tight);
+  await expectNames(page, true);
+  await page.setViewportSize({ width: NARROW.width, height: tight.height });
+  await expectNames(page, false);
+  await page.setViewportSize(tight);
+  await expectNames(page, true);
+  await page.setViewportSize(LARGE);
+  pass("At the lowest height for the names, they come back from a lower and from a narrower window.");
 
   await openNamesSetting(page);
   assert.ok(await namesSwitch(page).isChecked(), "The names are not on by default.");
@@ -173,6 +238,13 @@ async function run(page: Page): Promise<void> {
   await namesSwitch(page).press("Space");
   await expectNames(page, true);
   pass("The switch shows the names again.");
+
+  await page.setViewportSize(tight);
+  await namesSwitch(page).press("Space");
+  await expectNames(page, false);
+  await namesSwitch(page).press("Space");
+  await expectNames(page, true);
+  pass("The switch also shows the names again at the lowest height for them.");
 }
 
 async function main(): Promise<void> {
