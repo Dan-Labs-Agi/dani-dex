@@ -326,14 +326,22 @@
   white-space: nowrap;
 }
 
+.composer-toolbar[data-model-fit] .composer-mode {
+  gap: var(--dani-space-1);
+  padding-inline: var(--dani-space-1) 0;
+}
+
+.composer-toolbar[data-model-fit] .composer-mode-chevron {
+  margin-inline-start: calc(var(--dani-space-1) * -1);
+}
+
 .composer-toolbar[data-model-fit="mode-icon"] .composer-mode {
   width: 28px;
   justify-content: center;
   padding: 0;
 }
 
-.composer-toolbar[data-model-fit] .composer-mode-chevron,
-.composer-toolbar[data-model-fit="mode-icon"] .composer-mode-name,
+.composer-toolbar[data-model-fit="mode-icon"] :is(.composer-mode-name, .composer-mode-chevron),
 .composer-toolbar:is([data-model-fit="no-model"], [data-model-fit="mode-icon"], [data-model-fit="no-mode"])
   .composer-model,
 .composer-toolbar[data-model-fit="no-mode"] .composer-mode {
