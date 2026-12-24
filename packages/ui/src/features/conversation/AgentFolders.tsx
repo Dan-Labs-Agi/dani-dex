@@ -67,9 +67,10 @@ export function carriesFiles(event: DragEvent): boolean {
 }
 
 export function createAgentFolders(source: () => AgentFolderSource | undefined) {
-  const { t, errorMessage } = useText();
-  const [state, setState] = createStore<{ list: AgentFolderList | null; flash: string | null }>({
+  const { t, format, errorMessage } = useText();
+  const [state, setState] = createStore<{ list: AgentFolderList | null; listFailed: boolean; flash: string | null }>({
     list: null,
+    listFailed: false,
     flash: null,
   });
   let request = 0;
@@ -79,6 +80,7 @@ export function createAgentFolders(source: () => AgentFolderSource | undefined) 
     if (shown !== agentId) return;
     setState((current) => {
       current.list = list;
+      current.listFailed = false;
     });
   }
 
@@ -216,6 +218,44 @@ export function createAgentFolders(source: () => AgentFolderSource | undefined) 
     return current ? run(() => change(current), current) : Promise.resolve();
   }
 
+  async function actEach(
+    paths: readonly string[],
+    done: "added" | "removed",
+    current: AgentFolderSource,
+  ): Promise<string[]> {
+    const { agentId, calls } = current;
+    const changed: string[] = [];
+    try {
+      for (const path of paths) {
+        const change = await (done === "added" ? calls.add(agentId, path) : calls.remove(agentId, path));
+        if (change.outcome === done) {
+          setList(agentId, change.list);
+          changed.push(path);
+        } else report(change, current);
+      }
+    } catch (error) {
+      failed(error);
+    }
+    return changed;
+  }
+
+  async function clear(): Promise<void> {
+    const current = source();
+    const paths = state.list?.folders.map((folder) => folder.path) ?? [];
+    if (!current || shown !== current.agentId) return;
+    const agent = current.agentName;
+    const names = (changed: readonly string[]) => format.list(changed.map(agentFolderName));
+    const removed = await actEach(paths, "removed", current);
+    if (removed.length === 0) return;
+    const undo = async (): Promise<void> => {
+      const added = await actEach(removed, "added", current);
+      if (added.length > 0) toast.success(t("agentSettings.folders.toastAdded", { agent, folder: names(added) }));
+    };
+    toast(t("agentSettings.folders.toastRemoved", { agent, folder: names(removed) }), {
+      action: { label: t("agentSettings.folders.undo"), onClick: () => void undo() },
+    });
+  }
+
   function actExclusion(change: (current: AgentFolderSource) => Promise<AgentExclusionChange>): Promise<void> {
     const current = source();
     return current ? runExclusion(() => change(current), current) : Promise.resolve();
@@ -223,12 +263,13 @@ export function createAgentFolders(source: () => AgentFolderSource | undefined) 
 
   return {
     state,
-    load(current: AgentFolderSource | undefined): void {
+    load(current: AgentFolderSource | undefined, quiet = false): void {
       const id = ++request;
       if (shown !== current?.agentId) {
         shown = current?.agentId;
         setState((next) => {
           next.list = null;
+          next.listFailed = false;
         });
       }
       if (!current) return;
@@ -237,10 +278,18 @@ export function createAgentFolders(source: () => AgentFolderSource | undefined) 
         .then((list) => {
           if (id === request) setList(current.agentId, list);
         })
-        .catch(failed);
+        .catch((error: unknown) => {
+          if (id === request)
+            setState((next) => {
+              next.listFailed = true;
+            });
+          if (!quiet) failed(error);
+        });
     },
     choose: (replace?: string) => act(({ agentId, calls }) => calls.choose(agentId, replace)),
+    add: (path: string) => act(({ agentId, calls }) => calls.add(agentId, path)),
     remove: (path: string) => act(({ agentId, calls }) => calls.remove(agentId, path)),
+    clear,
     exclude: () => actExclusion(({ agentId, calls }) => calls.exclude(agentId)),
     include: (path: string) => actExclusion(({ agentId, calls }) => calls.include(agentId, path)),
     canDrop: (): boolean => source()?.calls.drop !== undefined,

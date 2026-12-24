@@ -73,6 +73,7 @@ import { speechReading } from "../speech/speech-playback";
 import { stopSpokenReply } from "../speech/speech-replies";
 import { TeachDesktopBar } from "../teach-desktop/TeachDesktopBar";
 import { ComposerModeControl, ComposerModelControl } from "./ComposerRuntimeControls";
+import { ComposerStartStrip } from "./ComposerStartStrip";
 import { ConversationBrowserTabNotice } from "./ConversationBrowserTabNotice";
 import { copyComposerSelection, readComposerCopy } from "./composer-clipboard";
 import { createComposerResize } from "./composer-resize";
@@ -1068,6 +1069,7 @@ export function ConversationComposer() {
             </p>
           </Show>
         </div>
+        <ComposerStartStrip />
       </div>
     );
   }

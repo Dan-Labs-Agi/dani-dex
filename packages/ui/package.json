@@ -193,6 +193,7 @@
     "./features/conversation/streaming-text": "./src/features/conversation/streaming-text.ts",
     "./features/conversation/talk-key": "./src/features/conversation/talk-key.ts",
     "./features/conversation/TalkKeyCaps": "./src/features/conversation/TalkKeyCaps.tsx",
+    "./features/conversation/ComposerFolderMenu": "./src/features/conversation/ComposerFolderMenu.tsx",
     "./features/conversation/ComposerModeMenu": "./src/features/conversation/ComposerModeMenu.tsx",
     "./features/conversation/ComposerModelPicker": "./src/features/conversation/ComposerModelPicker.tsx",
     "./features/conversation/ComposerNotice": "./src/features/conversation/ComposerNotice.tsx",

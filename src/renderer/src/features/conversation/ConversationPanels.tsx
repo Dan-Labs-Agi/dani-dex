@@ -78,16 +78,10 @@ import { setVoiceTalkMode, useVoiceTalkMode } from "./voice-talk-mode";
 
 const loadAgentSettingsPanel = () => import("./AgentSettingsPanel");
 
-import { type HostFolderPick, HostFolderPicker } from "@dani-dex/ui/features/conversation/HostFolderPicker";
 import { Portal } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, For, Loading, lazy, onSettled, Show, untrack } from "solid-js";
-import {
-  agentFolderCalls,
-  agentInstructionsCalls,
-  browseHostFolders,
-  type HostFolderPickFn,
-  remoteAgentFolderCalls,
-} from "./agent-folders-port";
+import { createAgentFolderAccess } from "./agent-folder-access";
+import { agentInstructionsCalls } from "./agent-folders-port";
 import { conversationPort } from "./conversation-port";
 import { conversationOwnerId } from "./stores/composer-store";
 
@@ -307,40 +301,7 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
   };
   const publishAgent = createPublishAgent((url) => void conversationRuntime(props).openUrl(url), publishCalls);
   const localAgentDefaults = () => (props.server?.kind === "local" ? props.agentDefaults : undefined);
-  const localFolderCalls = agentFolderCalls();
-  const [folderPick, setFolderPick] = createSignal<
-    (HostFolderPick & { serverId: string; agentId: string; done: (path: string | null) => void }) | null
-  >(null);
-  const finishFolderPick = (path: string | null) => {
-    const pick = folderPick();
-    setFolderPick(null);
-    pick?.done(path);
-  };
-  const webFolderApi = createMemo(() => props.runtime?.agentFolders);
-  const folderServerId = createMemo(() => {
-    if (props.runtime) return webFolderApi() ? props.server?.id : undefined;
-    return props.server?.kind === "remote" && serverCanAdminister(props.server, "agent-folders-v1")
-      ? props.server.id
-      : undefined;
-  });
-  const folderCalls = createMemo(() => {
-    if (!props.runtime && props.server?.kind === "local") return localFolderCalls;
-    const serverId = folderServerId();
-    if (serverId === undefined) return undefined;
-    const api = webFolderApi();
-    const pick: HostFolderPickFn = (agentId, mode, start) =>
-      new Promise((done) => {
-        folderPick()?.done(null);
-        const agentName = props.agent?.id === agentId ? props.agent.name : "";
-        setFolderPick({ mode, agentName, start, serverId, agentId, done });
-      });
-    return remoteAgentFolderCalls(serverId, pick, api);
-  });
-  const browsePickFolders = (path: string | null) => {
-    const pick = folderPick();
-    if (!pick) return Promise.reject(new Error(t("agentSettings.folders.browse.failed")));
-    return browseHostFolders(pick.serverId, pick.agentId, path, webFolderApi());
-  };
+  const folderAccess = createAgentFolderAccess(props);
   const openInstructionsLink = (url: string) => void openExternalMessageUrl(url);
   const localInstructions = { ...agentInstructionsCalls(), openLink: openInstructionsLink };
   const webInstructionsApi = createMemo(() => props.runtime?.agentInstructions);
@@ -807,7 +768,7 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
               }
               routineResultsServerId={routineResultsServerId()}
               routineRunCommand={routineRunCommand()}
-              folders={folderCalls()}
+              folders={folderAccess.calls()}
               instructionsFile={instructionsCalls()}
               sessionSettingsEditable={serverCanAdminister(props.server, "agent-session-settings-v1")}
               adminCalls={props.runtime?.admin}
@@ -945,7 +906,7 @@ export function ConversationPanels(panelProps: { onOpenUsage?: ((trigger: HTMLBu
   };
   return (
     <>
-      <HostFolderPicker request={folderPick()} browse={browsePickFolders} onDone={finishFolderPick} />
+      <folderAccess.Picker />
       <Show when={sidePanelOpen()}>
         <BrowserPageCover value={coverBrowserPage}>
           <SidePanelHeader
