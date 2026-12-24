@@ -165,6 +165,7 @@ import {
   isClaudeNoResponsePlaceholder,
 } from "./claude-history";
 import { readClaudeStoredSignIn } from "./claude-stored-sign-in";
+import { ClaudeTurnOutput } from "./claude-turn-output";
 import {
   CLAUDE_WORKSPACE_MANAGED_SETTINGS,
   claudeExcludedWriteMessage,
@@ -377,21 +378,8 @@ interface ThreadConfig {
 
 interface ActiveTurn {
   id: string;
-  itemId: string;
-  reasoningItemId: string;
-  text: string;
-  seenText: string;
-  publishedText: string;
-  lastNarration: { id: string; text: string } | null;
-  narrationCount: number;
+  output: ClaudeTurnOutput;
   stopHookBlocked: boolean;
-  thinking: string;
-  thinkingStarted: boolean;
-  thinkingBlocks: Map<string, string>;
-  thinkingTail: string | null;
-  thinkingSnapshotCounts: Map<string, number>;
-  thinkingSnapshots: Set<string>;
-  assistantMessages: Map<string, string>;
   toolCalls: Map<string, { name: string; input: Record<string, string> }>;
   usageLimit: { resetsAt: number | null; text: string | null } | null;
   ranTools: boolean;
@@ -1942,21 +1930,12 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
   #beginTurn(runtime: ThreadRuntime, turnId: string, unprompted: boolean): ActiveTurn {
     const turn: ActiveTurn = {
       id: turnId,
-      itemId: `${turnId}:assistant`,
-      reasoningItemId: `${turnId}:reasoning`,
-      text: "",
-      seenText: "",
-      publishedText: "",
-      lastNarration: null,
-      narrationCount: 0,
+      output: new ClaudeTurnOutput({
+        threadId: runtime.id,
+        turnId,
+        emit: (notification) => this.emit("notification", notification),
+      }),
       stopHookBlocked: false,
-      thinking: "",
-      thinkingStarted: false,
-      thinkingBlocks: new Map<string, string>(),
-      thinkingTail: null,
-      thinkingSnapshotCounts: new Map<string, number>(),
-      thinkingSnapshots: new Set<string>(),
-      assistantMessages: new Map<string, string>(),
       toolCalls: new Map<string, { name: string; input: Record<string, string> }>(),
       usageLimit: null,
       ranTools: false,
@@ -2350,14 +2329,15 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
         isRecord(block) &&
         (block.type === "tool_use" || block.type === "server_tool_use" || block.type === "mcp_tool_use")
       ) {
-        this.#flushNarration(runtime);
+        runtime.activeTurn?.output.closeNarration();
       } else if (event && isRecord(event) && event.type === "content_block_delta" && isRecord(delta)) {
         if (delta.type === "text_delta" && isString(delta.text)) {
-          this.#outputTurn(runtime);
-          this.#bufferText(runtime, delta.text);
+          this.#outputTurn(runtime).output.appendText(delta.text);
         } else if (delta.type === "thinking_delta" && isString(delta.thinking)) {
-          this.#outputTurn(runtime);
-          this.#appendThinking(runtime, this.#streamThinkingBlock(runtime, event.index, false), delta.thinking);
+          this.#outputTurn(runtime).output.appendThinking(
+            this.#streamThinkingBlock(runtime, event.index, false),
+            delta.thinking,
+          );
         }
       }
       return;
@@ -2395,29 +2375,20 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
       if (thinking) {
         const before = textBeforeThinking(message.message);
         if (before) {
-          turn.assistantMessages.set(message.uuid, before);
-          const upToBoundary = [...turn.assistantMessages.values()].join("");
-          this.#reconcileText(runtime, upToBoundary);
-          this.#flushNarration(runtime);
+          turn.output.confirmText(message.uuid, before);
+          turn.output.closeNarration();
         }
       }
-      if (!turn.thinkingSnapshots.has(message.uuid)) {
-        turn.thinkingSnapshots.add(message.uuid);
-        const messageId = getString(message.message, "id") ?? message.uuid;
-        for (const blockText of messageThinkingBlocks(message.message)) {
-          const ordinal = turn.thinkingSnapshotCounts.get(messageId) ?? 0;
-          turn.thinkingSnapshotCounts.set(messageId, ordinal + 1);
-          if (blockText) this.#setThinkingBlock(runtime, `${messageId}:thinking:${ordinal}`, blockText, false);
-        }
-      }
-      if (text) {
-        turn.assistantMessages.set(message.uuid, text);
-        this.#reconcileText(runtime, [...turn.assistantMessages.values()].join(""));
-      }
+      turn.output.confirmThinking(
+        message.uuid,
+        getString(message.message, "id") ?? message.uuid,
+        messageThinkingBlocks(message.message),
+      );
+      if (text) turn.output.confirmText(message.uuid, text);
       const toolCalls = messageToolCalls(message.message);
       if (toolCalls.length > 0) {
         turn.ranTools = true;
-        this.#flushNarration(runtime);
+        turn.output.closeNarration();
       }
       for (const toolCall of toolCalls) {
         if (turn.toolCalls.has(toolCall.id)) continue;
@@ -2558,7 +2529,7 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
         held &&
         (held.resetsAt ?? Number.POSITIVE_INFINITY) * 1_000 > Date.now() &&
         turn.usageLimit?.text == null &&
-        !turn.seenText &&
+        !turn.output.hasText &&
         !fallback &&
         !turn.ranTools &&
         !turn.balanceSpent &&
@@ -2581,7 +2552,7 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
           method: USAGE_LIMIT_METHOD,
           params: { threadId: runtime.id, turnId: turn.id, resetsAt: limit.resetsAt },
         });
-        this.#reconcileText(runtime, [...turn.assistantMessages.values()].join(""));
+        turn.output.reconcileText();
         yield* this.#completeTurn(
           runtime,
           "failed",
@@ -2589,14 +2560,14 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
         );
         return;
       }
-      this.#reconcileText(runtime, [...turn.assistantMessages.values()].join(""));
+      turn.output.reconcileText();
       const structured =
         runtime.config.outputSchema && message.subtype === "success" && message.structured_output !== undefined
           ? JSON.stringify(message.structured_output)
           : null;
-      if (structured !== null && !apiError) this.#bufferText(runtime, structured);
-      else if (!turn.seenText && fallback && fallback !== CLAUDE_NO_RESPONSE_TEXT && !apiError)
-        this.#bufferText(runtime, fallback);
+      if (structured !== null && !apiError) turn.output.appendText(structured);
+      else if (!turn.output.hasText && fallback && fallback !== CLAUDE_NO_RESPONSE_TEXT && !apiError)
+        turn.output.appendText(fallback);
     }
     const status = interrupted ? "interrupted" : message.subtype === "success" && !apiError ? "completed" : "failed";
     yield* this.#completeTurn(runtime, status, errors.length > 0 ? errors.join("\n") : apiError ? fallback : null);
@@ -2737,130 +2708,12 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
     return key;
   }
 
-  #appendThinking(runtime: ThreadRuntime, key: string, delta: string): void {
-    const turn = runtime.activeTurn;
-    if (!turn || !delta) return;
-    const previous = turn.thinkingBlocks.get(key);
-    if (previous && key === turn.thinkingTail) {
-      turn.thinkingBlocks.set(key, `${previous}${delta}`);
-      this.#emitThinking(runtime, delta);
-      return;
-    }
-    this.#setThinkingBlock(runtime, key, `${previous ?? ""}${delta}`, true);
-  }
-
-  #setThinkingBlock(runtime: ThreadRuntime, key: string, text: string, streamed: boolean): void {
-    const turn = runtime.activeTurn;
-    if (!turn || !text || turn.thinkingBlocks.get(key) === text) return;
-    const begins = !turn.thinkingBlocks.has(key);
-    if (streamed && begins) this.#flushNarration(runtime);
-    turn.thinkingBlocks.set(key, text);
-    if (begins) turn.thinkingTail = key;
-    const thinking = [...turn.thinkingBlocks.values()].join("\n");
-    if (thinking.startsWith(turn.thinking)) {
-      this.#emitThinking(runtime, thinking.slice(turn.thinking.length));
-      return;
-    }
-    turn.thinking = thinking;
-  }
-
-  #emitThinking(runtime: ThreadRuntime, delta: string): void {
-    const turn = runtime.activeTurn;
-    if (!turn || !delta) return;
-    if (!turn.thinkingStarted) {
-      turn.thinkingStarted = true;
-      this.emit("notification", {
-        method: "item/started",
-        params: {
-          threadId: runtime.id,
-          turnId: turn.id,
-          item: { id: turn.reasoningItemId, type: "agentMessage", phase: "commentary" },
-        },
-      });
-    }
-    turn.thinking += delta;
-    this.emit("notification", {
-      method: "item/agentMessage/delta",
-      params: {
-        threadId: runtime.id,
-        turnId: turn.id,
-        itemId: turn.reasoningItemId,
-        delta,
-      },
-    });
-  }
-
-  #bufferText(runtime: ThreadRuntime, delta: string): void {
-    const turn = runtime.activeTurn;
-    if (!turn || !delta) return;
-    turn.text += delta;
-    turn.seenText += delta;
-  }
-
-  #reconcileText(runtime: ThreadRuntime, completeText: string): void {
-    const turn = runtime.activeTurn;
-    if (!turn) return;
-    if (completeText.startsWith(turn.seenText)) {
-      this.#bufferText(runtime, completeText.slice(turn.seenText.length));
-      return;
-    }
-    if (completeText.length === 0) return;
-    if (completeText.startsWith(turn.publishedText)) {
-      turn.text = completeText.slice(turn.publishedText.length);
-      turn.seenText = completeText;
-      return;
-    }
-    this.#correctNarration(runtime, completeText);
-  }
-
-  #correctNarration(runtime: ThreadRuntime, completeText: string): void {
-    const turn = runtime.activeTurn;
-    const last = turn?.lastNarration;
-    if (!turn || !last) return;
-    const prefix = turn.publishedText.slice(0, turn.publishedText.length - last.text.length);
-    if (!completeText.startsWith(prefix)) return;
-    const heldBack = turn.text.length > 0 && completeText.endsWith(turn.text) ? turn.text.length : 0;
-    const corrected = completeText.slice(prefix.length, completeText.length - heldBack);
-    if (!corrected || corrected === last.text) return;
-    last.text = corrected;
-    turn.publishedText = `${prefix}${corrected}`;
-    turn.text = completeText.slice(prefix.length + corrected.length);
-    turn.seenText = completeText;
-    this.emit("notification", {
-      method: "item/completed",
-      params: {
-        threadId: runtime.id,
-        turnId: turn.id,
-        item: { id: last.id, type: "agentMessage", phase: "commentary", text: corrected },
-      },
-    });
-  }
-
   #closeBlockedReply(runtime: ThreadRuntime): void {
     const turn = runtime.activeTurn;
     if (!turn?.stopHookBlocked) return;
     turn.stopHookBlocked = false;
-    this.#reconcileText(runtime, [...turn.assistantMessages.values()].join(""));
-    this.#flushNarration(runtime);
-  }
-
-  #flushNarration(runtime: ThreadRuntime): void {
-    const turn = runtime.activeTurn;
-    if (!turn?.text) return;
-    const text = turn.text;
-    const id = `${turn.id}:narration:${turn.narrationCount}`;
-    this.emit("notification", {
-      method: "item/completed",
-      params: {
-        threadId: runtime.id,
-        turnId: turn.id,
-        item: { id, type: "agentMessage", phase: "commentary", text },
-      },
-    });
-    turn.lastNarration = { id, text };
-    turn.narrationCount += 1;
-    turn.publishedText += text;
-    turn.text = turn.text.slice(text.length);
+    turn.output.reconcileText();
+    turn.output.closeNarration();
   }
 
   readonly #completeTurn = Effect.fn("ClaudeAgentClient.completeTurn")(function* (
@@ -2879,24 +2732,7 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
         params: { threadId: runtime.id, status: "failed" },
       });
     }
-    if (turn.thinkingStarted) {
-      this.emit("notification", {
-        method: "item/completed",
-        params: {
-          threadId: runtime.id,
-          turnId: turn.id,
-          item: { id: turn.reasoningItemId, type: "agentMessage", phase: "commentary", text: turn.thinking },
-        },
-      });
-    }
-    this.emit("notification", {
-      method: "item/completed",
-      params: {
-        threadId: runtime.id,
-        turnId: turn.id,
-        item: { id: turn.itemId, type: "agentMessage", text: turn.text },
-      },
-    });
+    turn.output.finish();
     if (status === "failed" && error) {
       const blocked = CLAUDE_CLOUDFLARE_BLOCK.test(String(error));
       if (blocked) queryLogger.warn("Cloudflare blocked a Claude request.", { error: redactText(String(error)) });
