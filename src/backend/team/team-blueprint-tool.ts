@@ -84,7 +84,7 @@ export async function teamBlueprintsTool(
         description: memberDescription(fillInputs(agent.prompt, inputs), agent.skills, template),
         avatarSeed: agent.avatarSeed,
         avatarHue: agent.avatarHue,
-        initialMessage: `You are ${agent.name}, ${agent.title}, on the team "${template.name}". Read your role and wait in the channel for work. Do not start anything yet.`,
+        initialMessage: `You are ${agent.name}, ${agent.title}, on the team "${template.name}". Your profile is your role. Wait in the channel for work. Do not start anything yet.`,
       },
     }));
     return {

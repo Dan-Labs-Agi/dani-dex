@@ -16,6 +16,7 @@ import { sourceText } from "@dani-dex/i18n/source";
 import { createDaniDexLogger } from "@dani-dex/logging";
 import { Context, Effect, Layer } from "effect";
 import { REASONING_ID } from "../agent/conversation/handoff-tool-steps";
+import { CURRENT_MESSAGE_SEPARATOR } from "../agent/delivery/delivery-content";
 import { memoryPromptLine } from "../stores/memory-store";
 import { type ChannelOperationError, channelFailure, channelSync } from "./channel-effects";
 import { channelWorkOwners } from "./channel-management";
@@ -519,19 +520,21 @@ export class ChannelHistory {
           : task.instruction;
       const replyToMessageId = request?.message.replyToMessageId;
       const replyTarget = replyToMessageId ? messages.find((message) => message.id === replyToMessageId) : undefined;
-      const requested = `${assignmentText({ ...task, instruction }, request, origin)}\nExpected result: ${task.expectedResult}`;
+      const asked = assignmentText({ ...task, instruction }, request, origin);
+      const requested = `${asked}\nExpected result: ${task.expectedResult}`;
       const quote = replyTarget?.message.text.trim() ?? "";
-      const assignment =
+      const replyNote =
         replyTarget && quote !== task.instruction.trim()
-          ? `${requested}\n\nThe request replies to message ${replyTarget.id} from ${replyTarget.author.name}:\n${
+          ? `The request replies to message ${replyTarget.id} from ${replyTarget.author.name}:\n${
               !quote
                 ? "(The message has no text. Its row in this packet gives its attachments.)"
                 : quote.length > REPEATED_ASSIGNMENT_CHARACTERS
                   ? "(The message is long. Its row in this packet gives the full text.)"
                   : quote
             }`
-          : requested;
-      const repeated = [assignment, requested].find((text) => text.length <= REPEATED_ASSIGNMENT_CHARACTERS);
+          : null;
+      const assignment = replyNote ? `${requested}\n\n${replyNote}` : requested;
+      const repeated = requested.length <= REPEATED_ASSIGNMENT_CHARACTERS ? asked : undefined;
       const withoutAssignment = (list: ChannelMessage[]) =>
         list.map((message) => {
           let shown = message;
@@ -660,10 +663,15 @@ export class ChannelHistory {
                 `Other members answer this same request separately: ${peers.join(", ")}. Give your own view from your own role. Do not answer for them or wait for them.`,
               ]
             : []),
-          repeated !== undefined
-            ? `Current assignment, again:\n${repeated}`
-            : 'Answer the assignment under "Current assignment" at the start of this message.',
-        ].join("\n\n");
+          ...(repeated === undefined
+            ? ['Answer the assignment under "Current assignment" at the start of this message.']
+            : [
+                ...(replyNote && assignment.length <= REPEATED_ASSIGNMENT_CHARACTERS ? [replyNote] : []),
+                "Your current assignment, again:",
+              ]),
+        ]
+          .join("\n\n")
+          .concat(repeated === undefined ? "" : `${CURRENT_MESSAGE_SEPARATOR}${repeated}`);
         const counted =
           parts.assignmentCharacters +
           parts.memoryCharacters +

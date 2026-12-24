@@ -835,6 +835,7 @@ export class DrainScheduler {
       for (const item of batch) {
         if (!routeTools) continue;
         if (item.delivery.sender.kind !== "user" || !this.#hooks.skillRoute) continue;
+        if (this.#mailbox.isWelcomeDelivery(item.delivery.id)) continue;
         const note = yield* this.#hooks.skillRoute(agent.id, item.delivery.text);
         if (!note) continue;
         skillRoutes.set(item.delivery.id, note.line);
@@ -937,6 +938,7 @@ export class DrainScheduler {
               liveVoice: this.#hooks.liveVoiceRelayed(item.delivery.id),
               fromChrome: this.#hooks.fromChrome(item.delivery.id),
               skillRoute: skillRoutes.get(item.delivery.id),
+              setupMessage: this.#mailbox.isWelcomeDelivery(item.delivery.id),
               goalBlock: goalBlocks.get(item.delivery.id),
               goalText: goalTexts.get(item.delivery.id),
               externalChat: this.#messaging?.ownsDelivery(item.delivery.id) === true,

@@ -126,6 +126,7 @@ export interface DeliveryPromptSources {
   taskReportWaiting?: readonly string[];
   /** The skill router picked a skill for this message: one line that names it. */
   skillRoute?: string | undefined;
+  setupMessage?: boolean | undefined;
   /** The person's standing goal, as a block that names it and how long it has been standing. */
   goalBlock?: string | undefined;
   /** A "/goal <text>" message, with the command removed: the goal itself is what the turn should act on. */
@@ -406,6 +407,10 @@ function taskReportFraming(taskId: string, report: TaskReportState | null, waiti
 
 export const TASK_REPORT_CUT_MARK = "[…]";
 
+function appBlock(name: string, text: string): string {
+  return `<openbot_${name}>\n${text}\n</openbot_${name}>`;
+}
+
 const FROM_CHROME_NOTE =
   'The person sent this message from their own Chrome, through the dani-dex extension. For web work in this turn, use that Chrome, not the dani-dex browser: dani_browser list_tabs lists its open tabs (ids start with "chrome:", the first is the tab that the person looks at), and open with browser "chrome" opens a page there.';
 
@@ -590,9 +595,11 @@ export function deliveryPromptInput(context: DeliveryContext, sources: DeliveryP
   }
   if (delivery.sender.kind === "user" && sources.executionText === undefined) {
     const note = taggedAgentsNote(delivery.text, delivery.recipientAgentId, agentNames);
-    if (note) text += `\n\n${note}`;
+    if (note) text += `\n\n${appBlock("tagged_agents", note)}`;
   }
-  if (delivery.sender.kind === "user" && sources.skillRoute) text += `\n\n${sources.skillRoute}`;
+  if (sources.setupMessage) text = appBlock("setup_message", text);
+  if (delivery.sender.kind === "user" && sources.skillRoute)
+    text += `\n\n${appBlock("skill_route", sources.skillRoute)}`;
   if (delivery.sender.kind === "user" && sources.goalBlock) text += `\n\n${sources.goalBlock}`;
   const skillSuggestion = pendingSkillSuggestionNote(
     delivery,
@@ -630,7 +637,8 @@ export function deliveryPromptInput(context: DeliveryContext, sources: DeliveryP
     ].join("\n\n");
     text = `${continuation}${CURRENT_MESSAGE_SEPARATOR}${text}`;
   }
-  if (delivery.sender.kind === "user" && sources.fromChrome) text = `${FROM_CHROME_NOTE}\n\n${text}`;
+  if (delivery.sender.kind === "user" && sources.fromChrome)
+    text = `${appBlock("from_chrome", FROM_CHROME_NOTE)}\n\n${text}`;
   return [
     { type: "text", text },
     ...managedAttachments.map(
