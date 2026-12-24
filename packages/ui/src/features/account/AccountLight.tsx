@@ -6,9 +6,10 @@ import { observeOnScreen } from "../../on-screen";
 import { prefersReducedMotion, REDUCED_MOTION_QUERY } from "../../utils";
 import { type AccountLightPainter, createAccountLight } from "./account-light";
 
-const FRAME_MS = 30;
-const LONGEST_FRAME_MS = 80;
+const FRAME_MS = 48;
+const LONGEST_FRAME_MS = 96;
 const MAX_DENSITY = 2;
+const WIDEST_FINE_DOTS = 1_440;
 
 let lightClock = 41;
 
@@ -51,7 +52,8 @@ export function AccountLight(props: { beat?: string | undefined }) {
       canvas.height = height;
       picture = context.createImageData(width, height);
     }
-    if (painter?.density !== density) painter = readPainter(canvas, context, density);
+    const dotDensity = density * Math.max(1, canvas.clientWidth / WIDEST_FINE_DOTS);
+    if (painter?.density !== dotDensity) painter = readPainter(canvas, context, dotDensity);
     painter.paint(new Uint32Array(picture.data.buffer), {
       width,
       height,

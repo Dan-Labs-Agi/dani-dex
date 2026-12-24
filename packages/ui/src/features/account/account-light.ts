@@ -145,10 +145,13 @@ export function createAccountLight(colors: AccountLightColors, density: number):
     const left = centerX - cell / 2;
     const top = centerY - cell / 2;
     const color = shades[shade] ?? 0;
-    const firstX = Math.max(0, paneStart - left);
-    const lastX = Math.min(cell, paneEnd - left);
-    const lastY = Math.min(cell, frame.height - top);
-    for (let y = Math.max(0, -top); y < lastY; y += 1) {
+    const reach = Math.ceil((radius * level) / LEVELS);
+    const near = cell / 2 - reach;
+    const far = cell / 2 + reach;
+    const firstX = Math.max(near, paneStart - left);
+    const lastX = Math.min(far, paneEnd - left);
+    const lastY = Math.min(far, frame.height - top);
+    for (let y = Math.max(near, -top); y < lastY; y += 1) {
       for (let x = firstX; x < lastX; x += 1) {
         const alpha = stamps[(level * cell + y) * cell + x] ?? 0;
         const target = (top + y) * frame.width + left + x;
