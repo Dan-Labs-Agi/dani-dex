@@ -1,8 +1,6 @@
 .sidebar-running-now {
-  --sidebar-running-now-width: calc(2 * var(--dani-control-sm) + var(--dani-space-1));
-
   display: flex;
-  width: var(--sidebar-running-now-width);
+  width: var(--sidebar-running-now-width, calc(2 * var(--dani-control-sm) + var(--dani-space-1)));
   min-width: 0;
   flex: 0 0 auto;
   container: sidebar-running-now / inline-size;
