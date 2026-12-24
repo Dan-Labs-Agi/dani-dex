@@ -5,6 +5,7 @@ import { CONNECTOR_LISTINGS } from "@dani-dex/ui/features/connectors/connector-c
 import type { ConnectorId } from "@dani-dex/ui/features/connectors/connectors";
 import { useText } from "@dani-dex/ui/text";
 import { createMemo } from "solid-js";
+import { useLayout } from "../../layout";
 import { usePlatform } from "../../platform";
 import { useConnectors } from "../connectors/connectors-context";
 import { canManageStorage, serverHasBackgroundProcesses } from "../files/storage-usage";
@@ -86,6 +87,7 @@ export function useSettingsPlaces() {
 export function useSettingsSearch(choices: () => readonly SettingChoice[]) {
   const { t } = useText();
   const platform = usePlatform();
+  const layout = useLayout();
   const connectors = useConnectors();
   const { activeServer } = useServers();
   const { tabShown, sectionShown, taskShown } = useSettingsPlaces();
@@ -108,6 +110,7 @@ export function useSettingsSearch(choices: () => readonly SettingChoice[]) {
         return [
           ...item.rows
             .filter((row) => settingsRowShown(row, platform.appInfo()?.platform))
+            .filter((row) => row.titleKey !== "settings.iconNames.title" || layout.sidebarForm() === "rail")
             .map((row): SettingsSearchEntry<SettingsHit> => {
               const anchor = row.anchor ?? row.titleKey;
               const id = `${item.value}:${anchor}`;

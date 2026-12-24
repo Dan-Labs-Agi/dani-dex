@@ -15,6 +15,11 @@ export const messages = defineMessages("settings", {
     "Show the blurred desktop behind the window. Websites and menus then use the app theme.",
   "settings.interfaceSize.title": "Interface size",
   "settings.interfaceSize.description": "The size of text and controls in Dani Dex.",
+  "settings.sidebarForm.title": "Left side of the window",
+  "settings.sidebarForm.description":
+    "One sidebar holds the pages, your agents and the settings. The other form keeps the pages in a rail of icons.",
+  "settings.sidebarForm.one": "One sidebar",
+  "settings.sidebarForm.rail": "Icon rail and list",
   "settings.iconNames.title": "Names under the rail icons",
   "settings.iconNames.description": "Show the name of each page under its icon. A small window shows only the icons.",
   "settings.interfaceFont.title": "Interface font",
