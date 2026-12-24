@@ -1,7 +1,7 @@
 import { serializeAttachmentReference } from "@dani-dex/contracts/attachment-references";
 import type { AvatarImageInput, UpdateAgentInput } from "@dani-dex/contracts/ipc";
 import type { AgentMessage as RendererAgentMessage } from "@dani-dex/ui/data";
-import { onCleanup, type ParentProps } from "solid-js";
+import { onCleanup, onSettled, type ParentProps } from "solid-js";
 import { fn } from "storybook/test";
 import { AuthProvider } from "../src/features/account/account-context";
 import { type Conversation, createConversationController } from "../src/features/conversation/Conversation";
@@ -132,11 +132,20 @@ export const CONVERSATION_STORY_ARGS: Parameters<typeof Conversation>[0] = {
   onStop: fn(),
 };
 
-export function StoryConversation(props: Partial<Parameters<typeof ConversationView>[0]>) {
+export function StoryConversation(
+  props: Partial<Parameters<typeof ConversationView>[0]> & { recordingSeconds?: number | undefined },
+) {
   const previousApi = window.daniDex;
   const mock = createMockDaniDex();
   const controller = createConversationController({ onTypingChange: CONVERSATION_STORY_ARGS.onTypingChange });
   window.daniDex = mock.api;
+  const recordingSeconds = props.recordingSeconds;
+  if (recordingSeconds !== undefined) {
+    onSettled(() => {
+      controller.setVoicePhase("recording");
+      controller.setVoiceElapsedSeconds(recordingSeconds);
+    });
+  }
   onCleanup(() => {
     mock.dispose();
     window.daniDex = previousApi;
