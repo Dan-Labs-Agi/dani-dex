@@ -65,7 +65,7 @@ function StoryCard(props: { rows: SidebarAwayRow[]; more?: boolean; width?: numb
 }
 
 const meta = {
-  title: "Sidebar/Since you last looked",
+  title: "Sidebar/While you were away",
   component: StoryCard,
   args: { rows: ROWS },
 } satisfies Meta<typeof StoryCard>;

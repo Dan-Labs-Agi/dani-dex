@@ -921,7 +921,7 @@ when only pinned agents wait, "Needs you" shows its heading and the count. The p
 options, after 3 seconds, so "Undo" can stop the answer. All other requests open their chat, and so does
 the MCP consent question, because its "Always allow" is a lasting grant.
 
-The card "Since you last looked" stands at the top of the sidebar. `src/renderer/src/features/away/` keeps the
+The card "While you were away" stands at the top of the sidebar. `src/renderer/src/features/away/` keeps the
 time of the last focus of the window in local storage, with the requests and the failed turns that were known
 then for each server. After 30 minutes or more without focus, the card lists the chats and threads that
 finished, failed or wait since that time. It uses only the state that the client holds, so it does not list

@@ -119,7 +119,7 @@ export const messages = defineMessages("sidebar", {
   "sidebar.waiting.title": "Needs you",
   "sidebar.waiting.label": { one: "Needs you, {count} chat", other: "Needs you, {count} chats" },
   "sidebar.waiting.requests": { one: "Needs you, {count} request", other: "Needs you, {count} requests" },
-  "sidebar.away.title": "Since you last looked",
+  "sidebar.away.title": "While you were away",
   "sidebar.away.failed": { one: "{count} failed", other: "{count} failed" },
   "sidebar.away.done": { one: "{count} done", other: "{count} done" },
   "sidebar.away.rowFailed": "Failed",
