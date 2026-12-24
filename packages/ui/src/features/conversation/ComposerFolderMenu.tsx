@@ -36,7 +36,8 @@ export function ComposerFolderMenu(props: ComposerFolderMenuProps) {
   const { t } = useText();
   const scopeId = createUniqueId();
   const [query, setQuery] = createSignal("");
-  const [clearing, setClearing] = createSignal(false);
+  const [clearing, setClearing] = createSignal({ open: false, count: 0 });
+  const closeQuestion = () => setClearing((question) => ({ ...question, open: false }));
   const added = createMemo(() => props.folders.state.list?.folders ?? []);
   const choices = createMemo((): FolderChoice[] => {
     const list = props.folders.state.list;
@@ -123,7 +124,7 @@ export function ComposerFolderMenu(props: ComposerFolderMenuProps) {
                   role="menuitemcheckbox"
                   aria-checked={added().length === 0 ? "true" : "false"}
                   onSelectAfterClose={() => {
-                    if (added().length > 0) setClearing(true);
+                    if (added().length > 0) setClearing({ open: true, count: added().length });
                   }}
                 >
                   <FolderX aria-hidden="true" />
@@ -173,16 +174,16 @@ export function ComposerFolderMenu(props: ComposerFolderMenuProps) {
         </DropdownMenu.Portal>
       </DropdownMenu.Root>
       <ConfirmDialog
-        open={clearing()}
+        open={clearing().open}
         tone="default"
         initialFocus="cancel"
-        title={t("composer.folders.clearTitle", { agent: props.agentName, count: added().length })}
+        title={t("composer.folders.clearTitle", { agent: props.agentName, count: clearing().count })}
         description={t("composer.folders.clearDescription")}
         cancelLabel={t("common.cancel")}
         confirmLabel={t("common.remove")}
-        onCancel={() => setClearing(false)}
+        onCancel={closeQuestion}
         onConfirm={() => {
-          setClearing(false);
+          closeQuestion();
           void props.folders.clear();
         }}
       />
