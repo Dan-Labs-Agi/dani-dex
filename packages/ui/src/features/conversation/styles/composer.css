@@ -300,7 +300,7 @@
   background: var(--dani-hover);
 }
 
-.composer-toolbar[data-model-fit="cut"] .provider-model-trigger-name {
+.composer-toolbar:is([data-model-fit="cut"], [data-model-fit="icon"]) .provider-model-trigger-name {
   max-width: 72px;
 }
 
