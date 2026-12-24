@@ -24,7 +24,7 @@ below.
   `*-inputs.ts` parsers. The sender check must run before decoding. Do not bind raw `unknown` as a
   no-payload handler.
 - Use `sendToRenderer` from `renderer-ipc.ts` to send messages. It drops messages for destroyed or
-  loading windows. The main window is the exception: 3 seconds after its page is ready, it gets
+  loading windows. An app window is the exception: 3 seconds after its page is ready, it gets
   messages while a picture still loads. Its endpoint argument must be a direct `IPC_ENDPOINTS.group.name` reference;
   do not use a string literal or an intermediate variable. Handlers do not name channels; groups do.
 - Add a channel in one change across `ipc-endpoints.ts`, `src/main/ipc/`, `src/preload/index.ts`

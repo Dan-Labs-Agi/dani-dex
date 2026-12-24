@@ -206,7 +206,6 @@ export function createMainWindowController({
   let firstLoadPending = false;
   let firstLoadRendererExits: boolean[] = [];
   let firstRendererStopped = false;
-  let rendererLoads = 0;
   let rendererStoppedDialogOpen = false;
   let closeConfirmationOpen = false;
   let closeConfirmed = false;
@@ -380,10 +379,6 @@ export function createMainWindowController({
     if (onTilingLinuxDesktop) window.webContents.setZoomMode("isolated");
     window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
     window.webContents.on("did-navigate", onRendererLoadStarted);
-    window.webContents.on("did-navigate", () => {
-      rendererLoads += 1;
-      allowEventsWhileLoading(window.webContents, false);
-    });
     window.webContents.on("did-navigate", () => applyMainWindowZoom(window));
     window.webContents.on("render-process-gone", onRendererGone);
     window.webContents.once("destroyed", onRendererGone);
@@ -414,6 +409,7 @@ export function createMainWindowController({
       }
     });
     window.webContents.on("did-stop-loading", () => syncRenderer(window));
+    sendEventsAfterSlowPictures(window);
 
     return window;
   }
@@ -482,6 +478,7 @@ export function createMainWindowController({
     allowPinchZoom(window.webContents);
     followWindowButtonSide(window, getLayoutDirection);
     announceChatWindows();
+    sendEventsAfterSlowPictures(window);
     const url = appRendererUrl(process.env.ELECTRON_RENDERER_URL);
     url.searchParams.set("window", "chat");
     url.searchParams.set("server", target.serverId);
@@ -541,23 +538,30 @@ export function createMainWindowController({
 
   function slowPictures(window: BrowserWindow): Promise<void> {
     return new Promise((resolve) => {
-      window.webContents.once("dom-ready", () => {
-        const load = rendererLoads;
-        setTimeout(() => {
-          if (load === rendererLoads && !window.isDestroyed() && window.webContents.isLoadingMainFrame()) {
-            allowEventsWhileLoading(window.webContents, true);
-            syncRenderer(window);
-            const status = getServices()?.service.getStatus();
-            if (status) {
-              sendToRenderer(window, IPC_ENDPOINTS.agent.scopedEvent, {
-                serverId: LOCAL_SERVER_ID,
-                event: { type: "status", status },
-              });
-            }
-          }
-          resolve();
-        }, SLOW_PICTURES_MS).unref();
-      });
+      window.webContents.once("dom-ready", () => setTimeout(resolve, SLOW_PICTURES_MS).unref());
+    });
+  }
+
+  function sendEventsAfterSlowPictures(window: BrowserWindow): void {
+    let loads = 0;
+    window.webContents.on("did-navigate", () => {
+      loads += 1;
+      allowEventsWhileLoading(window.webContents, false);
+    });
+    window.webContents.on("dom-ready", () => {
+      const load = loads;
+      setTimeout(() => {
+        if (load !== loads || window.isDestroyed() || !window.webContents.isLoadingMainFrame()) return;
+        allowEventsWhileLoading(window.webContents, true);
+        const services = getServices();
+        if (!services) return;
+        Effect.runFork(services.remoteServers.refreshRuntimeSnapshots());
+        syncRenderer(window);
+        sendToRenderer(window, IPC_ENDPOINTS.agent.scopedEvent, {
+          serverId: LOCAL_SERVER_ID,
+          event: { type: "status", status: services.service.getStatus() },
+        });
+      }, SLOW_PICTURES_MS).unref();
     });
   }
 
