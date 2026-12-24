@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { join, resolve } from "node:path";
+import { agentPermissionLevel, agentPermissionUpdate } from "@dani-dex/contracts/ipc";
 import { translateFor } from "@dani-dex/i18n";
 import { createDaniDexLogger } from "@dani-dex/logging";
 import { writeFakeCodex } from "../../dev-automation/bench-fake-codex";
@@ -58,7 +59,14 @@ async function run(): Promise<void> {
     await page.locator(`[data-chat-id="${agentId}"] button`).first().click();
     const lines = page.locator(LINE);
     const line = lines.last();
-    const status = line.getByRole("status");
+    const status = line.getByRole("status").first();
+    const results = page.locator(".approval-result");
+    const permissionLevel = () =>
+      page.evaluate(
+        (id) =>
+          window.daniDex.agent.getAgentAdminSettings(id).then(({ access, autoApprove }) => ({ access, autoApprove })),
+        agentId,
+      );
     const send = (text: string) =>
       page.evaluate((input) => window.daniDex.agent.sendMessage(input).then(() => null), { agentId, text });
     const statusHas = (text: string) =>
@@ -129,6 +137,10 @@ async function run(): Promise<void> {
     await line.getByRole("button", { name: english("chat.steps.show"), exact: true }).waitFor();
     passed("Enter opens and closes the steps.");
 
+    assert.ok((await results.last().innerText()).includes(english("prompt.approval.result.allowed")));
+    assert.equal(await results.last().getByRole("button").count(), 0, "Allow must not offer Undo.");
+    passed("One line stands in place of the card after Allow, with no Undo.");
+
     await line.getByRole("button", { name: english("chat.trace.title"), exact: true }).click();
     const trace = page.getByRole("dialog");
     await trace.waitFor();
@@ -153,6 +165,31 @@ async function run(): Promise<void> {
     await statusHas(english("chat.work.stopped"));
     assert.equal(await lines.count(), linesBefore + 2);
     passed("A stopped turn keeps its line and says that it stopped.");
+
+    const asksFirst = agentPermissionUpdate(agentId, "ask");
+    await page.evaluate((input) => window.daniDex.agent.updateAgentAdminSettings(input), asksFirst);
+    const resultsBefore = await results.count();
+    await send(`Always allow this one ${crypto.randomUUID()}`);
+    await statusHas(english("chat.activity.waitingForApproval"));
+    const always = page.getByRole("button", { name: english("prompt.approval.alwaysAllow"), exact: true });
+    await always.click();
+    const confirm = page.getByRole("alertdialog");
+    await confirm.waitFor();
+    await confirm.getByRole("button", { name: english("prompt.approval.alwaysAllow"), exact: true }).click();
+    await waitFor(
+      page,
+      "one more result line",
+      () => results.count(),
+      (count) => count === resultsBefore + 1,
+    );
+    const undo = results.last().getByRole("button", { name: english("menu.undo"), exact: true });
+    await undo.waitFor();
+    assert.equal(agentPermissionLevel(await permissionLevel()), "full");
+    passed("Always allow asks first, gives the agent full access and shows Undo.");
+    await undo.click();
+    await undo.waitFor({ state: "detached" });
+    assert.equal(agentPermissionLevel(await permissionLevel()), "ask");
+    passed("Undo sets the agent back to Ask.");
 
     logger.info(writeReport(NAME, { generatedAt: new Date().toISOString(), agentId, checks }));
   } finally {
