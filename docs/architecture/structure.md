@@ -123,7 +123,7 @@ SolidJS, provider, Cloudflare, and application code; and the account server to d
   agent in Plan, Auto or YOLO (`modes`); such an agent never has `autoApprove`. dani-dex reads an older
   `-v3`, `-v2` or `-v1` file when no v4 file exists. Turbo mode on in a `-v2` or `-v1` file gives every
   agent Full access. For a downgrade, each save also writes a `-v3` file with values that an older
-  dani-dex knows: a YOLO agent is Ask first there. The access of the agent is in `openbot.db`, so an old
+  dani-dex knows: a YOLO agent is Ask first there. The access of the agent is in the database, so an old
   `-v3` file with the access of today could give Full access that nobody chose. dani-dex marks its
   `-v3` file with `copyOfVersion`, and an older dani-dex does not keep the mark when it saves. So a `-v3`
   file without the mark beside a v4 file is a later choice of the person, and it is used in place of
