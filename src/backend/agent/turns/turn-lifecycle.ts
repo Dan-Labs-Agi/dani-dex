@@ -476,6 +476,7 @@ export class TurnLifecycle {
     this.#planContinuation = options.planContinuation;
     this.#hooks = options.hooks;
     this.#attention.onAnswer = (answer) => this.#applyAnswer(answer);
+    this.#memories.turnSteps = (turnId) => this.#traces.progress(turnId, null);
     this.#mailbox.useTaskRunsInProvider((agentId, taskId) => this.#taskRunsInProvider(agentId, taskId));
   }
 

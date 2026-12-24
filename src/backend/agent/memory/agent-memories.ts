@@ -4,6 +4,7 @@ import type {
   AgentEvent,
   AgentMemory,
   AgentMemorySelectionState,
+  AgentStepProgress,
   ConversationMemoryChange,
   CreateAgentMemoryInput,
   DeleteAgentMemoryInput,
@@ -84,6 +85,7 @@ export interface AgentMemoriesOptions {
 }
 
 export class AgentMemories {
+  turnSteps: (turnId: string) => AgentStepProgress = () => ({});
   readonly #conversation: ConversationRuntime;
   readonly #emit: (event: AgentEvent) => void;
   readonly #emitError: (code: string, error: unknown, agentId?: string) => void;
@@ -761,6 +763,7 @@ export class AgentMemories {
       threadId: this.#conversation.publicThreadId(agentId, params.threadId),
       turnId: params.turnId,
       detail: sourceText("status.agent.memoriesSearched", { count }),
+      ...this.turnSteps(params.turnId),
     });
   }
 
