@@ -1214,8 +1214,10 @@ sends a snapshot, because the snapshot already has that text.
 An ACP agent whose flavor has `streamAnswerBeforePromptReturns` also sends its text to the window while the
 model writes it. `AcpAgentClient` sends only the text that `turn.text` gained, so a copy that
 `withoutRepeatedAnswer` drops does not show. Hermes can send the answer again whole at the end
-(`resendsAnswer`). `acp-live-answer.ts` finds a chunk that holds all the text before it as whole lines. That
-chunk waits for the next chunk or the end of the message, and then takes the place of the old text. When the
+(`resendsAnswer`). `acp-live-answer.ts` finds a chunk that holds all the text before it. That chunk waits for
+the next chunk or the end of the message. At the end it takes the place of the old text, also when a Hermes
+plugin put more words on the same line. A short update, and a second chunk that starts a new paragraph, must
+hold the old text as whole lines, because one word of a real text can also be in the next chunk. When the
 final answer is the same as the short update directly before it and arrives in one chunk, that short update
 becomes the answer and no second message shows. An earlier short update, and one from before a steered message,
 stays. An agent that does not send live text keeps both messages. A failure report and a part of the no-update

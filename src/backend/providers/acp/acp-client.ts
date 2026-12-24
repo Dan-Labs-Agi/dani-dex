@@ -148,7 +148,7 @@ import {
   withLoadedMessageIds,
   withShownText,
 } from "./acp-history-replay";
-import { repeatedUpdateIndex, resentAnswer } from "./acp-live-answer";
+import { type AnswerPhase, repeatedUpdateIndex, resentAnswer } from "./acp-live-answer";
 import {
   acpFailureCause,
   failureDetail,
@@ -3892,13 +3892,8 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
     }
   }
 
-  #completeMessage(
-    thread: AcpThread,
-    turn: AcpTurn,
-    phase: "commentary" | "final_answer",
-    failureReport = false,
-  ): void {
-    this.#dropStreamedCopy(turn);
+  #completeMessage(thread: AcpThread, turn: AcpTurn, phase: AnswerPhase, failureReport = false): void {
+    this.#dropStreamedCopy(turn, phase);
     if (phase === "final_answer") {
       if (!turn.text.trim() && turn.interruptedAnswer) turn.text = turn.interruptedAnswer;
       turn.interruptedAnswer = null;
@@ -3960,8 +3955,8 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
     turn.itemId = `${turn.id}:assistant:${turn.messages.length}`;
   }
 
-  #dropStreamedCopy(turn: AcpTurn): void {
-    turn.text = resentAnswer(turn) ?? turn.text;
+  #dropStreamedCopy(turn: AcpTurn, phase: AnswerPhase): void {
+    turn.text = resentAnswer(turn, phase) ?? turn.text;
     turn.lastChunkAt = null;
   }
 
@@ -3973,7 +3968,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
       turn.textToolCallAt !== null ||
       startsNoUpdateAnswer(turn.text) ||
       flavor.failureReport?.test(turn.text) ||
-      (flavor.resendsAnswer && (resentAnswer(turn) !== null || repeatedUpdateIndex(turn) >= 0))
+      (flavor.resendsAnswer && (resentAnswer(turn, "final_answer") !== null || repeatedUpdateIndex(turn) >= 0))
     )
       return;
     const delta = turn.text.slice(turn.shownLength);
@@ -4574,7 +4569,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
         : 0;
     this.#emitSubagents(endSubagentTurn(this.#subagents, turn.id, new Date().toISOString()));
     if (!this.#subagents.turns.has(turn.id)) this.#subagentThreads.delete(turn.id);
-    this.#dropStreamedCopy(turn);
+    this.#dropStreamedCopy(turn, "final_answer");
     if (status === "failed" && this.options.provider === "dani") turn.text = plainDaniFailure(turn.text);
     const answer = turn.text;
     const failureReport = status === "failed" && this.#flavor.failureReport?.test(answer) === true;

@@ -34,6 +34,8 @@ const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database
 
 const COPY_TEXT = "Here is the full answer for you.";
 const NOTE_TEXT = "Done.\n\nThe quota is low.";
+const BUILD_TEXT = "The build passed on all three targets.";
+const REWRITTEN_TEXT = `Note: ${BUILD_TEXT}`;
 const WORKING_TEXT = "I will look at the files.";
 const REPORT_TEXT = "The report is ready.";
 
@@ -41,6 +43,12 @@ const scripts: Readonly<Record<string, readonly HermesStep[]>> = {
   copy: [{ say: "Here is the full " }, { say: "answer for you." }, { gate: "copy" }, { say: `\n\n${COPY_TEXT}` }],
   short: [{ say: "All " }, { say: "good." }, { gate: "short" }, { say: "\n\nAll good." }],
   note: [{ say: "Done." }, { gate: "note" }, { say: `\n\n${NOTE_TEXT}` }],
+  rewrite: [
+    { say: "The build passed on " },
+    { say: "all three targets." },
+    { gate: "rewrite" },
+    { say: REWRITTEN_TEXT },
+  ],
   tool: [
     { say: "I will look " },
     { gate: "tool-text" },
@@ -269,6 +277,19 @@ try {
   assert.deepEqual(turnTexts(stopped.turnId), ["The long answer starts"], "The text stays after Stop.");
   report.checks.stop = turnTexts(stopped.turnId);
   assert.deepEqual(window.vanished, [], "No text that a person saw goes away.");
+
+  await send("rewrite");
+  const plain = await live(BUILD_TEXT);
+  openGate("rewrite");
+  const rewritten = await waitFor("the rewritten answer", () => {
+    const found = window.find(REWRITTEN_TEXT);
+    return found?.status === "completed" && idle() ? found : null;
+  });
+  assert.equal(rewritten.id, plain.id, "The live answer and the rewritten answer are one message.");
+  assert.deepEqual(turnTexts(rewritten.turnId), [REWRITTEN_TEXT], "A rewritten answer takes the place of the first.");
+  assert.deepEqual(storedTexts(rewritten.turnId), [REWRITTEN_TEXT], "The chat keeps only the rewritten answer.");
+  neverTwice(BUILD_TEXT);
+  report.checks.rewrite = window.texts.get(rewritten.id) ?? [];
 
   await send("marker");
   await waitFor("the update after the marker", () => shownTexts().includes("- [ ] The marker is sent."));
