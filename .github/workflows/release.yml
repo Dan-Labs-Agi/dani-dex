@@ -689,7 +689,7 @@ jobs:
     # (`linux-unpacked`, `linux-arm64-unpacked`) and the updater manifest (`latest-linux.yml`,
     # `latest-linux-arm64.yml`) that electron-updater looks for on that architecture.
     strategy:
-      fail-fast: true
+      fail-fast: ${{ github.event_name == 'push' }}
       matrix:
         include:
           - arch: x64
@@ -738,9 +738,10 @@ jobs:
         run: bun run ${{ matrix.arch == 'arm64' && 'dist:linux:arm64' || 'dist:linux' }}
 
       # Ubuntu 24.04 restricts unprivileged user namespaces through AppArmor, which is the same
-      # restriction the shipped profile answers for an installed AppImage. The verifier starts the
-      # unpacked build from the workspace, so that path needs its own profile, and the SUID helper
-      # needs the ownership a package manager would give it. The sandbox stays on either way:
+      # restriction the shipped profile answers for an installed AppImage. The verifier starts a
+      # copy of the unpacked build from the temporary folder, so that path and the workspace path
+      # each need a profile, and the SUID helper needs the ownership a package manager would give it.
+      # The sandbox stays on either way:
       # `--no-sandbox` would make the launch check prove nothing about a real install.
       - name: Permit the Electron sandbox for the verification build
         run: |
@@ -752,6 +753,10 @@ jobs:
           include <tunables/global>
 
           profile openbot-verify "$GITHUB_WORKSPACE/dist/$SUFFIX-unpacked/dani-dex" flags=(unconfined) {
+            userns,
+          }
+
+          profile openbot-verify-copy "${TMPDIR:-/tmp}/dani-dex-package-copy-*/dani-dex" flags=(unconfined) {
             userns,
           }
           PROFILE
