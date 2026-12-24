@@ -22,6 +22,7 @@
 
 .approval-result > .ui-button {
   font-size: var(--dani-text-md);
+  text-rendering: inherit;
 }
 
 .approval-result strong {
