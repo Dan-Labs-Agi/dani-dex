@@ -29,6 +29,8 @@ const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
 const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
+const { ROUTINE_NO_UPDATE_MARKER } = await import("../../../src/backend/agent/routines/routine-quiet-runs");
+const { QUIET_ANSWER } = await import("../../../src/backend/messaging/messaging-prompt");
 const rendererModule = (path: string) => import(resolve(import.meta.dirname, "../../../src/renderer/src", path));
 const { toAgentMessages }: { toAgentMessages: (messages: ConversationMessage[], agentId: string) => Row[] } =
   await rendererModule("app-message-projection.ts");
@@ -44,6 +46,7 @@ const {
 
 interface Row {
   id: string;
+  turnId?: string;
   author: string;
   kind?: string;
   body: string;
@@ -94,6 +97,8 @@ const STEPS = [
   { tool: "cat points.md" },
   { say: FIRST_NOTE, startPhase: "final_answer", phase: "commentary" },
   { tool: "cat notes.md" },
+  { say: SECOND_NOTE, startPhase: "commentary", phase: "commentary" },
+  { tool: "cat points.md" },
   { say: ".", startPhase: "final_answer", phase: "commentary" },
   { tool: "sleep 1" },
   { say: ANSWER, startPhase: "final_answer", phase: "final_answer" },
@@ -191,6 +196,13 @@ try {
   );
   let activeTurnId: string | null = null;
   const held = createRoot(() => createTurnStreamHold(() => activeTurnId));
+  activeTurnId = "quiet-turn";
+  for (const marker of [ROUTINE_NO_UPDATE_MARKER, "[SILENT]", QUIET_ANSWER])
+    for (const written of [...marker].map((_, end) => marker.slice(0, end + 1)).concat(`${marker} `, `${marker}\n`))
+      assert.ok(
+        held({ id: "quiet", turnId: activeTurnId, author: "agent", kind: "text", body: written, streaming: true }),
+        `${JSON.stringify(written)} does not show while the agent writes it.`,
+      );
   const lengths = new Map<string, number>();
   let before: ShownRow[] = [];
   const deadline = Date.now() + 60_000;
