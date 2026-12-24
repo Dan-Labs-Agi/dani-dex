@@ -104,8 +104,8 @@ export const messages = {
   "onboarding.consent.analyticsTitle": "ساعد في تحسين Dani Dex",
   "onboarding.consent.analyticsDetail":
     "اربط استخدام الميزات بحسابك وبريدك الإلكتروني، وشارك المواقع التي تزورها واستخدام الأدوات وملخصًا يوميًا لإعدادك. من دون ذلك، يُرسل الاستخدام الأساسي فقط، مع معرّف تثبيت عشوائي. لا تُرسل دردشاتك أو ملفاتك أو مطالباتك أبدًا.",
-  "onboarding.consent.thanksTitle": "شكرًا لك! الفريق مدين لك.",
-  "onboarding.consent.thanksToast": "شكرًا لمساعدتك في تحسين Dani Dex 💜",
+  "onboarding.consent.thanksTitle": "شكرًا لك.",
+  "onboarding.consent.thanksToast": "مشاركة الاستخدام مفعّلة.",
   "onboarding.consent.thanksToastDetail": "يمكنك تغيير هذا في أي وقت في الإعدادات.",
   "onboarding.consent.termsLink": "شروط الخدمة",
   "onboarding.consent.privacyLink": "سياسة الخصوصية",
