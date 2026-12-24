@@ -220,6 +220,9 @@ export function WorkspaceSidebar(props: { peopleEnabled: boolean }) {
           activeAgentId,
           waits,
           openThread: (agentId, threadId) => void selectAgent(agentId, threadId),
+          openBeside: (agentId, threadId) => {
+            if (selectAgent(agentId)) agentThreads.openBeside(agentId, threadId);
+          },
           onNew: newAgentThread(),
         }),
   );

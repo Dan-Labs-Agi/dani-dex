@@ -546,6 +546,10 @@ function storyAgentThreads(): SidebarAgentThreads {
     load: fn(),
     onOpen: fn(),
     onNew: fn(),
+    onRename: fn(),
+    onOpenBeside: fn(),
+    onArchive: fn(),
+    onDelete: fn(),
   };
 }
 

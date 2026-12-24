@@ -388,6 +388,18 @@ export function createPanelsStore(deps: PanelsStoreDeps) {
     setActiveRightPanel("thread", agentId);
   }
 
+  createEffect(
+    () => {
+      const side = deps.props.threads?.side;
+      return side?.requested ? { threadId: side.requested, done: side.onRequested } : undefined;
+    },
+    (request) => {
+      if (!request) return;
+      openPanelThread(request.threadId);
+      request.done();
+    },
+  );
+
   function openRoutineSettings(routine: { routineId: string; name: string } | "new"): void {
     const agentId = deps.props.agent?.id;
     if (!agentId) return;

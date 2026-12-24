@@ -2722,6 +2722,10 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
         current.tabs.open(agentId, threadId);
         openChat(agentId);
       },
+      openBeside: (agentId, threadId) => {
+        openChat(agentId);
+        current.tabs.openBeside(agentId, threadId);
+      },
       onNew: (agentId) => {
         openChat(agentId);
         current.tabs.startNew(agentId);

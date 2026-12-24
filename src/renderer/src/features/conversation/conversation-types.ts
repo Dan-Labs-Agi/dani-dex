@@ -360,6 +360,8 @@ export interface ConversationBranchSource {
 interface SideThreads {
   tabs: readonly ThreadItem[];
   thread: (id: string) => SideThread | undefined;
+  requested: string | undefined;
+  onRequested: () => void;
   onToSide: (id: string) => void;
   onToChat: (id: string) => void;
   onClose: (id: string) => void;

@@ -107,6 +107,10 @@
   color: var(--dani-text-primary);
 }
 
+.sidebar-thread-rename.ui-input {
+  margin-block: 1px;
+}
+
 .sidebar-thread-icon {
   display: inline-flex;
   width: 16px;

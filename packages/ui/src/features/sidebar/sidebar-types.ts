@@ -141,6 +141,8 @@ export interface SidebarAgentThreads {
   load: (agentId: string) => void;
   onOpen: (agentId: string, threadId: string) => void;
   onNew?: ((agentId: string) => void) | undefined;
+  onRename?: ((agentId: string, threadId: string, title: string) => void) | undefined;
+  onOpenBeside?: ((agentId: string, threadId: string) => void) | undefined;
   onArchive?: ((agentId: string, threadId: string) => void) | undefined;
   onDelete?: ((agentId: string, threadId: string) => void) | undefined;
 }

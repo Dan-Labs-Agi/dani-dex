@@ -1,4 +1,16 @@
-import { Archive, Button, ChevronDown, ContextMenu, MessageCirclePlus, Popover, Trash2 } from "@dani-dex/ui";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import {
+  Archive,
+  Button,
+  ChevronDown,
+  ContextMenu,
+  Input,
+  MessageCirclePlus,
+  PanelRight,
+  PencilLine,
+  Popover,
+  Trash2,
+} from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, For, onCleanup, Show } from "solid-js";
 import { observeOnScreen } from "../../on-screen";
@@ -14,10 +26,57 @@ import { type SidebarAgentThreads as SidebarAgentThreadsModel, sidebarAgentThrea
 const CARD_OPEN_DELAY = 700;
 const CARD_CLOSE_DELAY = 220;
 const RECENT_LIMIT = 4;
+const RENAME_FOCUS_GUARD = 400;
 
 function staysShown(thread: ThreadItem, openId: string | undefined): boolean {
   return (
     thread.id === openId || threadBusy(thread.status) || thread.status.kind === "queued" || (thread.unread ?? 0) > 0
+  );
+}
+
+function ThreadRename(props: { title: string; onFinish: (title: string | null, refocus: boolean) => void }) {
+  const { t } = useText();
+  const startedAt = performance.now();
+  let finished = false;
+  const finish = (title: string | null, refocus: boolean) => {
+    if (finished) return;
+    finished = true;
+    props.onFinish(title, refocus);
+  };
+  return (
+    <Input
+      ref={(field: HTMLInputElement) =>
+        requestAnimationFrame(() => {
+          field.focus();
+          field.select();
+        })
+      }
+      class="sidebar-thread-rename"
+      size="sm"
+      dir="auto"
+      aria-label={t("conversation.threads.name")}
+      maxlength={INPUT_LIMITS.agentTaskTitle}
+      defaultValue={props.title}
+      onKeyDown={(event: KeyboardEvent & { currentTarget: HTMLInputElement }) => {
+        if (event.isComposing) return;
+        if (event.key === "Enter") {
+          event.preventDefault();
+          finish(event.currentTarget.value, true);
+        } else if (event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          finish(null, true);
+        }
+      }}
+      onBlur={(event: FocusEvent & { currentTarget: HTMLInputElement }) => {
+        const field = event.currentTarget;
+        if (performance.now() - startedAt < RENAME_FOCUS_GUARD) {
+          requestAnimationFrame(() => field.focus());
+          return;
+        }
+        finish(field.value, false);
+      }}
+    />
   );
 }
 
@@ -27,35 +86,72 @@ function ThreadRowItem(props: {
   thread: ThreadItem;
   class?: string | undefined;
   index?: number | undefined;
-  onMenuChange?: ((open: boolean) => void) | undefined;
+  onHoldChange?: ((held: boolean) => void) | undefined;
   children: JSX.Element;
 }) {
   const { t } = useText();
+  const [menuOpen, setMenuOpen] = createSignal(false);
+  const [renaming, setRenaming] = createSignal(false);
   const busy = () => threadBusy(props.thread.status);
-  let menuOpen = false;
-  const menuChange = (open: boolean) => {
-    menuOpen = open;
-    props.onMenuChange?.(open);
+  const removable = () => props.model.onArchive !== undefined || props.model.onDelete !== undefined;
+  const movable = () => props.model.onRename !== undefined || props.model.onOpenBeside !== undefined;
+  let item: HTMLElement | undefined;
+  let held = false;
+  const hold = (next: boolean) => {
+    if (held === next) return;
+    held = next;
+    props.onHoldChange?.(next);
   };
-  onCleanup(() => {
-    if (menuOpen) props.onMenuChange?.(false);
-  });
+  createEffect(() => menuOpen() || renaming(), hold);
+  onCleanup(() => hold(false));
+  const finishRename = (title: string | null, refocus: boolean) => {
+    setRenaming(false);
+    const next = title?.trim();
+    if (next && next !== props.thread.title) props.model.onRename?.(props.agentId, props.thread.id, next);
+    if (refocus) requestAnimationFrame(() => item?.querySelector("button")?.focus());
+  };
   const style = () => (props.index === undefined ? undefined : { "--sidebar-thread-index": props.index });
   return (
     <Show
-      when={props.model.onArchive || props.model.onDelete}
+      when={removable() || movable()}
       fallback={
         <li class={props.class} style={style()}>
           {props.children}
         </li>
       }
     >
-      <ContextMenu.Root modal={false} onOpenChange={menuChange}>
-        <ContextMenu.Trigger as="li" class={props.class ?? ""} style={style() ?? {}}>
-          {props.children}
+      <ContextMenu.Root modal={false} onOpenChange={setMenuOpen}>
+        <ContextMenu.Trigger
+          ref={(element: HTMLElement) => {
+            item = element;
+          }}
+          as="li"
+          class={props.class ?? ""}
+          style={style() ?? {}}
+        >
+          <Show when={renaming()} fallback={props.children}>
+            <ThreadRename title={props.thread.title} onFinish={finishRename} />
+          </Show>
         </ContextMenu.Trigger>
         <ContextMenu.Portal>
           <ContextMenu.Content class="agent-context-menu" aria-label={t("conversation.threads.actions")}>
+            <Show when={props.model.onRename}>
+              <ContextMenu.Item onSelectAfterClose={() => setRenaming(true)}>
+                <PencilLine class="agent-context-icon size-4" aria-hidden="true" />
+                <span>{t("common.rename")}</span>
+              </ContextMenu.Item>
+            </Show>
+            <Show when={props.model.onOpenBeside}>
+              {(openBeside) => (
+                <ContextMenu.Item onSelect={() => openBeside()(props.agentId, props.thread.id)}>
+                  <PanelRight class="agent-context-icon size-4" aria-hidden="true" />
+                  <span>{t("conversation.threads.toSide")}</span>
+                </ContextMenu.Item>
+              )}
+            </Show>
+            <Show when={movable() && removable()}>
+              <ContextMenu.Separator />
+            </Show>
             <Show when={props.model.onArchive}>
               {(archive) => (
                 <ContextMenu.Item disabled={busy()} onSelect={() => archive()(props.agentId, props.thread.id)}>
@@ -212,21 +308,21 @@ function ThreadCard(props: {
   onClose: () => void;
 }) {
   const { format, t } = useText();
-  const [rowMenuOpen, setRowMenuOpen] = createSignal(false);
+  const [rowHeld, setRowHeld] = createSignal(false);
   let content: HTMLElement | undefined;
   const pick = (action: () => void) => {
     props.onClose();
     action();
   };
-  const rowMenuChange = (open: boolean) => {
-    setRowMenuOpen(open);
-    if (open) props.onKeep();
+  const rowHoldChange = (held: boolean) => {
+    setRowHeld(held);
+    if (held) props.onKeep();
     else if (!content?.matches(":hover") && !props.anchor?.matches(":hover")) props.onLeave();
   };
   createEffect(
     () => props.open,
     (open) => {
-      if (!open) setRowMenuOpen(false);
+      if (!open) setRowHeld(false);
     },
   );
   return (
@@ -250,11 +346,11 @@ function ThreadCard(props: {
           onOpenAutoFocus={(event) => event.preventDefault()}
           onCloseAutoFocus={(event) => event.preventDefault()}
           onInteractOutside={(event) => {
-            if (rowMenuOpen()) event.preventDefault();
+            if (rowHeld()) event.preventDefault();
           }}
           onPointerEnter={props.onKeep}
           onPointerLeave={() => {
-            if (!rowMenuOpen()) props.onLeave();
+            if (!rowHeld()) props.onLeave();
           }}
         >
           <Show when={props.model.onNew}>
@@ -281,7 +377,7 @@ function ThreadCard(props: {
                   model={props.model}
                   agentId={props.agentId}
                   thread={thread()}
-                  onMenuChange={rowMenuChange}
+                  onHoldChange={rowHoldChange}
                 >
                   <Button
                     variant="ghost"
