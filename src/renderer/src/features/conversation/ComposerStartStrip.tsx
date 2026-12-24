@@ -1,9 +1,13 @@
-import { Button, Plug } from "@dani-dex/ui";
+import { composioLogoUrl } from "@dani-dex/contracts/composio-apps";
+import { LOCAL_SERVER_ID } from "@dani-dex/contracts/ipc";
+import { documentColorScheme } from "@dani-dex/ui/document-color-scheme";
 import { createAgentFolders } from "@dani-dex/ui/features/conversation/AgentFolders";
+import { ComposerConnectApps } from "@dani-dex/ui/features/conversation/ComposerConnectApps";
 import { ComposerFolderMenu } from "@dani-dex/ui/features/conversation/ComposerFolderMenu";
 import { ComposerStackCard } from "@dani-dex/ui/features/conversation/ComposerStackCard";
 import { useText } from "@dani-dex/ui/text";
-import { createEffect, createMemo, Show, untrack } from "solid-js";
+import { createEffect, createMemo, onSettled, Show, untrack } from "solid-js";
+import { connectedApps, readConnectedApps, refreshConnectedApps } from "../../connected-apps";
 import { usePlatform } from "../../platform";
 import { serverCanManageMcp } from "../servers/server-capabilities";
 import { createAgentFolderAccess, wideFolderAccess } from "./agent-folder-access";
@@ -22,6 +26,12 @@ export function ComposerStartStrip() {
       props.loaded &&
       chatIsIdle(scope) &&
       chatAtStart(scope),
+  );
+  createEffect(
+    () => props.skillsMarketplaceOpen === true,
+    (open, before) => {
+      if (before && !open) refreshConnectedApps();
+    },
   );
   return (
     <Show when={currentChatConversationKey()} keyed>
@@ -87,20 +97,28 @@ function StartStrip() {
             />
           </Show>
           <Show when={connectApps()}>
-            {(open) => (
-              <Button
-                variant="ghost"
-                size="xs"
-                class="composer-strip-button composer-strip-apps"
-                onClick={() => open()({ appId: "composio", connect: true })}
-              >
-                <Plug aria-hidden="true" />
-                <span>{t("composer.connectApps")}</span>
-              </Button>
-            )}
+            {(open) => <ConnectApps onOpen={() => open()({ appId: "composio", connect: true })} />}
           </Show>
         </div>
       </Show>
     </>
   );
+}
+
+function ConnectApps(props: { onOpen: () => void }) {
+  const { props: view } = useConversationViewScope();
+  const connected = createMemo(() => (view.server?.id === LOCAL_SERVER_ID ? connectedApps().connected : []));
+  const apps = createMemo(() => {
+    const dark = documentColorScheme() === "dark";
+    const shown = connected().length > 0 ? connected() : connectedApps().offered;
+    return shown.map(({ name, slug }) => ({ name, iconUrl: composioLogoUrl(slug, dark) }));
+  });
+  onSettled(() => {
+    if (view.runtime) return;
+    void readConnectedApps();
+    const refresh = () => void readConnectedApps(true);
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  });
+  return <ComposerConnectApps apps={apps()} connected={connected().length > 0} onOpen={props.onOpen} />;
 }

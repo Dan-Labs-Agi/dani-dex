@@ -1,3 +1,4 @@
+import type { ComposioApp } from "@dani-dex/contracts/composio-apps";
 import {
   AGENT_WELCOME_ITEM_TYPE,
   type ClientAgentSummary,
@@ -9,6 +10,7 @@ import { createMemo, createSignal, onSettled } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { toAgentMessages } from "../src/app-message-projection";
+import { refreshConnectedApps } from "../src/connected-apps";
 import { StoryConversation } from "./conversation-story-support";
 import { requireFixture, STORY_AGENT, STORY_AGENTS, STORY_CONVERSATION_MESSAGES } from "./fixtures";
 
@@ -52,7 +54,20 @@ const NEW_CHAT_MESSAGES: readonly ConversationMessage[] = [
   },
 ];
 
+const storyApp = (slug: string, name: string): ComposioApp => ({ slug, name, category: "productivity", toolCount: 1 });
+
+const APPS: readonly ComposioApp[] = [
+  storyApp("gmail", "Gmail"),
+  storyApp("github", "GitHub"),
+  storyApp("googlecalendar", "Google Calendar"),
+  storyApp("notion", "Notion"),
+  storyApp("googlesheets", "Google Sheets"),
+  storyApp("slack", "Slack"),
+  storyApp("no-logo/none", "App without a logo"),
+];
+
 interface ChatStartProps {
+  connectedApps: readonly string[];
   folders: readonly string[];
   otherFolders: readonly string[];
   width: string;
@@ -65,6 +80,11 @@ interface ChatStartProps {
 function ChatStart(props: ChatStartProps) {
   let root: HTMLDivElement | undefined;
   const [stored, setStored] = createSignal<readonly ClientAgentSummary[]>([]);
+  onSettled(() => {
+    window.daniDex.skills.composioApps = async () => [...APPS];
+    window.daniDex.skills.composioConnected = async () => [...props.connectedApps];
+    refreshConnectedApps();
+  });
   onSettled(() => {
     const { agent } = window.daniDex;
     const stop = agent.onEvent((event) => {
@@ -114,6 +134,7 @@ const meta = {
   title: "Conversation/ComposerFolderStrip",
   component: ChatStart,
   args: {
+    connectedApps: [],
     folders: [],
     otherFolders: [],
     width: "760px",
@@ -151,6 +172,18 @@ export const ManyFolders: Story = {
 export const Narrow: Story = {
   args: { folders: ["/mock/Projects/Customer interviews and notes from the autumn round"], width: "360px" },
 };
+
+export const ThreeAppsConnected: Story = { args: { connectedApps: ["gmail", "notion", "slack"] } };
+
+export const ManyAppsConnected: Story = {
+  args: { connectedApps: ["gmail", "github", "googlecalendar", "notion", "googlesheets", "slack"] },
+};
+
+export const AppsInNarrowBox: Story = {
+  args: { connectedApps: ["gmail", "notion", "slack"], folders: ["/mock/Projects/Website"], width: "420px" },
+};
+
+export const AppLogoFails: Story = { args: { connectedApps: ["gmail", "slack", "no-logo/none"] } };
 
 export const OnlyGreeting: Story = { args: { messages: GREETING_MESSAGES } };
 

@@ -26,6 +26,7 @@
 }
 
 .composer-strip {
+  container: composer-strip / inline-size;
   display: flex;
   height: var(--dani-control-xs);
   align-items: center;
@@ -55,6 +56,47 @@
 
 .composer-strip-apps {
   margin-inline-start: auto;
+}
+
+.composer-strip .composer-strip-button > .composer-strip-logos {
+  display: inline-flex;
+  overflow: visible;
+  max-width: none;
+  flex: none;
+  align-items: center;
+  gap: var(--dani-space-1);
+  opacity: 0.6;
+  transition: opacity var(--dani-duration-fast) ease;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.composer-strip .composer-strip-button > .composer-strip-logos[data-connected],
+.composer-strip .composer-strip-button:is(:hover, :focus-visible) > .composer-strip-logos {
+  opacity: 1;
+}
+
+.composer-strip-logos > .skills-marketplace-icon {
+  width: var(--dani-icon-sm);
+  height: var(--dani-icon-sm);
+  border-radius: var(--dani-radius-xs);
+}
+
+.composer-strip-more {
+  color: var(--dani-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-tooltip.composer-apps-tooltip {
+  max-width: 280px;
+}
+
+@container composer-strip (max-width: 540px) {
+  .composer-strip .composer-strip-button > .composer-strip-logos {
+    display: none;
+  }
 }
 
 .composer-folder-menu.ui-action-menu {
