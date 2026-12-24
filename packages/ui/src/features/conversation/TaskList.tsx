@@ -1,5 +1,6 @@
 import { Button, ChevronDown } from "@dani-dex/ui";
 import { createMemo, createSignal, createUniqueId, For, onSettled, Show, untrack } from "solid-js";
+import { ActivityIcon } from "../../activity-icon";
 import { createDigitRoll } from "../../digit-roll";
 import { DigitRuns } from "../../digit-runs";
 import { useText } from "../../text";
@@ -38,6 +39,7 @@ export function TaskList(props: TaskListProps) {
   const total = () => props.items.length;
   const done = () => props.items.filter((item) => item.state === "done").length;
   const active = () => props.items.find((item) => item.state === "active");
+  const seenActive = createMemo<boolean>((seen) => seen === true || active() !== undefined);
   return (
     <section
       style={{ "--task-list-play-state": playState() }}
@@ -53,6 +55,7 @@ export function TaskList(props: TaskListProps) {
         title={props.title ?? t("chat.taskList.title")}
         active={active()}
         summary={t("chat.taskList.summary", { done: done(), total: total() })}
+        planIcon={seenActive() ? "once" : "rest"}
       />
       <div id={panelId} class="task-list-panel" inert={open() ? undefined : true}>
         <ol class="task-list-items">
@@ -96,6 +99,7 @@ export interface TaskListHeaderProps {
   summary: string;
   count?: string;
   mark?: TaskMarkState | undefined;
+  planIcon?: "once" | "rest" | undefined;
 }
 
 export function TaskListHeader(props: TaskListHeaderProps) {
@@ -118,27 +122,9 @@ export function TaskListHeader(props: TaskListHeaderProps) {
       data-cuelume-tap={props.open ? "close" : "open"}
       onClick={() => props.onToggle()}
     >
-      <span class="task-list-summary-glyph" aria-hidden="true">
-        <Show
-          when={mark()}
-          fallback={
-            <svg viewBox="0 0 16 16" fill="none" class="task-list-donut" aria-hidden="true">
-              <circle class="task-list-donut-track" cx="8" cy="8" r={RING_RADIUS} />
-              <circle
-                class="task-list-donut-value"
-                cx="8"
-                cy="8"
-                r={RING_RADIUS}
-                stroke-dasharray={`${RING_LENGTH}`}
-                stroke-dashoffset={`${RING_LENGTH * (1 - props.done / Math.max(props.total, 1))}`}
-                transform="rotate(-90 8 8)"
-              />
-            </svg>
-          }
-        >
-          {(state) => <TaskMark state={state()} />}
-        </Show>
-      </span>
+      <Show when={props.planIcon} fallback={<ProgressMark done={props.done} total={props.total} mark={mark()} />}>
+        {(state) => <ActivityIcon kind="plan" state={state()} class="task-list-icon" />}
+      </Show>
       <span class="task-list-title" data-showing={showTask() ? "task" : "title"}>
         <span class="task-list-title-layer task-list-title-name" aria-hidden={showTask() ? "true" : undefined}>
           {props.title}
@@ -149,12 +135,41 @@ export function TaskListHeader(props: TaskListHeaderProps) {
           </For>
         </span>
       </span>
+      <Show when={props.planIcon}>
+        <ProgressMark done={props.done} total={props.total} mark={mark()} />
+      </Show>
       <span class="task-list-count" aria-hidden="true">
         {props.count ?? t("chat.taskList.count", { done: props.done, total: props.total })}
       </span>
       <span class="sr-only">{props.summary}</span>
       <ChevronDown class="task-list-chevron" aria-hidden="true" />
     </Button>
+  );
+}
+
+function ProgressMark(props: { done: number; total: number; mark: TaskMarkState | undefined }) {
+  return (
+    <span class="task-list-summary-glyph" aria-hidden="true">
+      <Show
+        when={props.mark}
+        fallback={
+          <svg viewBox="0 0 16 16" fill="none" class="task-list-donut" aria-hidden="true">
+            <circle class="task-list-donut-track" cx="8" cy="8" r={RING_RADIUS} />
+            <circle
+              class="task-list-donut-value"
+              cx="8"
+              cy="8"
+              r={RING_RADIUS}
+              stroke-dasharray={`${RING_LENGTH}`}
+              stroke-dashoffset={`${RING_LENGTH * (1 - props.done / Math.max(props.total, 1))}`}
+              transform="rotate(-90 8 8)"
+            />
+          </svg>
+        }
+      >
+        {(state) => <TaskMark state={state()} />}
+      </Show>
+    </span>
   );
 }
 

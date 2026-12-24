@@ -6,11 +6,12 @@ import type { AppTextKey } from "@dani-dex/i18n";
 import { Button, ConfirmDialog, LabelTooltip, LabelTooltipTrigger, Plus } from "@dani-dex/ui";
 import { prefersReducedMotion } from "@dani-dex/ui/utils";
 import { createEffect, createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
+import { ActivityIcon } from "../../activity-icon";
 import { createVerticalDragPreview } from "../../components/createVerticalDragPreview";
 import type { ComposerAgent, ComposerSkill } from "../../data";
 import { useText } from "../../text";
 import { fileBadge } from "./AttachmentCards";
-import { EditIcon, QueueIcon, SteerIcon, TrashIcon } from "./ConversationIcons";
+import { EditIcon, SteerIcon, TrashIcon } from "./ConversationIcons";
 import { createSmoothHeightResize } from "./createSmoothHeightResize";
 
 interface QueuePanelProps {
@@ -55,6 +56,7 @@ export function QueuePanel(props: QueuePanelProps) {
   let autoScrollFrame: number | null = null;
   const dragPreview = createVerticalDragPreview();
   let editingExitTimer: ReturnType<typeof setTimeout> | undefined;
+  const drawnIds = new Set<string>();
   const externalRemovalTimers = new Map<string, ReturnType<typeof setTimeout>>();
   const animationTimers = new Set<ReturnType<typeof setTimeout>>();
 
@@ -425,6 +427,8 @@ export function QueuePanel(props: QueuePanelProps) {
                 const removing = () => removingIds().has(delivery.id) || editingExitId() === delivery.id;
                 const editing = editedElsewhere(delivery);
                 const actionable = delivery.status === "queued" && !editing;
+                const drawnBefore = drawnIds.has(delivery.id);
+                drawnIds.add(delivery.id);
                 return (
                   <fieldset
                     class={[
@@ -480,9 +484,7 @@ export function QueuePanel(props: QueuePanelProps) {
                       preview: messagePreview(delivery),
                     })}
                   >
-                    <span class="agent-queue-icon" aria-hidden="true">
-                      <QueueIcon />
-                    </span>
+                    <ActivityIcon kind="queued" state={drawnBefore ? "rest" : "once"} class="agent-queue-icon" />
                     <Show when={firstAttachment}>
                       {(attachment) => (
                         <span class="agent-queue-attachment" aria-hidden="true">

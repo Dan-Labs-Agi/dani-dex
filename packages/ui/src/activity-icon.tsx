@@ -1,6 +1,6 @@
 import type { AppTextKey } from "@dani-dex/i18n";
 import type { JSX } from "@solidjs/web";
-import { createEffect, createSignal, For, untrack } from "solid-js";
+import { createEffect, createMemo, createSignal, For, untrack } from "solid-js";
 import { useAmbientMotion } from "./ambient-motion";
 import { rendererDuration } from "./features/conversation/activity-timing";
 import { observeOnScreen } from "./on-screen";
@@ -16,6 +16,14 @@ export type ActivityIconKind =
   | "web"
   | "app"
   | "helper"
+  | "plan"
+  | "schedule"
+  | "memory"
+  | "skill"
+  | "picture"
+  | "voice"
+  | "queued"
+  | "steer"
   | "wait"
   | "done"
   | "failed";
@@ -29,6 +37,14 @@ export const ACTIVITY_ICON_WORDS = {
   web: "chat.work.web",
   app: "chat.work.app",
   helper: "chat.work.helper",
+  plan: "chat.work.plan",
+  schedule: "chat.work.schedule",
+  memory: "chat.work.memory",
+  skill: "chat.work.skill",
+  picture: "chat.work.picture",
+  voice: "conversation.sidePanel.pane.voice",
+  queued: "chat.marker.status.queued",
+  steer: "chat.row.givenToAgent",
   wait: "chat.work.wait",
   done: "chat.work.done",
   failed: "chat.work.failed",
@@ -95,6 +111,67 @@ const DRAWINGS: Record<ActivityIconKind, () => JSX.Element> = {
       <path data-part="arrow" d="M10.6 5.8L13 8.2l2.4-2.4" />
     </>
   ),
+  plan: () => (
+    <>
+      <path data-part="tick" pathLength="1" d="M2 3.9l1.4 1.4 2.4-2.8" />
+      <path data-part="line-1" pathLength="1" d="M8 3.9h6" />
+      <path data-part="line-2" pathLength="1" d="M8 8.3h6" />
+      <path data-part="line-3" pathLength="1" d="M8 12.7h4" />
+      <path data-part="dots" d="M3.8 8.3v.01M3.8 12.7v.01" />
+    </>
+  ),
+  schedule: () => (
+    <>
+      <circle cx="8" cy="8" r="6" />
+      <path d="M8 8l2.5 1.5" />
+      <path data-part="hand" d="M8 8V4.3" />
+    </>
+  ),
+  memory: () => (
+    <>
+      <path d="M4 4.2h8M5.6 2.1h4.8" />
+      <path
+        data-part="card"
+        d="M3.6 6.4h8.8a1.1 1.1 0 0 1 1.1 1.1v5.2a1.1 1.1 0 0 1-1.1 1.1H3.6a1.1 1.1 0 0 1-1.1-1.1V7.5a1.1 1.1 0 0 1 1.1-1.1zM5.3 9h5.4M5.3 11.3h2.6"
+      />
+    </>
+  ),
+  skill: () => (
+    <path
+      data-part="piece"
+      d="M3.2 4.6h2.1a1.75 1.75 0 1 1 3.4 0h2.1a.8.8 0 0 1 .8.8v2.1a1.75 1.75 0 1 1 0 3.4v2.1a.8.8 0 0 1-.8.8H3.2a.8.8 0 0 1-.8-.8V5.4a.8.8 0 0 1 .8-.8z"
+    />
+  ),
+  picture: () => (
+    <>
+      <path d="M3.3 2.8h9.4A1.3 1.3 0 0 1 14 4.1v7.8a1.3 1.3 0 0 1-1.3 1.3H3.3A1.3 1.3 0 0 1 2 11.9V4.1a1.3 1.3 0 0 1 1.3-1.3z" />
+      <circle data-part="sun" cx="5.6" cy="6.1" r="1.1" />
+      <path data-part="hill" pathLength="1" d="M4.3 13.2l5.2-5 4.5 4.1" />
+    </>
+  ),
+  voice: () => (
+    <>
+      <path data-part="wave-1" d="M8 2.6v10.8" />
+      <path data-part="wave-2" d="M5.2 5v6M10.8 5v6" />
+      <path data-part="wave-3" d="M2.4 6.9v2.2M13.6 6.9v2.2" />
+    </>
+  ),
+  queued: () => (
+    <>
+      <path d="M2 8.4v4a1.3 1.3 0 0 0 1.3 1.3h9.4a1.3 1.3 0 0 0 1.3-1.3v-4" />
+      <path
+        data-part="note"
+        d="M6 2.3h4a1 1 0 0 1 1 1v6.2a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3.3a1 1 0 0 1 1-1zM7.2 5h1.6M7.2 7.4h1.6"
+      />
+    </>
+  ),
+  steer: () => (
+    <>
+      <path d="M2 11.6h2.8" />
+      <path data-part="bend" pathLength="1" d="M4.2 2.6v3.6a5.4 5.4 0 0 0 5.4 5.4h4" />
+      <path data-part="tip" d="M11 9l2.6 2.6L11 14.2" />
+    </>
+  ),
   wait: () => (
     <g data-part="bell">
       <path d="M8 2.2a3.9 3.9 0 0 0-3.9 3.9c0 3-1.4 3.9-1.4 5h10.6c0-1.1-1.4-2-1.4-5A3.9 3.9 0 0 0 8 2.2z" />
@@ -131,7 +208,7 @@ function settle(icon: HTMLElement): void {
 
 export function ActivityIcon(props: {
   kind: ActivityIconKind;
-  state?: "run" | "rest" | undefined;
+  state?: "run" | "once" | "rest" | undefined;
   size?: 16 | 20 | undefined;
   class?: string | undefined;
 }): JSX.Element {
@@ -141,6 +218,7 @@ export function ActivityIcon(props: {
   const [faces, setFaces] = createSignal<readonly { kind: ActivityIconKind; enters: boolean }[]>([
     { kind: untrack(() => props.kind), enters: false },
   ]);
+  const wantedState = createMemo(() => props.state ?? "run");
   let icon: HTMLSpanElement | undefined;
   createEffect(
     () => props.kind,
@@ -151,24 +229,21 @@ export function ActivityIcon(props: {
       });
     },
   );
-  createEffect(
-    () => props.state ?? "run",
-    (state) => {
-      if (!icon) return;
-      if (state === "rest") {
-        settle(icon);
-        return;
-      }
-      icon.dataset.state = state;
-      return observeOnScreen(icon, setOnScreen);
-    },
-  );
+  createEffect(wantedState, (state) => {
+    if (!icon) return;
+    if (state === "rest") {
+      settle(icon);
+      return;
+    }
+    icon.dataset.state = state;
+    return observeOnScreen(icon, setOnScreen);
+  });
   return (
     <span
       ref={icon}
       class={cx("activity-icon", props.class)}
       data-size={props.size ?? 16}
-      data-state={untrack(() => props.state ?? "run")}
+      data-state={untrack(wantedState)}
       data-still={ambientMotion() && onScreen() ? undefined : ""}
       aria-hidden="true"
     >
@@ -184,7 +259,12 @@ export function ActivityIcon(props: {
                 setFaces((current) => (current.at(-1) === face ? current : current.slice(-1)));
             }}
           >
-            <svg viewBox="0 0 16 16">
+            <svg
+              viewBox="0 0 16 16"
+              onAnimationEnd={() => {
+                if (icon?.dataset.state === "once") icon.dataset.state = "rest";
+              }}
+            >
               <title>{t(ACTIVITY_ICON_WORDS[face.kind])}</title>
               {DRAWINGS[face.kind]()}
             </svg>

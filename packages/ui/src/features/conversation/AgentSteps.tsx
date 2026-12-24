@@ -5,7 +5,7 @@ import { createEffect, createMemo, createSignal, createUniqueId, For, onSettled,
 import { ActivityIcon, type ActivityIconKind } from "../../activity-icon";
 import { Badge } from "../../badge";
 import { Button } from "../../button";
-import { Brain, ChevronRight } from "../../icons";
+import { ChevronRight } from "../../icons";
 import { type TextValue, useText } from "../../text";
 import { prefersReducedMotion } from "../../utils";
 import { useDuration } from "./Subagents";
@@ -42,7 +42,9 @@ export function AgentStepList(props: {
   const { t } = useText();
   const [contentHeight, setContentHeight] = createSignal(0);
   let content: HTMLOListElement | undefined;
+  let drawn = false;
   onSettled(() => {
+    drawn = true;
     const element = content;
     if (!element) return;
     const observer = new ResizeObserver(() => setContentHeight(element.offsetHeight));
@@ -78,7 +80,7 @@ export function AgentStepList(props: {
               data-step-id={step().id}
               data-focused={props.focus?.id === step().id ? "" : undefined}
             >
-              <StepIcon step={step()} newest={props.live && index() === props.steps.length - 1} />
+              <StepIcon step={step()} newest={props.live && index() === props.steps.length - 1} arrives={drawn} />
               <StepBody step={step()} />
             </li>
           )}
@@ -155,20 +157,18 @@ function FailedStep(props: { text: string; error: string | undefined }) {
   );
 }
 
-function StepIcon(props: { step: AgentStep; newest: boolean }) {
-  const kind = (): ActivityIconKind | null => {
+function StepIcon(props: { step: AgentStep; newest: boolean; arrives: boolean }) {
+  const kind = (): ActivityIconKind => {
     if (props.step.kind === "thinking") return "think";
-    if (props.step.kind !== "progress") return null;
+    if (props.step.kind !== "progress") return "memory";
     return props.step.error ? "failed" : (props.step.activity ?? "app");
   };
   const ended = () => props.step.kind === "progress" && props.step.endedAt !== undefined;
-  return (
-    <Show when={kind()} fallback={<Brain class="agent-step-icon" aria-hidden="true" />}>
-      {(shown) => (
-        <ActivityIcon kind={shown()} state={props.newest && !ended() ? "run" : "rest"} class="agent-step-icon" />
-      )}
-    </Show>
-  );
+  const state = () => {
+    if (kind() === "memory" && props.step.kind !== "progress") return props.arrives ? "once" : "rest";
+    return props.newest && !ended() ? "run" : "rest";
+  };
+  return <ActivityIcon kind={kind()} state={state()} class="agent-step-icon" />;
 }
 
 export function countToolSteps(steps: readonly AgentStep[]): number {

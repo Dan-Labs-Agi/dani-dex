@@ -8,6 +8,7 @@ import {
 import { ATTACHMENT_PREVIEW_EDGE } from "@dani-dex/contracts/team-protocol/attachment-preview-v1";
 import { Button, Download, Maximize2 } from "@dani-dex/ui";
 import { createEffect, createSignal, Show, untrack } from "solid-js";
+import { ActivityIcon } from "../../activity-icon";
 import { useText } from "../../text";
 import {
   FAILED_MEDIA_RATIO,
@@ -216,11 +217,16 @@ export function ImageGeneration(props: ImageGenerationProps) {
       </div>
       <Show when={showsMeta()}>
         <div class="media-generation-meta">
-          <span class="media-generation-label" data-shine={props.status === "generating" ? "" : undefined}>
-            {label()}
-            <Show when={hasImage()}>
-              <MediaGenerationSpecs class="media-generation-specs" values={[size()]} />
+          <span class="media-generation-head">
+            <Show when={!isAttachment()}>
+              <ActivityIcon kind="picture" state={props.status === "generating" ? "run" : "rest"} />
             </Show>
+            <span class="media-generation-label" data-shine={props.status === "generating" ? "" : undefined}>
+              {label()}
+              <Show when={hasImage()}>
+                <MediaGenerationSpecs class="media-generation-specs" values={[size()]} />
+              </Show>
+            </span>
           </span>
           <Show when={hasFailure()}>
             <span class="media-generation-error" role="alert">

@@ -148,6 +148,50 @@
   animation: activity-icon-arrow var(--dani-agent-activity-loop-pass) ease-in-out infinite;
 }
 
+.activity-icon-face [data-part="tick"] {
+  animation: activity-icon-tick var(--dani-agent-activity-loop) ease-in-out infinite;
+}
+
+.activity-icon-face [data-part="dots"] {
+  stroke-width: 1.8;
+}
+
+.activity-icon-face [data-part="hand"] {
+  animation: activity-icon-hand var(--dani-agent-activity-loop-slow) ease-in-out infinite;
+}
+
+.activity-icon-face :is([data-part="card"], [data-part="note"]) {
+  animation: activity-icon-drop var(--dani-agent-activity-loop) ease-in-out infinite;
+}
+
+.activity-icon-face [data-part="piece"] {
+  animation: activity-icon-piece var(--dani-agent-activity-loop) ease-in-out infinite;
+}
+
+.activity-icon-face [data-part="sun"] {
+  animation: activity-icon-sun var(--dani-agent-activity-loop-slow) ease-in-out infinite;
+}
+
+.activity-icon-face :is([data-part="hill"], [data-part="bend"]) {
+  animation: activity-icon-ink var(--dani-agent-activity-loop-slow) ease-in-out infinite;
+}
+
+.activity-icon-face [data-part="wave-1"] {
+  animation: activity-icon-wave-1 var(--dani-agent-activity-loop-quick) ease-in-out infinite;
+}
+
+.activity-icon-face [data-part="wave-2"] {
+  animation: activity-icon-wave-2 var(--dani-agent-activity-loop-quick) ease-in-out infinite;
+}
+
+.activity-icon-face [data-part="wave-3"] {
+  animation: activity-icon-wave-3 var(--dani-agent-activity-loop-quick) ease-in-out infinite;
+}
+
+.activity-icon-face [data-part="tip"] {
+  animation: activity-icon-tip var(--dani-agent-activity-loop-slow) ease-in-out infinite;
+}
+
 .activity-icon-face [data-part="bell"] {
   transform-origin: 8px 2px;
   animation: activity-icon-bell var(--dani-agent-activity-nudge) ease-in-out 2;
@@ -164,6 +208,10 @@
 
 .activity-icon-face [data-part="mark"] {
   stroke-width: 1.6;
+}
+
+.activity-icon[data-state="once"] .activity-icon-face [data-part] {
+  animation-iteration-count: 1;
 }
 
 .activity-icon[data-still] .activity-icon-face:not([data-kind="done"], [data-kind="failed"]) [data-part],
@@ -591,6 +639,176 @@
     transform: scale(1.25);
   }
   84%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes activity-icon-tick {
+  0% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  9% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+  9.1%,
+  64% {
+    opacity: 0;
+    stroke-dashoffset: 1.1;
+  }
+  65% {
+    opacity: 1;
+    stroke-dashoffset: 1.1;
+  }
+  82%,
+  100% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes activity-icon-hand {
+  72%,
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes activity-icon-drop {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  10% {
+    opacity: 0;
+    transform: none;
+  }
+  10.1%,
+  18% {
+    opacity: 0;
+    transform: translateY(-2.2px);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-2.2px);
+  }
+  56% {
+    opacity: 1;
+    transform: translateY(0.6px);
+  }
+  70%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes activity-icon-piece {
+  22%,
+  38% {
+    transform: translate(1.2px, -1px) rotate(14deg);
+  }
+  56% {
+    transform: translate(-0.4px, 0.4px) rotate(-3deg);
+  }
+  70%,
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes activity-icon-sun {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  12% {
+    opacity: 0;
+    transform: none;
+  }
+  12.1%,
+  48% {
+    opacity: 0;
+    transform: translateY(1.6px);
+  }
+  74%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes activity-icon-wave-1 {
+  18% {
+    transform: scaleY(0.5);
+  }
+  40% {
+    transform: scaleY(1);
+  }
+  60% {
+    transform: scaleY(0.65);
+  }
+  82%,
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes activity-icon-wave-2 {
+  12% {
+    transform: none;
+  }
+  30% {
+    transform: scaleY(1.5);
+  }
+  52% {
+    transform: scaleY(0.6);
+  }
+  72% {
+    transform: scaleY(1.25);
+  }
+  92%,
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes activity-icon-wave-3 {
+  18% {
+    transform: none;
+  }
+  40% {
+    transform: scaleY(2.4);
+  }
+  62% {
+    transform: scaleY(0.8);
+  }
+  80% {
+    transform: scaleY(1.7);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes activity-icon-tip {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  12% {
+    opacity: 0;
+    transform: none;
+  }
+  12.1%,
+  52% {
+    opacity: 0;
+    transform: translateX(-2.2px);
+  }
+  72%,
   100% {
     opacity: 1;
     transform: none;

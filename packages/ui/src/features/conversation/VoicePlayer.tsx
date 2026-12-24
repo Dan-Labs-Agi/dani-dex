@@ -1,4 +1,5 @@
 import { Button, Pause, Play, SeekSlider } from "@dani-dex/ui";
+import { ActivityIcon } from "@dani-dex/ui/activity-icon";
 import { useText } from "@dani-dex/ui/text";
 import { createSignal, For, Show } from "solid-js";
 
@@ -52,6 +53,7 @@ export function VoicePlayer(props: VoicePlayerProps) {
   };
   return (
     <div class="voice-player" data-kind={props.kind} data-state={props.state}>
+      <ActivityIcon kind="voice" state={props.state === "playing" ? "run" : "rest"} />
       <Button
         variant="default"
         size="icon-xs"

@@ -179,6 +179,9 @@
 }
 
 .message-given {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dani-space-1);
   padding-inline: var(--dani-space-1);
   color: var(--dani-text-muted);
   font-size: var(--dani-text-sm);
@@ -1095,6 +1098,10 @@
   font-size: var(--dani-text-sm);
 }
 
+.chat-action-work-icon[data-state="run"] {
+  color: var(--dani-accent);
+}
+
 .chat-action-marker-no-answer .chat-action-marker-label {
   min-width: 0;
   flex: 0 1 auto;
@@ -1289,6 +1296,13 @@ button.chat-action-target:active,
 .chat-action-marker-routine-run-group > .chat-action-marker-summary > .chat-action-marker-content {
   flex-wrap: wrap;
   justify-content: center;
+}
+
+.chat-action-run-group-target {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
 }
 
 .chat-action-run-group-details {
@@ -1541,6 +1555,13 @@ button.chat-action-target:active,
   font-size: var(--dani-text-md);
   line-height: 18px;
   text-align: start;
+}
+
+.media-generation-head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--dani-space-1-5);
 }
 
 .media-generation-label {
