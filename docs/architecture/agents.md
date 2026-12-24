@@ -1146,7 +1146,8 @@ then join the running turn. The stop mark stays, so a late interrupted end still
 (`queueSend` in `composer-actions.ts`). The stop mark keeps the message out of the stopped turn, so it
 starts a turn of its own. When the stop fails, the window does not send. The message stays in the chat
 with Retry, Edit and Dismiss. The window must not send first: a provider does not give back a steer that
-it did not read before a Stop.
+it did not read before a Stop. A stop that finds no turn also resolves, and then the message can join the
+turn that runs. So the window shows "Stopped and sent" only when the message has a turn of its own.
 
 A custom agent (`acp`) uses the same extension (#4977). Its descriptor has `steer: "reported"`: each
 agent process reports at `initialize` whether it steers, so the provider alone does not tell.
