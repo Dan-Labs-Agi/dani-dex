@@ -36,7 +36,7 @@ function markRow(root: HTMLElement, panel: string, anchor: string): boolean {
   const selector: string = `.settings-modal-tab-panel[data-tab="${panel}"] [data-settings-row="${anchor}"]`;
   const found = root.querySelector(selector);
   const target = found?.closest(".settings-modal-card > *") ?? found;
-  if (!(target instanceof HTMLElement)) return false;
+  if (!(target instanceof HTMLElement) || !target.checkVisibility()) return false;
   clearMarks(root);
   target.setAttribute("data-search-match", "");
   target.scrollIntoView({ block: "center" });

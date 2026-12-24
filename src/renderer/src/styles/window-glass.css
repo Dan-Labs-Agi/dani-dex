@@ -200,6 +200,10 @@
   background: var(--window-glass-card);
 }
 
+:root[data-dani-window-glass] .app-window .agent-usage-head::after {
+  background: linear-gradient(to bottom, var(--window-glass-card), transparent);
+}
+
 :root[data-dani-window-glass] .app-window .tasks-page-composer.composer-wrap {
   background: transparent;
 }

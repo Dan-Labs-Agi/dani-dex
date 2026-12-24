@@ -61,6 +61,17 @@ function usageRange(days: number, agentId: string | undefined): HostAnalyticsInp
   return agentId === undefined ? { startDate, endDate, timeZone } : { startDate, endDate, timeZone, agentId };
 }
 
+function holdScroll(panel: HTMLElement | undefined): () => void {
+  const area = panel?.closest(".settings-modal-content");
+  if (!area) return () => undefined;
+  const foundRow = () => area.querySelector("[data-search-match]");
+  const top = area.scrollTop;
+  const row = foundRow();
+  return () => {
+    if (foundRow() === row) area.scrollTop = top;
+  };
+}
+
 export function AgentUsagePanel(props: AgentUsagePanelProps) {
   const { t } = useText();
   const port = () => props.port ?? usagePort();
@@ -161,8 +172,9 @@ export function AgentUsagePanel(props: AgentUsagePanelProps) {
       provider: agent?.provider ?? "",
     };
   };
+  let panel: HTMLElement | undefined;
   return (
-    <section class="agent-usage" aria-label={t("usage.panel.label")}>
+    <section ref={panel} class="agent-usage" aria-label={t("usage.panel.label")}>
       <div class="agent-usage-head">
         <p class="agent-usage-host">{props.hostName}</p>
         <div class="agent-usage-controls">
@@ -265,15 +277,23 @@ export function AgentUsagePanel(props: AgentUsagePanelProps) {
           </div>
         </Show>
         <Show when={state.serverId === props.serverId && state.result}>
-          {(result) => (
-            <div
-              class="agent-usage-report"
-              data-stale={state.phase === "loading" ? "" : undefined}
-              inert={state.phase === "loading"}
-            >
-              <AgentUsageReport result={result()} metric={state.metric} agentLabel={agentLabel} />
-            </div>
-          )}
+          {(result) => {
+            const keepScroll = holdScroll(panel);
+            return (
+              <div
+                class="agent-usage-report"
+                data-stale={state.phase === "loading" ? "" : undefined}
+                inert={state.phase === "loading"}
+              >
+                <AgentUsageReport
+                  result={result()}
+                  metric={state.metric}
+                  agentLabel={agentLabel}
+                  onReady={keepScroll}
+                />
+              </div>
+            );
+          }}
         </Show>
       </div>
     </section>

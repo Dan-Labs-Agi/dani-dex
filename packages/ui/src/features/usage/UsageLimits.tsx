@@ -190,7 +190,7 @@ function CreditsPart(props: { credits: UsageCreditsProps; onBuy: () => void }) {
   };
   return (
     <section class="usage-limits" aria-label={wallet()} data-settings-row="app.rail.credits">
-      <h3>{t("app.rail.credits")}</h3>
+      <h3 tabindex={-1}>{t("app.rail.credits")}</h3>
       <div class="usage-credits">
         <div class="usage-credits-group">
           <div class="usage-credits-line">
@@ -285,7 +285,7 @@ export function UsageLimits(props: UsageLimitsProps) {
     <>
       <Show when={rows().length + agents().length + media().length > 0}>
         <section class="usage-limits" aria-label={t("usage.limits.title")} data-settings-row="usage.limits.title">
-          <h3>{t("usage.limits.title")}</h3>
+          <h3 tabindex={-1}>{t("usage.limits.title")}</h3>
           <ul class="usage-limits-list" aria-label={t("account.usage.providers")}>
             <For each={rows()} keyed={accountUsageRowKey}>
               {(row) => (

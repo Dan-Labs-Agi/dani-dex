@@ -1,7 +1,7 @@
 import { type AnalyticsTotals, analyticsTokens, type HostAnalytics } from "@dani-dex/contracts/ipc";
 import type { AppTextKey } from "@dani-dex/i18n";
 import { Button, SlidingTabs } from "@dani-dex/ui";
-import { createMemo, createStore, For, Show } from "solid-js";
+import { createMemo, createStore, For, onSettled, Show } from "solid-js";
 import { ScrollEdges } from "../../components/ScrollEdges";
 import { useText } from "../../text";
 import { UsageChart } from "./UsageChart";
@@ -90,9 +90,11 @@ export function AgentUsageReport(props: {
   result: HostAnalytics;
   metric: UsageMetric;
   agentLabel: (agentId: string) => UsageAgentLabel;
+  onReady: () => void;
 }) {
   const text = useText();
   const { t, format } = text;
+  onSettled(() => queueMicrotask(props.onReady));
   const [state, setState] = createStore({ breakdown: "agent" });
   const totals = () => props.result.totals;
   const cost = () => props.metric === "cost";
@@ -141,10 +143,10 @@ export function AgentUsageReport(props: {
           </p>
         }
       >
-        <div class="agent-usage-overview" data-settings-row="usage.costAndTokens">
-          <section class="agent-usage-summary" aria-label={t("usage.summary")}>
+        <div class="agent-usage-overview">
+          <section class="agent-usage-summary" aria-label={t("usage.summary")} data-settings-row="usage.costAndTokens">
             <div>
-              <p class="agent-usage-hero">
+              <p class="agent-usage-hero" tabindex={-1}>
                 <Amount value={cost() ? totals().estimatedCostUsd : analyticsTokens(totals())} cost={cost()} />
               </p>
               <p class="agent-usage-secondary">
@@ -203,7 +205,7 @@ export function AgentUsageReport(props: {
           </section>
         </div>
         <section aria-label={t("usage.totals.title")} data-settings-row="usage.totals.title">
-          <h3>{t("usage.totals.title")}</h3>
+          <h3 tabindex={-1}>{t("usage.totals.title")}</h3>
           <dl class="agent-usage-totals">
             <div>
               <dt>{t("usage.totals.tokens")}</dt>
@@ -232,7 +234,7 @@ export function AgentUsageReport(props: {
           }
         >
           <div class="agent-usage-section-header" data-settings-row="usage.breakdown.title">
-            <h3>{t("usage.breakdown.title")}</h3>
+            <h3 tabindex={-1}>{t("usage.breakdown.title")}</h3>
             <SlidingTabs.List aria-label={t("usage.breakdown.label")}>
               <SlidingTabs.Trigger value="model">{t("usage.breakdown.model")}</SlidingTabs.Trigger>
               <SlidingTabs.Trigger value="agent">{t("usage.breakdown.agent")}</SlidingTabs.Trigger>
