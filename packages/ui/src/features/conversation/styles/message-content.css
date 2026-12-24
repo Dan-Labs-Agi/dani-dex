@@ -901,16 +901,6 @@
   overflow-wrap: anywhere;
 }
 
-.message-code-caret {
-  width: 2px;
-  height: 13px;
-  display: inline-block;
-  margin-inline-start: 2px;
-  border-radius: var(--dani-radius-pill);
-  background: var(--dani-accent);
-  transform: translateY(2px);
-}
-
 [data-code-token="cmnt"] {
   color: var(--dani-text-dim);
   font-style: italic;

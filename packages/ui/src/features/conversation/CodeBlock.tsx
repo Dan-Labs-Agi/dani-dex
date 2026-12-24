@@ -193,9 +193,6 @@ export function CodeBlock(props: {
                 </span>
                 <span class="message-code-line-source">
                   <For each={line}>{(token) => <span data-code-token={token.type}>{token.text}</span>}</For>
-                  <Show when={streaming() && lineIndex() === lines().length - 1}>
-                    <span class="message-code-caret" aria-hidden="true" />
-                  </Show>
                 </span>
               </span>
             )}
