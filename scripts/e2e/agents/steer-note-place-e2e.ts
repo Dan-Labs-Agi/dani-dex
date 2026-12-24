@@ -36,6 +36,7 @@ const say = (text: string, phase: "commentary" | "final_answer") => ({ say: text
 const REQUEST = "Make a plan.";
 const LATER_ANSWER = "I read the note now.";
 const LINE = "(line of the turn)";
+const LATE_QUEUE = "queue of the note is late";
 const LATER_LINE = "(line of the next turn)";
 const GIVEN_CHAT = [REQUEST, LINE, FIRST_UPDATE, NOTE, SECOND_UPDATE, ANSWER];
 const ONLY_NOTE = [{ steer: "read" }, say(ANSWER, "final_answer")];
@@ -103,7 +104,11 @@ function placeOf(window: SteerNoteWindow, noteId: string): Place {
   return queued ? "queue" : "not shown";
 }
 
-async function runCase(name: string, work: readonly object[], clockDifferenceMs = 0): Promise<CaseReport> {
+async function runCase(
+  name: string,
+  work: readonly object[],
+  { clockDifferenceMs = 0, lateQueue = false } = {},
+): Promise<CaseReport> {
   const firstTool = work.some((step) => "tool" in step);
   writeFileSync(stepsFile, JSON.stringify([say("Ready.", "final_answer")]));
   const agent = await runCauseEffect(
@@ -122,8 +127,12 @@ async function runCase(name: string, work: readonly object[], clockDifferenceMs 
   let noteId: string | undefined;
   let turnId: string | undefined;
   const workStarted = Promise.withResolvers<void>();
+  let queueHeld = false;
   const receive = (event: AgentEvent) => {
+    if (event.type === "queue-changed" && queueHeld) return;
     window.receive(event);
+    if (lateQueue && event.type === "queue-changed")
+      queueHeld = event.snapshot.deliveries.some(({ text, status }) => text === NOTE && status === "queued");
     if (!turnId && (event.type === "turn-progress" || (event.type === "turn-started" && !firstTool))) {
       turnId = event.turnId;
       workStarted.resolve();
@@ -192,7 +201,7 @@ try {
     ["joined server, clock ahead", CLOCK_DIFFERENCE_MS],
     ["joined server, clock behind", -CLOCK_DIFFERENCE_MS],
   ] as const) {
-    const joined = await runCase(name, workWithNote("read"), difference);
+    const joined = await runCase(name, workWithNote("read"), { clockDifferenceMs: difference });
     assert.deepEqual(joined.chat, GIVEN_CHAT);
     assert.deepEqual(
       joined.steps.filter((step) => !step.startsWith("thinking")),
@@ -200,6 +209,11 @@ try {
       "The note stands between the steps in the order of arrival.",
     );
   }
+
+  const late = await runCase(LATE_QUEUE, workWithNote("read"), { lateQueue: true });
+  assert.deepEqual(late.chat, GIVEN_CHAT, "An old queue does not take a given note out of the chat.");
+  assert.equal(late.places.at(-1), "chat, given");
+  assert.ok(late.waitedOutsideQueue.length > 0, "The queue of this case still lists the note.");
 
   const onlyNote = await runCase("only a note", ONLY_NOTE);
   assert.deepEqual(onlyNote.steps, [], "A note alone does not make a list of steps.");
@@ -216,7 +230,8 @@ try {
   assert.ok(given >= 0 && unread.places[given + 1] === "queue", "The note goes from the chat to the queue panel.");
   assert.equal(unread.places.at(-1), "chat, own turn");
   for (const [name, { waitedOutsideQueue }] of Object.entries(report.cases))
-    assert.deepEqual(waitedOutsideQueue, [], `A note that waits is in the queue panel only: ${name}.`);
+    if (name !== LATE_QUEUE)
+      assert.deepEqual(waitedOutsideQueue, [], `A note that waits is in the queue panel only: ${name}.`);
   report.passed = true;
 } catch (error) {
   report.error = error instanceof Error ? (error.stack ?? error.message) : String(error);

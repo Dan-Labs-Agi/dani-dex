@@ -30,18 +30,20 @@ export function queuedDeliveriesInOrder(snapshot: QueueSnapshot | undefined): Qu
     });
 }
 
-export function withoutReturnedNotes(
-  messages: readonly AgentMessage[],
-  snapshot: QueueSnapshot | undefined,
-): readonly AgentMessage[] {
-  const waiting = new Set(
-    (snapshot?.deliveries ?? []).flatMap(({ id, sender, status }) =>
-      status === "queued" && sender.kind === "user" ? [id] : [],
-    ),
-  );
-  if (waiting.size === 0) return messages;
-  const shown = messages.filter((message) => !message.steered || !waiting.has(message.id));
-  return shown.length === messages.length ? messages : shown;
+export function createReturnedNotes() {
+  const given = new Set<string>();
+  return (messages: readonly AgentMessage[], snapshot: QueueSnapshot | undefined): readonly AgentMessage[] => {
+    if (!snapshot) return messages;
+    const waiting = new Set(snapshot.deliveries.flatMap(({ id, status }) => (status === "queued" ? [id] : [])));
+    const returned = new Set<string>();
+    for (const { id, author, steered, createdAt } of messages) {
+      if (!steered || author !== "you") continue;
+      const key = `${id}@${createdAt}`;
+      if (!waiting.has(id)) given.add(key);
+      else if (given.has(key)) returned.add(id);
+    }
+    return returned.size === 0 ? messages : messages.filter(({ id }) => !returned.has(id));
+  };
 }
 
 export function presentQueueDeliveries(input: {

@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import type { AgentEvent, ConversationMessage, QueueDelivery, QueueSnapshot } from "@dani-dex/contracts/ipc";
-import { createRoot, createSignal, flush } from "solid-js";
+import { createMemo, createRoot, createSignal, flush } from "solid-js";
 
 Object.assign(globalThis, { window: { document: {}, navigator: { userAgent: "" } } });
 const rendererModule = (path: string) => import(resolve(import.meta.dirname, "../../../src/renderer/src", path));
@@ -8,14 +8,14 @@ const { toAgentMessages }: { toAgentMessages: (messages: readonly ConversationMe
   await rendererModule("app-message-projection.ts");
 const {
   presentQueueDeliveries,
-  withoutReturnedNotes,
+  createReturnedNotes,
 }: {
   presentQueueDeliveries: (input: {
     snapshot: QueueSnapshot | undefined;
     activeTurnId: string | null;
     renderedMessageIds: ReadonlySet<string>;
   }) => QueueDelivery[];
-  withoutReturnedNotes: (messages: readonly Row[], snapshot: QueueSnapshot | undefined) => readonly Row[];
+  createReturnedNotes: () => (messages: readonly Row[], snapshot: QueueSnapshot | undefined) => readonly Row[];
 } = await rendererModule("queue-reconciliation.ts");
 const { noteTurnEvent }: { noteTurnEvent: (lines: StepLines, event: TurnEvent, at: number) => StepLines } =
   await rendererModule("features/conversation/turn-step-lines.ts");
@@ -85,7 +85,8 @@ export function createSteerNoteWindow(agent: { id: string; provider: string }, h
     const [queue, setQueue] = createSignal<QueueSnapshot>();
     const [activeTurnId, setActiveTurnId] = createSignal<string | null>(null);
     const [lines, setLines] = createSignal<StepLines>({});
-    const shown = () => withoutReturnedNotes(messages(), queue());
+    const withoutReturnedNotes = createReturnedNotes();
+    const shown = createMemo(() => withoutReturnedNotes(messages(), queue()));
     const turnSteps = createTurnSteps({
       messages: shown,
       lines,
