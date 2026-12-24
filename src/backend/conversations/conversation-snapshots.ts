@@ -318,7 +318,8 @@ function reconcileClaudeHistoryMessages(
     if (index > 0) storedNarrationTurns.add(message.turnId);
     if (index > (storedAnswers.get(message.turnId)?.index ?? -1)) storedAnswers.set(message.turnId, { index, message });
     const quietNarration =
-      message.itemType === ROUTINE_QUIET_ANSWER_ITEM_TYPE && message.id.startsWith(`${message.turnId}:narration:`);
+      message.itemType === ROUTINE_QUIET_ANSWER_ITEM_TYPE &&
+      (index === 0 || message.id.startsWith(`${message.turnId}:narration:`));
     if (isClaudeNarration(message) || quietNarration) storedNarrationTurns.add(message.turnId);
   }
   const storedReasoning = new Map<string, ConversationMessage>();
