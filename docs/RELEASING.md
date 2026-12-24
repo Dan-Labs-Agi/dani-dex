@@ -1033,7 +1033,41 @@ channel and a custom agent, and quits it. It then installs the new build over it
 starts it on the same profile, and checks the version, the schema version, every migration, table and
 column, `PRAGMA integrity_check`, the foreign keys, and that the seeded data is still there. A failure
 stops the release before `publish`. The report is `.dani-build/release-upgrade-e2e/report.json`,
-with counts only. The script does not use the real `electron-updater` download: its header says why.
+with counts only. The script does not use the real `electron-updater` download. It puts the new build
+in place itself: it starts the Windows installer with `--updated /S`, and on macOS and Linux it
+replaces the application.
+
+The previous release is the version that the Stable feed gives to users now. The script reads the feed
+address from `publish.url` in `electron-builder.yml` and the feed file of the platform (`latest.yml`,
+`latest-mac.yml`, `latest-linux.yml` or `latest-linux-arm64.yml`). It downloads the file for the
+architecture and compares its size and SHA-512 with the feed. No GitHub token is necessary. To use a
+GitHub Release, give `--previous=<tag>` or `--previous-age-days=<n>`. To use a file that you have, give
+`--previous-artifact=<file>`; the version comes from the file name, or from `--previous` if you give it.
+
+These cases do not give a pass:
+
+- The feed gives the same version as the new build, or a newer version. There is no older release to
+  start from. The step stays green, but the log and the summary of the job show `The upgrade was NOT
+  tested`, and the report has `"passed": false` and `notTested`. Increase the version and run it again.
+- The feed file or the file of the architecture does not exist. The step fails. For the first release of
+  a new platform, give `--previous-artifact`, or remove the step until the feed has that platform.
+- The download host does not answer, or the size or the SHA-512 is wrong. The step fails.
+
+An application without a Developer ID signature gets no `codesign --verify`. The log shows it.
+
+To run the test by hand on a Mac, check out the commit of the new build, install the dependencies, and
+quit dani-dex. Then give the new ZIP and a work folder with a short path:
+
+```sh
+mkdir -p ~/upgrade-test
+TMPDIR=~/upgrade-test bun scripts/e2e/releases/release-upgrade-e2e.ts macos --new=<path>/dani-dex-<version>-arm64.zip
+```
+
+The test uses its own profile and home folder in the work folder, and removes them at the end. macOS
+itself still writes for the real user: the preferences file and the saved window state of dani-dex,
+and the application that opens `dani-dex://` links. Start the installed dani-dex once after the test
+to correct the links. The Windows test installs dani-dex for the user, so it runs only on a GitHub
+Actions runner.
 
 `Release upgrade history` (`.github/workflows/release-upgrade-history.yml`) runs the same script each
 week and on demand, outside the release time. It installs the newest public release over the oldest
