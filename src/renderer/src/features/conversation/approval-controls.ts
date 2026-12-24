@@ -1,6 +1,7 @@
 import {
   type AgentAdminSettings,
   type AgentApproval,
+  type AgentMode,
   type AgentPermissionLevel,
   agentPermissionLevel,
   agentPermissionUpdate,
@@ -21,6 +22,7 @@ interface ApprovalControlsSource {
   agents: () => readonly AgentProfile[];
   approvals: () => readonly AgentApproval[];
   autoApproves: (agentId: string) => boolean;
+  modeOf: (agentId: string) => AgentMode;
   isPayment: (approval: AgentApproval) => boolean;
   answers: ApprovalAnswers;
   respond: (
@@ -113,6 +115,7 @@ export function createApprovalControls(source: ApprovalControlsSource) {
       const server = source.server();
       if (!server || source.isPayment(approval) || levelOf(approval.agentId) !== "ask") return undefined;
       const { agentId, turnId, requestId } = approval;
+      if (server.kind === "local" && source.modeOf(agentId) === "yolo") return undefined;
       return async () => {
         if (!(await source.respond(agentId, requestId, "accept", { silent: true }))) return false;
         let outcome: AnsweredApproval["outcome"] = "allowed";

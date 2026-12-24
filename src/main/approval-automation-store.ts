@@ -14,6 +14,13 @@ import { Effect, Result, Semaphore } from "effect";
 import { isMissingFileError } from "../backend/files/file-errors";
 import { PreferenceFileFailure, readPreferenceFile, writePreferenceFile } from "./preference-file";
 
+export const APPROVAL_AUTOMATION_FILE = "openbot-approval-automation-v4.json";
+export const OLDER_APPROVAL_AUTOMATION_FILES = [
+  "openbot-approval-automation-v3.json",
+  "openbot-approval-automation-v2.json",
+  "openbot-approval-automation-v1.json",
+];
+
 const DENY_ALL: ApprovalAutomationPreference = { defaultAutoApprove: false, autoApproveOverrides: {} };
 
 const TURBO_ON: ApprovalAutomationPreference = { defaultAutoApprove: true, autoApproveOverrides: {} };
@@ -42,7 +49,7 @@ export const readApprovalAutomation = Effect.fn("ApprovalAutomation.read")(funct
   }
   const parsed = loaded.success;
   if (!isDynamicRecord(parsed)) return DENY_ALL;
-  if (parsed.version === 3 && isApprovalAutomationPreference(parsed)) {
+  if ((parsed.version === 4 || parsed.version === 3) && isApprovalAutomationPreference(parsed)) {
     return {
       defaultAutoApprove: parsed.defaultAutoApprove,
       autoApproveOverrides: parsed.autoApproveOverrides,
@@ -71,7 +78,7 @@ const writeApprovalAutomation = Effect.fn("ApprovalAutomation.write")(function* 
   path: string,
   preference: ApprovalAutomationPreference,
 ) {
-  yield* writePreferenceFile(path, { version: 3, ...preference });
+  yield* writePreferenceFile(path, { version: 4, ...preference });
   return { ...preference, autoApproveOverrides: { ...preference.autoApproveOverrides } };
 });
 

@@ -118,10 +118,12 @@ SolidJS, provider, Cloudflare, and application code; and the account server to d
 - Stripe is the source of truth for paid plans. D1 `billing_subscriptions` is a copy that the Stripe
   webhook keeps current; see [Billing](servers.md#billing).
 - A local team host owns conversations, files, agents, and the local member projection used by Team API.
-- `openbot-approval-automation-v3.json` holds which agents have Full access: the `autoApprove` half of
-  each agent's Permissions level (Workspace only, Ask first, Full access). dani-dex reads an older
-  `-v2` or `-v1` file when no v3 file exists and leaves it in place for a downgrade; Turbo mode on in
-  such a file gives every agent Full access. It belongs to the computer that runs the agent and never crosses the Team API, whose released
+- `openbot-approval-automation-v4.json` holds which agents have Full access: the `autoApprove` half of
+  each agent's Permissions level (Workspace only, Ask first, Full access). It also holds the mode of an
+  agent in Plan, Auto or YOLO (`modes`); such an agent never has `autoApprove`. dani-dex reads an older
+  `-v3`, `-v2` or `-v1` file when no v4 file exists and leaves it in place for a downgrade: an older
+  dani-dex fails on a mode that it does not know, and gives no agent Full access. Turbo mode on in
+  a `-v2` or `-v1` file gives every agent Full access. It belongs to the computer that runs the agent and never crosses the Team API, whose released
   adapters freeze an approval response to `accept` or `decline`: a remote host that has automation
   on answers its own approvals, so they never reach a client, and a client cannot grant one on a
   remote host's behalf. `AttentionRegistry` reads it at each approval, including hosted-site
@@ -136,6 +138,15 @@ SolidJS, provider, Cloudflare, and application code; and the account server to d
   (`codexApprovalPolicy`) it sends `untrusted`: with no sandbox, `on-request` asks before almost no
   command, and `untrusted` asks before each command and file change. Other questions, MCP
   forms and sign-in requests, and browser takeovers remain interactive.
+- `src/backend/agent/goals/tool-gate.ts` decides each tool call of the Dani, Hermes and Claude engines
+  from the mode of the agent: Plan, Ask, Auto, YOLO, Full access. Each mode allows all that the mode
+  before it allows. YOLO never asks before a command or a file change, and asks before a tool of a
+  connected app or of another MCP server exactly where Auto asks. The Hermes engine also has questions
+  of its own, and sends them all as commands. In YOLO, `AgentToolGate` answers one only when its text is
+  a command or a file write that the gate saw. A question about a command must also offer an answer for
+  the whole session: a payment, a spend limit and a form of an MCP server never do, so they stay a
+  question for the user. Do not switch on the YOLO setting of the Hermes engine: with it, the engine
+  also skips the questions of the gate. On an agent of another engine, a held YOLO works as Auto.
 - A Workspace only agent can change files in its workspace, the shared folder, and the folders that the
   user added (`AgentSummary.additionalFolders`, in `agent_json`, real paths, at most 32). One function,
   `workspaceWritableRoots`, gives these roots to every provider sandbox, and the agent's developer

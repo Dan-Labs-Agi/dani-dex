@@ -175,7 +175,12 @@ import { OWNER_PIN_KEY, SidebarPinStore } from "./appearance/sidebar-pin-store";
 import { THEME_PALETTE_DIRECTORY } from "./appearance/theme-palette-files";
 import { createMessagingServices } from "./application-messaging-services";
 import { TEARDOWN_ORDER } from "./application-service-teardown-order";
-import { ApprovalAutomation, readApprovalAutomation } from "./approval-automation-store";
+import {
+  APPROVAL_AUTOMATION_FILE,
+  ApprovalAutomation,
+  OLDER_APPROVAL_AUTOMATION_FILES,
+  readApprovalAutomation,
+} from "./approval-automation-store";
 import { AutomationServer } from "./automation-server";
 import { listBackgroundProcesses, stopBackgroundProcess } from "./background-processes";
 import { BillingDesktopService } from "./billing-service";
@@ -548,10 +553,7 @@ const SETUP_FILE = "openbot-setup-v2.json";
 const ANALYTICS_PREFERENCE_FILE = "openbot-analytics-preference-v1.json";
 const ANALYTICS_INVENTORY_FILE = "openbot-analytics-inventory-v1.json";
 const ANALYTICS_INSTALL_ID_FILE = "openbot-analytics-install-id-v1.json";
-const APPROVAL_AUTOMATION_FILE = "openbot-approval-automation-v3.json";
-const V2_APPROVAL_AUTOMATION_FILE = "openbot-approval-automation-v2.json";
 const ROUTINE_FEED_FILE = "openbot-routine-feed-v1.json";
-const LEGACY_APPROVAL_AUTOMATION_FILE = "openbot-approval-automation-v1.json";
 export const LANGUAGE_PREFERENCE_FILE = "openbot-language-preference-v1.json";
 const LOGO_COLOR_PREFERENCE_FILE = "openbot-logo-color-preference-v1.json";
 export const APPEARANCE_PREFERENCE_FILE = "openbot-appearance-preference-v1.json";
@@ -1478,9 +1480,7 @@ export async function createApplicationServices({
       readApprovalAutomation(
         approvalAutomationFile,
         store.list().map((agent) => agent.id),
-        [V2_APPROVAL_AUTOMATION_FILE, LEGACY_APPROVAL_AUTOMATION_FILE].map((file) =>
-          join(app.getPath("userData"), file),
-        ),
+        OLDER_APPROVAL_AUTOMATION_FILES.map((file) => join(app.getPath("userData"), file)),
       ),
     ),
     knownAgentIds: () => store.list().map((agent) => agent.id),
