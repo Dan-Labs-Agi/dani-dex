@@ -96,6 +96,7 @@ export function createApprovalControls(source: ApprovalControlsSource) {
     const server = source.server();
     const level = answer.outcome === "always" ? levelOf(agentId) : undefined;
     if (!server || level === undefined) return result;
+    if (server.kind === "remote" && adminSettings()[agentId]?.autoApproveLocked) return result;
     return level === "full"
       ? { ...result, undo: () => setLevel(server, agentId, "ask") }
       : { ...result, outcome: "asks-again" };

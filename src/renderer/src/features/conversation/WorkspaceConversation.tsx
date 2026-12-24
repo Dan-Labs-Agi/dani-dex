@@ -318,11 +318,11 @@ export function WorkspaceConversation(props: { account: () => CentralAuthUser })
   createEffect(
     () => {
       const agentId = activeAgent()?.id;
-      const settings = agentId === undefined ? undefined : approvalControls.settingsOf(agentId);
-      return agentId !== undefined && settings ? { agentId, settings } : undefined;
+      return { agentId, settings: agentId === undefined ? undefined : approvalControls.settingsOf(agentId) };
     },
-    (written) => {
-      if (written) remoteAgentAdmin.adopt(written.agentId, written.settings);
+    ({ agentId, settings }, previous) => {
+      if (agentId === undefined || settings === undefined) return;
+      if (previous?.agentId === agentId && previous.settings !== settings) remoteAgentAdmin.adopt(agentId, settings);
     },
   );
 
