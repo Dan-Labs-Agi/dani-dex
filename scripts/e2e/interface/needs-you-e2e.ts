@@ -11,6 +11,7 @@ import { ensureBenchAuthApi, signInBenchAccount } from "../../dev-automation/ben
 import { FAKE_CODEX_APPROVAL_MARKER, writeFakeCodex } from "../../dev-automation/bench-fake-codex";
 import { type BenchApp, launchBenchApp } from "../../dev-automation/bench-launch";
 import { verifyBrowserOwnership } from "../../dev-automation/cdp-client";
+import { readJsonl } from "../../provider-fakes/host";
 import { literal } from "../hosting/remote-perf-support";
 
 const NAME = "needs-you-e2e";
@@ -95,15 +96,24 @@ const running = (count: number) => english("sidebar.runningNow.running", { count
 const needsYou = (count: number) => english("sidebar.runningNow.needsYou", { count });
 const both = (jobs: number, requests: number) =>
   english("sidebar.runningNow.both", { running: running(jobs), waiting: needsYou(requests) });
+const anyCount = [running(0), needsYou(0), needsYou(1)].map((words) => literal(words).replace(/\d/u, "\\d+\\+?"));
+const anyPill = (page: Page) => sidebar(page).getByRole("button", { name: new RegExp(anyCount.join("|"), "u") });
 const pill = (page: Page, name: string) => sidebar(page).getByRole("button", { name, exact: true });
 const panel = (page: Page, name: string) => page.getByRole("dialog", { name, exact: true });
 const openButton = (page: Page, name: string) =>
   page.getByRole("dialog").getByRole("button", { name: english("sidebar.runningNow.open", { name }), exact: true });
-const button = (page: Page, key: "prompt.approval.allow" | "sidebar.runningNow.undo" | "sidebar.runningNow.seeAll") =>
-  page.getByRole("dialog").getByRole("button", { name: english(key), exact: true });
+const button = (
+  page: Page,
+  key: "prompt.approval.allow" | "prompt.approval.deny" | "sidebar.runningNow.undo" | "sidebar.runningNow.seeAll",
+) => page.getByRole("dialog").getByRole("button", { name: english(key), exact: true });
 
 const waitingGroup = (page: Page) =>
   sidebar(page).getByRole("region", { name: english("sidebar.waiting.requests", { count: 1 }), exact: true });
+
+async function approvalDecisions(codexLog: string): Promise<string[]> {
+  const entries = await readJsonl<{ approvalAnswered?: string; decision?: string }>(codexLog);
+  return entries.flatMap((entry) => (entry.approvalAnswered && entry.decision ? [entry.decision] : []));
+}
 
 async function sidebarAgents(page: Page): Promise<SidebarAgent[]> {
   const ids = await sidebar(page)
@@ -119,10 +129,10 @@ function pass(step: string): void {
   logger.info(`Passed: ${step}`);
 }
 
-async function run(page: Page): Promise<void> {
+async function run(page: Page, codexLog: string): Promise<void> {
   const [first, second] = await sidebarAgents(page);
   assert.ok(first && second, "The seeded profile shows fewer than two agents.");
-  assert.equal(await sidebar(page).locator(".sidebar-running-now").count(), 0, "The pill shows without work.");
+  assert.equal(await anyPill(page).count(), 0, "The pill shows without work.");
   pass("The pill is not there when nothing runs and nothing waits.");
 
   await agentCall(page, "sendMessage", { agentId: first.id, text: "Write a long text." });
@@ -151,16 +161,22 @@ async function run(page: Page): Promise<void> {
   await waitingGroup(page).locator('[aria-pressed="true"]').waitFor({ timeout: WAIT_MS });
   pass("Open on a request shows the chat of the agent that asks.");
 
-  await pill(page, both(2, 1)).click();
-  await button(page, "prompt.approval.allow").click();
-  await button(page, "sidebar.runningNow.undo").click();
-  await new Promise<void>((wait) => setTimeout(wait, 4_000));
-  await panel(page, both(2, 1)).waitFor({ timeout: WAIT_MS });
-  pass("Undo keeps the request open.");
+  const waitingRow = waitingGroup(page).getByRole("button", { name: new RegExp(`^${literal(second.name)}`, "u") });
+  await waitingRow.click({ button: "right" });
+  await page.getByRole("menuitem", { name: english("sidebar.pin"), exact: true }).click();
+  await waitingRow.waitFor({ state: "hidden", timeout: WAIT_MS });
+  await waitingGroup(page)
+    .getByRole("heading", { name: english("sidebar.waiting.title"), exact: true })
+    .waitFor({ timeout: WAIT_MS });
+  pass("The Needs you group keeps its heading and count when only a pinned agent waits.");
 
+  await pill(page, both(2, 1)).click();
+  await button(page, "prompt.approval.deny").click();
+  await button(page, "sidebar.runningNow.undo").click();
   await button(page, "prompt.approval.allow").click();
   await panel(page, running(3)).waitFor({ timeout: WAIT_MS });
-  pass("Allow answers the request, and the agent runs again.");
+  assert.deepEqual(await approvalDecisions(codexLog), ["accept"], "The answer before Undo reached the agent.");
+  pass("Undo stops the first answer. Allow answers the request, and the agent runs again.");
 
   await button(page, "sidebar.runningNow.seeAll").click();
   await pill(page, running(3)).waitFor({ timeout: WAIT_MS });
@@ -191,7 +207,7 @@ async function main(): Promise<void> {
   let failure: string | null = null;
   try {
     session = await start(environment);
-    await run(session.page);
+    await run(session.page, codex.logPath);
   } catch (error) {
     failure = error instanceof Error ? (error.stack ?? error.message) : String(error);
     await session?.page.screenshot({ path: join(OUT, "failure.png") }).catch(() => undefined);

@@ -277,6 +277,7 @@ process.stdin.on("data", (chunk) => {
     else if (approvals.has(message.id)) {
       const resume = approvals.get(message.id);
       approvals.delete(message.id);
+      log({ approvalAnswered: message.id, decision: message.result && message.result.decision });
       resume();
     }
   }
