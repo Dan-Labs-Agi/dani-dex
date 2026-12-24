@@ -21,6 +21,7 @@ interface QueuePanelProps {
   editingDeliveryId?: string | null | undefined;
   canSteer: boolean;
   onSteer?: ((deliveryId: string) => void) | undefined;
+  cameBackUnread?: ((delivery: QueueDelivery) => boolean) | undefined;
   sendsNow?: boolean | undefined;
   routineRuns?: boolean | undefined;
   onRunAsTask?: ((deliveryId: string) => void) | undefined;
@@ -500,6 +501,12 @@ export function QueuePanel(props: QueuePanelProps) {
                     <div class="agent-queue-actions">
                       <Show when={editing}>
                         <span class="agent-queue-editing-badge">{t("queue.item.editing")}</span>
+                      </Show>
+                      <Show when={!editing && delivery.status === "queued" && props.cameBackUnread?.(delivery)}>
+                        <span class="agent-queue-editing-badge" title={t("queue.item.cameBackReason")}>
+                          {t("queue.item.cameBack")}
+                          <span class="sr-only"> {t("queue.item.cameBackReason")}</span>
+                        </span>
                       </Show>
                       <Show when={!editing && delivery.status === "queued" && delivery.steerFallback}>
                         {(fallback) => {

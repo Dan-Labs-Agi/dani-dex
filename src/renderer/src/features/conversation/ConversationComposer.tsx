@@ -13,6 +13,7 @@ import {
   customProviderOfModel,
   DEFAULT_PROVIDER_ACCOUNT_ID,
   LOCAL_SERVER_ID,
+  type QueueDelivery,
   type QueueSnapshot,
   queueHoldWorker,
   routineRunsTurn,
@@ -83,6 +84,7 @@ import { conversationOwnerId, currentConversationTarget } from "./stores/compose
 
 const [dismissedCompactions, setDismissedCompactions] = createSignal<Record<string, string>>({});
 const [dismissedUsageLimits, setDismissedUsageLimits] = createStore<Record<string, Record<string, string>>>({});
+const givenNoteIds = new Set<string>();
 
 export function ConversationComposer() {
   const {
@@ -389,12 +391,19 @@ export function ConversationComposer() {
     if (!turnId || !composerHasContent() || !stopAndSendOffered()) return undefined;
     return { shortcut: deviceStopSendShortcut(props.platform), run: () => steerComposer(turnId) };
   };
+  createEffect(
+    () => props.messages.flatMap((message) => (message.steered ? [message.id] : [])),
+    (ids) => {
+      for (const id of ids) givenNoteIds.add(id);
+    },
+  );
   const composerResize = createComposerResize({
     full: () => currentDraft().text.includes("\n") || composerAttachmentRow(),
     empty: () => currentDraft().text.length === 0,
     keyHint: () => stopAndSendOffered(),
     conversationKey: () => currentChatConversationKey() ?? "",
   });
+  const cameBackUnread = (delivery: QueueDelivery) => givenNoteIds.has(delivery.id);
   const textOnlyCustomModel = createMemo(() => {
     const agent = props.agent;
     if (channel || agent?.provider !== "pi" || !props.onUpdateCustomProvider) return undefined;
@@ -662,6 +671,7 @@ export function ConversationComposer() {
                       editingDeliveryId={editingDeliveryId()}
                       canSteer={Boolean(props.activeTurnId) && !steerRefused()}
                       onSteer={sendQueued()}
+                      cameBackUnread={cameBackUnread}
                       sendsNow={!steers()}
                       routineRuns={props.queue?.deliveries.some(
                         (delivery) =>
