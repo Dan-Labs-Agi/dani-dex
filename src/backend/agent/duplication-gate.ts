@@ -17,6 +17,7 @@ export interface DuplicationHooks {
   deleteAgentData(agent: AgentSummary): Effect.Effect<void, AgentDuplicationFailed>;
   hasAttentionFor(agentId: string): boolean;
   scheduleDrain(agentId: string): void;
+  copyMode(sourceAgentId: string, agentId: string): Effect.Effect<void, AgentDuplicationFailed>;
 }
 
 export interface DuplicationGateOptions {
@@ -105,6 +106,7 @@ export class DuplicationGate {
         }
         this.#assertSourceUnchanged(sourceAgentId, signature);
       });
+      yield* this.#hooks.copyMode(sourceAgentId, copied.id);
       return yield* duplicationStep(() => {
         this.#pendingReleases.set(copied.id, releaseDuplication);
         releaseOnExit = false;

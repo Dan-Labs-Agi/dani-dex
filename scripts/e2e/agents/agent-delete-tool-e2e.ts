@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { AGENT_PROVIDERS } from "@dani-dex/contracts/ipc";
+import { AGENT_PROVIDERS, DEFAULT_APPROVAL_AUTOMATION_PREFERENCE } from "@dani-dex/contracts/ipc";
 import { sourceText } from "@dani-dex/i18n/source";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
@@ -26,6 +26,8 @@ const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
 const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
 const { SidebarLayoutStore } = await import("../../../src/backend/stores/sidebar-layout-store");
+const { ApprovalAutomation } = await import("../../../src/main/approval-automation-store");
+const { duplicateAgentIntoLayout } = await import("../../../src/backend/agent/duplication-gate");
 const { LibraryFoldersStore } = await import("../../../src/backend/stores/library-folders-store");
 
 const CALL_MARK = "DELETE-CALL";
@@ -105,6 +107,11 @@ const store = new AgentStore(userData, home, database);
 const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
 const sidebar = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));
 const library = new LibraryFoldersStore(join(userData, "library-folders.json"));
+const approvalAutomation = new ApprovalAutomation({
+  path: join(userData, "approval-automation.json"),
+  initial: DEFAULT_APPROVAL_AUTOMATION_PREFERENCE,
+  knownAgentIds: () => store.list().map(({ id }) => id),
+});
 const agents = new AgentService({
   store,
   mailbox,
@@ -122,10 +129,7 @@ const agents = new AgentService({
   offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "dani"),
   timezone: () => "UTC",
   channelRemotePerson: (personId) => personId === MEMBER.id,
-  approvalAutomation: {
-    autoApproves: () => true,
-    set: () => Effect.succeed({ defaultAutoApprove: true, autoApproveOverrides: {} }),
-  },
+  approvalAutomation,
 });
 
 const approvals: { requestId: string | number; reason: string | null }[] = [];
@@ -191,6 +195,13 @@ try {
     }),
   );
   await idle(chief.id);
+  pass("a new agent starts in Ask", !approvalAutomation.autoApproves(chief.id));
+  const askingCopy = await runCauseEffect(duplicateAgentIntoLayout(agents, sidebar, chief.id));
+  pass("a copy of an agent in Ask is in Ask", !approvalAutomation.autoApproves(askingCopy.agent.id));
+  await runCauseEffect(approvalAutomation.set({ agentId: chief.id, autoApprove: true }));
+  const freeCopy = await runCauseEffect(duplicateAgentIntoLayout(agents, sidebar, chief.id));
+  pass("a copy of an agent that does not ask does not ask", approvalAutomation.autoApproves(freeCopy.agent.id));
+  for (const copy of [askingCopy, freeCopy]) await runCauseEffect(agents.deleteAgent(copy.agent.id));
   const profile = (name: string) =>
     runCauseEffect(
       agents.createAgentProfile({
@@ -201,6 +212,7 @@ try {
       }),
     );
   const editorA = await profile("Editor A");
+  pass("a new agent profile starts in Ask", !approvalAutomation.autoApproves(editorA.id));
   const editorB = await profile("Editor B");
   const keeper = await profile("Keeper");
   const twinB = await profile("Editor B");

@@ -1239,6 +1239,10 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         deleteAgentData: (agent) => this.#removal.deleteData(agent).pipe(toAgentDuplicationFailed),
         hasAttentionFor: (agentId) => this.#attention.hasAttentionFor(agentId),
         scheduleDrain: (agentId) => this.#drain.scheduleDrain(agentId),
+        copyMode: (sourceAgentId, agentId) =>
+          approvalAutomation?.autoApproves(sourceAgentId)
+            ? Effect.void
+            : this.#startInAsk(agentId).pipe(toAgentDuplicationFailed),
       },
     });
     let userControlTabIds = "";
@@ -3621,6 +3625,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     const result = yield* Effect.result(
       Effect.gen({ self: this }, function* () {
         yield* this.#prepareAgentWorkspace(agent);
+        if (!agentSetup) yield* this.#startInAsk(agent.id);
         agent = yield* this.#assignNewAgentModel(agent, input, true);
         if (configure) agent = yield* configure(agent);
         yield* this.#store
@@ -3660,6 +3665,16 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         : result.failure.cause,
     });
   }, Effect.uninterruptible).bind(this);
+
+  #startInAsk(agentId: string): Effect.Effect<void, AgentLifecycleFailed> {
+    if (!this.#approvalAutomation) return Effect.void;
+    return this.#approvalAutomation.set({ agentId, autoApprove: false }).pipe(
+      Effect.mapError(
+        (failure) => new AgentLifecycleFailed({ operation: "set the starting mode", cause: failure.cause }),
+      ),
+      Effect.asVoid,
+    );
+  }
 
   #assignNewAgentModel(
     agent: AgentSummary,
@@ -3863,6 +3878,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
             (failure) => new AgentLifecycleFailed({ operation: "prepare agent workspace", cause: failure.cause }),
           ),
         );
+        yield* this.#startInAsk(agent.id);
         agent = yield* this.#assignNewAgentModel(agent, input, false, input.startOnRunnableProvider);
         if (input.title)
           agent = yield* this.#store
