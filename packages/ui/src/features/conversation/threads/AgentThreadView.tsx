@@ -226,6 +226,8 @@ export interface AgentThreadViewProps {
   onRespondApproval: (decision: "accept" | "decline") => Promise<boolean>;
   media?: MediaApprovalControls | undefined;
   approvalCard?: ((approval: AgentApproval) => JSX.Element | undefined) | undefined;
+  modeControl?: JSX.Element | undefined;
+  modelControl?: JSX.Element | undefined;
   context?: ContextUsageView | undefined;
   onCompactContext?: (() => Promise<void>) | undefined;
   waitsForAnswer?: boolean | undefined;
@@ -743,6 +745,7 @@ export function AgentThreadView(props: AgentThreadViewProps) {
   const hasRow = () =>
     Boolean(props.onRemoveAttachment) &&
     ((props.rowAttachments?.length ?? 0) > 0 || (props.pendingImages?.length ?? 0) > 0);
+  createEffect(hasRow, () => draftRows.measure());
   const draftEmpty = () => props.draft.trim().length === 0 && (props.rowAttachments?.length ?? 0) === 0;
   const sendButton = () => (
     <ComposerSendControl
@@ -1135,8 +1138,6 @@ export function AgentThreadView(props: AgentThreadViewProps) {
         <form
           ref={draftRows.form}
           class="composer agent-thread-composer"
-          data-compact={hasRow() ? undefined : "true"}
-          data-has-attachments={hasRow() ? "" : undefined}
           onSubmit={(event) => {
             event.preventDefault();
             void send();
@@ -1188,7 +1189,9 @@ export function AgentThreadView(props: AgentThreadViewProps) {
               onPickSkill={() => setSkillPickerRequest((current) => current + 1)}
               onSideQuestion={props.onSideQuestion}
             />
+            {props.modeControl}
             <div class="composer-primary-actions">
+              {props.modelControl}
               <Show when={props.task?.id} keyed>
                 {(_taskId) => (
                   <Show when={props.context}>

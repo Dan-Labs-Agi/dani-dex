@@ -864,7 +864,6 @@ export function ConversationComposer() {
         <div
           ref={composerResize.ref}
           class="composer"
-          data-has-attachments={composerAttachmentRow() ? "" : undefined}
           onPointerDown={(event) => {
             if (!(event.target instanceof Element) || !event.currentTarget.contains(event.target)) return;
             if (event.target.closest("button, .composer-editor-surface, .ui-action-menu, .image-lightbox")) return;

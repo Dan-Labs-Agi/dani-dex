@@ -135,7 +135,6 @@ function TasksComposer(props: TasksPageProps) {
         ref={draftRows.form}
         class="composer"
         data-compact={hasRow() ? undefined : ""}
-        data-has-attachments={hasRow() ? "" : undefined}
         onSubmit={(event) => {
           event.preventDefault();
           start();
