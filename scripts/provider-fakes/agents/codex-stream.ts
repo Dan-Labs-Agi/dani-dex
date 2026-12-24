@@ -27,7 +27,6 @@ interface CodexRequest {
 
 const PIECE_MS = 12;
 const TOOL_MS = 200;
-const steps: Step[] = JSON.parse(readFileSync(process.env.FAKE_STEPS_FILE ?? "", "utf8"));
 const config = {
   config: { mcp_servers: {} },
   layers: [
@@ -44,6 +43,7 @@ let threads = 0;
 let turns = 0;
 
 async function runTurn(threadId: string | undefined, turnId: string): Promise<void> {
+  const steps: Step[] = JSON.parse(readFileSync(process.env.FAKE_STEPS_FILE ?? "", "utf8"));
   const notify = (method: string, params: JsonObject) => write({ method, params: { threadId, turnId, ...params } });
   for (const [index, step] of steps.entries()) {
     const id = `msg_${turns.toString(16)}${index.toString(16).padStart(4, "0")}`;
@@ -77,7 +77,16 @@ function result(request: CodexRequest): JsonObject {
         rateLimitsByLimitId: null,
       };
     case "model/list":
-      return { data: [{ model: process.env.FAKE_MODEL, displayName: "Fake model" }] };
+      return {
+        data: [
+          {
+            model: process.env.FAKE_MODEL,
+            displayName: "Fake model",
+            supportedReasoningEfforts: [{ reasoningEffort: "low" }],
+            defaultReasoningEffort: "low",
+          },
+        ],
+      };
     case "plugin/list":
       return { marketplaces: [] };
     case "config/read":

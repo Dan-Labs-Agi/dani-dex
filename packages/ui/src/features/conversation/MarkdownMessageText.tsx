@@ -17,11 +17,13 @@ import markedCjkFriendly from "marked-cjk-friendly";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { ScrollEdges } from "../../components/ScrollEdges";
 import { textDirection } from "../../content-direction";
+import type { MessageCitation } from "../../data";
 import { useText } from "../../text";
 import { AttachmentReferenceVisual, attachmentReferenceTone } from "./AttachmentReference";
+import { writtenAddress } from "./answer-links";
 import { CodeBlock } from "./CodeBlock";
 import { CodePreview } from "./CodePreview";
-import type { MessageCodeBlock } from "./DataTable";
+import type { MessageCodeBlock, MessageContentBlock } from "./DataTable";
 import { MathFormula } from "./MathFormula";
 import { findPipeRows } from "./pipe-rows";
 import { linkTitle, MessageLink, RichMessageText, type RichMessageTextProps, safeBrowserUrl } from "./RichMessageText";
@@ -731,6 +733,7 @@ function MarkdownInline(props: {
             return url ? (
               <MessageLink
                 url={url}
+                written={token.text}
                 title={token.title || linkTitle(token.text, url)}
                 isolate={linkTitle(token.text, token.href) === undefined}
                 favicon={props.content.linkFavicons !== false && props.content.remoteContent === true}
@@ -1242,6 +1245,26 @@ export function messageImageFiles(blocks: readonly string[]): MessageImageFile[]
     });
   }
   return [...files.values()].slice(0, IMAGE_FILE_LIMIT);
+}
+
+export function messageLinks(blocks: readonly MessageContentBlock[]): MessageCitation[] {
+  const links = new Map<string, MessageCitation>();
+  void markdown.walkTokens(blocks.flatMap(blockTokens), (token) => {
+    const url = tokenIs(token, "link") ? safeBrowserUrl(token.href) : null;
+    if (!url || !tokenIs(token, "link")) return;
+    const words = markdownInlinePlainText(token.tokens).trim();
+    const label = writtenAddress(token.text, url) ? "" : words;
+    const known = links.get(url);
+    if (!known) links.set(url, { number: links.size + 1, label, url });
+    else if (!known.label) known.label = label;
+  });
+  return [...links.values()];
+}
+
+function blockTokens(block: MessageContentBlock): Token[] {
+  if (block.type === "code") return [];
+  if (block.type === "text") return lexBlockTokens(block.text, true);
+  return [...block.headers, ...block.rows.flat()].flatMap(lexInlineTokens);
 }
 
 const MARKDOWN_ESCAPABLE = /[!-/:-@[-`{-~]/u;

@@ -33,6 +33,7 @@ import {
   MessageMenu,
   MessageMenuItems,
   type MessageMenuItemsProps,
+  teammateMessageRow,
 } from "@dani-dex/ui/features/conversation/MessageRendering";
 import { countableTimelineMessage } from "@dani-dex/ui/features/conversation/new-message-tally";
 import { ownMessageAuthor } from "@dani-dex/ui/features/conversation/own-bubble";
@@ -481,14 +482,7 @@ export function ConversationTimeline() {
         <Show when={message()}>
           {(current) => (
             <ChatMessageRow
-              message={{
-                id: current().id,
-                author: "agent",
-                body: current().body,
-                time: current().time,
-                ...(current().createdAt === undefined ? {} : { createdAt: current().createdAt }),
-                kind: "text",
-              }}
+              message={teammateMessageRow(current())}
               author={exchangeAuthor(current())}
               showAuthor
               showTime

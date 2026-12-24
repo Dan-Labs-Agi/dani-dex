@@ -410,6 +410,30 @@ const NAMED_IMAGES: Record<string, string> = {
 const loadNamedImage: Parameters<typeof MessageBody>[0]["loadImageFile"] = (file) =>
   Promise.resolve(NAMED_IMAGES[file.path] ?? null);
 
+export const AnswerLinks: Story = {
+  args: {
+    message: {
+      ...message,
+      id: "answer-links",
+      body: "The [release guide](https://dani.danlab.dev/docs/releases) has all steps. The same page, https://dani.danlab.dev/docs/releases, lists the checks [1].\n\n- [Kobalte accessibility](https://kobalte.dev/docs/core/overview/accessibility) for the menus\n- https://github.com/solidjs/solid/blob/main/documentation/solid-2.0/CHEATSHEET.md for the memos\n\n| Topic | Page |\n| --- | --- |\n| Tables | [Markdown tables](https://github.github.com/gfm/#tables-extension-) |",
+      attachments: [],
+    },
+  },
+  render: (storyArgs) => <MessageBodySurface args={storyArgs} width="620px" />,
+};
+
+export const OneAnswerLink: Story = {
+  args: {
+    message: {
+      ...message,
+      id: "one-answer-link",
+      body: "The [release guide](https://dani.danlab.dev/docs/releases) has all steps.",
+      attachments: [],
+    },
+  },
+  render: (storyArgs) => <MessageBodySurface args={storyArgs} width="460px" />,
+};
+
 export const NamedImageFile: Story = {
   args: {
     message: {

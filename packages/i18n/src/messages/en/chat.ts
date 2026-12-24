@@ -333,6 +333,7 @@ export const messages = defineMessages("chat", {
   "chat.tag.unavailableAgent": "Unavailable agent",
   "chat.tag.unavailableSkill": "Unavailable skill",
   "chat.tag.unavailableMcp": "Unavailable mcp",
+  "chat.answerLinks.title": "Links in this answer",
   "chat.citation.open": "Open citation {number}: {label}",
   "chat.citation.openSource": "Open source {number}: {label}",
   "chat.image.view": "View image",
