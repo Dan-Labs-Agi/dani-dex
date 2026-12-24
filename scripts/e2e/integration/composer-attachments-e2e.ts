@@ -447,11 +447,12 @@ try {
       return agent.id;
     });
     assert.equal(await modeButton.getAttribute("aria-label"), "Mode: Request approval");
+    const heldMode = () =>
+      page.evaluate(async (id) => (await window.daniDex.getApprovalAutomation()).modes?.[id], agentId);
+    assert.equal(await heldMode(), "plan");
     await pickMode("Request approval");
-    await page.waitForFunction(
-      async (id) => (await window.daniDex.getApprovalAutomation()).modes?.[id] === undefined,
-      agentId,
-    );
+    for (let tries = 0; tries < 50 && (await heldMode()); tries += 1) await page.waitForTimeout(100);
+    assert.equal(await heldMode(), undefined);
     results.push("With two modes, one pick of Request approval ends a mode that a different provider left.");
   }
   await longTarget.fill("");
