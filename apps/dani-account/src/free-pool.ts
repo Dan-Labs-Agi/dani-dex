@@ -42,18 +42,42 @@ export interface PoolEnv {
   readonly FREEAI_URL?: string;
   readonly FREEA_MODEL?: string;
   readonly FREEAI_MODEL?: string;
+  readonly FREEA_URL_1?: string;
+  readonly FREEA_URL_2?: string;
+  readonly FREEA_URL_3?: string;
+  readonly FREEA_URL_4?: string;
+  readonly FREEA_URL_5?: string;
+  readonly FREEAI_URL_1?: string;
+  readonly FREEAI_URL_2?: string;
+  readonly FREEAI_URL_3?: string;
+  readonly FREEAI_URL_4?: string;
+  readonly FREEAI_URL_5?: string;
+  readonly FREEA_MODEL_1?: string;
+  readonly FREEA_MODEL_2?: string;
+  readonly FREEA_MODEL_3?: string;
+  readonly FREEA_MODEL_4?: string;
+  readonly FREEA_MODEL_5?: string;
+  readonly FREEAI_MODEL_1?: string;
+  readonly FREEAI_MODEL_2?: string;
+  readonly FREEAI_MODEL_3?: string;
+  readonly FREEAI_MODEL_4?: string;
+  readonly FREEAI_MODEL_5?: string;
   readonly FREE_POOL_ORDER?: string;
 }
 
 /**
  * Per-lane overrides: FREEA_URL_1..5 and FREEA_MODEL_1..5 (FREEAI_* accepted as aliases). A lane may point at its
- * own host and its own model id, which is how the free-DeepSeek lanes (Token Harbor, AetherComputee, Vaaya,
- * OrcaRouter) ride the same pool as the shared freeai relay. Keys still come from FREEA_KEY_n / FREEAI_KEY_n.
+ * own host and its own model id, which is how the free-DeepSeek lanes (Token Harbor, Vaaya, OrcaRouter)
+ * ride the same pool as the shared freeai relay. Keys still come from FREEA_KEY_n / FREEAI_KEY_n.
  */
 function laneOverride(env: PoolEnv, kind: "URL" | "MODEL", account: number): string | undefined {
-  const vars = env as Record<string, string | undefined>;
-  const value = vars[`FREEA_${kind}_${account}`] ?? vars[`FREEAI_${kind}_${account}`];
-  const trimmed = value?.trim();
+  const relayUrls = [env.FREEA_URL_1, env.FREEA_URL_2, env.FREEA_URL_3, env.FREEA_URL_4, env.FREEA_URL_5];
+  const poolUrls = [env.FREEAI_URL_1, env.FREEAI_URL_2, env.FREEAI_URL_3, env.FREEAI_URL_4, env.FREEAI_URL_5];
+  const relayModels = [env.FREEA_MODEL_1, env.FREEA_MODEL_2, env.FREEA_MODEL_3, env.FREEA_MODEL_4, env.FREEA_MODEL_5];
+  const poolModels = [env.FREEAI_MODEL_1, env.FREEAI_MODEL_2, env.FREEAI_MODEL_3, env.FREEAI_MODEL_4, env.FREEAI_MODEL_5];
+  const relayNames = kind === "URL" ? relayUrls : relayModels;
+  const poolNames = kind === "URL" ? poolUrls : poolModels;
+  const trimmed = (relayNames[account - 1] ?? poolNames[account - 1])?.trim();
   return trimmed ? trimmed : undefined;
 }
 
