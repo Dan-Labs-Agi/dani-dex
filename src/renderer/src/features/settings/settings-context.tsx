@@ -76,7 +76,7 @@ function samePlainValue(left: unknown, right: unknown): boolean {
   );
 }
 
-function showSaveFailure(error: unknown): void {
+export function showSaveFailure(error: unknown): void {
   const { t, errorMessage } = currentText();
   actionToast.error(errorMessage(error, t("settings.preferences.saveFailed")), {
     id: "settings-preference-save-failed",

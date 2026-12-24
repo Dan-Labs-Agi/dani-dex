@@ -25,7 +25,7 @@ interface AgentDockPreference {
   offsets: AgentDockOffset[];
 }
 
-const DEFAULT_PREFERENCE: AgentDockPreference = {
+export const DEFAULT_AGENT_DOCK_PREFERENCE: AgentDockPreference = {
   shown: !import.meta.env.DEV,
   placement: "screen",
   display: { kind: "window" },
@@ -44,8 +44,8 @@ const SEATS_PREFIX = "openbot:agent-dock:";
 
 const preferenceSchema = z
   .object({
-    shown: z.boolean().catch(DEFAULT_PREFERENCE.shown),
-    placement: z.enum(["screen", "window"]).catch(DEFAULT_PREFERENCE.placement),
+    shown: z.boolean().catch(DEFAULT_AGENT_DOCK_PREFERENCE.shown),
+    placement: z.enum(["screen", "window"]).catch(DEFAULT_AGENT_DOCK_PREFERENCE.placement),
     display: z
       .discriminatedUnion("kind", [
         z.object({ kind: z.literal("window") }),
@@ -53,18 +53,18 @@ const preferenceSchema = z
         z.object({ kind: z.literal("all") }),
         z.object({ kind: z.literal("display"), id: z.number().int().nonnegative() }),
       ])
-      .catch(DEFAULT_PREFERENCE.display),
-    edge: z.enum(["left", "right"]).catch(DEFAULT_PREFERENCE.edge),
-    autoHide: z.boolean().catch(DEFAULT_PREFERENCE.autoHide),
-    edgeStrip: z.boolean().catch(DEFAULT_PREFERENCE.edgeStrip),
+      .catch(DEFAULT_AGENT_DOCK_PREFERENCE.display),
+    edge: z.enum(["left", "right"]).catch(DEFAULT_AGENT_DOCK_PREFERENCE.edge),
+    autoHide: z.boolean().catch(DEFAULT_AGENT_DOCK_PREFERENCE.autoHide),
+    edgeStrip: z.boolean().catch(DEFAULT_AGENT_DOCK_PREFERENCE.edgeStrip),
     sizePercent: z
       .number()
       .int()
       .min(AGENT_DOCK_SIZE_LIMITS.min)
       .max(AGENT_DOCK_SIZE_LIMITS.max)
-      .catch(DEFAULT_PREFERENCE.sizePercent),
-    results: z.boolean().catch(DEFAULT_PREFERENCE.results),
-    activeSeats: z.boolean().catch(DEFAULT_PREFERENCE.activeSeats),
+      .catch(DEFAULT_AGENT_DOCK_PREFERENCE.sizePercent),
+    results: z.boolean().catch(DEFAULT_AGENT_DOCK_PREFERENCE.results),
+    activeSeats: z.boolean().catch(DEFAULT_AGENT_DOCK_PREFERENCE.activeSeats),
     offsets: z
       .array(
         z.object({
@@ -82,9 +82,9 @@ const preferenceSchema = z
         }),
       )
       .max(AGENT_DOCK_LIMITS.displays)
-      .catch(DEFAULT_PREFERENCE.offsets),
+      .catch(DEFAULT_AGENT_DOCK_PREFERENCE.offsets),
   })
-  .catch(DEFAULT_PREFERENCE);
+  .catch(DEFAULT_AGENT_DOCK_PREFERENCE);
 const seatsSchema = z.array(
   z
     .union([z.string().trim().min(1), z.object({ channel: z.string().trim().min(1) })])
@@ -118,9 +118,9 @@ function readPreference(): AgentDockPreference {
   if (unsavedPreference) return unsavedPreference;
   try {
     const raw = window.localStorage.getItem(PREFERENCE_KEY);
-    return raw === null ? DEFAULT_PREFERENCE : preferenceSchema.parse(JSON.parse(raw));
+    return raw === null ? DEFAULT_AGENT_DOCK_PREFERENCE : preferenceSchema.parse(JSON.parse(raw));
   } catch {
-    return DEFAULT_PREFERENCE;
+    return DEFAULT_AGENT_DOCK_PREFERENCE;
   }
 }
 

@@ -5,7 +5,7 @@ import type { JSX } from "@solidjs/web";
 import { For } from "solid-js";
 import { useText } from "../../text";
 
-const COLOR_LABEL_KEYS = {
+export const LOGO_COLOR_LABEL = {
   lavender: "settings.logoColor.lavender",
   green: "settings.logoColor.green",
   gold: "settings.logoColor.gold",
@@ -33,7 +33,7 @@ export function LogoColorPicker(props: LogoColorPickerProps): JSX.Element {
             variant="ghost"
             type="button"
             class={["logo-color-choice", { "logo-color-choice-selected": props.value === color }]}
-            aria-label={t(COLOR_LABEL_KEYS[color])}
+            aria-label={t(LOGO_COLOR_LABEL[color])}
             aria-pressed={props.value === color ? "true" : "false"}
             data-cuelume-tap="select"
             onClick={() => props.onChange(color)}

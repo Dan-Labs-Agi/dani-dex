@@ -18,7 +18,7 @@ import {
   Sparkles,
   UserRound,
 } from "@dani-dex/ui";
-import { SHORTCUT_COMMANDS, SHORTCUT_TITLES } from "@dani-dex/ui/features/settings/keyboard-shortcuts";
+import { FIXED_SHORTCUT_TITLES, SHORTCUT_TITLES } from "@dani-dex/ui/features/settings/keyboard-shortcuts";
 
 export type SettingsTab =
   | "general"
@@ -41,6 +41,7 @@ export type SettingsTab =
 type SettingsRow = {
   titleKey: AppTextKey;
   descriptionKey?: AppTextKey;
+  anchor?: string;
   macOS?: boolean;
 };
 
@@ -123,7 +124,7 @@ export const navItems: ReadonlyArray<SettingsNavItem> = [
       { titleKey: "settings.skillRouter.how.title", descriptionKey: "settings.skillRouter.how.description" },
       { titleKey: "settings.skillRouter.catalog.title" },
       { titleKey: "settings.skillRouter.try.title", descriptionKey: "settings.skillRouter.try.description" },
-      { titleKey: "settings.skillRouter.list.heading" },
+      { titleKey: "settings.skillRouter.list.heading", anchor: "settings.skillRouter.list.title" },
     ],
   },
   {
@@ -133,6 +134,7 @@ export const navItems: ReadonlyArray<SettingsNavItem> = [
     icon: Mic,
     rows: [
       { titleKey: "settings.voice.dictation.section" },
+      { titleKey: "settings.voice.model.title" },
       { titleKey: "settings.voice.language.section", descriptionKey: "settings.voice.language.description" },
       { titleKey: "settings.voice.pause.title", descriptionKey: "settings.voice.pause.description" },
       {
@@ -146,6 +148,9 @@ export const navItems: ReadonlyArray<SettingsNavItem> = [
         titleKey: "settings.voice.speech.codexLive.title",
         descriptionKey: "settings.voice.speech.codexLive.description",
       },
+      { titleKey: "settings.voice.duplex.title", descriptionKey: "settings.voice.duplex.description" },
+      { titleKey: "settings.voice.duplexChat.title", descriptionKey: "settings.voice.duplexChat.description" },
+      { titleKey: "settings.voice.server.section" },
     ],
   },
   {
@@ -153,7 +158,9 @@ export const navItems: ReadonlyArray<SettingsNavItem> = [
     titleKey: "settings.tab.keyboard.title",
     descriptionKey: "settings.tab.keyboard.description",
     icon: Keyboard,
-    rows: SHORTCUT_COMMANDS.map((command) => ({ titleKey: SHORTCUT_TITLES[command] })),
+    rows: [...Object.values(SHORTCUT_TITLES), ...Object.values(FIXED_SHORTCUT_TITLES)].map((titleKey) => ({
+      titleKey,
+    })),
   },
   {
     value: "profile",
@@ -249,7 +256,15 @@ export const navItems: ReadonlyArray<SettingsNavItem> = [
       { titleKey: "settings.agentDock.show.title", descriptionKey: "settings.agentDock.show.description" },
       { titleKey: "settings.agentDock.placement.title", descriptionKey: "settings.agentDock.placement.description" },
       { titleKey: "settings.agentDock.display.title", descriptionKey: "settings.agentDock.display.description" },
+      { titleKey: "settings.agentDock.edge.title", descriptionKey: "settings.agentDock.edge.description" },
       { titleKey: "settings.agentDock.size.title", descriptionKey: "settings.agentDock.size.description" },
+      { titleKey: "settings.agentDock.autoHide.title", descriptionKey: "settings.agentDock.autoHide.description" },
+      { titleKey: "settings.agentDock.edgeStrip.title", descriptionKey: "settings.agentDock.edgeStrip.description" },
+      { titleKey: "settings.agentDock.results.title", descriptionKey: "settings.agentDock.results.description" },
+      {
+        titleKey: "settings.agentDock.activeSeats.title",
+        descriptionKey: "settings.agentDock.activeSeats.description",
+      },
       { titleKey: "settings.agentDock.agents.title" },
     ],
   },

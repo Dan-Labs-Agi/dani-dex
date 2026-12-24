@@ -1,0 +1,219 @@
+import type { AppTextKey } from "@dani-dex/i18n";
+import { type Settings, Store } from "@dani-dex/ui";
+import { CONNECTOR_LISTINGS } from "@dani-dex/ui/features/connectors/connector-catalog";
+import type { ConnectorId } from "@dani-dex/ui/features/connectors/connectors";
+import { useText } from "@dani-dex/ui/text";
+import { createMemo } from "solid-js";
+import { usePlatform } from "../../platform";
+import { useConnectors } from "../connectors/connectors-context";
+import { PROVIDER_SEARCH_NAMES } from "../servers/server-capabilities";
+import {
+  SERVER_NAV_SECTIONS,
+  SERVER_SECTION_ROWS,
+  SERVER_SECTIONS,
+  type ServerSettingsSection,
+  serverSectionOffered,
+} from "../servers/server-settings-sections";
+import { useServers } from "../servers/servers-context";
+import type { SettingChoice, SettingOption } from "./setting-choices";
+import {
+  buildSettingsIndex,
+  offeredValue,
+  type SettingsSearchEntry,
+  searchSettings,
+  searchTokens,
+} from "./settings-search";
+import { navItems, type SettingsTab, settingsRowShown, settingsTabShown } from "./settings-tabs";
+import { SETTINGS_TASKS, type SettingsTask } from "./settings-tasks";
+import { SERVER_SECTION_WORDS, SETTING_WORDS, SETTINGS_PAGE_WORDS } from "./settings-words";
+
+type SettingsTarget =
+  | { kind: "row"; tab: SettingsTab; anchor: string }
+  | { kind: "page"; tab: SettingsTab }
+  | { kind: "section"; section: ServerSettingsSection; anchor: string | undefined }
+  | { kind: "task"; task: SettingsTask }
+  | { kind: "app"; app: ConnectorId | null };
+
+export interface SettingsHit {
+  id: string;
+  target: SettingsTarget;
+  title: string;
+  place: string;
+  icon: typeof Settings;
+}
+
+export function useSettingsPlaces() {
+  const platform = usePlatform();
+  const { activeServer, hostStatus } = useServers();
+  const tabShown = (tab: SettingsTab) =>
+    settingsTabShown(tab, { platform: platform.appInfo()?.platform, chatWindow: platform.chatWindow !== null });
+  const sectionShown = (section: ServerSettingsSection): boolean => {
+    const server = activeServer();
+    return (
+      server !== undefined &&
+      serverSectionOffered(section, server, {
+        configured: Boolean(hostStatus().configured),
+        platform: platform.appInfo()?.platform,
+      })
+    );
+  };
+  return {
+    tabShown,
+    sectionShown,
+    taskShown: (task: SettingsTask) => task.rows.length > 0 || task.sections.some(sectionShown),
+  };
+}
+
+export function useSettingsSearch(choices: () => readonly SettingChoice[]) {
+  const { t } = useText();
+  const platform = usePlatform();
+  const connectors = useConnectors();
+  const { activeServer } = useServers();
+  const { tabShown, sectionShown, taskShown } = useSettingsPlaces();
+
+  function personalEntries(): SettingsSearchEntry<SettingsHit>[] {
+    const optionLabels = new Map<string, string>();
+    for (const choice of choices()) {
+      const id = `${choice.tab}:${choice.anchor}`;
+      const labels = choice.options.flatMap((option) => (option.generic ? [] : [option.label, option.words ?? ""]));
+      optionLabels.set(id, [optionLabels.get(id) ?? "", ...labels].join(" "));
+    }
+    return navItems
+      .filter((item) => tabShown(item.value))
+      .flatMap((item): SettingsSearchEntry<SettingsHit>[] => {
+        const page = t(item.titleKey);
+        const wordsKey = SETTINGS_PAGE_WORDS[item.value];
+        const pageWords = `${page} ${wordsKey ? t(wordsKey) : ""}`;
+        return [
+          ...item.rows
+            .filter((row) => settingsRowShown(row, platform.appInfo()?.platform))
+            .map((row): SettingsSearchEntry<SettingsHit> => {
+              const anchor = row.anchor ?? row.titleKey;
+              const id = `${item.value}:${anchor}`;
+              const rowWords = SETTING_WORDS[row.titleKey];
+              return {
+                item: {
+                  id,
+                  target: { kind: "row", tab: item.value, anchor },
+                  title: t(row.titleKey),
+                  place: page,
+                  icon: item.icon,
+                },
+                title: t(row.titleKey),
+                words: `${rowWords ? t(rowWords) : ""} ${optionLabels.get(id) ?? ""}`,
+                page: pageWords,
+                help: row.descriptionKey ? t(row.descriptionKey) : "",
+              };
+            }),
+          {
+            item: {
+              id: `page:${item.value}`,
+              target: { kind: "page", tab: item.value },
+              title: t("settings.home.openPage", { page }),
+              place: t(item.group ?? "app.settingsPage.title"),
+              icon: item.icon,
+            },
+            title: page,
+            words: wordsKey ? t(wordsKey) : "",
+            page: "",
+            help: t(item.descriptionKey),
+          },
+        ];
+      });
+  }
+
+  function serverEntries(): SettingsSearchEntry<SettingsHit>[] {
+    const server = activeServer();
+    if (!server) return [];
+    return SERVER_NAV_SECTIONS.filter((item) => sectionShown(item.value)).flatMap((item) => {
+      const section = SERVER_SECTIONS[item.value];
+      const page = t(section.title);
+      const entry = (titleKey: AppTextKey, anchor: string | undefined, words: string, help: string) => ({
+        item: {
+          id: `section:${item.value}:${anchor ?? ""}`,
+          target: { kind: "section" as const, section: item.value, anchor },
+          title: t(titleKey),
+          place: anchor ? `${server.name} · ${page}` : server.name,
+          icon: item.icon,
+        },
+        title: t(titleKey),
+        words,
+        page: anchor ? page : server.name,
+        help,
+      });
+      const names = item.value === "providers" ? PROVIDER_SEARCH_NAMES.join(" ") : "";
+      return [
+        entry(section.title, undefined, `${t(SERVER_SECTION_WORDS[item.value])} ${names}`, t(section.description)),
+        ...(SERVER_SECTION_ROWS[item.value] ?? []).map((titleKey) => entry(titleKey, titleKey, "", "")),
+      ];
+    });
+  }
+
+  function marketplaceEntries(): SettingsSearchEntry<SettingsHit>[] {
+    if (!activeServer()) return [];
+    const entry = (app: ConnectorId | null, titleKey: AppTextKey, helpKey?: AppTextKey) => ({
+      item: {
+        id: `app:${app ?? ""}`,
+        target: { kind: "app" as const, app },
+        title: t(titleKey),
+        place: t("marketplace.title"),
+        icon: Store,
+      },
+      title: t(titleKey),
+      words: "",
+      page: "",
+      help: helpKey ? t(helpKey) : "",
+    });
+    return [
+      entry(null, "app.settingsPage.marketplaceApps"),
+      ...connectors.active
+        .available()
+        .map(({ id }) => entry(id, CONNECTOR_LISTINGS[id].title, CONNECTOR_LISTINGS[id].tagline)),
+    ];
+  }
+
+  function taskEntries(): SettingsSearchEntry<SettingsHit>[] {
+    return SETTINGS_TASKS.filter(taskShown).map((task) => ({
+      item: {
+        id: `task:${task.id}`,
+        target: { kind: "task", task },
+        title: t(task.titleKey),
+        place: task.rows.length > 0 ? t("app.settingsPage.title") : (activeServer()?.name ?? ""),
+        icon: task.icon,
+      },
+      title: t(task.titleKey),
+      words: "",
+      page: "",
+      help: "",
+    }));
+  }
+
+  const smallWords = createMemo(() => new Set(searchTokens(t("settings.words.small"))));
+  const switchWords = createMemo(() => new Set(searchTokens(`${t("settings.words.on")} ${t("settings.words.off")}`)));
+  const index = createMemo(() =>
+    buildSettingsIndex([...personalEntries(), ...serverEntries(), ...taskEntries(), ...marketplaceEntries()]),
+  );
+  const offers = createMemo(() =>
+    choices()
+      .filter((choice) => choice.options.length > 0)
+      .map((choice) => {
+        const wordsKey = SETTING_WORDS[choice.anchor];
+        const page = navItems.find((item) => item.value === choice.tab);
+        return {
+          choice,
+          title: choice.title,
+          words: `${wordsKey ? t(wordsKey) : ""} ${page ? t(page.titleKey) : ""}`,
+          options: choice.options,
+        };
+      }),
+  );
+
+  return {
+    search: (query: string) => searchSettings(index(), query, smallWords()),
+    offer: (query: string): { choice: SettingChoice; option: SettingOption } | null => {
+      const found = offeredValue(offers(), query, index().vocabulary, smallWords(), switchWords());
+      const option = found?.row.choice.options[found.option];
+      return found && option ? { choice: found.row.choice, option } : null;
+    },
+  };
+}

@@ -45,12 +45,12 @@ export interface AgentDockSettingsModel {
   hiddenAgentIds: ReadonlySet<string>;
 }
 
-const PLACEMENT_LABEL = {
+export const PLACEMENT_LABEL = {
   screen: "settings.agentDock.placement.screen",
   window: "settings.agentDock.placement.window",
 } as const satisfies Record<AgentDockPlacement, AppTextKey>;
 
-const EDGE_LABEL = {
+export const EDGE_LABEL = {
   right: "settings.agentDock.edge.right",
   left: "settings.agentDock.edge.left",
 } as const satisfies Record<AgentDockEdge, AppTextKey>;

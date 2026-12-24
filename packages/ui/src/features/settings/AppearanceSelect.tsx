@@ -28,7 +28,7 @@ export function appearanceChangeOfSelectValue(
     : { palette: value.slice(PALETTE_PREFIX.length) };
 }
 
-const APPEARANCE_KEYS = {
+export const APPEARANCE_KEYS = {
   system: "settings.appearance.theme.system",
   light: "settings.appearance.theme.light",
   dark: "settings.appearance.theme.dark",
