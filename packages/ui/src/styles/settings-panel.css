@@ -133,7 +133,7 @@
   border: 1px solid var(--dani-border-strong);
   border-radius: var(--dani-radius-md);
   outline: 0;
-  background: var(--dani-shadow-popover-ambient);
+  background: var(--dani-bg-control);
   padding: 10px 11px;
   color: var(--dani-text-primary);
   caret-color: var(--dani-text-primary);
@@ -283,7 +283,7 @@
 .settings-field textarea:focus,
 .settings-field select:focus {
   border-color: var(--dani-text-muted);
-  background: var(--dani-shadow-popover-ambient);
+  background: var(--dani-bg-control);
 }
 
 .settings-field input[aria-invalid="true"],

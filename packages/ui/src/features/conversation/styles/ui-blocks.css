@@ -273,7 +273,7 @@
 }
 
 .ui-block-card .ui-block-actions .ui-button {
-  border-radius: var(--dani-radius-pill);
+  border-radius: var(--dani-radius-md);
   padding-inline: var(--dani-space-4);
   font-size: var(--dani-text-md);
 }

@@ -11,7 +11,7 @@
   justify-content: center;
   min-height: 100vh;
   padding: 120px var(--dani-space-8);
-  background-color: var(--dani-bg-frame);
+  background-color: var(--dani-bg-canvas);
   background-image: radial-gradient(color-mix(in srgb, var(--dani-text-primary) 9%, transparent) 1px, transparent 1px);
   background-size: 20px 20px;
   color: var(--dani-text-primary);
@@ -63,10 +63,10 @@
   z-index: 1;
   content: "";
   background:
-    linear-gradient(to right, var(--dani-bg-frame), transparent) left / var(--wfn-edge-fade) 100% no-repeat,
-    linear-gradient(to left, var(--dani-bg-frame), transparent) right / var(--wfn-edge-fade) 100% no-repeat,
-    linear-gradient(to bottom, var(--dani-bg-frame), transparent) top / 100% var(--wfn-edge-fade) no-repeat,
-    linear-gradient(to top, var(--dani-bg-frame), transparent) bottom / 100% var(--wfn-edge-fade) no-repeat;
+    linear-gradient(to right, var(--dani-bg-canvas), transparent) left / var(--wfn-edge-fade) 100% no-repeat,
+    linear-gradient(to left, var(--dani-bg-canvas), transparent) right / var(--wfn-edge-fade) 100% no-repeat,
+    linear-gradient(to bottom, var(--dani-bg-canvas), transparent) top / 100% var(--wfn-edge-fade) no-repeat,
+    linear-gradient(to top, var(--dani-bg-canvas), transparent) bottom / 100% var(--wfn-edge-fade) no-repeat;
   pointer-events: none;
 }
 
@@ -998,7 +998,7 @@
   z-index: 3;
   display: grid;
   place-items: center;
-  background: var(--dani-bg-frame);
+  background: var(--dani-bg-canvas);
   animation: wfn-fade-in var(--dani-duration-normal) var(--dani-ease-out) var(--dani-duration-fast) both;
 }
 
@@ -1064,7 +1064,7 @@
   place-items: center;
   aspect-ratio: 240 / 100;
   border-radius: var(--dani-radius-md);
-  background-color: var(--dani-bg-frame);
+  background-color: var(--dani-bg-canvas);
   background-image: radial-gradient(color-mix(in srgb, var(--dani-text-primary) 12%, transparent) 1px, transparent 1px);
   background-size: 10px 10px;
 }
@@ -1076,7 +1076,7 @@
 }
 
 .wfn-start-node {
-  fill: color-mix(in srgb, var(--wfn-kind, var(--dani-text-primary)) 28%, var(--dani-bg-frame));
+  fill: color-mix(in srgb, var(--wfn-kind, var(--dani-text-primary)) 28%, var(--dani-bg-canvas));
   stroke: color-mix(in srgb, var(--wfn-kind, var(--dani-text-primary)) 70%, transparent);
   stroke-width: 1;
 }
@@ -1601,7 +1601,7 @@
 
 .wfn-canvas[data-frame="window"] .wfn-viewport {
   border-radius: var(--wfn-card-inner-radius);
-  background: var(--dani-bg-frame);
+  background: var(--dani-bg-canvas);
 }
 
 .wfn-canvas[data-frame="window"] .wfn-follow-frame {
@@ -1659,7 +1659,7 @@
 }
 
 .wfn-tab-row > .tab-shape {
-  --tab-shape-fill: var(--dani-bg-frame);
+  --tab-shape-fill: var(--dani-bg-canvas);
 
   display: block;
 }
