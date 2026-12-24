@@ -57,3 +57,4 @@
 - The chat moves down to an approval when it appears.
 - A crew channel no longer asks who must answer when your message starts with the names, as in "Sales and Growth:".
 - Dani starts its agents without a wait for each picture in the window.
+- The window shows new messages and the state of Dani while a picture in the open chat still loads.

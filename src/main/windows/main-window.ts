@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import {
+  type AgentStatus,
   type AgentSummary,
   type AppVariant,
   type CentralAuthState,
@@ -53,7 +54,7 @@ import { hidePanelFromWindowSwitchers, keepPanelThroughAppHide, preventPanelActi
 import { createQuitShortcut, isQuitGuarded, type QuitShortcut } from "../quit-shortcut";
 import type { RemoteServerManager } from "../remote-servers/remote-server-manager";
 import type { RemoteWorkflowError } from "../remote-service-effects";
-import { sendToRenderer } from "../renderer-ipc";
+import { allowEventsWhileLoading, sendToRenderer } from "../renderer-ipc";
 import { isTrustedRendererUrl } from "../trusted-renderer";
 import type { UpdateService } from "../updates/update-service";
 import { dynamicIslandNotchSizeForDisplay } from "./dynamic-island-window";
@@ -90,6 +91,7 @@ interface MainWindowApplicationServices {
   host: { getStatus(): HostStatus };
   remoteServers: RemoteServerManager;
   interfaceSize: InterfaceSizeService;
+  service: { getStatus(): AgentStatus };
 }
 
 const CHAT_EDIT_ACTIONS = {
@@ -204,6 +206,7 @@ export function createMainWindowController({
   let firstLoadPending = false;
   let firstLoadRendererExits: boolean[] = [];
   let firstRendererStopped = false;
+  let rendererLoads = 0;
   let rendererStoppedDialogOpen = false;
   let closeConfirmationOpen = false;
   let closeConfirmed = false;
@@ -377,6 +380,10 @@ export function createMainWindowController({
     if (onTilingLinuxDesktop) window.webContents.setZoomMode("isolated");
     window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
     window.webContents.on("did-navigate", onRendererLoadStarted);
+    window.webContents.on("did-navigate", () => {
+      rendererLoads += 1;
+      allowEventsWhileLoading(window.webContents, false);
+    });
     window.webContents.on("did-navigate", () => applyMainWindowZoom(window));
     window.webContents.on("render-process-gone", onRendererGone);
     window.webContents.once("destroyed", onRendererGone);
@@ -406,16 +413,7 @@ export function createMainWindowController({
         Effect.runFork(services.remoteServers.refreshRuntimeSnapshots());
       }
     });
-    window.webContents.on("did-stop-loading", () => {
-      const services = getServices();
-      if (!services) return;
-      sendToRenderer(window, IPC_ENDPOINTS.auth.event, services.centralAuth.getState());
-      sendToRenderer(
-        window,
-        IPC_ENDPOINTS.servers.event,
-        withLocalHostSummary(services.remoteServers.list(), services.host.getStatus()),
-      );
-    });
+    window.webContents.on("did-stop-loading", () => syncRenderer(window));
 
     return window;
   }
@@ -543,8 +541,35 @@ export function createMainWindowController({
 
   function slowPictures(window: BrowserWindow): Promise<void> {
     return new Promise((resolve) => {
-      window.webContents.once("dom-ready", () => setTimeout(resolve, SLOW_PICTURES_MS).unref());
+      window.webContents.once("dom-ready", () => {
+        const load = rendererLoads;
+        setTimeout(() => {
+          if (load === rendererLoads && !window.isDestroyed() && window.webContents.isLoadingMainFrame()) {
+            allowEventsWhileLoading(window.webContents, true);
+            syncRenderer(window);
+            const status = getServices()?.service.getStatus();
+            if (status) {
+              sendToRenderer(window, IPC_ENDPOINTS.agent.scopedEvent, {
+                serverId: LOCAL_SERVER_ID,
+                event: { type: "status", status },
+              });
+            }
+          }
+          resolve();
+        }, SLOW_PICTURES_MS).unref();
+      });
     });
+  }
+
+  function syncRenderer(window: BrowserWindow): void {
+    const services = getServices();
+    if (!services) return;
+    sendToRenderer(window, IPC_ENDPOINTS.auth.event, services.centralAuth.getState());
+    sendToRenderer(
+      window,
+      IPC_ENDPOINTS.servers.event,
+      withLocalHostSummary(services.remoteServers.list(), services.host.getStatus()),
+    );
   }
 
   function stopFirstRendererForTest(window: BrowserWindow): void {

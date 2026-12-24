@@ -20,6 +20,13 @@ export interface RendererIpcWindow {
   };
 }
 
+const usableWhileLoading = new WeakSet<RendererIpcWindow["webContents"]>();
+
+export function allowEventsWhileLoading(contents: RendererIpcWindow["webContents"], allowed: boolean): void {
+  if (allowed) usableWhileLoading.add(contents);
+  else usableWhileLoading.delete(contents);
+}
+
 export function sendToRenderer<Payload>(
   window: RendererIpcWindow | null | undefined,
   endpoint: EventEndpoint<string, Payload>,
@@ -29,7 +36,8 @@ export function sendToRenderer<Payload>(
 
   try {
     const contents = window.webContents;
-    if (contents.isDestroyed() || contents.isLoadingMainFrame()) return false;
+    if (contents.isDestroyed()) return false;
+    if (contents.isLoadingMainFrame() && !usableWhileLoading.has(contents)) return false;
     const frame = contents.mainFrame;
     if (frame.isDestroyed() || frame.detached) return false;
     contents.send(endpoint.channel, ...args);
