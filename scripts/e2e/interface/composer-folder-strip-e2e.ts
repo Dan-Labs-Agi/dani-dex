@@ -97,9 +97,13 @@ try {
   results.push("The menu opens upward, marks No folder, and gives the focus back after Escape.");
 
   await change("addAgentFolder", other.id, website);
-  await change("addAgentFolder", other.id, invoices);
   await trigger.click();
   assert.equal(await row("Website").getAttribute("aria-checked"), "false");
+  await row("Website").focus();
+  await change("addAgentFolder", other.id, invoices);
+  await row("Invoices").waitFor();
+  assert.equal(await row("Website").evaluate((element) => element === document.activeElement), true);
+  results.push("A row keeps the focus when the folder list changes while the menu is open.");
   await row("Website").click();
   await buttonShows("Website");
   assert.deepEqual(await folders(agentId), [website]);
@@ -128,7 +132,11 @@ try {
   await question.getByRole("button", { name: "Remove", exact: true }).click();
   await buttonShows("Work in a folder");
   assert.deepEqual(await folders(agentId), []);
-  await page.getByRole("button", { name: "Undo", exact: true }).last().click();
+  await page
+    .locator("[data-sonner-toast]")
+    .filter({ hasText: "Website and Invoices" })
+    .getByRole("button", { name: "Undo", exact: true })
+    .click();
   await buttonShows("2 folders");
   assert.deepEqual(await folders(agentId), [website, invoices]);
   results.push("No folder asks first, Cancel keeps the folders, Remove takes them away, and Undo brings them back.");
