@@ -4,6 +4,7 @@ import { createSignal, Show } from "solid-js";
 
 type SidebarRowTooltipProps = {
   enabled?: boolean | undefined;
+  focusOnly?: boolean | undefined;
   openDelay: number;
   menuOpen?: boolean | undefined;
   class: string;
@@ -27,6 +28,7 @@ function SidebarRowTooltipRoot(props: SidebarRowTooltipProps) {
       onOpenChange={setOpen}
       placement="right"
       gutter={10}
+      triggerOnFocusOnly={props.focusOnly === true}
       openDelay={props.openDelay}
       closeDelay={0}
       skipDelayDuration={300}

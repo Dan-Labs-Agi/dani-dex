@@ -8,7 +8,7 @@ import { useSidebarScope } from "./sidebar-scope";
 import type { SidebarAgentState } from "./sidebar-types";
 
 const SIDEBAR_NAME_TOOLTIP_OPEN_DELAY = 150;
-const ONE_SIDEBAR_NAME_TOOLTIP_OPEN_DELAY = 350;
+export const ONE_SIDEBAR_NAME_TOOLTIP_OPEN_DELAY = 350;
 
 interface SidebarRowFactsProps {
   name: string;
@@ -55,13 +55,18 @@ export function SidebarRowFacts(facts: SidebarRowFactsProps) {
 }
 
 export function SidebarNameTooltip(
-  tooltipProps: SidebarRowFactsProps & { menuOpen?: boolean | undefined; children: JSX.Element },
+  tooltipProps: SidebarRowFactsProps & {
+    focusOnly?: boolean | undefined;
+    menuOpen?: boolean | undefined;
+    children: JSX.Element;
+  },
 ) {
   const { oneSidebar, props } = useSidebarScope();
   return (
     <SidebarRowTooltip
       enabled={props.compact === true || oneSidebar()}
       openDelay={oneSidebar() ? ONE_SIDEBAR_NAME_TOOLTIP_OPEN_DELAY : SIDEBAR_NAME_TOOLTIP_OPEN_DELAY}
+      focusOnly={tooltipProps.focusOnly}
       menuOpen={tooltipProps.menuOpen}
       class="sidebar-name-tooltip"
       content={

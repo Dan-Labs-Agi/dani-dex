@@ -931,7 +931,10 @@ export const OneLineRows: Story = {
     activeAgentId: "chief",
     activeChannelId: null,
     pageRail: oneSidebarParts,
-    agentThreads: storyAgentThreads(),
+    agentThreads: {
+      ...storyAgentThreads(),
+      threads: (agentId: string) => storyThreads[agentId === "sales" ? "research" : agentId] ?? [],
+    },
     onHideAgent: fn(),
     onRestoreAgent: fn(),
     userHiddenAgents: [{ agentId: "stress-agent-9", hiddenAt: "2026-10-02T15:30:00.000Z" }],
