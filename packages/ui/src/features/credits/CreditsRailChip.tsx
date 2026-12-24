@@ -4,6 +4,7 @@ import { type MotionPlace, useMenuMotion } from "@dani-dex/ui/menu-motion";
 import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import { createSignal, createUniqueId, onCleanup, Show } from "solid-js";
+import { RailName } from "../window/RailName";
 import { CreditIcon } from "./CreditIcon";
 import { CreditsExplainerDialog } from "./CreditsExplainerDialog";
 import "./credits-rail.css";
@@ -214,6 +215,7 @@ export function CreditsRailChip(props: CreditsRailChipProps) {
         <span class="credits-rail-count" aria-hidden="true">
           {short(props.balance)}
         </span>
+        <RailName>{t("app.rail.credits")}</RailName>
       </Button>
       <Popover.Root
         open={card.open()}

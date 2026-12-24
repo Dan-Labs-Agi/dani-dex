@@ -124,6 +124,11 @@
   width: var(--dani-icon-lg);
   height: var(--dani-icon-lg);
 }
+
+.window-rail-name {
+  display: none;
+}
+
 .window-rail-notice {
   position: absolute;
   top: var(--dani-space-1-5);
@@ -361,4 +366,83 @@
   > [role="menuitem"]
   > .agent-context-icon {
   color: var(--dani-text-primary);
+}
+
+@media (min-width: 1060px) {
+  .window-rail[data-names] {
+    width: auto;
+    min-width: 52px;
+    align-items: stretch;
+    padding-inline: var(--dani-space-1);
+  }
+
+  .window-rail[data-names] :is(.window-rail-group, .window-rail-end, .window-rail-server-slot) {
+    align-items: stretch;
+    gap: var(--dani-space-1);
+  }
+
+  .window-rail[data-names] :is(.window-rail-usage, .window-rail-credits),
+  .window-rail[data-names] .window-rail-server-slot::before {
+    margin-inline: auto;
+  }
+
+  .window-rail[data-names] .window-rail-button:has(> .window-rail-name) {
+    width: auto;
+    flex-grow: 1;
+    height: auto;
+    flex-direction: column;
+    gap: 0;
+    padding: var(--dani-space-1) var(--dani-space-0-5) var(--dani-space-0-5);
+  }
+
+  .window-rail[data-names] .window-rail-name {
+    display: block;
+    overflow: hidden;
+    max-width: 6.5em;
+    font-size: var(--dani-text-sm);
+    font-weight: var(--dani-weight-regular);
+    line-height: var(--dani-leading-sm);
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .window-rail[data-names] .window-rail-server > .window-rail-name {
+    width: 0;
+    min-width: 100%;
+  }
+
+  .window-rail[data-names] .window-rail-notice {
+    top: var(--dani-space-0-5);
+    inset-inline: calc(50% + var(--dani-space-1)) auto;
+  }
+
+  .window-rail[data-names] .window-rail-server > .window-rail-server-sleep {
+    inset-block-end: var(--dani-leading-sm);
+    inset-inline-end: calc(50% - var(--dani-icon-sm));
+  }
+
+  .window-rail[data-names] .window-rail-server > .server-plan-trigger-count {
+    inset-block-end: var(--dani-leading-sm);
+    inset-inline-end: calc(50% - 22px);
+  }
+
+  .window-rail[data-names] .credits-rail-chip .credits-rail-tile {
+    height: var(--dani-icon-lg);
+    background: transparent;
+  }
+
+  .window-rail[data-names] .credits-rail-chip .credits-rail-count {
+    margin-top: -1px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .window-rail[data-names] .credits-rail-chip:hover {
+      background: var(--dani-bg-control-hover);
+    }
+  }
+
+  .window-rail[data-names] .credits-rail-chip:is([data-open], [aria-current="page"]) {
+    background: var(--dani-bg-control-active);
+  }
 }

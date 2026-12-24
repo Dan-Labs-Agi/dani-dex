@@ -7424,6 +7424,23 @@
   "settings.home.undo": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "settings.hostedServers.plan.license.starter": ["nl"],
   "settings.hostedServers.plan.license.team": ["nl"],
+  "settings.iconNames.description": [
+    "ar",
+    "de",
+    "es",
+    "fr",
+    "he",
+    "it",
+    "ja",
+    "ko",
+    "nl",
+    "pl",
+    "pt",
+    "ru",
+    "tr",
+    "zh"
+  ],
+  "settings.iconNames.title": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "settings.mobileConnect.glasses.button": [
     "ar",
     "de",

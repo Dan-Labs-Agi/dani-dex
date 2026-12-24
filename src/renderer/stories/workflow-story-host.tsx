@@ -214,6 +214,7 @@ function WorkflowAppWindow(props: { children: JSX.Element }) {
     <div class="app-window wfn-app">
       <PageRail
         hidden={false}
+        names
         current={page()}
         pinned={["workflows", "usage"]}
         onPinChange={fn()}
