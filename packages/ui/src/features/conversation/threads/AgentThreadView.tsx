@@ -268,6 +268,7 @@ export interface AgentThreadViewProps {
   selectionActions?: AgentThreadSelectionActions | undefined;
   failureText?: ((error: string) => string) | undefined;
   subagents?: AgentThreadSubagents | undefined;
+  startStrip?: (() => JSX.Element) | undefined;
 }
 
 export interface AgentThreadSubagents {
@@ -1216,6 +1217,11 @@ export function AgentThreadView(props: AgentThreadViewProps) {
             </div>
           </div>
         </form>
+        <Show when={props.agent.id} keyed>
+          {(_agentId) => (
+            <ComposerStackCard when={!sending() && props.startStrip}>{(strip) => strip()()}</ComposerStackCard>
+          )}
+        </Show>
       </div>
       <DeleteMessageDialog
         messageId={deleteTargetId()}

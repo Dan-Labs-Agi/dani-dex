@@ -23,6 +23,7 @@ import { useRemoteChatContent } from "../servers/remote-chat-content";
 import { useThreadAppConnectionsCard } from "./AppConnectionsChatCard";
 import { useThreadVisualReplyCard } from "./ChatVisualReply";
 import { ComposerModeControl, ComposerModelControl } from "./ComposerRuntimeControls";
+import { useThreadStartStrip } from "./ComposerStartStrip";
 import { latestVisibleAgentMessageId } from "./conversation-read-state";
 import { conversationRuntime } from "./conversation-runtime";
 import { useConversationViewScope } from "./conversation-scope";
@@ -195,6 +196,7 @@ export function ConversationSideThread(props: { threadId: string; resizer: JSX.E
   const settingLinkCard = useThreadSettingLinkCard();
   const paymentRecordCard = useThreadNearPaymentCard();
   const visualReplyCard = useThreadVisualReplyCard(draftKey, undefined, props.threadId);
+  const startStrip = useThreadStartStrip(() => thread()?.task, thread);
   const branch = () => {
     if (!view.threads?.onBranch) return undefined;
     return (messageId: string) => void branchThread(props.threadId, messageId);
@@ -354,6 +356,7 @@ export function ConversationSideThread(props: { threadId: string; resizer: JSX.E
             awaiting={awaiting()}
             selectionActions={selectionActions(current().thread)}
             subagents={{ selectedId: shownSubagentId(), onOpen: toggleSubagentPanel }}
+            startStrip={startStrip()}
           />
         )}
       </Show>
