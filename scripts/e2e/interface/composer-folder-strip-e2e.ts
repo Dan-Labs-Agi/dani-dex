@@ -96,27 +96,31 @@ async function run(): Promise<void> {
     await strip.waitFor({ state: "detached" });
   }
 
-  const other = (await agents()).find((agent) => (agent.additionalFolders ?? []).length === 0);
-  assert.ok(other, "This test needs one agent without folders.");
-  await waitFor(
-    page,
-    `the ${CODEX_MODEL} model of the fake Codex`,
-    () => page.evaluate(() => window.daniDex.agent.listModels()),
-    (models) => models.some((model) => model.provider === "codex" && model.id === CODEX_MODEL),
-  );
-  const { id: agentId } = await page.evaluate((input) => window.daniDex.agent.createAgent(input), {
-    name: AGENT_NAME,
-    description: "Checks the row under the message box.",
-    avatarSeed: NAME,
-    avatarHue: null,
-    initialMessage: "Greet the user in one sentence.",
-    provider: "codex",
-    model: CODEX_MODEL,
-    reasoningEffort: "low",
-  } as const);
+  let agentId = "";
+  let otherId = "";
   const message = page.getByRole("textbox", { name: `Message ${AGENT_NAME}`, exact: true });
 
   try {
+    const other = (await agents()).find((agent) => (agent.additionalFolders ?? []).length === 0);
+    assert.ok(other, "This test needs one agent without folders.");
+    otherId = other.id;
+    await waitFor(
+      page,
+      `the ${CODEX_MODEL} model of the fake Codex`,
+      () => page.evaluate(() => window.daniDex.agent.listModels()),
+      (models) => models.some((model) => model.provider === "codex" && model.id === CODEX_MODEL),
+    );
+    const created = await page.evaluate((input) => window.daniDex.agent.createAgent(input), {
+      name: AGENT_NAME,
+      description: "Checks the row under the message box.",
+      avatarSeed: NAME,
+      avatarHue: null,
+      initialMessage: "Greet the user in one sentence.",
+      provider: "codex",
+      model: CODEX_MODEL,
+      reasoningEffort: "low",
+    } as const);
+    agentId = created.id;
     await page
       .getByRole("navigation", { name: "Chat list", exact: true })
       .getByRole("button", { name: new RegExp(`^${AGENT_NAME},`, "u") })
@@ -148,11 +152,11 @@ async function run(): Promise<void> {
     assert.equal(await trigger.evaluate((element) => element === document.activeElement), true);
     results.push("The menu opens upward, marks No folder, and gives the focus back after Escape.");
 
-    await change("addAgentFolder", other.id, website);
+    await change("addAgentFolder", otherId, website);
     await trigger.click();
     assert.equal(await row("Website").getAttribute("aria-checked"), "false");
     await row("Website").focus();
-    await change("addAgentFolder", other.id, invoices);
+    await change("addAgentFolder", otherId, invoices);
     await row("Invoices").waitFor();
     assert.equal(await row("Website").evaluate((element) => element === document.activeElement), true);
     results.push("A row keeps the focus when the folder list changes while the menu is open.");
@@ -210,12 +214,16 @@ async function run(): Promise<void> {
 
     passed = true;
   } finally {
-    await page.evaluate((id) => window.daniDex.agent.deleteAgent(id), agentId);
-    for (const path of await folders(other.id))
-      if (path === website || path === invoices) await change("removeAgentFolder", other.id, path);
-    rmSync(resolve(out, "folders"), { recursive: true, force: true });
     writeFileSync(resolve(out, "report.json"), `${JSON.stringify({ results, passed }, null, 2)}\n`);
-    await session.close();
+    try {
+      if (agentId) await page.evaluate((id) => window.daniDex.agent.deleteAgent(id), agentId);
+      if (otherId)
+        for (const path of await folders(otherId))
+          if (path === website || path === invoices) await change("removeAgentFolder", otherId, path);
+    } finally {
+      rmSync(resolve(out, "folders"), { recursive: true, force: true });
+      await session.close();
+    }
   }
   process.stdout.write(`${JSON.stringify({ results, passed }, null, 2)}\n`);
 }
