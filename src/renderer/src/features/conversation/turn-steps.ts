@@ -6,7 +6,7 @@ import { type AgentStep, type AgentStepsFacts, countToolSteps } from "@dani-dex/
 import { silentAgentAnswer } from "@dani-dex/ui/features/conversation/new-message-tally";
 import type { TraceSpan } from "@dani-dex/ui/features/conversation/TraceWaterfall";
 import { createEffect, createMemo, createSignal } from "solid-js";
-import type { TurnEnd, TurnStepLine, TurnStepLines } from "./turn-step-lines";
+import { activityIcon, type TurnEnd, type TurnStepLine, type TurnStepLines } from "./turn-step-lines";
 
 const NO_STEPS: AgentStep[] = [];
 
@@ -59,6 +59,8 @@ export function lineStep({ id, text, activity, endedAt, error }: TurnStepLine): 
 }
 
 function traceStepActivity(step: ConversationTurnTrace["steps"][number]): ActivityIconKind {
+  const icon = activityIcon(step.activity);
+  if (icon) return icon;
   if (step.command) return "run";
   return step.recipientAgentIds?.length ? "helper" : "app";
 }
@@ -418,7 +420,13 @@ export function createTurnSteps(deps: {
       return turnWork(stepsOf(turnId), deps.lines()?.[turnId]?.startedAt ?? turnBounds(turnId)?.turnStart, moment);
     },
     workKinds(turnId: string, ended: boolean): ActivityIconKind[] {
-      return endedKinds(stepsOf(turnId), ended);
+      const kinds = endedKinds(stepsOf(turnId), ended);
+      const known =
+        deps.lines()?.[turnId]?.lines.length ||
+        sources()
+          .traces.get(turnId)
+          ?.steps.some((step) => activityIcon(step.activity) === "app");
+      return known ? kinds : kinds.filter((kind) => kind !== "app");
     },
     workingSteps(turnIds: readonly string[]): AgentStep[] {
       const { answers } = sources();

@@ -55,6 +55,11 @@ const ACTIVITY_ICONS: Record<Exclude<AgentStepActivity, "reviewing">, ActivityIc
   working: "app",
 };
 
+export function activityIcon(value: string | undefined): ActivityIconKind | undefined {
+  const activity = agentStepActivity(value);
+  return activity && activity !== "reviewing" ? ACTIVITY_ICONS[activity] : undefined;
+}
+
 export function turnProgress(event: TurnProgressed): TurnProgress {
   return {
     turnId: event.turnId,
@@ -80,6 +85,7 @@ export function noteTurnEvent(
   }
   const text = cleanAgentMessageText(event.detail);
   const activity = agentStepActivity(event.activity);
+  const icon = activityIcon(event.activity);
   const failed = Boolean(event.error) || text === sourceText("status.agent.toolStepFailed");
   const last = turn.lines.at(-1);
   if (last && last.endedAt === undefined && last.text === text && last.error === event.error) return turns;
@@ -92,7 +98,7 @@ export function noteTurnEvent(
     text,
     at,
     ...(event.error ? { error: event.error } : {}),
-    ...(activity && activity !== "reviewing" ? { activity: ACTIVITY_ICONS[activity] } : {}),
+    ...(icon ? { activity: icon } : {}),
     ...(!activity && event.activity ? { activity: "app" } : {}),
     ...(failed ? { activity: "failed", endedAt: at } : {}),
   };

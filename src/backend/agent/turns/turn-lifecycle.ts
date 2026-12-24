@@ -3748,6 +3748,7 @@ export class TurnLifecycle {
         completed,
         failed,
         text: toolProgress,
+        activity: toolActivity(item, false),
         error: failure,
         ...toolTraceDetail(item),
         ...(this.#hooks.checkFinish === undefined

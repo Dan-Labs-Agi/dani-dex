@@ -10,6 +10,7 @@ export interface ConversationTraceStep {
   kind: ConversationTraceStepKind;
   text?: string | undefined;
   command?: string | undefined;
+  activity?: string | undefined;
   recipientAgentIds?: string[] | undefined;
   startedAt: string;
   endedAt: string | null;
@@ -51,6 +52,7 @@ function isConversationTraceStep(value: unknown): value is ConversationTraceStep
     isOneOf(CONVERSATION_TRACE_STEP_KINDS, value.kind) &&
     (value.text === undefined || isBoundedString(value.text, CONVERSATION_TRACE_TEXT_LIMIT)) &&
     (value.command === undefined || isBoundedString(value.command, CONVERSATION_TRACE_TEXT_LIMIT)) &&
+    (value.activity === undefined || isBoundedString(value.activity, INPUT_LIMITS.identifier)) &&
     (value.error === undefined || isBoundedString(value.error, CONVERSATION_TRACE_TEXT_LIMIT)) &&
     (value.recipientAgentIds === undefined ||
       (Array.isArray(value.recipientAgentIds) &&
