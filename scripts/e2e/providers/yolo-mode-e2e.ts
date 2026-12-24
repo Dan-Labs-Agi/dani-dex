@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
+import { IncomingMessage, ServerResponse } from "node:http";
+import { Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
@@ -10,7 +12,14 @@ import {
   agentModes,
   agentModeUpdate,
   DEFAULT_APPROVAL_AUTOMATION_PREFERENCE,
+  decodeAgentAdminSettings,
 } from "@dani-dex/contracts/ipc";
+import {
+  AGENT_ADMIN_CAPABILITY,
+  AGENT_ADMIN_CODECS,
+  AGENT_ADMIN_MODE_CAPABILITY,
+  AGENT_ADMIN_ROUTES,
+} from "@dani-dex/contracts/team-protocol/agent-admin-v1";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import type { HermesStep } from "../../provider-fakes/agents/hermes-script";
@@ -37,6 +46,7 @@ const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store
 const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
 const { ApprovalAutomation } = await import("../../../src/main/approval-automation-store");
 const { createAgentAdminSettings } = await import("../../../src/main/agent-admin-settings");
+const { routeAgentAdmin } = await import("../../../src/main/team-api/agents/route-agent-admin");
 
 const APP_TOOL = "mcp__editor_linear_1a2b3c4d__create_issue";
 const PAYMENT = "Fill payment card 'Visa' on https://shop.example";
@@ -185,6 +195,49 @@ async function run(agentId: string, script: string, text = ""): Promise<{ asked:
   };
 }
 
+async function joinedSettings(agentId: string, capabilities: string[]) {
+  const url = new URL(AGENT_ADMIN_ROUTES.settings, "http://host.invalid");
+  const request = new IncomingMessage(new Socket());
+  request.method = "POST";
+  request.url = url.pathname;
+  request.push(JSON.stringify({ agentId }));
+  request.push(null);
+  let answer: unknown;
+  const outcome = await routeAgentAdmin(
+    {
+      request,
+      response: new ServerResponse(request),
+      method: "POST",
+      url,
+      protocol: 10,
+      capabilities: new Set(capabilities),
+      member: {
+        id: "owner",
+        username: "owner",
+        email: null,
+        name: null,
+        role: "owner",
+        createdAt: "2026-12-24T00:00:00.000Z",
+        disabled: false,
+      },
+      token: "",
+      sessionId: "",
+      sessionExpiresAt: "",
+      fromChrome: false,
+      agentLevel: () => "manage",
+      json: (status, value) => {
+        answer = AGENT_ADMIN_CODECS.get(url.pathname)?.response(status, value);
+        return "handled";
+      },
+      empty: () => "handled",
+    },
+    { agents: settings },
+    new Set(),
+  );
+  assert.equal(outcome, "handled");
+  return decodeAgentAdminSettings(answer);
+}
+
 try {
   await runCauseEffect(agents.initialize());
   for (const provider of ["dani", "hermes", "claude"] as const)
@@ -209,6 +262,11 @@ try {
     }
   }
   await runCauseEffect(settings.update(agentModeUpdate(agent.id, "yolo")));
+  const known = await joinedSettings(agent.id, [AGENT_ADMIN_CAPABILITY, AGENT_ADMIN_MODE_CAPABILITY]);
+  assert.equal(known.mode, "yolo", "A joined client can see that Always allow would give more than YOLO.");
+  assert.equal(known.autoApprove, false);
+  const earlier = await joinedSettings(agent.id, [AGENT_ADMIN_CAPABILITY]);
+  assert.deepEqual(earlier, { access: "full", autoApprove: false, autoApproveLocked: false });
   const row: Record<string, Asked[]> = {};
   report.table["yolo, ask me first"] = row;
   for (const answer of ["decline", "accept"] as const) {

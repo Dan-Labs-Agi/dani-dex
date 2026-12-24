@@ -26,6 +26,7 @@ export interface AgentAdminSettings {
   access: AgentAccess;
   autoApprove: boolean;
   autoApproveLocked: boolean;
+  mode?: AgentMode;
 }
 
 export interface UpdateAgentAdminSettingsInput {
@@ -84,7 +85,8 @@ export function isAgentAdminSettings(value: unknown): value is AgentAdminSetting
     isDynamicRecord(value) &&
     isAgentAccess(value.access) &&
     isBoolean(value.autoApprove) &&
-    isBoolean(value.autoApproveLocked)
+    isBoolean(value.autoApproveLocked) &&
+    (value.mode === undefined || isAgentMode(value.mode))
   );
 }
 
