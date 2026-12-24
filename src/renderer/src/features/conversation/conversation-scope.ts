@@ -11,6 +11,7 @@ import {
   AUTOMATIC_VOICE_LANGUAGE,
   customProviderOfModel,
   isCustomProviderHarness,
+  LOCAL_SERVER_ID,
   type McpSignInRelayPage,
   relayableSignInLink,
   type UpdateAgentInput,
@@ -147,6 +148,11 @@ export function createConversationViewScope(props: ConversationProps) {
   const controller = useConversationController();
   const channel = untrack(() => props.channel);
   const agentReady = () => props.agentStatus.phase === "ready";
+  const agentStarting = () =>
+    !props.runtime &&
+    (props.server?.id ?? LOCAL_SERVER_ID) === LOCAL_SERVER_ID &&
+    ["idle", "starting", "restarting"].includes(props.agentStatus.phase) &&
+    (props.providerRuntimeStatuses?.dani?.phase ?? "ready") === "ready";
   const sideThreadOpen = () => props.threads?.open !== undefined;
   const providerUpdateRequired = () =>
     props.agentStatus.providers?.find(
@@ -1266,7 +1272,7 @@ export function createConversationViewScope(props: ConversationProps) {
     syncAttachmentImports,
     setPastePreviews,
     attachmentImports: resources.importTargetAgents,
-    agentReady: () => agentReady() && !providerUpdateRequired(),
+    agentReady: () => (agentReady() || agentStarting()) && !providerUpdateRequired(),
     canSubmitPersona: () => canSubmitPersona(),
     drafts,
     setDrafts,
@@ -2780,6 +2786,7 @@ export function createConversationViewScope(props: ConversationProps) {
     agentActivity,
     runningTurnRuntime,
     agentReady,
+    agentStarting,
     canTypePersona,
     canSubmitPersona,
     providerUpdateRequired,

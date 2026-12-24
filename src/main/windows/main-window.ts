@@ -72,6 +72,7 @@ const MAIN_WINDOW_DARK_BACKGROUND = "#000000";
 const logger = createDaniDexLogger("main-window");
 
 const FIRST_LOAD_ATTEMPTS = 3;
+const SLOW_PICTURES_MS = 3_000;
 const SANDBOXED_RENDERER_BLOCKED_EXIT_CODE = -2147483645;
 const RENDERER_RELOAD_MAX = 3;
 const RENDERER_RELOAD_WINDOW_MS = 60_000;
@@ -533,9 +534,16 @@ export function createMainWindowController({
     onRendererLoadStarted();
     const url = appRendererUrl(process.env.ELECTRON_RENDERER_URL);
     if (options.restarted) url.searchParams.set(RESTARTED_RENDERER_QUERY, "1");
-    return window.loadURL(url.toString()).catch((error: unknown) => {
+    const loaded = window.loadURL(url.toString()).catch((error: unknown) => {
       if (!isReplacedLoad(error) || window.isDestroyed() || !window.webContents.isLoading()) throw error;
       return replacementLoad(window.webContents, error);
+    });
+    return Promise.race([loaded, slowPictures(window)]);
+  }
+
+  function slowPictures(window: BrowserWindow): Promise<void> {
+    return new Promise((resolve) => {
+      window.webContents.once("dom-ready", () => setTimeout(resolve, SLOW_PICTURES_MS).unref());
     });
   }
 

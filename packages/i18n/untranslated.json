@@ -1092,6 +1092,7 @@
     "zh"
   ],
   "composer.send.answer": ["ko", "nl", "zh"],
+  "composer.starting": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "conversation.contextImport.back": [
     "ar",
     "de",

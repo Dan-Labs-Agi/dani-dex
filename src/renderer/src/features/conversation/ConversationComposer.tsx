@@ -81,6 +81,7 @@ const [dismissedUsageLimits, setDismissedUsageLimits] = createStore<Record<strin
 export function ConversationComposer() {
   const {
     agentReady,
+    agentStarting,
     canTypePersona,
     canSubmitPersona,
     providerUpdateRequired,
@@ -249,6 +250,7 @@ export function ConversationComposer() {
     (isModelFreeGoalCommand(currentDraft().text) || parseAutopilotCommand(currentDraft().text) !== null);
   const editorLocked = () =>
     !agentReady() &&
+    !agentStarting() &&
     !(localAgentChat() && props.agentStatus.phase === "blocked") &&
     !canTypePersona() &&
     !((props.agent || channel) && (props.agentStatus.phase === "starting" || props.agentStatus.phase === "restarting"));
@@ -531,7 +533,9 @@ export function ConversationComposer() {
         attachmentBusy() ||
         uploadFailed() ||
         submitting() ||
-        ((!agentReady() || Boolean(providerUpdateRequired())) && !localGoalDraft() && !canSubmitPersona()) ||
+        (((!agentReady() && !agentStarting()) || Boolean(providerUpdateRequired())) &&
+          !localGoalDraft() &&
+          !canSubmitPersona()) ||
         threadVoiceBusy() ||
         voicePhase() === "preparing" ||
         voicePhase() === "requesting" ||
@@ -751,6 +755,9 @@ export function ConversationComposer() {
               />
             )}
           </ComposerStackCard>
+          <ComposerStackCard when={(props.agent || channel) && agentStarting()}>
+            {() => <ComposerNotice tone="info" body={t("composer.starting")} />}
+          </ComposerStackCard>
           <ComposerStackCard when={daniSetup()}>
             {(runtime) => (
               <ComposerNotice
@@ -891,7 +898,7 @@ export function ConversationComposer() {
               value={currentDraft().text}
               disabled={submitting() || voicePhase() === "transcribing" || editorLocked() || savePending()}
               placeholder={
-                !agentReady() && !canTypePersona()
+                !agentReady() && !agentStarting() && !canTypePersona()
                   ? props.agentsConnecting
                     ? t("common.connecting")
                     : props.runtime

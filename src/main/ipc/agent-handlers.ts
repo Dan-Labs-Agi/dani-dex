@@ -363,6 +363,7 @@ export interface AgentIpcDependencies {
   modelVisibility: Pick<ModelVisibility, "picker">;
   closeChatNotifications: (serverId: string, chat: NotificationChat) => void;
   creditAsks: Pick<CreditAsksControl, "setMuted" | "mutedFor">;
+  agentsStarted: () => Promise<void>;
 }
 
 export function agentIpcHandlers({
@@ -378,6 +379,7 @@ export function agentIpcHandlers({
   modelVisibility,
   closeChatNotifications,
   creditAsks,
+  agentsStarted,
 }: AgentIpcDependencies): Pick<IpcGroupHandlers, "agent"> {
   const remoteTaskRequest = <T>(serverId: string, path: string, decoder: ResponseDecoder<T>, body: RemoteTaskBody) => {
     if (!remoteServers.supportsCapability(serverId, AGENT_TASKS_CAPABILITY)) taskRemoteUnsupported();
@@ -702,8 +704,9 @@ export function agentIpcHandlers({
           ),
       }),
       channelCommand: scopedHandler(parseChannelCommand, {
-        local: (input) => {
+        local: async (input) => {
           if (input.type === "read") closeChatNotifications(LOCAL_SERVER_ID, { channelId: input.channelId });
+          else await agentsStarted();
           return runCauseEffect(service.channels.command(input, host.channelActor()));
         },
         remote: async (input, serverId) => {
@@ -1216,7 +1219,10 @@ export function agentIpcHandlers({
         },
       }),
       sendMessage: scopedHandler(parseSendMessage, {
-        local: (input) => runCauseEffect(service.sendMessage(input, host.conversationSender(), undefined, false, true)),
+        local: async (input) => {
+          await agentsStarted();
+          return runCauseEffect(service.sendMessage(input, host.conversationSender(), undefined, false, true));
+        },
         remote: (input, serverId) => {
           if (input.taskId) {
             const replyToMessageId = input.replyToMessageId;

@@ -57,6 +57,7 @@ export const messages = defineMessages("composer", {
   "composer.picker.commandLabel": "Insert command",
   "composer.daniSetup.progress":
     "Dani is getting ready: {percent}%. The first setup can take several minutes. Then your agents can answer.",
+  "composer.starting": "Dani is starting. You can send now: your message goes out as soon as Dani is ready.",
   "composer.daniSetup.missing": "Dani is not installed on this computer yet, so your agents cannot answer.",
   "composer.daniSetup.action": "Install Dani",
   "composer.command.autopilot": "Give Dani a job to finish in the background",

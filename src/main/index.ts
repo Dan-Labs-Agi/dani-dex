@@ -1136,6 +1136,7 @@ function registerIpcHandlers({
     }),
     ...agentIpcHandlers({
       service,
+      agentsStarted: () => runCauseEffect(agentInitialization.start()),
       sidebarLayout,
       libraryFolders: libraryFoldersService,
       sidebarPins,
