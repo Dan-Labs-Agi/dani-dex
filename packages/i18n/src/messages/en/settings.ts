@@ -1153,4 +1153,5 @@ export const messages = defineMessages("settings", {
   "settings.task.people.title": "Invite people",
   "settings.task.people.description": "Send an invitation and choose what each person may do.",
   "settings.task.people.count": { one: "{count} member", other: "{count} members" },
+  "settings.home.serverPlace": "{server} · {page}",
 });

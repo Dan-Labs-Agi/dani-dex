@@ -1,6 +1,6 @@
 import { type CreditsMenu, createCreditsSummary } from "@dani-dex/ui/features/credits/credits-store";
 import type { SettingsPageBack, SettingsPagePlacement } from "@dani-dex/ui/features/settings/SettingsDialogShell";
-import { createEffect, createMemo, createSignal, flush, onCleanup, untrack } from "solid-js";
+import { createEffect, createMemo, createSignal, onCleanup, untrack } from "solid-js";
 import { appPort } from "../../app-port";
 import { createSimpleContext } from "../../simple-context";
 import { useAuth } from "../account/account-context";
@@ -114,6 +114,7 @@ const context = createSimpleContext({
       if (previous !== undefined) leavePricing();
     });
 
+    let wantedView: SettingsView | null = null;
     let openedRowNonce = 0;
     createEffect(settings.appSettingsOpenRequest, (request, previous) => {
       if (previous === undefined || request === previous) return;
@@ -121,7 +122,10 @@ const context = createSimpleContext({
       const asked = untrack(settings.appSettingRowRequest);
       const row = asked && asked.tab === tab && asked.nonce !== openedRowNonce ? asked.anchor : undefined;
       if (asked) openedRowNonce = asked.nonce;
-      setSettingsView(tab ? { place: "personal", kind: "page", tab, row } : { place: "personal", kind: "home" });
+      setSettingsView(
+        wantedView ?? (tab ? { place: "personal", kind: "page", tab, row } : { place: "personal", kind: "home" }),
+      );
+      wantedView = null;
       leavePricing();
       closeCredits();
       usage.dismissUsage();
@@ -132,7 +136,10 @@ const context = createSimpleContext({
     createEffect(serverSettings.serverSettingsOpenRequest, (request, previous) => {
       if (previous === undefined || request === previous) return;
       const section = untrack(serverSettings.serverSettingsSection);
-      setSettingsView(section ? { place: "server", kind: "page", section } : { place: "server", kind: "all" });
+      setSettingsView(
+        wantedView ?? (section ? { place: "server", kind: "page", section } : { place: "server", kind: "all" }),
+      );
+      wantedView = null;
       leavePricing();
       closeCredits();
       usage.dismissUsage();
@@ -185,19 +192,20 @@ const context = createSimpleContext({
 
     function showSettingsView(view: SettingsView): void {
       if (view.place === "personal") {
+        wantedView = view;
         const restore = untrack(serverSettings.serverSettingsOpen)
           ? serverSettings.serverSettingsRestoreTarget()
           : settings.appSettingsRestoreTarget();
         settings.openAppSettings(restore, view.tab);
       } else if (untrack(serverSettings.serverSettingsOpen)) {
+        wantedView = view;
         serverSettings.showServerSection(view.section ?? null);
       } else {
         const serverId = untrack(activeServerId);
         if (!serverId) return;
+        wantedView = view;
         serverSettings.openServerSettings(serverId, settings.appSettingsRestoreTarget(), view.section ?? null);
       }
-      flush();
-      setSettingsView(view);
     }
 
     function openCredits(serverId: string | null) {

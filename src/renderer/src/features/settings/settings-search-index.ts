@@ -1,3 +1,4 @@
+import type { ServerSummary } from "@dani-dex/contracts/ipc";
 import type { AppTextKey } from "@dani-dex/i18n";
 import { type Settings, Store } from "@dani-dex/ui";
 import { CONNECTOR_LISTINGS } from "@dani-dex/ui/features/connectors/connector-catalog";
@@ -6,6 +7,7 @@ import { useText } from "@dani-dex/ui/text";
 import { createMemo } from "solid-js";
 import { usePlatform } from "../../platform";
 import { useConnectors } from "../connectors/connectors-context";
+import { canManageStorage, serverHasBackgroundProcesses } from "../files/storage-usage";
 import { PROVIDER_SEARCH_NAMES } from "../servers/server-capabilities";
 import {
   SERVER_NAV_SECTIONS,
@@ -33,6 +35,20 @@ type SettingsTarget =
   | { kind: "section"; section: ServerSettingsSection; anchor: string | undefined }
   | { kind: "task"; task: SettingsTask }
   | { kind: "app"; app: ConnectorId | null };
+
+const SERVER_ROW_HELP: Partial<Record<AppTextKey, AppTextKey>> = {
+  "settings.busyMessage.title": "settings.busyMessage.description",
+  "settings.backgroundProcesses.title": "settings.backgroundProcesses.description",
+};
+
+function serverRowOffered(titleKey: AppTextKey, server: ServerSummary): boolean {
+  if (titleKey !== "settings.backgroundProcesses.title") return true;
+  return (
+    serverHasBackgroundProcesses(server) &&
+    canManageStorage(server) &&
+    (server.kind === "local" || server.state === "online")
+  );
+}
 
 export interface SettingsHit {
   id: string;
@@ -133,7 +149,7 @@ export function useSettingsSearch(choices: () => readonly SettingChoice[]) {
           id: `section:${item.value}:${anchor ?? ""}`,
           target: { kind: "section" as const, section: item.value, anchor },
           title: t(titleKey),
-          place: anchor ? `${server.name} · ${page}` : server.name,
+          place: anchor ? t("settings.home.serverPlace", { server: server.name, page }) : server.name,
           icon: item.icon,
         },
         title: t(titleKey),
@@ -144,7 +160,12 @@ export function useSettingsSearch(choices: () => readonly SettingChoice[]) {
       const names = item.value === "providers" ? PROVIDER_SEARCH_NAMES.join(" ") : "";
       return [
         entry(section.title, undefined, `${t(SERVER_SECTION_WORDS[item.value])} ${names}`, t(section.description)),
-        ...(SERVER_SECTION_ROWS[item.value] ?? []).map((titleKey) => entry(titleKey, titleKey, "", "")),
+        ...(SERVER_SECTION_ROWS[item.value] ?? [])
+          .filter((titleKey) => serverRowOffered(titleKey, server))
+          .map((titleKey) => {
+            const help = SERVER_ROW_HELP[titleKey];
+            return entry(titleKey, titleKey, "", help ? t(help) : "");
+          }),
       ];
     });
   }

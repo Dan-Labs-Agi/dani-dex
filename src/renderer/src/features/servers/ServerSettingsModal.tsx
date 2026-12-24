@@ -509,9 +509,12 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
     () =>
       view()
         ?.parts()
-        ?.find((part) => detailOf(part.panel))?.panel,
+        ?.map((part) => navSections().find((item) => item.value === part.panel))
+        .find((item) => item && detailOf(item.value))?.value,
     (detailed) => {
-      if (detailed) untrack(view)?.onOpen(detailed);
+      if (!detailed) return;
+      setSection(detailed);
+      untrack(view)?.onOpen(detailed);
     },
   );
 
