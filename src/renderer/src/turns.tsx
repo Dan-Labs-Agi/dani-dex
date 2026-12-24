@@ -47,7 +47,7 @@ const Turns = createSimpleContext({
   init: () => {
     const { activeServerId, activeServer } = useServers();
     const { dynamicIslandCoordinator } = useDynamicIsland();
-    const { agentAutoApproves } = useSettings();
+    const { agentAutoApproves, agentModeOf } = useSettings();
     const { activeAgent, activeAgentId, agentList, agentListSettled, agentStatus, appendUiError } = useAgents();
     const scopeIsCurrent = createScopeGuard();
     const agentPhase = createMemo(() => agentStatus().phase);
@@ -125,6 +125,7 @@ const Turns = createSimpleContext({
       agents: agentList,
       approvals,
       autoApproves: agentAutoApproves,
+      modeOf: agentModeOf,
       isPayment: (approval) => payment(approval) !== undefined,
       answers: approvalAnswers,
       respond: (...answer) => respondToApprovalRequest(...answer),

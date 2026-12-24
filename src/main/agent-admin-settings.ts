@@ -2,6 +2,7 @@ import {
   type AgentAdminSettings,
   type AgentSummary,
   agentAutoApprovalEnabled,
+  agentMode,
   DEFAULT_AGENT_ACCESS,
   type UpdateAgentAdminSettingsInput,
 } from "@dani-dex/contracts/ipc";
@@ -38,6 +39,7 @@ export function createAgentAdminSettings({
       access: agent.access ?? DEFAULT_AGENT_ACCESS,
       autoApprove: agentAutoApprovalEnabled(preference, agent.id),
       autoApproveLocked: false,
+      mode: agentMode(preference, agent.id),
     };
   }
   const writes = Semaphore.makeUnsafe(1);

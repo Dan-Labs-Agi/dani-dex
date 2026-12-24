@@ -38,7 +38,8 @@ export function createWebConversationView(options: {
     const agent = workspace.selected();
     const item = approval();
     const settings = remoteAgentAdmin.settings();
-    if (!agent || !item || !settings || agentPermissionLevel(settings) !== "ask") return undefined;
+    if (!agent || !item || !settings || settings.mode === "yolo" || agentPermissionLevel(settings) !== "ask")
+      return undefined;
     return async () => {
       await workspace.approve({ requestId: item.requestId, decision: "accept" });
       await remoteAgentAdmin.update(agentPermissionUpdate(agent.id, "full"));

@@ -44,6 +44,7 @@ export interface AgentProviderStatus {
   accountPool?: ProviderAccountPool;
   liveVoiceAccount?: string;
   modelSource?: ProviderModelSource;
+  toolsUngated?: boolean;
 }
 
 export const PROVIDER_MODEL_SOURCE_NAME_LIMIT = 80;
@@ -174,7 +175,8 @@ function isAgentProviderStatus(value: unknown): value is AgentProviderStatus {
         value.accounts.every(isProviderAccountStatus))) &&
     (value.accountPool === undefined || isProviderAccountPool(value.accountPool)) &&
     (value.liveVoiceAccount === undefined || isProviderAccountId(value.liveVoiceAccount)) &&
-    (value.modelSource === undefined || isProviderModelSource(value.modelSource))
+    (value.modelSource === undefined || isProviderModelSource(value.modelSource)) &&
+    (value.toolsUngated === undefined || typeof value.toolsUngated === "boolean")
   );
 }
 

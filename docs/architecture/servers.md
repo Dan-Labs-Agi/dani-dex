@@ -1184,6 +1184,7 @@ host advertises a capability only when its `TeamApiAdmin` member exists.
 | Capability | Grants | IPC group |
 | --- | --- | --- |
 | `agent-admin-v1` | Agent access and auto-approve | `agentAdmin` |
+| `agent-admin-mode-v1` | The mode of the agent (`mode`) in the answers of `agent-admin-v1`, read only. A client does not offer "Always allow" for a YOLO agent, because it gives Full access. Protocol 10 only | `agentAdmin` |
 | `agent-host-settings-v1` | Agent Computer Use, local scripts, and messages while it works; reads the host default | `agentAdmin` |
 | `agent-backup-models-v1` | Agent backup models: the order and whether to switch without asking. Unknown providers are refused | `agentAdmin` |
 | `agent-task-limit-v1` | Agent task limit: how many tasks run at the same time, 1 to 4, or the host default | `agentAdmin` |

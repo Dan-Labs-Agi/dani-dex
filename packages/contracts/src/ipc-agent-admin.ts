@@ -26,6 +26,7 @@ export interface AgentAdminSettings {
   access: AgentAccess;
   autoApprove: boolean;
   autoApproveLocked: boolean;
+  mode?: AgentMode;
 }
 
 export interface UpdateAgentAdminSettingsInput {
@@ -65,12 +66,14 @@ export function agentAsksWhenTold(provider: AgentProviderId | undefined): boolea
   return provider !== undefined && GATED_PROVIDERS.includes(provider);
 }
 
-export function agentModes(provider: AgentProviderId | undefined): readonly AgentMode[] {
-  return agentAsksWhenTold(provider) ? AGENT_MODES : ["ask", "bypass"];
+export function agentModes(provider: AgentProviderId | undefined, toolsUngated = false): readonly AgentMode[] {
+  if (!agentAsksWhenTold(provider)) return ["ask", "bypass"];
+  return toolsUngated ? AGENT_MODES.filter((mode) => mode !== "yolo") : AGENT_MODES;
 }
 
 export function agentModeUpdate(agentId: string, mode: AgentMode): UpdateAgentAdminSettingsInput {
-  return { agentId, autoApprove: mode === "bypass", mode, ...(mode === "bypass" ? { access: "full" } : {}) };
+  const worksOutsideFolders = mode === "yolo" || mode === "bypass";
+  return { agentId, autoApprove: mode === "bypass", mode, ...(worksOutsideFolders ? { access: "full" } : {}) };
 }
 
 export function widensAgentPermission(from: AgentPermissionLevel, to: AgentPermissionLevel): boolean {
@@ -82,7 +85,8 @@ export function isAgentAdminSettings(value: unknown): value is AgentAdminSetting
     isDynamicRecord(value) &&
     isAgentAccess(value.access) &&
     isBoolean(value.autoApprove) &&
-    isBoolean(value.autoApproveLocked)
+    isBoolean(value.autoApproveLocked) &&
+    (value.mode === undefined || isAgentMode(value.mode))
   );
 }
 
