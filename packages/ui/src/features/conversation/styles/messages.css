@@ -210,6 +210,10 @@
   row-gap: var(--dani-space-1);
 }
 
+.message-entry-actions-beside .message-shell:has(.message-reaction-anchor) {
+  row-gap: var(--dani-space-6);
+}
+
 @supports (position-anchor: --message-bubble) and (anchor-scope: --message-bubble) {
   .message-entry-actions-beside {
     anchor-scope: --message-bubble;
