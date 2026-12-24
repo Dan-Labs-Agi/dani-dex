@@ -32,7 +32,7 @@ import { SERVER_SECTION_WORDS, SETTING_NAMES, SETTING_WORDS, SETTINGS_PAGE_WORDS
 
 type SettingsTarget =
   | { kind: "row"; tab: SettingsTab; anchor: string }
-  | { kind: "page"; tab: SettingsTab }
+  | { kind: "page"; tab: SettingsTab; anchor?: string }
   | { kind: "section"; section: ServerSettingsSection; anchor: string | undefined }
   | { kind: "task"; task: SettingsTask }
   | { kind: "app"; app: ConnectorId | null };
@@ -119,14 +119,14 @@ export function useSettingsSearch(
               return {
                 item: {
                   id,
-                  target: { kind: "row", tab: item.value, anchor },
+                  target: { kind: item.rowsOpenPage ? "page" : "row", tab: item.value, anchor },
                   title: t(row.titleKey),
                   place: page,
                   icon: item.icon,
                 },
                 title: t(row.titleKey),
                 words: [...wordKeys.map((key) => (key ? t(key) : "")), optionLabels.get(id) ?? ""].join(" "),
-                page: pageWords,
+                page: item.rowsOpenPage ? page : pageWords,
                 help: row.descriptionKey ? t(row.descriptionKey) : "",
               };
             }),

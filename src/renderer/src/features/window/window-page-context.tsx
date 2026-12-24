@@ -60,6 +60,7 @@ export interface SettingsView {
   serverId?: string | null | undefined;
   task?: SettingsTaskId | undefined;
   row?: string | undefined;
+  usageOf?: { serverId: string; agentId: string } | undefined;
   query?: string | undefined;
   listTop?: number | undefined;
   from?: SettingsView | undefined;
@@ -277,10 +278,10 @@ const context = createSimpleContext({
         const serverId = workflow?.serverId ?? activeServerId();
         if (serverId) usage.openWorkflows(serverId, source, workflow?.workflowId);
       },
-      openUsage(source: HTMLElement | null) {
-        leavePricing();
-        const serverId = activeServerId();
-        if (serverId) usage.openUsage(serverId, source);
+      openUsage(source: HTMLElement | null, agentId?: string) {
+        const usageOf = agentId === undefined ? undefined : { serverId: activeServerId(), agentId };
+        wantedView = { place: "personal", kind: "page", tab: "usage", usageOf };
+        settings.openAppSettings(source, "usage");
       },
       openLibrary(source: HTMLElement | null) {
         leavePricing();

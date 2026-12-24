@@ -20,6 +20,7 @@ const SETTINGS_TABS_URL = "/src/features/settings/settings-tabs.ts";
 const t = translateFor("en");
 
 const STATE_ROWS: ReadonlySet<string> = new Set([
+  "app.rail.credits",
   "computerUse.permissions.title",
   "settings.chatColor.title",
   "settings.keepAwake.title",
@@ -42,6 +43,10 @@ const STATE_ROWS: ReadonlySet<string> = new Set([
   "settings.updates.managed.title",
   "settings.updates.track.title",
   "settings.voice.speech.codexLive.title",
+  "usage.breakdown.title",
+  "usage.costAndTokens",
+  "usage.limits.title",
+  "usage.totals.title",
 ]);
 
 const SEARCHES: readonly { query: string; row: string }[] = [
@@ -51,6 +56,8 @@ const SEARCHES: readonly { query: string; row: string }[] = [
   { query: "microphone", row: "settings.voice.dictation.section" },
   { query: "langauge", row: "settings.language.title" },
 ];
+
+const USAGE_SEARCHES = ["usage", "limits", "cost", "tokens", "reset", "credits"];
 
 const NO_OFFER = [
   "bypass",
@@ -207,6 +214,24 @@ try {
     await openSettings(page);
     await searchField(page).fill(query);
     if (!(await appears(page, anchor))) failures.push(`The search for "${query}" does not show ${anchor}.`);
+  }
+
+  const usagePage = t("usage.panel.title");
+  for (const query of USAGE_SEARCHES) {
+    await openSettings(page);
+    await searchField(page).fill(query);
+    const link = page.locator("button.settings-page-result").filter({ hasText: usagePage }).first();
+    if (
+      !(await link.waitFor({ timeout: 5_000 }).then(
+        () => true,
+        () => false,
+      ))
+    ) {
+      failures.push(`The search for "${query}" does not show ${usagePage}.`);
+      continue;
+    }
+    await link.click();
+    await page.locator('.settings-page-content .settings-modal-tab-panel[data-tab="usage"] .agent-usage').waitFor();
   }
 
   await openSettings(page);

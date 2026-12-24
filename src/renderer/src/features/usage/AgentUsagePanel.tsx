@@ -28,13 +28,11 @@ import {
   usagePeriodLabels,
   usagePeriods,
 } from "@dani-dex/ui/features/usage/usage-format";
-import { PageHeader } from "@dani-dex/ui/features/window/PageHeader";
 import { useText } from "@dani-dex/ui/text";
 import { errorReference } from "@dani-dex/user-errors";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createStore, onSettled, Show } from "solid-js";
 import { desktopAnalytics } from "../../analytics";
-import { createPageHeaderFrame } from "../window/page-header-frame";
 import { createBackgroundRefresh } from "./background-refresh";
 import { type UsagePort, usagePort } from "./usage-port";
 
@@ -43,7 +41,7 @@ interface AgentUsagePanelProps {
   agentName?: string;
   serverId: string;
   hostName: string;
-  onBack: () => void;
+  onBack?: () => void;
   port?: UsagePort;
   machine?: JSX.Element;
   limits?: JSX.Element;
@@ -164,17 +162,10 @@ export function AgentUsagePanel(props: AgentUsagePanelProps) {
       provider: agent?.provider ?? "",
     };
   };
-  let reportBody: HTMLDivElement | undefined;
-  const headerFrame = createPageHeaderFrame();
   return (
     <section class="agent-usage" aria-label={t("usage.panel.label")}>
-      <PageHeader
-        class="agent-usage-header"
-        title={t("usage.panel.title")}
-        hostName={props.hostName}
-        onBack={props.onBack}
-        frame={headerFrame()}
-      >
+      <div class="agent-usage-head">
+        <p class="agent-usage-host">{props.hostName}</p>
         <div class="agent-usage-controls">
           {props.machine}
           <Select
@@ -249,8 +240,8 @@ export function AgentUsagePanel(props: AgentUsagePanelProps) {
             <RefreshCw />
           </IconButton>
         </div>
-      </PageHeader>
-      <div ref={reportBody} class="agent-usage-body" aria-busy={state.phase === "loading" ? "true" : "false"}>
+      </div>
+      <div class="agent-usage-body" aria-busy={state.phase === "loading" ? "true" : "false"}>
         {props.limits}
         <Show when={state.phase === "loading" && !state.result}>
           <div class="agent-usage-loading" role="status">
@@ -281,14 +272,7 @@ export function AgentUsagePanel(props: AgentUsagePanelProps) {
               data-stale={state.phase === "loading" ? "" : undefined}
               inert={state.phase === "loading"}
             >
-              <AgentUsageReport
-                result={result()}
-                metric={state.metric}
-                agentLabel={agentLabel}
-                onReady={() => {
-                  if (reportBody) reportBody.scrollTop = 0;
-                }}
-              />
+              <AgentUsageReport result={result()} metric={state.metric} agentLabel={agentLabel} />
             </div>
           )}
         </Show>

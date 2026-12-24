@@ -1,12 +1,10 @@
 import { useText } from "@dani-dex/ui/text";
 import { Loading, Match, Show, Switch } from "solid-js";
-import { AgentUsagePanel, CrmPage, LibraryPanel, WorkflowsPage } from "../../lazy-views";
+import { CrmPage, LibraryPanel, WorkflowsPage } from "../../lazy-views";
 import { SkillsMarketplace } from "../../WorkspaceOverlays";
 import { SchedulePanel } from "../schedule/SchedulePanel";
 import { useServers } from "../servers/servers-context";
-import { UsageMachine } from "../usage/UsageMachine";
 import { useUsage } from "../usage/usage-context";
-import { WorkspaceUsageLimits } from "../usage/WorkspaceUsageLimits";
 import { CreditsPage } from "./CreditsPage";
 import { SettingsPage } from "./SettingsPage";
 import { type SettingsKind, useWindowPage } from "./window-page-context";
@@ -38,20 +36,7 @@ export function WindowPageView() {
           }
         >
           {(serverId) => (
-            <Switch
-              fallback={
-                <Loading>
-                  <AgentUsagePanel
-                    serverId={serverId()}
-                    hostName={hostName(serverId())}
-                    agentId={usage.state.agentId}
-                    onBack={usage.closeUsage}
-                    machine={<UsageMachine serverId={serverId()} />}
-                    limits={<WorkspaceUsageLimits serverId={serverId()} />}
-                  />
-                </Loading>
-              }
-            >
+            <Switch>
               <Match when={usage.state.view === "schedule"}>
                 <SchedulePanel serverId={serverId()} hostName={hostName(serverId())} onBack={usage.closeUsage} />
               </Match>

@@ -290,12 +290,7 @@ function useOpenHit(go: (view: NextView) => void) {
     } else if (target.kind === "section") {
       go({ place: "server", kind: "page", section: target.section, row: target.anchor });
     } else {
-      go({
-        place: "personal",
-        kind: "page",
-        tab: target.tab,
-        row: target.kind === "row" ? target.anchor : undefined,
-      });
+      go({ place: "personal", kind: "page", tab: target.tab, row: target.anchor });
     }
   };
 }
