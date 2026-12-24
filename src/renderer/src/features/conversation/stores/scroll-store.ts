@@ -24,7 +24,7 @@ import { createEffect, createMemo, createSignal, onCleanup, untrack } from "soli
 import { groupAgentMessageMarkers, markOpenAgentMessages, teammateTurnAnswers } from "../agent-message-timeline";
 import type { ConversationProps, ConversationTarget } from "../conversation-types";
 import { summarizeHostedSiteMessages } from "../hosted-site-timeline";
-import { narrationRows, placeTurnRowsByTime, placeUpdatesAfterSteers } from "../narration-rows";
+import { narrationRows, placeTurnRowsByTime, placeUpdatesAfterSteers, repeatsUpdate } from "../narration-rows";
 import {
   expandRoutineRunGroups,
   groupRoutineRunMarkers,
@@ -151,7 +151,9 @@ export function createScrollStore(deps: ScrollStoreDeps) {
     const shown = deps.props.channel
       ? placeTurnRowsByTime(listed, turnRowsList)
       : placeUpdatesAfterSteers(listed, turnRowsList);
-    const complete = progressUpdates ? shown.filter((message) => !held(message)) : shown;
+    const complete = progressUpdates
+      ? shown.filter((message) => !held(message) && !repeatsUpdate(message, shown))
+      : shown;
     return summarizeHostedSiteMessages(
       withQuestionContext(complete, deps.props.messages, deps.props.prompt?.turnId, turnNarration),
     );
