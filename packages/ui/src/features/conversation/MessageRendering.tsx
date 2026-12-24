@@ -106,6 +106,7 @@ function cssDurationMs(style: CSSStyleDeclaration, property: string, fallback: n
 
 const PAUSED_STREAM_MS = 600;
 const NO_TRAIL: StreamingRevealChunk[] = [];
+const streamedMessages = new Set<string>();
 
 function createStreamingBody(message: () => AgentMessage, animate?: boolean) {
   const streaming = () => message().author === "agent" && message().streaming === true;
@@ -151,7 +152,10 @@ function createStreamingBody(message: () => AgentMessage, animate?: boolean) {
       };
     },
   );
-  const streamed = createMemo<boolean>((before) => before === true || streaming());
+  const streamed = createMemo(() => {
+    if (streaming()) streamedMessages.add(message().id);
+    return streamedMessages.has(message().id);
+  });
   return {
     body: () => shown().text,
     streamed,
