@@ -64,6 +64,19 @@
   padding-inline: var(--one-sidebar-text) var(--dani-space-2);
 }
 
+.sidebar-list .sidebar-chat-group > :is(h2, p) {
+  margin: 0;
+  padding-inline: var(--one-sidebar-text) var(--dani-space-2);
+  color: var(--dani-text-grouped-secondary);
+  font-size: var(--dani-text-sm);
+  line-height: calc(var(--one-sidebar-label) - var(--dani-space-1));
+}
+
+.sidebar-list .sidebar-chat-group > h2 {
+  padding-top: var(--dani-space-1);
+  font-weight: var(--dani-weight-medium);
+}
+
 .sidebar-list .sidebar-waiting-group .sidebar-waiting-group-count {
   display: inline;
   min-width: 0;

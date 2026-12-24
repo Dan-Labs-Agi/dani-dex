@@ -935,6 +935,10 @@ export const OneLineRows: Story = {
     onHideAgent: fn(),
     onRestoreAgent: fn(),
     userHiddenAgents: [{ agentId: "stress-agent-9", hiddenAt: "2026-10-02T15:30:00.000Z" }],
+    showingArchivedChannels: true,
+    deletedChannels: storyChannels
+      .slice(0, 2)
+      .map((channel) => ({ ...channel, id: `deleted-${channel.id}`, archived: true })),
     agentStates: {
       sales: { kind: "waiting", reason: "question", detail: "Which quarter?" },
       research: { kind: "working", activity: "read" },
