@@ -231,6 +231,23 @@ components receive typed props and callbacks. The shared-package Biome override 
 application imports and direct desktop preload access. Boundary fixtures run with the focused
 `scripts/checks/ui-foundation-check.test.ts` test.
 
+The left side of the desktop window has two forms. Settings > Appearance > "Left side of the window"
+sets the form, and `layout.tsx` keeps it in local storage (`SIDEBAR_FORM_STORAGE_KEY`, `one` or `rail`).
+Without a stored form, the desktop shows `one` and the landing preview shows `rail`. `LayoutProvider iconRail`
+always shows `rail`, so the web client and its phone layout keep the icon rail. When another text says
+"page rail", it means these buttons in both forms.
+
+- `one`: one sidebar. `PageRail` gives its parts to `Sidebar` (`pageRail`): the pages as rows at the top,
+  and the usage rings, the credits, Help and Settings at the foot. The page rows and the list scroll
+  together between the search field and the foot. Each chat is one line of 28 px: the avatar, the name, the
+  lock and one mark at the end (waits, works, unread, failed or a limit). The role, the last message, its
+  time and the state are in the tooltip of the row (`SidebarNameTooltip.tsx`). The pinned chats are rows in
+  their own section. Only the chosen agent shows its threads under its row; the other agents show them in
+  the hover card. The tabs do not show: the filter menu has Unread, Working and the folders. The styles are
+  in `one-sidebar.css` and `one-sidebar-rows.css`.
+- `rail`: the icon rail with the list beside it, the tabs above the list, and rows of 62 px with the role,
+  the time and the last message.
+
 Desktop sidebar persistence stays in `sidebar-pins-storage.ts` and `sidebar-sections-storage.ts`.
 The main conversation controller, application contexts, and platform adapters stay in the
 renderer. Further extraction requires explicit runtime inputs for those dependencies. React

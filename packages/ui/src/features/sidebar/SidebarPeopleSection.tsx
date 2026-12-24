@@ -63,6 +63,8 @@ export function SidebarPeopleSection(sectionProps: { sectionId: string }) {
                     <SidebarNameTooltip
                       name={teamMemberName(member)}
                       preview={thread()?.lastMessage.text ?? presence(member.online)}
+                      state={unreadBadge()}
+                      time={thread() ? sidebarMessageTime(thread()?.updatedAt ?? "", format) : undefined}
                     >
                       <Button
                         variant="ghost"

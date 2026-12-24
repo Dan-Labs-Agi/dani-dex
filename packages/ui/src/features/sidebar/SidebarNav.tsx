@@ -46,6 +46,7 @@ export function SidebarNavItems() {
     orderedPeople,
     layoutMutable,
     listFiltered,
+    oneSidebar,
     pending,
     props,
     reorderAnnouncement,
@@ -86,8 +87,13 @@ export function SidebarNavItems() {
         >
           <SidebarEmptyState />
         </Show>
+        <Show when={oneSidebar()}>
+          <SidebarWaitingGroup />
+        </Show>
         <SidebarPinnedGroup />
-        <SidebarWaitingGroup />
+        <Show when={!oneSidebar()}>
+          <SidebarWaitingGroup />
+        </Show>
         <SidebarUnreadGroup />
         <SidebarSectionList />
         <SidebarHiddenGroup />

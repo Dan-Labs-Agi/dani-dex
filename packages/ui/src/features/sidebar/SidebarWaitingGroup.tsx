@@ -39,7 +39,7 @@ export function SidebarWaitingGroup() {
 }
 
 function SidebarWorkflowRequestRow(rowProps: { request: WorkRequest }) {
-  const { props } = useSidebarScope();
+  const { oneSidebar, props } = useSidebarScope();
   const { t } = useText();
   const title = () => (rowProps.request.place.kind === "workflow" ? rowProps.request.place.title : "");
   const state = () => t(SIDEBAR_WAIT_TITLE[rowProps.request.reason]);
@@ -52,7 +52,7 @@ function SidebarWorkflowRequestRow(rowProps: { request: WorkRequest }) {
   );
   return (
     <div class="sidebar-agent-item">
-      <SidebarWaitTooltip wait={wait()} menuOpen={false} name={props.compact ? title() : undefined}>
+      <SidebarWaitTooltip wait={wait()} menuOpen={false} name={props.compact || oneSidebar() ? title() : undefined}>
         <Button
           variant="ghost"
           type="button"

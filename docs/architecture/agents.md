@@ -833,7 +833,7 @@ the route for a joined server); the phone marks it while the thread screen is in
 dot on the agent's name for an open thread with unread agent messages. The desktop reads the marks
 with `listTaskReads` (`agent:tasks:reads` over IPC, or the `reads` route for a joined server). It shows
 a dot on the tab and the menu row of an idle thread with unread agent messages. The number on the
-agent's sidebar row counts only the agent's chat. When only its open side threads have unread agent
+agent's sidebar row counts only the agent's chat. In the one sidebar the row shows a dot, and the number is in its tooltip. When only its open side threads have unread agent
 messages, the row shows the same badge with no number (`unread` with count 0 from
 `computeSidebarAgentStates`; the phone does the same with `useAgentListUnreadThreads`). Earlier the
 number added the thread messages, so a routine that runs often raised a number that opening the chat
@@ -909,8 +909,8 @@ task that waits for an approval, a question or a browser takeover goes to Needs 
 question or takeover, so the panel links there. The Tasks page and the phone share the section and title
 rules in `@dani-dex/team-client/agent-tasks`.
 
-The "Running now" pill in the top bar of the sidebar shows how many jobs run and how many requests wait
-for the user. `runningWork` (`@dani-dex/team-client/running-work`) makes both lists from the state that
+The "Running now" pill shows how many jobs run and how many requests wait for the user. It is a row under the
+page rows of the one sidebar, or in the top bar when the sidebar is closed or the window has the icon rail. `runningWork` (`@dani-dex/team-client/running-work`) makes both lists from the state that
 the client holds, so the pill and the count of "Needs you" are the same number. A job that waits is a
 request and not a job that runs. A channel has one row in the panel, and the pill counts each of its tasks
 that runs. The desktop loads the thread lists of all agents a few seconds after the
@@ -921,7 +921,7 @@ when only pinned agents wait, "Needs you" shows its heading and the count. The p
 options, after 3 seconds, so "Undo" can stop the answer. All other requests open their chat, and so does
 the MCP consent question, because its "Always allow" is a lasting grant.
 
-The card "While you were away" stands at the top of the sidebar. `src/renderer/src/features/away/` keeps the
+The card "While you were away" stands above the chats in the sidebar. `src/renderer/src/features/away/` keeps the
 time of the last focus of the window in local storage, with the requests and the failed turns that were known
 then for each server. After 30 minutes or more without focus, the card lists the chats and threads that
 finished, failed or wait since that time. It uses only the state that the client holds, so it does not list
@@ -930,7 +930,7 @@ server it can be some minutes off. About 30 seconds after the user is back, the 
 stores one entry for each row, without the text of the answer. After that, new work does not add or hide a row. A
 request leaves when it has an answer, and a thread leaves when it is archived or deleted. When the user goes
 away again before "Got it", the next card keeps the rows and adds the new ones. "Decide" opens the panel of
-"Running now", and "Got it" closes the card. The compact sidebar does not show the card.
+"Running now", and "Got it" closes the card. A compact or closed sidebar does not show the card.
 
 On the phone, the server drawer opens the Tasks screen (`apps/mobile/src/app/(app)/server-tasks.tsx`) when
 the host serves the capability. A task opens as a full screen (`apps/mobile/src/app/(app)/task/[taskId].tsx`)

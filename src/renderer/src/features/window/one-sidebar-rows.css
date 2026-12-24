@@ -1,0 +1,451 @@
+.sidebar-list {
+  --one-sidebar-row: var(--dani-control-sm);
+  --one-sidebar-label: 26px;
+  --one-sidebar-character: 28px;
+  --one-sidebar-text: 36px;
+  --one-sidebar-mark: var(--dani-icon-md);
+  --one-sidebar-mark-gap: calc(var(--one-sidebar-mark) + var(--dani-space-2));
+
+  padding-inline: var(--dani-space-1);
+}
+
+.agent-list > .sidebar-away + .sidebar-list {
+  margin-top: 0;
+}
+
+.sidebar-list .sidebar-list-context-trigger {
+  min-height: var(--one-sidebar-row);
+  flex-basis: var(--one-sidebar-row);
+}
+
+.sidebar-list .sidebar-chat-group + .sidebar-chat-group,
+.sidebar-list .sidebar-agent-item + .sidebar-agent-item,
+.sidebar-list .sidebar-person-item + .sidebar-person-item,
+.sidebar-list .sidebar-chat-group.sidebar-folder > .sidebar-section-collapse > .sidebar-section-body > .sidebar-folder {
+  margin-top: 0;
+}
+
+.sidebar-list .sidebar-waiting-group {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.sidebar-list .sidebar-chat-group > header {
+  box-sizing: border-box;
+  height: var(--one-sidebar-label);
+  padding-top: var(--dani-space-1);
+  color: var(--dani-text-grouped-secondary);
+}
+
+.sidebar-list .sidebar-chat-group > header .sidebar-section-toggle {
+  height: calc(var(--one-sidebar-label) - var(--dani-space-1));
+  padding-inline: calc(var(--one-sidebar-text) - 1px) calc(var(--dani-space-2) - 1px);
+  color: var(--dani-text-grouped-secondary);
+}
+
+.sidebar-list .sidebar-chat-group > header .sidebar-section-toggle:is(:hover, :focus-visible) {
+  color: var(--dani-text-primary);
+}
+
+.sidebar-list .sidebar-chat-group > header .sidebar-section-name,
+.sidebar-list .sidebar-waiting-group-name {
+  margin: 0;
+  color: inherit;
+  font-size: var(--dani-text-sm);
+  font-weight: var(--dani-weight-medium);
+  line-height: var(--dani-leading-sm);
+}
+
+.sidebar-list .sidebar-chat-group > header :is(.sidebar-folder-parent, .sidebar-section-count) {
+  color: inherit;
+}
+
+.sidebar-list .sidebar-chat-group > header > h2 {
+  padding-inline: var(--one-sidebar-text) var(--dani-space-2);
+}
+
+.sidebar-list .sidebar-waiting-group .sidebar-waiting-group-count {
+  display: inline;
+  min-width: 0;
+  height: auto;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-weight: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.sidebar-list .sidebar-chat-group.sidebar-folder[data-depth="1"] > header {
+  top: calc(var(--dani-space-1) * -1 + var(--one-sidebar-label));
+}
+
+.sidebar-list .sidebar-chat-group.sidebar-folder[data-depth="2"] > header {
+  top: calc(var(--dani-space-1) * -1 + 2 * var(--one-sidebar-label));
+}
+
+.sidebar-list .sidebar-chat-group > .sidebar-section-editor-wrap,
+.sidebar-list .sidebar-section-editor,
+.sidebar-list .sidebar-section-draft {
+  height: var(--one-sidebar-row);
+  min-height: var(--one-sidebar-row);
+}
+
+.sidebar-list .sidebar-section-editor {
+  padding-inline-start: calc(var(--one-sidebar-text) - 1px);
+}
+
+.sidebar-list .sidebar-pinned-group {
+  padding: 0;
+}
+
+.sidebar-list .sidebar-pinned-list {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.sidebar-list .sidebar-pinned-item {
+  width: auto;
+}
+
+.sidebar-list .sidebar-pinned-empty-drop {
+  height: calc(2 * var(--one-sidebar-row));
+  border-radius: var(--dani-radius-md);
+}
+
+.sidebar-list .sidebar-agent-item {
+  contain-intrinsic-size: auto var(--one-sidebar-row);
+}
+
+.sidebar-list .agent-row {
+  --agent-row-avatar-size: 20px;
+
+  position: relative;
+  height: var(--one-sidebar-row);
+  min-height: var(--one-sidebar-row);
+  padding-block: 0;
+  padding-inline: var(--dani-space-2);
+}
+
+.sidebar .sidebar-list .sidebar-chat-group .agent-row {
+  width: 100%;
+  margin-inline: 0;
+}
+
+.sidebar-list .agent-row:hover {
+  --agent-avatar-outline: var(--dani-bg-control-hover);
+
+  background: var(--dani-bg-control-hover);
+}
+
+.agent-list[data-sidebar-dragging] .sidebar-list .agent-row:hover {
+  background: transparent;
+}
+
+.agent-list .sidebar-list .agent-row.agent-row-active,
+.agent-list[data-sidebar-dragging] .sidebar-list .agent-row.agent-row-active:is(:hover, :not(:hover)) {
+  --agent-avatar-outline: var(--dani-bg-control-active);
+
+  background: var(--dani-bg-control-active);
+}
+
+.sidebar-list
+  .sidebar-agent-item:has(.sidebar-threads[data-open] [aria-current])
+  .agent-row.agent-row-active:not(:hover, :focus-visible) {
+  background: transparent;
+}
+
+.sidebar-list .agent-row-heading {
+  align-items: center;
+}
+
+.sidebar-list .agent-row .agent-row-heading strong {
+  color: var(--dani-text-readable);
+  font-size: var(--dani-text-md);
+  font-weight: var(--dani-weight-regular);
+  line-height: var(--dani-leading-md);
+}
+
+.sidebar-list .agent-row.agent-row-active .agent-row-heading strong {
+  color: var(--dani-text-primary);
+  font-weight: var(--dani-weight-medium);
+}
+
+.sidebar-list .agent-row-title:has(.agent-role-badge) {
+  display: flex;
+}
+
+.sidebar-list .agent-row-name {
+  gap: var(--dani-space-1-5);
+}
+
+.sidebar-list .agent-row-access {
+  color: var(--dani-text-grouped-secondary);
+}
+
+.sidebar-list :is(.agent-role-badge, .agent-row-time, .agent-row-preview, .person-row .agent-row-heading > span) {
+  display: none;
+}
+
+.sidebar-list .agent-row-avatar {
+  position: static;
+  transform: none;
+}
+
+.sidebar-list
+  .agent-row
+  :is(.agent-row-avatar, .person-avatar)
+  > .agent-avatar:is([data-avatar="character"], .agent-avatar-king) {
+  width: var(--one-sidebar-character);
+  height: var(--one-sidebar-character);
+  margin: calc(-1 * var(--dani-space-1));
+}
+
+.sidebar-list .agent-row-avatar > .channel-avatar-cluster:has(> :is([data-avatar="character"], .agent-avatar-king)) {
+  --channel-avatar-size: var(--one-sidebar-character);
+
+  margin: calc(-1 * var(--dani-space-1));
+}
+
+.sidebar-list .channel-avatar-count {
+  display: none;
+}
+
+.sidebar-list .channel-avatar-cluster:has(> .channel-avatar-count:nth-child(3)) > * {
+  grid-row: 1 / span 2;
+}
+
+.sidebar-list .channel-avatar-cluster > :nth-child(3):has(+ .channel-avatar-count) {
+  grid-column: 1 / span 2;
+}
+
+.sidebar-list .agent-row-avatar.sidebar-waiting-workflow svg {
+  width: var(--dani-icon-md);
+  height: var(--dani-icon-md);
+  color: var(--dani-text-dim);
+}
+
+.sidebar-list .sidebar-agent-item-user-hidden .agent-row-avatar {
+  opacity: 1;
+  filter: none;
+}
+
+.sidebar-list .sidebar-agent-item-user-hidden .agent-row-avatar > .agent-avatar {
+  opacity: 0.5;
+  filter: grayscale(1);
+}
+
+.sidebar-list .agent-row .agent-row-agent-status {
+  inset-block: 0;
+  inset-inline-end: var(--dani-space-2);
+  box-sizing: border-box;
+  width: var(--one-sidebar-mark);
+  min-width: 0;
+  height: var(--one-sidebar-mark);
+  margin-block: auto;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  transform-origin: 50% 50%;
+  transition: opacity var(--dani-duration-hover) ease;
+}
+
+.sidebar-list .agent-row .agent-row-agent-status:is(.agent-row-agent-status-waiting, .agent-row-agent-status-limited) {
+  display: none;
+}
+
+.sidebar-list
+  .agent-row:has(.agent-row-agent-status:not(.agent-row-agent-status-waiting, .agent-row-agent-status-limited))
+  > .agent-row-copy {
+  padding-inline-end: var(--one-sidebar-mark-gap);
+}
+
+.sidebar-list .agent-row .agent-row-agent-status:is(.agent-row-agent-status-unread, .agent-row-agent-status-responded) {
+  width: var(--dani-space-1-5);
+  height: var(--dani-space-1-5);
+  margin-inline-end: 5px;
+  border-radius: var(--dani-radius-pill);
+  background: var(--dani-unread-surface);
+  padding: 0;
+}
+
+.sidebar-list .agent-row .agent-row-agent-status.agent-row-agent-status-responded {
+  background: var(--dani-success);
+}
+
+.sidebar-list :is(.agent-row-unread-count, .agent-row-agent-status-responded svg) {
+  display: none;
+}
+
+.sidebar-list .agent-row .agent-row-agent-status-routine svg {
+  display: block;
+  width: var(--dani-icon-sm);
+  height: var(--dani-icon-sm);
+}
+
+.sidebar-list .agent-row .agent-row-agent-status-routine-failed {
+  color: var(--dani-danger-text);
+}
+
+.sidebar-list
+  .agent-row-agent-status:is(.agent-row-agent-status-unread, .agent-row-agent-status-routine-failed)::before,
+.sidebar-list .sidebar-agent-item:has(.sidebar-threads[data-open]) .agent-row-agent-status-threads-only {
+  display: none;
+}
+
+.sidebar-list .agent-row-wait-chip {
+  width: auto;
+  height: auto;
+  background: transparent;
+  padding: 0;
+  font-weight: var(--dani-weight-regular);
+  line-height: var(--dani-leading-sm);
+}
+
+.sidebar-list .agent-row-wait-chip[data-labeled] svg {
+  display: none;
+}
+
+.sidebar-list .agent-row-wait-chip .agent-row-wait-chip-label {
+  display: inline;
+}
+
+.sidebar-list .sidebar-threads-toggle {
+  top: 3px;
+  inset-inline-end: 5px;
+  opacity: 0;
+  transition: opacity var(--dani-duration-hover) ease;
+}
+
+.sidebar-list .sidebar-agent-item:is(:hover, :has(:focus-visible)) > .sidebar-threads-toggle {
+  opacity: 1;
+}
+
+.sidebar-list
+  .sidebar-agent-item:has(> .sidebar-threads-toggle):is(:hover, :has(:focus-visible))
+  .agent-row-agent-status {
+  opacity: 0;
+}
+
+.sidebar-list .sidebar-agent-item:has(> .sidebar-threads-toggle):is(:hover, :has(:focus-visible)) .agent-row-copy {
+  padding-inline-end: var(--one-sidebar-mark-gap);
+}
+
+@media (hover: none) {
+  .sidebar-list .sidebar-threads-toggle {
+    opacity: 1;
+  }
+
+  .sidebar-list .sidebar-agent-item:has(> .sidebar-threads-toggle) .agent-row-agent-status {
+    margin-inline-end: var(--one-sidebar-mark-gap);
+  }
+
+  .sidebar-list .sidebar-agent-item:has(> .sidebar-threads-toggle) .agent-row-copy {
+    padding-inline-end: calc(2 * var(--one-sidebar-mark-gap));
+  }
+}
+
+.sidebar-list .sidebar-threads-list {
+  gap: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.sidebar-list .sidebar-thread-item {
+  position: relative;
+}
+
+.sidebar-list .sidebar-thread-item:not(:has(> :is(.sidebar-thread-new, .sidebar-thread-more)))::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 30px;
+  width: 1px;
+  background: var(--dani-border-strong);
+  content: "";
+  pointer-events: none;
+}
+
+.sidebar-list .sidebar-thread-row {
+  height: var(--one-sidebar-row);
+  gap: var(--dani-space-2);
+  padding-inline: 48px var(--dani-space-2);
+  color: var(--dani-text-dim);
+}
+
+.sidebar-list .sidebar-thread-row:dir(ltr) .sidebar-thread-title {
+  text-align: left;
+}
+
+.sidebar-list .sidebar-thread-row:dir(rtl) .sidebar-thread-title {
+  text-align: right;
+}
+
+.sidebar-list .sidebar-thread-row:is(.sidebar-thread-new, .sidebar-thread-more) {
+  gap: calc(var(--dani-space-2) + var(--dani-space-0-5));
+  padding-inline-start: 22px;
+}
+
+.sidebar-list .sidebar-thread-row.ui-button:hover:not(:disabled) {
+  background: var(--dani-bg-control-hover);
+}
+
+.sidebar-list .sidebar-thread-row.ui-button[aria-current]:not(:disabled) {
+  background: var(--dani-bg-control-active);
+}
+
+.sidebar-list .sidebar-thread-row:not(.sidebar-thread-new, .sidebar-thread-more) .sidebar-thread-icon {
+  order: 1;
+}
+
+.sidebar-list
+  .sidebar-thread-row:not(.sidebar-thread-new, .sidebar-thread-more)
+  .sidebar-thread-icon:is(:has(> svg), :has(> [data-kind="waiting"])) {
+  display: none;
+}
+
+.sidebar-list .sidebar-thread-icon .agent-threads-state-icon {
+  width: var(--one-sidebar-mark);
+  height: var(--one-sidebar-mark);
+  background: transparent;
+}
+
+.sidebar-list .sidebar-thread-icon .agent-threads-unread {
+  width: var(--dani-space-1-5);
+  height: var(--dani-space-1-5);
+}
+
+.sidebar-list .sidebar-thread-row:not(.sidebar-thread-new, :hover, :focus-visible) .sidebar-thread-time {
+  display: none;
+}
+
+.sidebar-list .sidebar-thread-rename.ui-input {
+  width: calc(100% - 38px);
+  height: var(--one-sidebar-row);
+  margin-block: 0;
+  margin-inline-start: 38px;
+}
+
+.sidebar-threads-card-facts {
+  display: grid;
+  gap: var(--dani-space-0-5);
+  margin-bottom: calc(var(--ui-menu-padding) + 1px);
+  border-bottom: 1px solid var(--ui-menu-edge);
+  padding: var(--dani-space-1) var(--ui-menu-inset) var(--dani-space-2);
+  overflow-wrap: anywhere;
+}
+
+.sidebar-row-drag-card {
+  --agent-avatar-outline: var(--dani-bg-surface-raised);
+
+  border-radius: var(--dani-radius-md);
+  background: var(--dani-bg-surface-raised);
+  box-shadow: var(--dani-shadow-raised);
+  padding: 0;
+}
+
+.sidebar-row-drag-card .agent-row {
+  width: 100%;
+  background: transparent;
+}

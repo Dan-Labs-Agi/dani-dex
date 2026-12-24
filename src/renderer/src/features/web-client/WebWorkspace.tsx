@@ -494,7 +494,7 @@ export function WebWorkspace(props: WebWorkspaceProps) {
   const creditModels = createCreditModels(() => readCreditCatalog(props.accountFetch));
   return (
     <PlatformProvider appInfo={WEB_APP_INFO}>
-      <LayoutProvider>
+      <LayoutProvider iconRail>
         <CreditModelsProvider models={creditModels}>
           <WebWorkspaceFrame {...props} />
         </CreditModelsProvider>

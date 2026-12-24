@@ -2,7 +2,12 @@ import type { TeamPresenceMember } from "@dani-dex/contracts/ipc";
 import { createBoundedDragPreview } from "../../components/createBoundedDragPreview";
 import type { createScrollFades } from "../../components/createScrollFades";
 
-import { clearSidebarDragDecorations, createSidebarChatDragCard, measureSidebarDragSlots } from "./sidebar-drag-dom";
+import {
+  clearSidebarDragDecorations,
+  measureSidebarDragSlots,
+  sidebarRowDragPreview,
+  sidebarTileDragPreview,
+} from "./sidebar-drag-dom";
 import {
   type ChatDragSlot,
   type DragOffset,
@@ -66,6 +71,8 @@ export function createSidebarDragEngine(deps: SidebarDragEngineDeps) {
     visiblePinnedKeys,
     visibleSectionIds,
   } = deps;
+
+  const oneSidebar = () => deps.props.pageRail !== undefined;
 
   let pinnedDragSlots: DragSlot[] = [];
 
@@ -211,20 +218,18 @@ export function createSidebarDragEngine(deps: SidebarDragEngineDeps) {
   function startChatDragging(event: DragEvent & { currentTarget: HTMLElement }, chatId: string): void {
     if (deps.props.compact) return;
     startNativeItemDragging(event, {
+      ...(oneSidebar() ? sidebarRowDragPreview(event.currentTarget) : sidebarTileDragPreview()),
       className: "sidebar-agent-drag-preview",
-      createPreview: createSidebarChatDragCard,
       data: `dani-dex-chat:${chatId}`,
-      previewSize: { height: 102, width: 72 },
       source: { kind: "chat", id: chatId, origin: "section" },
     });
   }
 
   function startPersonDragging(event: DragEvent & { currentTarget: HTMLElement }, member: TeamPresenceMember): void {
     startNativeItemDragging(event, {
+      ...(oneSidebar() ? sidebarRowDragPreview(event.currentTarget) : sidebarTileDragPreview()),
       className: "sidebar-person-drag-preview",
-      createPreview: createSidebarChatDragCard,
       data: `dani-dex-person:${member.id}`,
-      previewSize: { height: 102, width: 72 },
       source: { kind: "person", id: member.id, origin: "people" },
     });
     personDragSlots.get(member.id)?.element.classList.add("sidebar-person-item-dragging");
@@ -275,7 +280,7 @@ export function createSidebarDragEngine(deps: SidebarDragEngineDeps) {
       case "pinned": {
         if (source.kind !== "pinned" || !target.key) return {};
         const keys = visiblePinnedKeys();
-        return gridOffsets(
+        return (oneSidebar() ? stackOffsets : gridOffsets)(
           keys,
           source.key,
           { id: target.key, placement: placementForSwap(keys, source.key, target.key) },

@@ -9,11 +9,7 @@ export function SidebarTopbar(slots: { runningNow: JSX.Element }) {
   const { props } = useSidebarScope();
   const { t } = useText();
   const notice = () => (props.compact ? props.pageRail?.notice() : undefined);
-  const toggleLabel = () => {
-    if (!props.compact) return t("sidebar.topbar.collapse");
-    const waiting = notice();
-    return waiting ? `${t("sidebar.topbar.expand")}. ${waiting}` : t("sidebar.topbar.expand");
-  };
+  const toggleLabel = () => t(props.compact ? "sidebar.topbar.expand" : "sidebar.topbar.collapse");
   const toggleSidebar = () => (props.compact ? props.onExpand() : props.onCollapse?.());
   const updateButton = () => (
     <Show when={props.serverUpdate}>
@@ -114,9 +110,10 @@ export function SidebarTopbar(slots: { runningNow: JSX.Element }) {
             onClick={toggleSidebar}
             data-cuelume-tap={props.compact ? "open" : "close"}
             aria-label={toggleLabel()}
+            aria-description={notice()}
             aria-controls="agent-sidebar"
             aria-expanded={props.compact ? "false" : "true"}
-            title={toggleLabel()}
+            title={[toggleLabel(), notice()].filter(Boolean).join("\n")}
           >
             <PanelLeft aria-hidden="true" />
             <Show when={notice()}>

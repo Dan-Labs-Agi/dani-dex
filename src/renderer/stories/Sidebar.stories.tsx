@@ -15,6 +15,7 @@ import {
   type SidebarAgentState,
   type SidebarAgentThreads,
 } from "@dani-dex/ui/features/sidebar/sidebar-types";
+import type { PageRailParts } from "@dani-dex/ui/features/window/PageRail";
 import { createSignal, For, untrack } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -910,6 +911,54 @@ export const WorkflowAndPinnedAgentWaiting: Story = {
     },
   },
   decorators: [(Story) => <div style={{ width: "280px", height: "100vh" }}>{Story()}</div>],
+};
+
+const oneSidebarParts: PageRailParts = { pages: () => null, foot: () => null, notice: () => undefined };
+
+const oneLineAgents = stressAgents.slice(0, 15).map((agent, index) => {
+  if (agent.id === "stress-agent-1") return { ...agent, name: "Strategic Operations Coordinator for Europe" };
+  if (agent.id === "stress-agent-4") return { ...agent, name: "Quarterly Reporting and Finance Partner" };
+  return { ...agent, access: index % 3 === 0 ? ("workspace" as const) : agent.access };
+});
+
+export const OneLineRows: Story = {
+  args: {
+    ...Channels.args,
+    agents: oneLineAgents,
+    layout: { ...folderLayout, agentAssignments: { ...folderLayout.agentAssignments, chief: folderIds.clients } },
+    foldersSupported: true,
+    collapsedSectionIds: [folderIds.northwind, SIDEBAR_HIDDEN_GROUP_OPEN_ID],
+    activeAgentId: "chief",
+    activeChannelId: null,
+    pageRail: oneSidebarParts,
+    agentThreads: storyAgentThreads(),
+    onHideAgent: fn(),
+    onRestoreAgent: fn(),
+    userHiddenAgents: [{ agentId: "stress-agent-9", hiddenAt: "2026-10-02T15:30:00.000Z" }],
+    agentStates: {
+      sales: { kind: "waiting", reason: "question", detail: "Which quarter?" },
+      research: { kind: "working", activity: "read" },
+      "stress-agent-1": { kind: "waiting", reason: "takeover", detail: null },
+      "stress-agent-2": { kind: "limited", resetsAt: Math.floor(Date.now() / 1_000) + 70 * 60 },
+      "stress-agent-3": { kind: "routine", phase: "failed", count: 1 },
+      "stress-agent-5": { kind: "routine", phase: "queued", count: 2 },
+      "stress-agent-6": { kind: "responded" },
+      "stress-agent-7": { kind: "unread", count: 12 },
+    },
+    channelWaits: { "channel-4": { kind: "waiting", reason: "approval", detail: "git push origin main" } },
+    pinnedItems: [
+      { kind: "agent", id: "chief" },
+      { kind: "agent", id: "stress-agent-1" },
+      { kind: "channel", id: "channel-4" },
+    ],
+  },
+  decorators: [
+    (Story) => (
+      <div class="app-frame-one-sidebar" style={{ display: "block", width: "272px", height: "100vh" }}>
+        {Story()}
+      </div>
+    ),
+  ],
 };
 
 export const ChannelsCompact: Story = {

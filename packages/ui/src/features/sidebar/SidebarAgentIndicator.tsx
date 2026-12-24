@@ -209,6 +209,7 @@ export function SidebarAgentIndicator(props: { state: () => SidebarAgentState | 
               `agent-row-agent-status-${current().kind}`,
               routinePhase(current()) ? `agent-row-agent-status-routine-${routinePhase(current())}` : "",
               {
+                "agent-row-agent-status-threads-only": threadsOnly(current()),
                 "agent-row-agent-status-entering": phase() === "in",
                 "agent-row-agent-status-bumping": phase() === "bump",
                 "agent-row-agent-status-bumping-b": phase() === "bump-b",
@@ -265,6 +266,10 @@ function routinePhase(state: SidebarAgentState | undefined): SidebarRoutinePhase
   return state?.kind === "routine" ? state.phase : undefined;
 }
 
+function threadsOnly(state: SidebarAgentState): boolean {
+  return state.kind === "unread" && state.threadsOnly === true;
+}
+
 function waitReason(state: SidebarAgentState): SidebarWaitReason | undefined {
   return state.kind === "waiting" ? state.reason : undefined;
 }
@@ -299,6 +304,7 @@ export function SidebarWaitTooltip(props: {
   wait: SidebarChannelWait;
   menuOpen: boolean;
   name?: string | undefined;
+  facts?: JSX.Element;
   children: JSX.Element;
 }) {
   const { t } = useText();
@@ -316,6 +322,7 @@ export function SidebarWaitTooltip(props: {
               </span>
             )}
           </Show>
+          {props.facts}
           <span class="sidebar-wait-tooltip-title">
             <SidebarWaitIcon reason={props.wait.reason} />
             {t(SIDEBAR_WAIT_TITLE[props.wait.reason])}

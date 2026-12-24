@@ -637,29 +637,31 @@ export function PageRail(props: PageRailProps) {
         </RailPlace>
       ),
       foot: () => (
-        <ContextMenu.Root modal={false}>
-          <ContextMenu.Trigger class="window-rail-foot account-foot" disabled={!props.onHiddenChange}>
-            <Show when={props.accountMenu}>
-              {(menu) => (
-                <AccountRow
-                  menu={menu()}
-                  helpShown={shown("help")}
-                  current={props.current}
-                  usageRows={props.usageRows}
-                  mediaCredits={props.mediaCredits}
-                  onUsage={props.onUsage}
-                  onSettings={props.onSettings}
-                  settingsNotice={props.settingsNotice}
-                  onCredits={shownCredits()}
-                  creditBalance={props.creditBalance}
-                >
-                  {usageSummary()}
-                </AccountRow>
-              )}
-            </Show>
-          </ContextMenu.Trigger>
-          {itemsMenu()}
-        </ContextMenu.Root>
+        <RailPlace value="foot">
+          <ContextMenu.Root modal={false}>
+            <ContextMenu.Trigger class="window-rail-foot account-foot" disabled={!props.onHiddenChange}>
+              <Show when={props.accountMenu}>
+                {(menu) => (
+                  <AccountRow
+                    menu={menu()}
+                    helpShown={shown("help")}
+                    current={props.current}
+                    usageRows={props.usageRows}
+                    mediaCredits={props.mediaCredits}
+                    onUsage={props.onUsage}
+                    onSettings={props.onSettings}
+                    settingsNotice={props.settingsNotice}
+                    onCredits={shownCredits()}
+                    creditBalance={props.creditBalance}
+                  >
+                    {usageSummary()}
+                  </AccountRow>
+                )}
+              </Show>
+            </ContextMenu.Trigger>
+            {itemsMenu()}
+          </ContextMenu.Root>
+        </RailPlace>
       ),
       notice: () => props.settingsNotice,
     });

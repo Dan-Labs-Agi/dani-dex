@@ -7,17 +7,19 @@ import { useText } from "../../text";
 import { ChannelAvatar } from "../channels/ChannelAvatar";
 import { SidebarAgentIndicator, SidebarWaitChip, SidebarWaitTooltip } from "./SidebarAgentIndicator";
 import { SidebarChannelContextMenu, SidebarDeletedChannelContextMenu } from "./SidebarChannelContextMenu";
-import { SidebarNameTooltip } from "./SidebarNameTooltip";
+import { SidebarNameTooltip, SidebarRowFacts } from "./SidebarNameTooltip";
 import { sidebarUnreadBadge } from "./sidebar-agent-states";
 import { sidebarAgentStateLabel, sidebarMessageTime } from "./sidebar-filtering";
 import { useSidebarScope } from "./sidebar-scope";
+import type { SidebarAgentState } from "./sidebar-types";
 
-export function SidebarChannelRow(rowProps: { channel: ChannelSummary; waiting?: boolean }) {
+export function SidebarChannelRow(rowProps: { channel: ChannelSummary; waiting?: boolean; pinned?: boolean }) {
   const {
     dragOffset,
     draggedChatId,
     endChatDragging,
     chatsDraggable,
+    oneSidebar,
     props,
     sidebarClickIsSuppressed,
     startChatDragging,
@@ -25,19 +27,27 @@ export function SidebarChannelRow(rowProps: { channel: ChannelSummary; waiting?:
   const { t, format, sourceText } = useText();
   const active = () => props.activeChannelId === rowProps.channel.id;
   const channelWait = () => props.channelWaits?.[rowProps.channel.id];
-  const badgeState = createMemo(() => sidebarUnreadBadge(rowProps.channel.unreadCount, channelWait()));
-  const wait = () => (rowProps.waiting ? channelWait() : undefined);
+  const badgeState = createMemo((): SidebarAgentState | undefined => {
+    const mark = sidebarUnreadBadge(rowProps.channel.unreadCount, channelWait());
+    if (!oneSidebar() || rowProps.channel.activeTasks === 0 || mark?.kind === "waiting") return mark;
+    return { kind: "working" };
+  });
+  const wait = () => (rowProps.waiting || oneSidebar() ? channelWait() : undefined);
   const stateLabel = () => {
     const current = channelWait();
     return current ? sidebarAgentStateLabel(current, t, format) : "";
   };
   const waitLabel = () => (stateLabel() ? `. ${stateLabel()}` : "");
+  const nameLabel = () =>
+    rowProps.pinned ? t("sidebar.pinned.channel", { name: rowProps.channel.name }) : rowProps.channel.name;
   const draggable = () => !rowProps.channel.archived && chatsDraggable() && !props.compact && !rowProps.waiting;
   const [menuOpen, setMenuOpen] = createSignal(false);
   const title = () => rowProps.channel.title.trim();
   const previewPending = () => props.channelPreviewsPending === true && !rowProps.channel.lastMessage;
   const time = () =>
     previewPending() ? "" : sidebarMessageTime(rowProps.channel.lastMessage?.at ?? rowProps.channel.createdAt, format);
+  const timeAndMembers = () =>
+    [time(), t("sidebar.channel.members", { count: rowProps.channel.members.length })].filter(Boolean).join(" \u00b7 ");
   const lastMessageText = () => {
     const message = rowProps.channel.lastMessage;
     if (!message) return undefined;
@@ -61,8 +71,9 @@ export function SidebarChannelRow(rowProps: { channel: ChannelSummary; waiting?:
             "sidebar-agent-row-dragging": draggedChatId() === rowProps.channel.id,
           },
         ]}
-        aria-label={`${rowProps.channel.name}${title() ? `, ${title()}` : ""}${labelPreview()}${waitLabel()}`}
+        aria-label={`${nameLabel()}${title() ? `, ${title()}` : ""}${labelPreview()}${waitLabel()}`}
         aria-pressed={active() ? "true" : "false"}
+        aria-keyshortcuts={rowProps.pinned ? "Alt+ArrowUp Alt+ArrowDown" : undefined}
         data-cuelume-navigate=""
         onClick={(event: MouseEvent) => {
           if (!sidebarClickIsSuppressed(event)) props.onSelectChannel?.(rowProps.channel.id);
@@ -110,7 +121,7 @@ export function SidebarChannelRow(rowProps: { channel: ChannelSummary; waiting?:
           </Show>
         }
       >
-        <SidebarChannelContextMenu channel={rowProps.channel} pinned={false} />
+        <SidebarChannelContextMenu channel={rowProps.channel} pinned={rowProps.pinned === true} />
       </Show>
     </ContextMenu.Root>
   );
@@ -125,8 +136,8 @@ export function SidebarChannelRow(rowProps: { channel: ChannelSummary; waiting?:
         },
       ]}
       style={`--sidebar-drag-y: ${dragOffset(rowProps.channel.id).y}px;`}
-      data-chat-id={rowProps.waiting ? undefined : rowProps.channel.id}
-      draggable={draggable() ? "true" : "false"}
+      data-chat-id={rowProps.waiting || rowProps.pinned ? undefined : rowProps.channel.id}
+      draggable={rowProps.pinned ? undefined : draggable() ? "true" : "false"}
       onDragStart={(event: DragEvent & { currentTarget: HTMLElement }) => startChatDragging(event, rowProps.channel.id)}
       onDragEnd={endChatDragging}
     >
@@ -138,6 +149,8 @@ export function SidebarChannelRow(rowProps: { channel: ChannelSummary; waiting?:
             title={title()}
             preview={preview()}
             detail={stateLabel()}
+            state={sidebarUnreadBadge(rowProps.channel.unreadCount, channelWait())}
+            time={timeAndMembers()}
             menuOpen={menuOpen()}
           >
             {row()}
@@ -149,6 +162,11 @@ export function SidebarChannelRow(rowProps: { channel: ChannelSummary; waiting?:
             wait={current()}
             menuOpen={menuOpen()}
             name={props.compact ? rowProps.channel.name : undefined}
+            facts={
+              oneSidebar() ? (
+                <SidebarRowFacts name={rowProps.channel.name} title={title()} time={timeAndMembers()} />
+              ) : undefined
+            }
           >
             {row()}
           </SidebarWaitTooltip>

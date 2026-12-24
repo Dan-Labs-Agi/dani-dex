@@ -1,4 +1,4 @@
-import type { AgentEvent, AgentProviderId, WorkflowNode } from "@dani-dex/contracts/ipc";
+import type { AgentEvent, AgentProviderId, AgentTask, WorkflowNode } from "@dani-dex/contracts/ipc";
 import type { ServerView } from "@dani-dex/ui/features/servers/ServerMenu";
 import { onCleanup } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -13,8 +13,15 @@ import {
 } from "../src/layout-constants";
 import { DaniDexPlayground } from "../src/preview/DaniDexPlayground";
 import { landingRuntimeSnapshot } from "../src/preview/landing-fixtures";
-import { createMockDaniDex, type MockDaniDexOptions } from "../src/preview/mock-dani-dex";
-import { STORY_AGENT_STATUS, STORY_AGENT_SUMMARIES, STORY_APP_INFO, STORY_MODELS, STORY_SERVERS } from "./fixtures";
+import { createMockDaniDex, type MockDaniDexControls, type MockDaniDexOptions } from "../src/preview/mock-dani-dex";
+import {
+  requireFixture,
+  STORY_AGENT_STATUS,
+  STORY_AGENT_SUMMARIES,
+  STORY_APP_INFO,
+  STORY_MODELS,
+  STORY_SERVERS,
+} from "./fixtures";
 import { PrototypeApp } from "./prototype-support";
 
 const [storyLocalServer, storyRemoteServer] = STORY_SERVERS;
@@ -42,6 +49,7 @@ function useStoredLayoutValue(key: string, value: string): void {
 
 function SidebarStatePlayground(props: { compact: boolean; serverView?: ServerView; options?: MockDaniDexOptions }) {
   useStoredLayoutValue(LEFT_PANEL_COLLAPSED_STORAGE_KEY, props.compact ? "true" : "false");
+  if (props.compact) useStoredLayoutValue(SIDEBAR_FORM_STORAGE_KEY, "rail");
   if (props.serverView) useStoredLayoutValue(SERVER_VIEW_STORAGE_KEY, props.serverView);
   return <DaniDexPlayground options={props.options} />;
 }
@@ -65,12 +73,13 @@ function SidebarFormPlayground(props: {
   closed?: boolean;
   serverView?: ServerView;
   options?: MockDaniDexOptions;
+  setup?: (mock: MockDaniDexControls) => void;
 }) {
   useStoredLayoutValue(SIDEBAR_FORM_STORAGE_KEY, props.form);
   useStoredLayoutValue(LEFT_PANEL_CLOSED_STORAGE_KEY, String(props.closed === true));
   useStoredLayoutValue(LEFT_PANEL_COLLAPSED_STORAGE_KEY, "false");
   useStoredLayoutValue(SERVER_VIEW_STORAGE_KEY, props.serverView ?? "menu");
-  return <DaniDexPlayground options={{ appInfo: LINUX_APP_INFO, ...props.options }} />;
+  return <PrototypeApp options={{ appInfo: LINUX_APP_INFO, ...props.options }} setup={props.setup} />;
 }
 
 export const OneSidebar: Story = {
@@ -145,6 +154,149 @@ export const OneSidebarWithWorkClosed: Story = {
 
 export const IconRailAndListWithWork: Story = {
   render: () => <WorkingAgentsPlayground form="rail" />,
+};
+
+const storyResearch = requireFixture(
+  STORY_AGENT_SUMMARIES.find((agent) => agent.id === "research"),
+  "Research",
+);
+
+const calmAgents: NonNullable<MockDaniDexOptions["agents"]> = [
+  ...STORY_AGENT_SUMMARIES,
+  {
+    ...storyResearch,
+    id: "ops",
+    name: "Ops",
+    title: "Operations",
+    description: "Keeps the servers and the bills in order.",
+    threadId: "thread-ops",
+    workspacePath: "/mock/dani-dex/Agents/ops",
+    preview: "The backup of last night is complete.",
+    avatarSeed: "ops",
+    avatarHue: 30,
+  },
+];
+
+const manyAgents: MockDaniDexOptions["agents"] = Array.from({ length: 36 }, (_, index) => ({
+  ...storyResearch,
+  id: `agent-${index + 1}`,
+  name: `Agent ${index + 1}`,
+  threadId: `thread-agent-${index + 1}`,
+  workspacePath: `/mock/dani-dex/Agents/agent-${index + 1}`,
+  avatarSeed: `agent-${index + 1}`,
+}));
+
+function chiefThread(id: string, title: string, hours: number): AgentTask {
+  const at = new Date(Date.now() - hours * 60 * 60_000).toISOString();
+  return {
+    id,
+    agentId: "chief",
+    threadId: `${id}-thread`,
+    origin: "user",
+    title,
+    state: "idle",
+    outcome: null,
+    hold: null,
+    activeTurnId: null,
+    progress: null,
+    error: null,
+    queuedMessages: [],
+    createdAt: at,
+    updatedAt: at,
+    closedAt: null,
+  };
+}
+
+const chiefThreads = {
+  chief: [
+    chiefThread("release-notes", "Release notes plan", 1),
+    chiefThread("launch-milestones", "Launch milestones", 5),
+    chiefThread("pricing-check", "Pricing page check", 26),
+  ],
+};
+
+function CalmSidebarPlayground(props: { live?: boolean; options?: MockDaniDexOptions }) {
+  const live = props.live === true;
+  useStoredLayoutValue(
+    LAST_LOOK_STORAGE_KEY,
+    JSON.stringify({
+      seenAt: Date.now() - (live ? AWAY_MS : 0),
+      servers: { [workingServerId]: { known: [] } },
+    }),
+  );
+  return (
+    <SidebarFormPlayground
+      form="one"
+      setup={(mock) => void mock.api.agent.setSidebarPins({ items: [{ kind: "agent", id: "chief" }] })}
+      options={{
+        agents: live ? calmAgents : STORY_AGENT_SUMMARIES,
+        tasks: chiefThreads,
+        ...(live
+          ? {
+              taskUnread: { "release-notes": 1 },
+              conversationReads: {
+                sales: { unreadCount: 1, firstUnreadMessageId: null, throughMessageId: null },
+              },
+              runtimeSnapshot: {
+                ...landingRuntimeSnapshot(calmAgents, {}),
+                activeTurns: [{ agentId: "research", threadId: "thread-research", turnId: "turn-research" }],
+                failedTurns: [{ agentId: "ops", turnId: "turn-ops-old" }],
+                pendingPrompts: [
+                  {
+                    requestId: "ops-question",
+                    agentId: "ops",
+                    threadId: "thread-ops",
+                    turnId: "turn-ops",
+                    questions: [
+                      {
+                        id: "window",
+                        header: "Window",
+                        question: "When can I restart the server?",
+                        isSecret: false,
+                        options: [
+                          { label: "Tonight", description: "After 22:00." },
+                          { label: "Sunday", description: "In the morning." },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            }
+          : {}),
+        ...props.options,
+      }}
+    />
+  );
+}
+
+export const OneSidebarLive: Story = {
+  render: () => <CalmSidebarPlayground live />,
+};
+
+export const OneSidebarQuiet: Story = {
+  render: () => <CalmSidebarPlayground />,
+};
+
+export const OneSidebarSmallWindow: Story = {
+  render: () => <CalmSidebarPlayground live />,
+  parameters: {
+    viewport: { options: { small: { name: "960 x 640", styles: { width: "960px", height: "640px" } } } },
+  },
+  globals: { viewport: { value: "small", isRotated: false } },
+};
+
+export const OneSidebarLongList: Story = {
+  render: () => <CalmSidebarPlayground options={{ agents: [...STORY_AGENT_SUMMARIES, ...(manyAgents ?? [])] }} />,
+};
+
+export const OneSidebarLight: Story = {
+  render: () => <CalmSidebarPlayground live />,
+  globals: { colorScheme: "light" },
+};
+
+export const OneSidebarRightToLeft: Story = {
+  render: () => <CalmSidebarPlayground live options={{ languagePreference: { language: "ar" } }} />,
 };
 
 const SLOW_REMOTE_LOAD_MS = 15_000;
@@ -494,6 +646,7 @@ const STORY_WAITING_EVENTS: AgentEvent[] = [
 
 function WaitingForInputPlayground(props: { compact: boolean }) {
   useStoredLayoutValue(LEFT_PANEL_COLLAPSED_STORAGE_KEY, props.compact ? "true" : "false");
+  if (props.compact) useStoredLayoutValue(SIDEBAR_FORM_STORAGE_KEY, "rail");
   return (
     <DaniDexPlayground
       dependencies={{

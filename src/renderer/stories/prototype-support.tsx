@@ -5,7 +5,10 @@ import { skipStartupSplash } from "../src/AppView";
 import { DaniDexPlayground } from "../src/preview/DaniDexPlayground";
 import { createMockDaniDex, type MockDaniDexControls, type MockDaniDexOptions } from "../src/preview/mock-dani-dex";
 
-export function PrototypeApp(props: { options?: MockDaniDexOptions; setup?: (mock: MockDaniDexControls) => void }) {
+export function PrototypeApp(props: {
+  options?: MockDaniDexOptions;
+  setup?: ((mock: MockDaniDexControls) => void) | undefined;
+}) {
   skipStartupSplash();
   return (
     <DaniDexPlayground

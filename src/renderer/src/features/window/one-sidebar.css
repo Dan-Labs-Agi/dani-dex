@@ -240,11 +240,6 @@
   padding: 0;
 }
 
-.app-frame-one-sidebar .window-rail-foot > .ui-motion-tooltip-trigger .window-rail-button svg {
-  width: var(--dani-icon-md);
-  height: var(--dani-icon-md);
-}
-
 .app-frame-one-sidebar .window-rail-foot .window-rail-button:is(.window-rail-usage, .window-rail-credits) {
   gap: var(--dani-space-1);
   padding-inline: var(--dani-space-1);
@@ -290,7 +285,26 @@
 
   grid-column: -2 / -1;
   inset-inline: 1px 0;
-  container-type: inline-size;
+}
+
+.app-window > .app-frame.app-frame-edge.app-frame-one-sidebar > .window-page .credit-page > .hosted-pricing-header {
+  height: auto;
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.app-window > .app-frame.app-frame-edge.app-frame-one-sidebar > .window-page .credit-page > .hosted-pricing-header > * {
+  min-height: calc(var(--left-header-height) - 2px);
+}
+
+.app-window
+  > .app-frame.app-frame-edge.app-frame-one-sidebar
+  > .window-page
+  .credit-page
+  > .hosted-pricing-header
+  > :not(.page-header-identity) {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
 }
 
 .app-frame-one-sidebar[data-window-page-kind="agents"] .conversation-panel > .conversation-header {
@@ -389,7 +403,7 @@
   --sidebar-running-now-width: calc(2 * var(--dani-control-sm) + var(--dani-space-1));
 }
 
-@container (max-width: 760px) {
+@container credit-packs (max-width: 820px) {
   .app-frame-one-sidebar > .window-page .credit-split {
     grid-template-columns: minmax(0, 1fr);
   }
