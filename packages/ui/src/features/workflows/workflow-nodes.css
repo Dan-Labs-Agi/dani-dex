@@ -4309,6 +4309,12 @@ svg.wfn-shape-surface {
   color: var(--wfn-kind);
 }
 
+.wfn-settings-head .wfn-row-value > .composio-logo-full {
+  width: calc(var(--dani-icon-sm) + 2 * var(--dani-space-1));
+  height: calc(var(--dani-icon-sm) + 2 * var(--dani-space-1));
+  padding: 0;
+}
+
 .wfn-stage .wfn-toolbar .wfn-tool-action svg {
   width: var(--dani-icon-md);
   height: var(--dani-icon-md);
@@ -4324,6 +4330,12 @@ svg.wfn-shape-surface {
   width: var(--dani-icon-md);
   height: var(--dani-icon-md);
   stroke-width: var(--dani-icon-stroke);
+}
+
+:is(.wfn-picker.ui-action-menu, .wfn-drop-menu) .wfn-picker-tile > .composio-logo-full {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
 }
 
 .wfn-picker.ui-action-menu .wfn-picker-heading > svg {
