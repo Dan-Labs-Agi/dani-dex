@@ -124,7 +124,7 @@ function ChatStart(props: ChatStartProps) {
         agents={STORY_AGENTS.map(withFolders)}
         messages={messages()}
         hasOlder={props.hasOlder}
-        onOpenMarketplaceApp={fn()}
+        onOpenMarketplace={fn()}
       />
     </div>
   );
