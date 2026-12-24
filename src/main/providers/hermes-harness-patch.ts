@@ -15,11 +15,22 @@ import { createHash } from "node:crypto";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-const HERMES_HARNESS_PATCH = {
+type HarnessPatchFile = { file: string; sha256: string };
+
+export type HarnessPatchSpec = HarnessPatchFile & { base: string; earlier?: readonly HarnessPatchFile[] };
+
+const HERMES_HARNESS_PATCH: HarnessPatchSpec = {
   base: "b200f5bc60e31588ba2cb60e288029c4a54ba5fa",
   file: "0001-turn-continuation.patch",
   sha256: "3dc7c45156548f4223ea078dcc15fcd77363cf0784c468a3976d1c2cf10f17ca",
-} as const;
+  earlier: [
+    "b8420fb301c1a9699a50e915fd05be33cc718019c8cbdd546419b4be5cb46a7c",
+    "ad3111431f66f610ac245feead2c7b984c2f9cee7af1ecbc03db8f41228f9583",
+    "96b96f71e998125a6329be5638a244698151bb44389370e4095e630d5316b766",
+    "5a6dee49faf391d3a71f9d1a078ff2a9b5a0bb2b380dbc2fec2769e9562dc285",
+    "77579e84cac67d8cceddf55014bacfc67dd1927e07b42e03806525b1dcf6f157",
+  ].map((sha256) => ({ file: `earlier/${sha256.slice(0, 8)}.patch`, sha256 })),
+};
 
 export const HARNESS_PATCH_DIRECTORY = "hermes-patches/b200f5bc60";
 const RECORD = "hermes-harness-patch.json";
@@ -64,8 +75,6 @@ export function assertPatchDigest(actual: string, expected: string): void {
   }
 }
 
-type HarnessPatchSpec = { base: string; file: string; sha256: string };
-
 export type HarnessPatchOptions = {
   /** The cloned upstream checkout. */
   checkout: string;
@@ -78,6 +87,75 @@ export type HarnessPatchOptions = {
   patch?: HarnessPatchSpec;
   now?: () => Date;
 };
+
+type HarnessCheckout = Pick<HarnessPatchOptions, "checkout" | "patchDirectory" | "run" | "patch">;
+
+type CheckoutState = { applied: boolean; shipped: string; earlier: string | null };
+
+function git(options: HarnessCheckout, ...args: string[]): Promise<{ code: number; output: string }> {
+  return options.run(["git", ...args], { cwd: options.checkout });
+}
+
+async function reviewedPatch(directory: string, patch: HarnessPatchFile): Promise<string> {
+  const path = join(directory, patch.file);
+  let body: Buffer;
+  try {
+    body = await readFile(path);
+  } catch {
+    throw new HarnessPatchError("missing", `The harness patch is missing from ${directory}.`);
+  }
+  assertPatchDigest(digestOf(body), patch.sha256);
+  return path;
+}
+
+async function inspectCheckout(options: HarnessCheckout, spec: HarnessPatchSpec): Promise<CheckoutState> {
+  const shipped = await reviewedPatch(options.patchDirectory, spec);
+  const head = await git(options, "rev-parse", "HEAD");
+  if (head.code !== 0) {
+    throw new HarnessPatchError("base", `Could not read the harness checkout commit: ${head.output.trim()}`);
+  }
+  assertBaseCommit(head.output, spec.base);
+  const holds = async (patch: string) => (await git(options, "apply", "--reverse", "--check", patch)).code === 0;
+  if (await holds(shipped)) return { applied: true, shipped, earlier: null };
+  const check = await git(options, "apply", "--check", shipped);
+  if (check.code === 0) return { applied: false, shipped, earlier: null };
+  for (const patch of spec.earlier ?? []) {
+    const earlier = await reviewedPatch(options.patchDirectory, patch);
+    if (await holds(earlier)) return { applied: false, shipped, earlier };
+  }
+  throw new HarnessPatchError("apply", `The harness patch does not apply to this checkout: ${check.output.trim()}`);
+}
+
+async function patchCheckout(options: HarnessCheckout, { shipped, earlier }: CheckoutState): Promise<void> {
+  if (earlier) {
+    const reversed = await git(options, "apply", "--reverse", earlier);
+    if (reversed.code !== 0) {
+      throw new HarnessPatchError("apply", `The earlier harness patch stayed in place: ${reversed.output.trim()}`);
+    }
+  }
+  const applied = await git(options, "apply", shipped);
+  if (applied.code === 0) return;
+  if (earlier) await git(options, "apply", earlier);
+  throw new HarnessPatchError("apply", `The harness patch failed to apply: ${applied.output.trim()}`);
+}
+
+type InstalledHarnessResult = { applied: boolean; reason: string | null };
+
+export async function patchInstalledHarness(
+  options: HarnessCheckout & { idle: () => Promise<boolean> },
+): Promise<InstalledHarnessResult> {
+  try {
+    const state = await inspectCheckout(options, options.patch ?? HERMES_HARNESS_PATCH);
+    if (state.applied) return { applied: false, reason: null };
+    if (!(await options.idle())) {
+      return { applied: false, reason: "Hermes still runs from this checkout. The next start of the app tries again." };
+    }
+    await patchCheckout(options, state);
+    return { applied: true, reason: null };
+  } catch (error) {
+    return { applied: false, reason: error instanceof Error ? error.message : String(error) };
+  }
+}
 
 export type HarnessPatchResult = {
   applied: boolean;
@@ -97,32 +175,8 @@ export async function applyHarnessPatch(options: HarnessPatchOptions): Promise<H
   const shipped = { base: spec.base, sha256: spec.sha256 };
   const rebuild = needsRebuild(recorded, shipped);
 
-  let body: Buffer;
-  try {
-    body = await readFile(join(options.patchDirectory, spec.file));
-  } catch {
-    throw new HarnessPatchError("missing", `The harness patch is missing from ${options.patchDirectory}.`);
-  }
-  assertPatchDigest(digestOf(body), spec.sha256);
-
-  const head = await options.run(["git", "rev-parse", "HEAD"], { cwd: options.checkout });
-  if (head.code !== 0) {
-    throw new HarnessPatchError("base", `Could not read the harness checkout commit: ${head.output.trim()}`);
-  }
-  assertBaseCommit(head.output, spec.base);
-
-  const patchPath = join(options.patchDirectory, spec.file);
-  const check = await options.run(["git", "apply", "--check", patchPath], { cwd: options.checkout });
-  const alreadyApplied = check.code !== 0 && /patch does not apply|already exists/i.test(check.output);
-  if (check.code !== 0 && !alreadyApplied) {
-    throw new HarnessPatchError("apply", `The harness patch does not apply to this checkout: ${check.output.trim()}`);
-  }
-  if (!alreadyApplied) {
-    const applied = await options.run(["git", "apply", patchPath], { cwd: options.checkout });
-    if (applied.code !== 0) {
-      throw new HarnessPatchError("apply", `The harness patch failed to apply: ${applied.output.trim()}`);
-    }
-  }
+  const state = await inspectCheckout(options, spec);
+  if (!state.applied) await patchCheckout(options, state);
 
   if (rebuild) {
     // A generation's identity ignores source content, so the old copy would keep running the
@@ -136,7 +190,7 @@ export async function applyHarnessPatch(options: HarnessPatchOptions): Promise<H
     appliedAt: (options.now?.() ?? new Date()).toISOString(),
   };
   await writeFile(recordPath, `${JSON.stringify(record, null, 2)}\n`, "utf8");
-  return { applied: !alreadyApplied, rebuiltGenerations: rebuild, record };
+  return { applied: !state.applied, rebuiltGenerations: rebuild, record };
 }
 
 export async function readRecord(path: string): Promise<PatchRecord | null> {

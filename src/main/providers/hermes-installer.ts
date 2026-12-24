@@ -1,7 +1,7 @@
 import { type ChildProcess, execFile, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
-import { createWriteStream, mkdirSync } from "node:fs";
+import { createWriteStream, existsSync, mkdirSync } from "node:fs";
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir, totalmem } from "node:os";
 import { join } from "node:path";
@@ -14,7 +14,12 @@ import { Deferred, Effect, Exit, Fiber, Schedule, Scope } from "effect";
 import { configuredCliPath, resolveHermesCli } from "../../backend/process/cli";
 import { heartbeatInstallerStage } from "../../backend/process/process-confinement";
 import { hermesIsolationPaths } from "../../backend/providers/hermes/hermes-settings";
-import { applyHarnessPatch, HARNESS_PATCH_DIRECTORY } from "./hermes-harness-patch";
+import {
+  applyHarnessPatch,
+  HARNESS_PATCH_DIRECTORY,
+  type HarnessPatchSpec,
+  patchInstalledHarness,
+} from "./hermes-harness-patch";
 import { ProviderRuntimeFailure, runtimeIO, runtimeSync } from "./provider-runtime-effects";
 import { readLimitedBody } from "./provider-runtime-releases";
 
@@ -49,6 +54,8 @@ const OUTPUT_LIMIT = 64 * 1024;
  */
 const LOGGED_OUTPUT = 16_000;
 const EXIT_PIPE_WAIT_MS = 2_000;
+const COMMAND_TIMEOUT_MS = 20_000;
+const GATEWAY_STOP_TIMEOUT_MS = 45_000;
 /**
  * Where the stage currently running keeps its process-group id. A stage runs in its own process group, so it
  * outlives an app that is killed or restarted; the next run then builds against a tree another process is
@@ -145,6 +152,7 @@ export interface HermesInstallerOptions {
   refreshProvider: () => Effect.Effect<unknown, unknown>;
   platform?: NodeJS.Platform;
   fetchImpl?: Fetch;
+  harnessPatch?: HarnessPatchSpec;
 }
 
 const NOT_DOWNLOADED: ProviderRuntimeStatus = {
@@ -185,6 +193,7 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
   readonly #platform: NodeJS.Platform;
   readonly #fetch: Fetch;
   readonly #resourcesPath: string | null;
+  readonly #harnessPatch: HarnessPatchSpec | undefined;
   readonly #scope = Scope.makeUnsafe();
   #provider: AgentProviderStatus | undefined;
   #run: ProviderRuntimeStatus | null = null;
@@ -199,6 +208,7 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
     this.#platform = options.platform ?? process.platform;
     this.#fetch = options.fetchImpl ?? fetch;
     this.#resourcesPath = options.resourcesPath ?? process.resourcesPath ?? null;
+    this.#harnessPatch = options.harnessPatch;
   }
 
   #autoInstallAttempted = false;
@@ -340,7 +350,7 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
   }
 
   #installAndCheck(repair: boolean): Effect.Effect<void> {
-    return (repair ? Effect.void : this.#runInstaller()).pipe(
+    return (repair ? Effect.promise(() => this.prepareInstalledHarness()) : this.#runInstaller()).pipe(
       Effect.andThen(() => commitDependencyEnvironment(this.#providerStateDirectory)),
       Effect.andThen(
         Effect.sync(() => this.#set({ phase: "finishing", progress: null, message: null, version: null })),
@@ -439,8 +449,8 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
    * or a checkout at the wrong commit, throws and stops the install with a readable reason instead of
    * producing a build with the old behaviour.
    */
-  #applyHarnessPatch(): Effect.Effect<void> {
-    return Effect.promise(async () => {
+  #applyHarnessPatch(): Effect.Effect<void, ProviderRuntimeFailure> {
+    return runtimeIO(async () => {
       if (!this.#resourcesPath) {
         throw new Error("The harness patch cannot be applied without the app's resources.");
       }
@@ -456,18 +466,7 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
           checkout,
           installRoot,
           patchDirectory: join(this.#resourcesPath, HARNESS_PATCH_DIRECTORY),
-          run: (argv, options) =>
-            new Promise((resolve) => {
-              const [command, ...args] = argv;
-              if (!command) {
-                resolve({ code: 1, output: "" });
-                return;
-              }
-              execFile(command, args, { cwd: options.cwd }, (error, stdout, stderr) => {
-                const code = error === null ? 0 : typeof error.code === "number" ? error.code : 1;
-                resolve({ code, output: `${stdout ?? ""}${stderr ?? ""}` });
-              });
-            }),
+          run: runCommand,
         });
         logger.info("Applied the harness patch.", {
           installRoot,
@@ -477,6 +476,37 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
         });
       }
     });
+  }
+
+  async prepareInstalledHarness(): Promise<void> {
+    const checkout = join(hermesHomeDirectory(), "hermes-agent");
+    if (!this.#resourcesPath || !this.#supported() || configuredCliPath("hermes")) return;
+    if (!existsSync(join(checkout, ".git")) || !existsSync(this.#installerScript())) return;
+    const { applied, reason } = await patchInstalledHarness({
+      checkout,
+      patchDirectory: join(this.#resourcesPath, HARNESS_PATCH_DIRECTORY),
+      patch: this.#harnessPatch,
+      run: runCommand,
+      idle: () => this.#endIdleGateway(checkout),
+    });
+    if (applied) logger.info("Applied the harness patch to the installed Dani.");
+    if (reason) logger.warn("The harness patch was not applied to the installed Dani.", { reason });
+  }
+
+  async #endIdleGateway(checkout: string): Promise<boolean> {
+    if (await gatewayRuns(hermesHomeDirectory())) return false;
+    const paths = hermesIsolationPaths(process.env, this.#providerStateDirectory);
+    if (!paths || !(await gatewayRuns(paths.HERMES_HOME))) return true;
+    await runCommand([hermesLauncher(checkout), "gateway", "stop"], {
+      cwd: paths.HERMES_HOME,
+      env: { ...stageEnvironment(), ...paths },
+      timeout: GATEWAY_STOP_TIMEOUT_MS,
+    });
+    return !(await gatewayRuns(paths.HERMES_HOME));
+  }
+
+  #installerScript(): string {
+    return join(this.#downloadRoot, `hermes-install-${HERMES_INSTALLER.version}.sh`);
   }
 
   #seedPrebuiltProducts(): Effect.Effect<void> {
@@ -555,7 +585,7 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
         logger.warn("The Hermes installer does not match its pinned hash.", { digest });
         return yield* failed;
       }
-      const file = join(this.#downloadRoot, `hermes-install-${HERMES_INSTALLER.version}.sh`);
+      const file = this.#installerScript();
       yield* runtimeIO(async () => {
         await mkdir(this.#downloadRoot, { recursive: true });
         await writeFile(file, body, { mode: 0o700 });
@@ -596,6 +626,36 @@ function stageEnvironment(): NodeJS.ProcessEnv {
 
 const execFileAsync = promisify(execFile);
 
+function runCommand(
+  argv: string[],
+  options: { cwd: string; env?: NodeJS.ProcessEnv; timeout?: number },
+): Promise<{ code: number; output: string }> {
+  const [command, ...args] = argv;
+  if (!command) return Promise.resolve({ code: 1, output: "" });
+  return new Promise((resolve) => {
+    execFile(command, args, { timeout: COMMAND_TIMEOUT_MS, ...options }, (error, stdout, stderr) => {
+      const code = error === null ? 0 : typeof error.code === "number" ? error.code : 1;
+      resolve({ code, output: `${stdout ?? ""}${stderr ?? ""}` });
+    });
+  });
+}
+
+function hermesLauncher(checkout: string): string {
+  return join(checkout, ".hermes", "bin", "hermes");
+}
+
+async function gatewayRuns(home: string): Promise<boolean> {
+  try {
+    const record = JSON.parse(await readFile(join(home, "gateway.pid"), "utf8"));
+    const pid = Number(isDynamicRecord(record) ? record.pid : record);
+    if (!Number.isInteger(pid) || pid <= 1) return false;
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return error instanceof Error && "code" in error && error.code === "EPERM";
+  }
+}
+
 // Hermes keys dependency generations by home as well as checkout. Prepare the same home that
 // ACP will use, with the installed checkout's launcher (not an unrelated Hermes on the shell PATH).
 const commitDependencyEnvironment = Effect.fn("HermesInstaller.commitDependencyEnvironment")(function* (
@@ -603,7 +663,7 @@ const commitDependencyEnvironment = Effect.fn("HermesInstaller.commitDependencyE
 ) {
   const paths = hermesIsolationPaths(process.env, providerStateDirectory);
   if (!paths) return;
-  const launcher = join(paths.DANI_HERMES_ROOT, "hermes-agent", ".hermes", "bin", "hermes");
+  const launcher = hermesLauncher(join(paths.DANI_HERMES_ROOT, "hermes-agent"));
   yield* runtimeIO(async (signal) => {
     await mkdir(paths.HERMES_HOME, { recursive: true, mode: 0o700 });
     await execFileAsync(launcher, ["pm", "repair"], {
