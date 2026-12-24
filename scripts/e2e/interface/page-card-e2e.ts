@@ -30,22 +30,26 @@ const page = session.page;
 page.setDefaultTimeout(15_000);
 
 const card = page.locator(".window-page-card");
+const dialog = (title: string) => page.getByRole("dialog", { name: title, exact: true }).and(card);
 const veil = page.locator(".window-page-veil");
 const chatList = page.getByRole("navigation", { name: t("sidebar.nav.label"), exact: true });
 const rail = page.getByRole("navigation", { name: t("app.rail.label"), exact: true });
 const pages = [
   {
     name: "settings",
+    title: t("app.settingsPage.title"),
     button: new RegExp(`^${t("app.rail.settings")}(?:\\.|$)`, "u"),
     heading: page.getByRole("heading", { level: 1, name: t("app.settingsPage.title"), exact: true }),
   },
   {
     name: "usage",
+    title: t("usage.panel.title"),
     button: /^Usage$|Open usage$/u,
     heading: page.getByRole("region", { name: t("usage.panel.label"), exact: true }),
   },
   {
     name: "marketplace",
+    title: t("marketplace.title"),
     button: new RegExp(`^${t("app.rail.marketplace")}$`, "u"),
     heading: page.getByRole("region", { name: t("marketplace.title"), exact: true }),
   },
@@ -130,12 +134,14 @@ try {
   await field.fill(DRAFT);
   composer = field;
 
-  for (const { name, button, heading } of pages) {
+  for (const { name, title, button, heading } of pages) {
     const trigger = rail.getByRole("button", { name: button }).first();
     assert.ok(await trigger.isVisible(), `Pin ${name} to the rail first.`);
     for (const { name: closer, close } of closers) {
       await trigger.click();
       await heading.waitFor();
+      await dialog(title).waitFor();
+      assert.equal(await card.getAttribute("aria-modal"), "true");
       await holdsFocus(card);
       assert.equal(await field.isVisible(), true, `${name} hides the chat.`);
       assert.equal(await chatRow(agent.name).isVisible(), true, `${name} hides the chat list.`);

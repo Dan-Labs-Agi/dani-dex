@@ -128,7 +128,7 @@ export function WorkspaceFrame(props: WorkspaceFrameProps) {
       <Show when={pageOpen()}>
         <Show when={closeCard()} fallback={<div class="conversation-panel window-page">{props.page}</div>}>
           {(close) => (
-            <WindowPageCard closeButton={windowPageKind(props.windowPage) !== "settings"} onClose={() => close()()}>
+            <WindowPageCard page={props.windowPage} onClose={() => close()()}>
               {props.page}
             </WindowPageCard>
           )}

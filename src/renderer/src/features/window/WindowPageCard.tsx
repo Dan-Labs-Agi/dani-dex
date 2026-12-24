@@ -2,6 +2,7 @@ import { Button, X } from "@dani-dex/ui";
 import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import { onCleanup, onSettled, Show } from "solid-js";
+import { type WindowPage, windowPageCardTitle, windowPageKind } from "./window-page-context";
 
 const BEHIND = ".window-rail, .server-rail, .sidebar, .left-panel-resizer, .agent-dock, .agent-dock-strip";
 
@@ -42,10 +43,14 @@ function returnFocus(target: HTMLElement): void {
   );
 }
 
-export function WindowPageCard(props: { closeButton: boolean; onClose: () => void; children?: JSX.Element }) {
+export function WindowPageCard(props: { page: WindowPage; onClose: () => void; children?: JSX.Element }) {
   const { t } = useText();
+  const title = () => {
+    const key = windowPageCardTitle(props.page);
+    return key && t(key);
+  };
   const opener = focusedOpener();
-  let card!: HTMLDivElement;
+  let card!: HTMLDialogElement;
   let pressClosesPopup = false;
   onSettled(() => holdBehind(card));
   onSettled(() => {
@@ -71,9 +76,9 @@ export function WindowPageCard(props: { closeButton: boolean; onClose: () => voi
           props.onClose();
         }}
       />
-      <div ref={card} class="window-page window-page-card">
+      <dialog ref={card} open class="window-page window-page-card" aria-modal="true" aria-label={title()}>
         {props.children}
-        <Show when={props.closeButton}>
+        <Show when={windowPageKind(props.page) !== "settings"}>
           <Button
             variant="ghost"
             size="icon-sm"
@@ -85,7 +90,7 @@ export function WindowPageCard(props: { closeButton: boolean; onClose: () => voi
             <X aria-hidden="true" />
           </Button>
         </Show>
-      </div>
+      </dialog>
     </>
   );
 }

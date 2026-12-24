@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { chmod, mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { delimiter, join, resolve } from "node:path";
+import { basename, delimiter, join, resolve } from "node:path";
 import { LOCAL_SERVER_ID } from "@dani-dex/contracts/ipc";
 import { translateFor } from "@dani-dex/i18n";
 import { createDaniDexLogger } from "@dani-dex/logging";
@@ -28,7 +28,34 @@ const WAIT_MS = 60_000;
 const MAP = "https://one.example/map?day=1";
 const NOTES = "https://two.example/notes";
 const QUESTION = `Compare ${MAP} and ${NOTES} for me.`;
-const ONE_LINK = `Only [the first page](${MAP}) has all steps.`;
+const FILES = [
+  "steps.txt",
+  "meeting notes.md",
+  "raport końcowy.pdf",
+  "Terms & Conditions.pdf",
+  "notes; final.md",
+  "Copy of report.csv",
+  "Open questions.md",
+  "Set-Up guide.md",
+  "./My Docs/plan.md",
+  "../shared files/list.md",
+];
+const COMMANDS = [
+  "echo all > steps.txt",
+  "cat steps.txt",
+  "$ cat steps.txt",
+  "cd docs && cat steps.txt",
+  "mytool --out steps.txt",
+  "./run.sh steps.txt",
+  "NODE_ENV=production node server.js",
+  "type steps.txt",
+  "Test-Path steps.txt",
+  "Rename-Item steps.txt old.txt",
+  "Start-Process page.html",
+  '"C:\\Program Files\\x\\y.exe" steps.txt',
+];
+const inCode = (texts: readonly string[]) => texts.map((text) => `\`${text}\``).join(", ");
+const ONE_LINK = `Only [the first page](${MAP}) has all steps. Run ${inCode(COMMANDS)}. The files are ${inCode(FILES)}.`;
 const UPDATE = `I read [both pages](${MAP}) now, also ${NOTES} here.`;
 const ANSWER = `Start with [the harbour map](${MAP}). The notes are at ${NOTES}, and [the same page](${MAP}) shows the way back.
 
@@ -153,6 +180,12 @@ async function checkAnswer(page: Page): Promise<Locator> {
   await ask(page, "Which page has all steps?", [{ say: ONE_LINK, startPhase: "final_answer", phase: "final_answer" }]);
   const oneLink = await messageWith(page, ONE_LINK);
   await until("the end of the first answer", async () => ((await working(page)) ? null : true));
+  assert.deepEqual(await oneLink.locator("code").allTextContents(), COMMANDS, "A command line is a link.");
+  for (const file of FILES)
+    await oneLink
+      .getByRole("button", { name: english("chat.file.openWorkspace", { name: basename(file) }), exact: true })
+      .waitFor({ timeout: WAIT_MS });
+  pass("A file name is a file link, also with spaces. A command line with a file name is not.");
 
   await ask(page, QUESTION, [
     { say: UPDATE, startPhase: "final_answer", phase: "commentary" },

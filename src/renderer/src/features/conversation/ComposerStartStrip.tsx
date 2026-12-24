@@ -91,11 +91,11 @@ function StartStrip() {
       workspace: t("agentSettings.access.workspace"),
     });
   };
-  const connectApps = () => (serverCanManageMcp(props.server) ? props.onOpenMarketplaceApp : undefined);
+  const openAppList = () => (serverCanManageMcp(props.server) ? props.onOpenMarketplace : undefined);
   return (
     <>
       <access.Picker />
-      <Show when={access.calls() || connectApps()}>
+      <Show when={access.calls() || openAppList()}>
         <div class="composer-strip">
           <Show when={access.calls()}>
             <ComposerFolderMenu
@@ -108,9 +108,7 @@ function StartStrip() {
               }}
             />
           </Show>
-          <Show when={connectApps()}>
-            {(open) => <ConnectApps onOpen={() => open()({ appId: "composio", connect: true })} />}
-          </Show>
+          <Show when={openAppList()}>{(open) => <ConnectApps onOpen={() => open()()} />}</Show>
         </div>
       </Show>
     </>

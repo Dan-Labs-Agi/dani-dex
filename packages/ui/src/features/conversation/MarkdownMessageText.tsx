@@ -1,4 +1,4 @@
-import { fileReferenceName, isFileReference } from "@dani-dex/brand/file-reference";
+import { fileReferenceName, isCommandLine, isFileReference } from "@dani-dex/brand/file-reference";
 import { attachmentReferenceAt } from "@dani-dex/contracts/attachment-references";
 import {
   blockChatMath,
@@ -697,7 +697,9 @@ function MarkdownInline(props: {
             );
           case "codespan": {
             if (!tokenIs(token, "codespan")) return token.raw;
-            const file = mentionedFileTarget(token.text, props.content.fileDirectory);
+            const file = isCommandLine(token.text)
+              ? null
+              : mentionedFileTarget(token.text, props.content.fileDirectory);
             const openShared = props.content.onOpenSharedFile;
             const openWorkspace = props.content.onOpenWorkspaceFile;
             return file && file.kind === "shared" && openShared ? (

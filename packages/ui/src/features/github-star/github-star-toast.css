@@ -2,6 +2,11 @@
   width: var(--width);
 }
 
+body:has([role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], .window-page-card)
+  .github-star-toast-host {
+  visibility: hidden;
+}
+
 .github-star-toast {
   position: relative;
   display: grid;

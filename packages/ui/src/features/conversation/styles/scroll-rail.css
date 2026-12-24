@@ -60,10 +60,12 @@
   pointer-events: auto;
 }
 
-@media (hover: hover) {
-  .chat-scroll-rail:not([data-near]) .chat-scroll-rail-nav:not(:has(:focus-visible)) .chat-scroll-rail-track {
-    opacity: 0;
-  }
+.chat-scroll-rail:not([data-near]) .chat-scroll-rail-nav:not(:has(:focus-visible)) .chat-scroll-rail-track {
+  opacity: 0;
+}
+
+.chat-scroll-rail:not([data-near]) .chat-scroll-rail-nav:not(:has(:focus-visible)) .chat-scroll-rail-link {
+  pointer-events: none;
 }
 
 .chat-scroll-rail-tick {

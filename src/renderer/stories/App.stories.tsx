@@ -1,4 +1,4 @@
-import type { AgentEvent, WorkflowNode } from "@dani-dex/contracts/ipc";
+import type { AgentEvent, AgentProviderId, WorkflowNode } from "@dani-dex/contracts/ipc";
 import type { ServerView } from "@dani-dex/ui/features/servers/ServerMenu";
 import { onCleanup } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -6,7 +6,7 @@ import { App } from "../src/App";
 import { LEFT_PANEL_COLLAPSED_STORAGE_KEY, SERVER_VIEW_STORAGE_KEY } from "../src/layout-constants";
 import { DaniDexPlayground } from "../src/preview/DaniDexPlayground";
 import { createMockDaniDex, type MockDaniDexOptions } from "../src/preview/mock-dani-dex";
-import { STORY_AGENT_STATUS, STORY_AGENT_SUMMARIES, STORY_APP_INFO, STORY_SERVERS } from "./fixtures";
+import { STORY_AGENT_STATUS, STORY_AGENT_SUMMARIES, STORY_APP_INFO, STORY_MODELS, STORY_SERVERS } from "./fixtures";
 import { PrototypeApp } from "./prototype-support";
 
 const [storyLocalServer, storyRemoteServer] = STORY_SERVERS;
@@ -313,6 +313,40 @@ export const ProviderSignInRequired: Story = {
     />
   ),
 };
+
+function onlyClaudeOnWindows(preferredProvider: AgentProviderId): Story {
+  return {
+    render: () => (
+      <DaniDexPlayground
+        options={{
+          appInfo: { ...STORY_APP_INFO, platform: "win32" },
+          setupState: { completed: true, preferredProvider, preferredModel: null },
+          agents: [],
+          servers: STORY_SERVERS.filter((server) => server.kind === "local"),
+          directThreads: [],
+          agentStatus: {
+            ...STORY_AGENT_STATUS,
+            auth: { kind: "signed-out" },
+            providers: [
+              { id: "dani", state: "not-installed", version: null, message: null },
+              ...(STORY_AGENT_STATUS.providers ?? []).map((provider) =>
+                provider.id === "codex" ? { ...provider, state: "not-installed" as const, email: null } : provider,
+              ),
+            ],
+          },
+          models: STORY_MODELS.filter((model) => model.provider === "codex" || model.provider === "claude"),
+          customProviders: [
+            { id: "dani-free", name: "Dani", baseUrl: "http://127.0.0.1:1/v1", hasApiKey: false, models: [] },
+          ],
+        }}
+      />
+    ),
+  };
+}
+
+export const OnlyClaudeOnWindows = onlyClaudeOnWindows("dani");
+
+export const SavedAccountNotInstalled = onlyClaudeOnWindows("codex");
 
 const STORY_WAITING_EVENTS: AgentEvent[] = [
   {

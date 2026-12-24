@@ -38,16 +38,18 @@ export function resolveCreationModel(
   });
   if (start)
     return { provider: start.provider, model: start.model.id, reasoningEffort: start.model.defaultReasoningEffort };
-  const ordered: AgentProviderId[] = preferred
-    ? [preferred, ...PICKER_PROVIDERS.filter((provider) => provider !== preferred)]
-    : [...PICKER_PROVIDERS];
-  const runnable = (provider: AgentProviderId) => {
-    const row = status?.providers?.find((item) => item.id === provider);
-    return !row || row.state === "available" || row.state === "checking";
-  };
+  const first = preferred ?? "dani";
+  const others = PICKER_PROVIDERS.filter((provider) => provider !== first);
+  const state = (provider: AgentProviderId) => status?.providers?.find((item) => item.id === provider)?.state;
+  const canRun = ["available", "checking", "not-started", undefined].includes(state(first));
+  const ordered: AgentProviderId[] = [
+    ...(canRun ? [first] : []),
+    ...others.filter((provider) => state(provider) === "available"),
+    ...others.filter((provider) => state(provider) === "checking" || state(provider) === undefined),
+    ...(preferred && !canRun ? [preferred] : []),
+  ];
   for (const provider of ordered) {
     if (developmentStart && !development?.providerAvailable(provider)) continue;
-    if (provider !== preferred && !runnable(provider)) continue;
     const options = modelOptions.filter((option) => option.provider === provider);
     if (options.length === 0) continue;
     if (provider === preferred && setup?.preferredModel) {

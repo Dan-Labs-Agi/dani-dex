@@ -1,3 +1,4 @@
+import type { AppTextKey } from "@dani-dex/i18n";
 import { type CreditsMenu, createCreditsSummary } from "@dani-dex/ui/features/credits/credits-store";
 import type { SettingsPageBack, SettingsPagePlacement } from "@dani-dex/ui/features/settings/SettingsDialogShell";
 import { createEffect, createMemo, createSignal, onCleanup, untrack } from "solid-js";
@@ -33,15 +34,19 @@ export function windowPageKind(page: WindowPage): WindowPageKind {
   return page === "agents" || page === "tasks" ? "agents" : "titled";
 }
 
-const CARD_PAGES: ReadonlySet<WindowPage> = new Set<WindowPage>([
-  "settings",
-  "server-settings",
-  "usage",
-  "marketplace",
+const CARD_TITLES: ReadonlyMap<WindowPage, AppTextKey> = new Map<WindowPage, AppTextKey>([
+  ["settings", "app.settingsPage.title"],
+  ["server-settings", "server.rail.settings"],
+  ["usage", "usage.panel.title"],
+  ["marketplace", "marketplace.title"],
 ]);
 
 export function windowPageIsCard(page: WindowPage): boolean {
-  return CARD_PAGES.has(page);
+  return CARD_TITLES.has(page);
+}
+
+export function windowPageCardTitle(page: WindowPage): AppTextKey | undefined {
+  return CARD_TITLES.get(page);
 }
 
 export interface PricingPagePlacement {

@@ -163,7 +163,6 @@ export const messages = {
   "provider.picker.custom": "מותאם אישית",
   "provider.picker.freeProxy": "Dani Proxy",
   "provider.picker.groupModel": "מודל Dani",
-  "provider.picker.modelOne": "מודל 1",
   "provider.picker.freeProxyReady": "חינם, בלי מפתח",
   "provider.picker.cliReady": "{cli} מוכן",
   "provider.picker.modelSourceProvider": "משתמש ב-{name} מהגדרות {cli}",

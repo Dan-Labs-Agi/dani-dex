@@ -7,6 +7,7 @@ import {
 } from "@dani-dex/contracts/ipc";
 import { TEAM_AGENT_CREATE_MODEL_CAPABILITY } from "@dani-dex/contracts/team-protocol/current";
 import { PROVIDER_ACCOUNTS_CAPABILITY } from "@dani-dex/contracts/team-protocol/provider-accounts-v1";
+import { providerOffersModels } from "@dani-dex/ui/components/provider-model-options";
 import { type CreationModelChoice, resolveCreationModel } from "@dani-dex/ui/features/agents/agent-creation-model";
 import { FIRST_AGENT_SUGGESTIONS, FirstAgentSetup } from "@dani-dex/ui/features/agents/FirstAgentSetup";
 import { createEffect, createMemo } from "solid-js";
@@ -95,7 +96,14 @@ export function WorkspaceAgentSetup() {
       status: agentStatus(),
       development: developmentCreation(),
       draft: agentSetupDraft(),
-      free: freeRoute(),
+      free:
+        freeRoute() &&
+        providerOffersModels(
+          agentStatus(),
+          modelOptions(),
+          FREE_ROUTE_PROVIDER,
+          localProviderDownloads() ? providerRuntimeStatuses().dani : undefined,
+        ),
     }),
     ({ touched, setup, options, status, development, draft, free }) => {
       if (touched) return;

@@ -162,7 +162,6 @@ export const messages = {
   "provider.picker.custom": "自定义",
   "provider.picker.freeProxy": "Dani Proxy",
   "provider.picker.groupModel": "Dani 模型",
-  "provider.picker.modelOne": "模型 1",
   "provider.picker.freeProxyReady": "免费，无需密钥",
   "provider.picker.cliReady": "{cli} 已就绪",
   "provider.picker.modelSourceProvider": "使用 {cli} 设置中的 {name}",

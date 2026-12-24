@@ -24,8 +24,11 @@
   width: min(1100px, calc(100% - 2 * var(--dani-space-6)));
   height: min(820px, calc(100% - 2 * var(--dani-space-8)));
   margin: auto;
+  border: 0;
   border-radius: var(--dani-radius-card);
+  padding: 0;
   background: var(--dani-bg-canvas);
+  color: inherit;
   box-shadow:
     0 0 0 1px var(--dani-dialog-ring),
     var(--dani-shadow-raised);

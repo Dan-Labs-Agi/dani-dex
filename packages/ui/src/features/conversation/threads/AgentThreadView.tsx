@@ -22,6 +22,7 @@ import type {
   ComposerThread,
 } from "@dani-dex/ui/data";
 import { AgentActivityIndicator } from "@dani-dex/ui/features/conversation/AgentActivity";
+import { AgentChatEmptyState } from "@dani-dex/ui/features/conversation/AgentChatEmptyState";
 import {
   type AgentStep,
   AgentStepsDisclosure,
@@ -781,6 +782,9 @@ export function AgentThreadView(props: AgentThreadViewProps) {
       >
         <Show when={props.newerMessages}>
           {(newer) => <ScrollToLatestButton onClick={() => loadLatest(newer())} />}
+        </Show>
+        <Show when={!sending() && props.startStrip && props.messages.length === 0}>
+          <AgentChatEmptyState agent={props.agent} />
         </Show>
         <div
           class="virtual-chat-list virtual-chat-list-static"

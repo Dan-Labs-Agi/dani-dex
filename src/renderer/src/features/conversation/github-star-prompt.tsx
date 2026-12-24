@@ -6,19 +6,22 @@ import { appPort } from "../../app-port";
 const STORAGE_KEY = "openbot:github-star-prompt";
 const PROMPTED = "shown";
 const SENDS_BEFORE_PROMPT = 3;
+const QUIET_START_MS = 10 * 60_000;
 const TOAST_ID = "github-star-prompt";
 
 export function noteAgentMessageSent(): void {
-  let sent: number;
   try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
+    const saved = window.localStorage.getItem(STORAGE_KEY) ?? "";
     if (saved === PROMPTED) return;
-    sent = (Number.parseInt(saved ?? "0", 10) || 0) + 1;
-    window.localStorage.setItem(STORAGE_KEY, sent >= SENDS_BEFORE_PROMPT ? PROMPTED : String(sent));
+    const [count = 0, firstSentAt = 0] = saved.split(" ").map((part) => Number.parseInt(part, 10) || 0);
+    const sent = count + 1;
+    const startedAt = firstSentAt || Date.now();
+    const due = sent >= SENDS_BEFORE_PROMPT && Date.now() - startedAt >= QUIET_START_MS;
+    window.localStorage.setItem(STORAGE_KEY, due ? PROMPTED : `${sent} ${startedAt}`);
+    if (!due) return;
   } catch {
     return;
   }
-  if (sent < SENDS_BEFORE_PROMPT) return;
 
   const [thanked, setThanked] = createSignal(false);
   const close = () => toast.dismiss(TOAST_ID);

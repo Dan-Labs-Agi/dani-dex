@@ -36,7 +36,7 @@ import { prefersReducedMotion } from "@dani-dex/ui/utils";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createStore, createUniqueId, For, onCleanup, onSettled, Show, untrack } from "solid-js";
 import { createComposerRowsResize } from "../conversation/createComposerRowsResize";
-import { TasksEmptyBoard, TasksEmptyPitch } from "./TasksEmpty";
+import { TasksEmptyPitch } from "./TasksEmpty";
 
 export interface TasksVoice {
   phase: VoicePhase;
@@ -531,9 +531,6 @@ export function TasksPage(props: TasksPageProps) {
             <Show when={props.took}>{(took) => <TaskTookLine {...props} took={took()} />}</Show>
           </div>
           <TasksList {...props} />
-          <Show when={empty()}>
-            <TasksEmptyBoard agents={props.agents} />
-          </Show>
         </div>
       </div>
       <TasksSidePanel
