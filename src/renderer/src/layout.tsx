@@ -85,8 +85,9 @@ function readRailNames(): boolean {
 export const SIDEBAR_FORMS = ["one", "rail"] as const;
 export type SidebarForm = (typeof SIDEBAR_FORMS)[number];
 
-function readSidebarForm(): SidebarForm {
-  return window.localStorage.getItem(SIDEBAR_FORM_STORAGE_KEY) === "one" ? "one" : "rail";
+function readSidebarForm(unchosen: SidebarForm): SidebarForm {
+  const saved = window.localStorage.getItem(SIDEBAR_FORM_STORAGE_KEY);
+  return SIDEBAR_FORMS.find((form) => form === saved) ?? unchosen;
 }
 
 function readSidebarChatOrder(): SidebarChatOrder {
@@ -100,10 +101,11 @@ function readSidebarChatOrder(): SidebarChatOrder {
 
 const Layout = createSimpleContext({
   name: "Layout",
-  init: () => {
+  init: (props: { iconRail?: boolean }) => {
     const platform = usePlatform();
-    const [sidebarForm, setSidebarFormSignal] = createSignal<SidebarForm>(readSidebarForm());
-    const oneSidebar = createMemo(() => sidebarForm() === "one" && platform.chatWindow === null);
+    const unchosenForm: SidebarForm = "rail";
+    const [sidebarForm, setSidebarFormSignal] = createSignal<SidebarForm>(readSidebarForm(unchosenForm));
+    const oneSidebar = createMemo(() => !props.iconRail && sidebarForm() === "one" && platform.chatWindow === null);
     const [chosenLeftPanelWidth, setLeftPanelWidth] = createSignal(
       readPanelWidth(LEFT_PANEL_STORAGE_KEY, LEFT_PANEL_DEFAULT, LEFT_PANEL_MIN, LEFT_PANEL_MAX),
     );
@@ -159,7 +161,8 @@ const Layout = createSimpleContext({
       if (event.key === null || event.key === RAIL_PINS_STORAGE_KEY) setRailPinChoices(readRailPinChoices());
       if (event.key === null || event.key === RAIL_HIDDEN_STORAGE_KEY) setRailHiddenChoices(readRailHiddenChoices());
       if (event.key === null || event.key === RAIL_NAMES_STORAGE_KEY) setRailNamesSignal(readRailNames());
-      if (event.key === null || event.key === SIDEBAR_FORM_STORAGE_KEY) setSidebarFormSignal(readSidebarForm());
+      if (event.key === null || event.key === SIDEBAR_FORM_STORAGE_KEY)
+        setSidebarFormSignal(readSidebarForm(unchosenForm));
       if (event.key === null || event.key === SIDEBAR_CHAT_ORDER_STORAGE_KEY)
         setSidebarChatOrderSignal(readSidebarChatOrder());
     }
