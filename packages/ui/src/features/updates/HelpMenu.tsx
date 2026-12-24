@@ -6,6 +6,7 @@ import { CreditIcon } from "../credits/CreditIcon";
 import { CreditsExplainerDialog } from "../credits/CreditsExplainerDialog";
 import { DiscordMark } from "../settings/brand-marks";
 import { RailName } from "../window/RailName";
+import { useRailPlace } from "../window/rail-place";
 
 export interface HelpMenuNews {
   headline: string;
@@ -34,6 +35,7 @@ function releaseDate(value: string): Date {
 
 export function HelpMenu(props: HelpMenuProps) {
   const { t, format } = useText();
+  const place = useRailPlace();
   const [open, setOpen] = createSignal(false);
   const [explaining, setExplaining] = createSignal(false);
   const explain = () => {
@@ -43,14 +45,14 @@ export function HelpMenu(props: HelpMenuProps) {
   return (
     <>
       <DropdownMenu.Root
-        placement="right-end"
+        placement={place === "foot" ? "top-end" : "right-end"}
         gutter={10}
         onOpenChange={(next) => {
           setOpen(next);
           if (next) props.onOpen?.();
         }}
       >
-        <MotionTooltip content={t("app.help.label")} suppressed={open()}>
+        <MotionTooltip content={t("app.help.label")} placement={place === "foot" ? "top" : "right"} suppressed={open()}>
           <DropdownMenu.Trigger class={props.triggerClass} aria-label={t("app.help.label")}>
             <CircleQuestionMark aria-hidden="true" />
             <RailName>{t("app.help.label")}</RailName>

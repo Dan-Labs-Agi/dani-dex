@@ -1,12 +1,13 @@
-import { Bot, Button, DropdownMenu, FolderPlus, Hash } from "@dani-dex/ui";
+import { Button } from "@dani-dex/ui";
 import { Show } from "solid-js";
 import { useText } from "../../text";
 import { SidebarFilterMenu } from "./SidebarFilterMenu";
-import { PlusIcon, SearchIcon } from "./SidebarIcons";
+import { SearchIcon } from "./SidebarIcons";
+import { SidebarNewMenu } from "./SidebarNewMenu";
 import { useSidebarScope } from "./sidebar-scope";
 
 export function SidebarSearch() {
-  const { layoutMutable, props, startCreateSection } = useSidebarScope();
+  const { props } = useSidebarScope();
   const { t } = useText();
   return (
     <div class="sidebar-search-wrap">
@@ -24,39 +25,8 @@ export function SidebarSearch() {
         <span class="sidebar-search-placeholder">{t("common.search")}</span>
       </Button>
       <SidebarFilterMenu />
-      <Show when={props.createSupported !== false || props.onCreateChannel || layoutMutable()}>
-        <DropdownMenu.Root placement="bottom-end" gutter={4}>
-          <DropdownMenu.Trigger
-            class="sidebar-icon-button sidebar-new-button no-drag"
-            aria-label={props.onCreateChannel ? t("sidebar.new.menuWithChannel") : t("sidebar.new.menu")}
-            aria-hidden={props.compact ? "true" : undefined}
-            tabindex={props.compact ? -1 : 0}
-          >
-            <PlusIcon />
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Portal>
-            <DropdownMenu.Content>
-              <Show when={props.createSupported !== false}>
-                <DropdownMenu.Item onSelectAfterClose={props.onCreateAgent}>
-                  <Bot aria-hidden="true" />
-                  {t("sidebar.new.agent")}
-                </DropdownMenu.Item>
-              </Show>
-              <Show when={props.onCreateChannel}>
-                <DropdownMenu.Item onSelectAfterClose={() => props.onCreateChannel?.()}>
-                  <Hash aria-hidden="true" />
-                  {t("sidebar.new.channel")}
-                </DropdownMenu.Item>
-              </Show>
-              <Show when={layoutMutable()}>
-                <DropdownMenu.Item onSelectAfterClose={() => startCreateSection()}>
-                  <FolderPlus aria-hidden="true" />
-                  {t("sidebar.new.section")}
-                </DropdownMenu.Item>
-              </Show>
-            </DropdownMenu.Content>
-          </DropdownMenu.Portal>
-        </DropdownMenu.Root>
+      <Show when={!props.pageRail}>
+        <SidebarNewMenu />
       </Show>
       <Button
         variant="ghost"
