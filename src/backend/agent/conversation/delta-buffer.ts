@@ -62,6 +62,7 @@ export class DeltaBuffer {
     this.#conversation = options.conversation;
     this.#database = options.database;
     this.#hooks = options.hooks;
+    options.conversation.flushStreamedTextWith((threadId) => this.#flushThread(threadId));
   }
 
   buffer(delta: PendingDeltaInput): void {
@@ -184,6 +185,12 @@ export class DeltaBuffer {
   flushTurn(turnId: string): void {
     for (const [key, pending] of this.#pending) {
       if (pending.turnId === turnId) this.flush(key);
+    }
+  }
+
+  #flushThread(threadId: string): void {
+    for (const [key, pending] of this.#pending) {
+      if (pending.publicThreadId === threadId) this.flush(key);
     }
   }
 

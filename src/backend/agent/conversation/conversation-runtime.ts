@@ -138,11 +138,20 @@ export class ConversationRuntime {
   readonly #taskThreads = new Set<string>();
   readonly #channelThreads = new Map<string, string>();
   readonly #routineSessions = new Map<string, string>();
+  #flushStreamedText: (threadId: string) => void = () => {};
 
   constructor(store: AgentStore, emit: (event: AgentEvent) => void, listAgents: () => AgentSummary[]) {
     this.#store = store;
     this.#emit = emit;
     this.#listAgents = listAgents;
+  }
+
+  flushStreamedTextWith(flush: (threadId: string) => void): void {
+    this.#flushStreamedText = flush;
+  }
+
+  flushStreamedText(threadId: string | null): void {
+    if (threadId) this.#flushStreamedText(threadId);
   }
 
   snapshot(agentId: string): ConversationSnapshot | undefined {
@@ -550,6 +559,7 @@ export class ConversationRuntime {
     replacedMessageId?: string,
   ): void {
     if (snapshot.threadId && this.#forgottenExecutionThreads.has(snapshot.threadId)) return;
+    this.flushStreamedText(snapshot.threadId);
     this.#dropDeletedMessages(snapshot);
     sortConversationMessages(snapshot.messages);
     const digests = messageDigests();
@@ -662,6 +672,7 @@ export class ConversationRuntime {
   }
 
   publishConversation(snapshot: ConversationSnapshot, signature?: string): void {
+    this.flushStreamedText(snapshot.threadId);
     this.#publish(snapshot, signature);
   }
 
@@ -872,6 +883,7 @@ export class ConversationRuntime {
     onRollback?: () => void,
   ): T {
     const previousAgent = this.requireKnownAgent(agentId);
+    this.flushStreamedText(previousAgent.threadId);
     const previousSnapshot = this.snapshot(agentId);
     const previousSnapshotState = previousSnapshot ? structuredClone(previousSnapshot) : undefined;
     const restorePreviousState = () => {
@@ -911,6 +923,7 @@ export class ConversationRuntime {
     threadId: string,
     work: (transaction: ConversationTransaction) => ConversationTransactionResult<T>,
   ): T {
+    this.flushStreamedText(threadId);
     const current = this.ensureSnapshot(agentId, threadId);
     let published: ConversationSnapshot | undefined;
     return withDatabaseTransaction(
