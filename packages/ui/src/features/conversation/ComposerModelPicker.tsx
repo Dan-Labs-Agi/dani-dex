@@ -16,12 +16,7 @@ export interface ComposerModelPickerProps {
 }
 
 function fitComposerPicker(toolbar: HTMLElement) {
-  const overflows = () => {
-    const trigger = toolbar.querySelector<HTMLElement>(".composer-model .provider-model-trigger");
-    const room = trigger?.parentElement;
-    return trigger && room ? trigger.offsetWidth - room.clientWidth > 1 : false;
-  };
-  const picker = modelPickerFit(toolbar, overflows, () => measure());
+  const picker = modelPickerFit(toolbar, () => measure());
   const measure = () => {
     for (const part of toolbar.querySelectorAll(
       ":scope > *, .composer-primary-actions > *, .composer-model > *, .provider-model-trigger",

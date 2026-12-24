@@ -259,8 +259,13 @@
   gap: 6px;
 }
 
+.composer-toolbar[data-model-measure] {
+  width: max-content;
+}
+
 .composer-toolbar > .composer-primary-actions {
   min-width: 0;
+  justify-content: flex-end;
   margin-inline-start: auto;
 }
 
@@ -317,6 +322,11 @@
   color: var(--dani-text-primary);
   font-size: var(--dani-text-sm);
   white-space: nowrap;
+}
+
+.composer-toolbar:is([data-model-fit="no-model"], [data-model-fit="no-mode"]) .composer-model,
+.composer-toolbar[data-model-fit="no-mode"] .composer-mode {
+  display: none;
 }
 
 .composer-mode:hover,
