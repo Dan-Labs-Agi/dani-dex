@@ -619,10 +619,6 @@ export function isToolItem(item: ThreadItem): boolean {
 
 export function toolProgressText(item: ThreadItem, completed: boolean): string | null {
   if (!isToolItem(item)) return null;
-  if (completed && getString(item, "status") === "failed") {
-    return sourceText("status.agent.toolStepFailed");
-  }
-
   const descriptor = [
     item.type,
     getString(item, "name"),

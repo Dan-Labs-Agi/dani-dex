@@ -3,6 +3,7 @@ import { sourceText } from "@dani-dex/i18n/source";
 import type { ThreadItem } from "../../protocol";
 import {
   isToolItem,
+  TOOL_RESULT_PROGRESS,
   type ToolStepEnd,
   toolActivity,
   toolApp,
@@ -20,15 +21,18 @@ export interface ToolStep {
   error: string | null;
 }
 
-export function toolStep(item: ThreadItem, completed: boolean, redact: (text: string) => string): ToolStep | null {
+export function toolStep(
+  item: ThreadItem,
+  completed: boolean,
+  denied: boolean,
+  redact: (text: string) => string,
+): ToolStep | null {
   const media = generatedMediaKind(item);
   if (!media && !isToolItem(item)) return null;
   const mediaFailure = media && completed ? imageGenerationFailure(item) : null;
-  const end = completed ? (mediaFailure === null ? toolStepEnd(item) : "failed") : null;
+  const end = completed ? stepEnd(item, denied, mediaFailure !== null) : null;
   return {
-    detail:
-      (media ? mediaProgressText(media, end) : toolProgressText(item, completed)) ??
-      sourceText("status.agent.toolResultReviewing"),
+    detail: stepText(item, media, end),
     activity: toolActivity(item),
     app: toolApp(item),
     end,
@@ -41,8 +45,14 @@ export function toolStep(item: ThreadItem, completed: boolean, redact: (text: st
   };
 }
 
-function mediaProgressText(kind: GeneratedMediaKind, end: ToolStepEnd | null): string | null {
+function stepEnd(item: ThreadItem, denied: boolean, mediaFailed: boolean): ToolStepEnd {
+  if (denied) return "declined";
+  return mediaFailed ? "failed" : toolStepEnd(item);
+}
+
+function stepText(item: ThreadItem, media: GeneratedMediaKind | null, end: ToolStepEnd | null): string {
   if (end === "failed") return sourceText("status.agent.toolStepFailed");
-  if (end !== null) return null;
-  return sourceText(kind === "video" ? "status.agent.videoMaking" : "status.agent.imageMaking");
+  if (end === "declined" || (media && end !== null)) return TOOL_RESULT_PROGRESS;
+  if (media) return sourceText(media === "video" ? "status.agent.videoMaking" : "status.agent.imageMaking");
+  return toolProgressText(item, end !== null) ?? TOOL_RESULT_PROGRESS;
 }

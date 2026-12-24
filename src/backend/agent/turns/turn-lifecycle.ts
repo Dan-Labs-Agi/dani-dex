@@ -3511,7 +3511,9 @@ export class TurnLifecycle {
     const usage = completed ? toolUsage(item) : null;
     if (usage) this.#hooks.emitToolUsage({ ...usage, agentId, turnId });
     const media = yield* this.#images.handleItem(agentId, threadId, turnId, item, completed);
-    const step = toolStep(item, completed, (text) => this.#hooks.redactMcp(text));
+    const itemId = getString(item, "id");
+    const denied = this.#traces.isDeclined(turnId, itemId);
+    const step = toolStep(item, completed, denied, (text) => this.#hooks.redactMcp(text));
     if (step) {
       const openTools = this.#runningTurns.get(turnId)?.openTools;
       if (openTools && !media && isString(item.id)) {
@@ -3525,8 +3527,8 @@ export class TurnLifecycle {
         turnId,
         step.detail,
         completed ? "reviewing" : step.activity,
-        step.error,
-        getString(item, "id"),
+        step.end === "failed" ? step.error : null,
+        itemId,
       );
       return;
     }

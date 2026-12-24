@@ -119,6 +119,12 @@ export class TurnTraces {
     }
   }
 
+  isDeclined(turnId: string, itemId: string | null): boolean {
+    const trace = this.#turns.get(turnId);
+    if (!trace || itemId === null) return false;
+    return trace.declinedItems.has(itemId) || trace.steps.get(itemId)?.declined === true;
+  }
+
   decline(call: AnsweredCall): void {
     const trace = this.#turns.get(call.turnId);
     if (!trace) return;
