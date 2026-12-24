@@ -1,8 +1,6 @@
-import { AppLogo } from "@dani-dex/brand";
+import { APP_MARK_URL } from "@dani-dex/brand";
 import { AGENT_TEMPLATE_CARD, type AgentTemplatePreview } from "@dani-dex/contracts/ipc";
 import { avatarHeadColor, createStaticAvatarSvg } from "@dani-dex/ui/bloub-avatar";
-import { render } from "@solidjs/web";
-import { flush } from "solid-js";
 import { loadImage, loadSvg, withAlpha } from "../../avatar-canvas";
 
 const { width: WIDTH, height: HEIGHT } = AGENT_TEMPLATE_CARD;
@@ -36,8 +34,6 @@ interface ThemeColors {
   primary: string;
   secondary: string;
   muted: string;
-  logo: string;
-  logoEye: string;
 }
 
 function themeColors(): ThemeColors {
@@ -52,8 +48,6 @@ function themeColors(): ThemeColors {
     primary: token("--dani-text-primary"),
     secondary: token("--dani-text-secondary"),
     muted: token("--dani-text-muted"),
-    logo: token("--dani-logo-production"),
-    logoEye: token("--dani-logo-production-eye"),
   };
 }
 
@@ -110,7 +104,7 @@ async function drawColumn(
   const { x, width } = COLUMN;
   context.textBaseline = "alphabetic";
 
-  await drawLogo(context, x, 92, 44, colors);
+  await drawLogo(context, x, 92, 44);
   context.fillStyle = colors.primary;
   context.font = `600 28px ${FONT}`;
   context.fillText("dani-dex", x + 58, 124);
@@ -154,28 +148,14 @@ async function drawColumn(
   context.fillText("dani.danlab.dev", x + pillWidth + 24, pillTop + 38);
 }
 
-export async function drawLogo(
-  context: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  size: number,
-  colors: Pick<ThemeColors, "logo" | "logoEye">,
-): Promise<void> {
-  const host = document.createElement("span");
-  const dispose = render(() => <AppLogo variant="production" />, host);
-  flush();
-  const svg = host.querySelector("svg")?.cloneNode(true);
-  dispose();
-  if (!(svg instanceof SVGSVGElement)) return;
-  svg.querySelector(".app-logo-background")?.setAttribute("fill", colors.logo);
-  for (const eye of svg.querySelectorAll(".app-logo-eye")) {
-    eye.setAttribute("fill", "none");
-    eye.setAttribute("stroke", colors.logoEye);
-    eye.setAttribute("stroke-width", "9.5");
-    eye.setAttribute("stroke-linecap", "round");
-    eye.setAttribute("stroke-linejoin", "round");
-  }
-  context.drawImage(await loadSvg(svg, size), x, y, size, size);
+export async function drawLogo(context: CanvasRenderingContext2D, x: number, y: number, size: number): Promise<void> {
+  const mark = new Image();
+  mark.src = APP_MARK_URL;
+  await mark.decode();
+  context.save();
+  context.imageSmoothingQuality = "high";
+  context.drawImage(mark, x, y, size, size);
+  context.restore();
 }
 
 function wrapLines(context: CanvasRenderingContext2D, text: string, width: number, max: number): string[] {

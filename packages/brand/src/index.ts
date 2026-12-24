@@ -1,4 +1,4 @@
-export { AppLogo, type AppLogoAnimation, type AppLogoProps, type AppLogoVariant } from "./AppLogo";
+export { APP_MARK_URL, AppLogo, type AppLogoAnimation, type AppLogoProps, type AppLogoVariant } from "./AppLogo";
 export { type EndpointBrandInput, endpointBrand, endpointMonogram } from "./endpoint-brand";
 export {
   type BrowserLogoVariant,
