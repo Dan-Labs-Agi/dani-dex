@@ -1,5 +1,6 @@
 import type { ConversationMessage, ConversationPlan, ConversationTraceStep } from "@dani-dex/contracts/ipc";
 import { Schema } from "effect";
+import type { ToolOutcome } from "./turns/turn-traces";
 
 export const FINISH_CHECK_DEADLINE_MS = 30_000;
 
@@ -40,6 +41,27 @@ export interface FinishCheckInput {
   earlierGaps?: readonly string[];
   continuations: number;
   awaitsTeammate?: boolean;
+}
+
+const SMALL_REQUEST_CHARACTERS = 200;
+const SMALL_REQUEST_STEPS = 3;
+
+export function answersSmallRequest(
+  request: readonly string[],
+  steps: readonly ConversationTraceStep[],
+  outcomes: ReadonlyMap<string, ToolOutcome>,
+  answer: string,
+): boolean {
+  const text = request[0]?.trim() ?? "";
+  return (
+    request.length === 1 &&
+    text.length <= SMALL_REQUEST_CHARACTERS &&
+    !text.includes("\n") &&
+    steps.length > 0 &&
+    steps.length <= SMALL_REQUEST_STEPS &&
+    steps.every((step) => step.endedAt !== null && !step.failed && outcomes.get(step.id)?.shell !== true) &&
+    !/[?？؟]\s*$/u.test(answer)
+  );
 }
 
 const clip = (text: string, limit: number) =>

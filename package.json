@@ -380,6 +380,7 @@
     "test:webhook-analytics": "bun scripts/e2e/messaging/webhook-analytics-e2e.ts",
     "test:agent-channel-manage": "bun scripts/e2e/agents/agent-channel-manage-e2e.ts",
     "test:agent-channel-create": "bun scripts/e2e/agents/agent-channel-create-e2e.ts",
+    "test:channel-routing": "bun scripts/e2e/agents/channel-routing-e2e.ts",
     "test:library-folders": "bun scripts/e2e/integration/library-folders-e2e.ts",
     "test:workflow-folders": "bun scripts/e2e/workflows/workflow-folders-e2e.ts",
     "test:agent-workflow-gate": "bun scripts/e2e/agents/agent-workflow-gate-e2e.ts",

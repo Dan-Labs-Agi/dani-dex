@@ -14,6 +14,7 @@ const userData = join(root, "user-data");
 const home = join(root, "home");
 const fakeCodex = join(root, "codex");
 const fakeLog = join(root, "codex.jsonl");
+const nextTurnFile = join(root, "next-turn.json");
 const NOTE_MARKER = "dani-dex note, not a message from the user";
 const CHECK_MARKER = "dani-dex finish check";
 
@@ -27,6 +28,7 @@ const { AgentStore } = await import("../../../src/backend/stores/agent-store");
 const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
 const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
+const { writeAgentGoal } = await import("../../../src/backend/agent/goals/agent-goal");
 
 type StepStatus = "pending" | "inProgress" | "completed";
 
@@ -39,6 +41,8 @@ interface FakeTurn {
   background?: string;
   later?: string;
   commands?: string[];
+  files?: string[];
+  fileStatus?: "failed";
   calls?: { tool: string; arguments: Record<string, string | string[] | boolean> }[];
 }
 
@@ -58,6 +62,7 @@ if (process.argv.includes("--version")) {
   process.exit(0);
 }
 const LOG = ${JSON.stringify(fakeLog)};
+const NEXT = ${JSON.stringify(nextTurnFile)};
 const NOTE = ${JSON.stringify(NOTE_MARKER)};
 const CHECK = ${JSON.stringify(CHECK_MARKER)};
 const config = { config: { mcp_servers: {} }, layers: [{ name: { type: "user", file: "/fake/.codex/config.toml", profile: null }, version: "1", config: { mcp_servers: {} } }] };
@@ -79,6 +84,10 @@ const finish = (turn) => {
   if (plan.length > 0) write({ method: "turn/plan/updated", params: { threadId: turn.threadId, turnId: turn.turnId, plan } });
   (turn.script.commands || []).forEach((command, index) => {
     const step = { type: "commandExecution", id: "command-" + turn.turnId + "-" + index, command, cwd: "/tmp", status: "completed", aggregatedOutput: "", exitCode: 0 };
+    write({ method: "item/completed", params: { threadId: turn.threadId, turnId: turn.turnId, item: step } });
+  });
+  (turn.script.files || []).forEach((path, index) => {
+    const step = { type: "fileChange", id: "file-" + turn.turnId + "-" + index, changes: [{ path, kind: "add" }], status: turn.script.fileStatus || "completed" };
     write({ method: "item/completed", params: { threadId: turn.threadId, turnId: turn.turnId, item: step } });
   });
   const item = { type: "agentMessage", id: "message-" + turn.turnId, text: turn.script.answer || "Done.", phase: "final_answer" };
@@ -145,7 +154,9 @@ const answer = (message) => {
       const note = text.includes(NOTE);
       if (!note) {
         const named = /<<PLAN([\\s\\S]*?)PLAN>>/.exec(text.split("--- current message ---").at(-1));
-        scripts.set(params.threadId, named ? JSON.parse(named[1]) : []);
+        const prepared = !named && fs.existsSync(NEXT) ? JSON.parse(fs.readFileSync(NEXT, "utf8")) : [];
+        fs.rmSync(NEXT, { force: true });
+        scripts.set(params.threadId, named ? JSON.parse(named[1]) : prepared);
       }
       const script = (scripts.get(params.threadId) || []).shift() || { steps: [] };
       log({ method: "turn", threadId: params.threadId, turnId, note, text });
@@ -1434,6 +1445,55 @@ try {
       results.push(item.name);
     }
     return { cases: results };
+  });
+
+  await check("a short request that a few steps finish gets no finish check", async () => {
+    const agent = await createAgent("Small");
+    const note = "Make note.md.";
+    const cases: { name: string; text: string; turn: FakeTurn; checks: number; goal?: true }[] = [
+      { name: "one file", text: note, turn: { steps: [], files: ["note.md"], answer: "I made note.md." }, checks: 0 },
+      {
+        name: "many files",
+        text: note,
+        turn: { steps: [], files: ["a.md", "b.md", "c.md", "d.md"], answer: "I made them." },
+        checks: 1,
+      },
+      {
+        name: "failed file",
+        text: note,
+        turn: { steps: [], files: ["note.md"], fileStatus: "failed", answer: "I made note.md." },
+        checks: 1,
+      },
+      { name: "command", text: note, turn: { steps: [], commands: ["touch note.md"], answer: "Done." }, checks: 1 },
+      {
+        name: "offer",
+        text: note,
+        turn: { steps: [], files: ["note.md"], answer: "I made note.md. Shall I make the rest?" },
+        checks: 1,
+      },
+      {
+        name: "two lines",
+        text: "Make note.md.\nThen make list.md.",
+        turn: { steps: [], files: ["note.md"], answer: "I made note.md." },
+        checks: 1,
+      },
+      {
+        name: "standing goal",
+        text: note,
+        turn: { steps: [], files: ["note.md"], answer: "I made note.md." },
+        checks: 1,
+        goal: true,
+      },
+    ];
+    for (const item of cases) {
+      if (item.goal) await writeAgentGoal(agent.workspacePath, "Keep the notes current.", new Date());
+      const checks = loggedChecks().length;
+      writeFileSync(nextTurnFile, JSON.stringify([item.turn]));
+      const id = await send(agent.id, item.text);
+      assert.equal(await settled(id), "completed");
+      assert.equal(loggedChecks().length - checks, item.checks, `${item.name}: the check count.`);
+    }
+    return { cases: cases.map(({ name }) => name) };
   });
 
   await check("a turn with no tool that ends on a promise gets a finish check", async () => {

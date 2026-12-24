@@ -559,7 +559,7 @@ function resultText(value: unknown, depth = 0): string | null {
 
 const FAILURE_WINDOW = CONVERSATION_TRACE_TEXT_LIMIT * 16;
 
-function isShellCommand(item: ThreadItem): boolean {
+export function isShellCommand(item: ThreadItem): boolean {
   const tool = item.type === "dynamicToolCall" && !getString(item, "namespace") ? getString(item, "tool") : undefined;
   return toolUsage(item)?.kind === "command" || tool === "bash" || tool === "powershell";
 }

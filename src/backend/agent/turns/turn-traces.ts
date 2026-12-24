@@ -15,6 +15,7 @@ import { redactText } from "@dani-dex/logging";
 export interface ToolOutcome {
   tool: string | null;
   result: string | null;
+  shell: boolean;
 }
 
 interface RunningTrace {
@@ -43,6 +44,7 @@ export class TurnTraces {
       error?: string | null;
       tool?: string | null;
       result?: string | null;
+      shell?: boolean;
     },
   ): void {
     const trace = this.#turns.get(turnId);
@@ -65,11 +67,12 @@ export class TurnTraces {
     if (kind === "tool" && step.error === undefined && event.error) step.error = event.error;
     if (event.completed && step.endedAt === null) step.endedAt = now;
     if (event.completed && event.failed) step.failed = true;
-    if (step.kind === "tool" && (event.tool || event.result)) {
+    if (step.kind === "tool" && (event.tool || event.result || event.shell)) {
       const outcome = trace.outcomes.get(itemId);
       trace.outcomes.set(itemId, {
         tool: outcome?.tool ?? event.tool ?? null,
         result: event.result ?? outcome?.result ?? null,
+        shell: event.shell === true || outcome?.shell === true,
       });
     }
   }

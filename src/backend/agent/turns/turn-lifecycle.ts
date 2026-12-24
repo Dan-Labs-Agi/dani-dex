@@ -70,6 +70,7 @@ import { shellReadPaths, shellWorkFolders, ThreadFileHistory } from "../conversa
 import {
   daniDexTool,
   isNonActionableCodexWarning,
+  isShellCommand,
   isToolItem,
   refusedSessionFailure,
   type ToolUsageSignal,
@@ -87,6 +88,7 @@ import { HANDOFF_START } from "../delivery/delivery-content";
 import type { MailboxSync } from "../delivery/mailbox-sync";
 import type { FailureContext, FailureSignal } from "../failure-signal";
 import {
+  answersSmallRequest,
   FINISH_CHECK_ABORT_POLL,
   FINISH_CHECK_CONTEXT_MESSAGES,
   FINISH_CHECK_DEADLINE_MS,
@@ -94,6 +96,7 @@ import {
   type FinishCheckResult,
   finishCheckGap,
 } from "../finish-check";
+import { readAgentGoal } from "../goals/agent-goal";
 import { type FinishCheckMode, type PlanContinuation, promisesWork, waitsForUser } from "../goals/plan-continuation";
 import { PLAN_UPDATED_METHOD, planFromNotification } from "../goals/plan-updates";
 import { type ContextCompaction, compactsOnRequest } from "../instructions/context-compaction";
@@ -799,6 +802,13 @@ export class TurnLifecycle {
       !this.#attention.hasAttentionFor(agentId) &&
       this.#mailbox.laneQueuedIds(agentId, taskId).length === 0
     );
+  }
+
+  #hasGoal(agentId: string): Effect.Effect<boolean> {
+    const workspacePath = this.#store.get(agentId)?.workspacePath;
+    return workspacePath === undefined
+      ? Effect.succeed(false)
+      : Effect.promise(() => readAgentGoal(workspacePath)).pipe(Effect.map((goal) => goal !== null));
   }
 
   #checkFinish(
@@ -2665,7 +2675,18 @@ export class TurnLifecycle {
       const finishCheck: FinishCheckMode =
         latestAssistant === undefined ||
         this.#hooks.checkFinish === undefined ||
-        (toolSteps.length === 0 && !promisesWork(latestAssistant.text) && !awaitsEarlierRequest)
+        (!promisesWork(latestAssistant.text) &&
+          !awaitsEarlierRequest &&
+          (toolSteps.length === 0 ||
+            (turnPlan === null &&
+              deliveries.every(({ planContinuation }) => planContinuation === undefined) &&
+              answersSmallRequest(
+                deliveries.map(({ delivery }) => delivery.text),
+                toolSteps,
+                toolOutcomes,
+                latestAssistant.text,
+              ) &&
+              !(yield* this.#hasGoal(agentId)))))
           ? "no"
           : continueMode;
       const proposed =
@@ -3732,6 +3753,7 @@ export class TurnLifecycle {
           : {
               tool: toolCallName(item),
               result: completed ? toolResultText(item, (text) => redactText(this.#hooks.redactMcp(text))) : null,
+              shell: isShellCommand(item),
             }),
       });
     } else if (item.type === "agentMessage")

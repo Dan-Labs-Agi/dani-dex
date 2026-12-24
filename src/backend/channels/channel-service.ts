@@ -1272,27 +1272,16 @@ export class ChannelService {
       }),
   );
 
-  private routingState(channelId: string): string {
+  private routingState(channelId: string, taskId: string): string {
     const channel = this.store.get(channelId);
+    const task = this.store.task(channelId, taskId);
     return JSON.stringify({
       archived: channel.archived,
       title: channel.title,
       instructions: channel.instructions,
       members: channel.members,
       leadAgentId: channel.leadAgentId,
-      tasks: this.store
-        .tasks(channelId)
-        .map(({ id, revision, ownerAgentId, state }) => ({ id, revision, ownerAgentId, state })),
-      assignments: this.store
-        .assignments(channelId)
-        .filter(activeAssignment)
-        .map(({ id, agentId, taskRevision, pendingRevision, state }) => ({
-          id,
-          agentId,
-          taskRevision,
-          pendingRevision,
-          state,
-        })),
+      task: task && { revision: task.revision, ownerAgentId: task.ownerAgentId, state: task.state },
     });
   }
 
@@ -1310,22 +1299,24 @@ export class ChannelService {
 
   #typedAddress(eligible: readonly string[], text: string): string[] {
     const members = this.hooks.agents().filter((agent) => eligible.includes(agent.id) && agent.name.trim());
+    const tagged: string[] = [];
     const found: string[] = [];
     let typed = text.trimStart();
-    while (typed.startsWith("@")) {
-      const rest = typed;
+    for (;;) {
+      const rest = typed.replace(/^@/u, "");
       const matches = members.filter((agent) => {
         const name = agent.name.trim();
-        const after = rest.slice(1 + name.length);
-        return rest.slice(1, 1 + name.length).toLowerCase() === name.toLowerCase() && !/^[\p{L}\p{N}_'’-]/u.test(after);
+        const after = rest.slice(name.length);
+        return rest.slice(0, name.length).toLowerCase() === name.toLowerCase() && !/^[\p{L}\p{N}_'’-]/u.test(after);
       });
       const longest = Math.max(0, ...matches.map((agent) => agent.name.trim().length));
       const named = matches.filter((agent) => agent.name.trim().length === longest);
       if (named.length !== 1 || !named[0]) break;
+      if (typed !== rest && tagged.length === found.length) tagged.push(named[0].id);
       found.push(named[0].id);
-      typed = rest.slice(1 + longest).replace(/^(?:[\s,&]|and\b)*/iu, "");
+      typed = rest.slice(longest).replace(/^(?:[\s,&]|and\b)*/iu, "");
     }
-    return found;
+    return typed.startsWith(":") ? found : tagged;
   }
 
   private eligibleMembers(channel: Channel): string[] {
@@ -1413,7 +1404,7 @@ export class ChannelService {
         }
       }
       if (!task.ownerAgentId) {
-        const revision = this.routingState(channelId);
+        const revision = this.routingState(channelId, task.id);
         const lead = this.hooks.agents().find((agent) => agent.id === channel.leadAgentId);
         if (lead && (this.hooks.usageLimited?.(lead.id) || this.hooks.failedOver?.(lead.id))) {
           yield* channelSync(() => this.#heldByLimit(channelId, task, lead.id));
@@ -1513,7 +1504,7 @@ export class ChannelService {
           const timedOut = Result.isFailure(generated) && routingTimedOut(generated.failure.cause);
           const response = timedOut ? "" : channelResult(generated);
           if (this.#deletedChannels.has(channelId)) return;
-          if (this.routingState(channelId) !== revision) {
+          if (this.routingState(channelId, task.id) !== revision) {
             this.#wakeAgain.add(channelId);
             continue;
           }
@@ -1608,6 +1599,10 @@ export class ChannelService {
             continue;
           }
           if ("taskId" in decision) {
+            if (tasks.some((item) => item.id === continuedTaskId && item.ownerAgentId)) {
+              this.#wakeAgain.add(channelId);
+              continue;
+            }
             logger.warn("A routing answer named no open task with an owner, so the lead takes the request.", {
               channelId,
               provider: lead.provider,
@@ -1698,7 +1693,7 @@ export class ChannelService {
           if (siblings.length) this.#wakeAgain.add(channelId);
           channel = channelResult(yield* Effect.result(channelSync(() => this.store.get(channelId))));
         } catch (error) {
-          if (this.routingState(channelId) !== revision) {
+          if (this.routingState(channelId, task.id) !== revision) {
             this.#wakeAgain.add(channelId);
             continue;
           }
