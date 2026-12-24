@@ -157,11 +157,12 @@ function messagePlan(message: ConversationMessage): AgentMessagePlan | null {
   return { ...plan, stopped: message.status === "interrupted" || message.status === "failed" };
 }
 
-export function planItems(plan: AgentMessagePlan, streaming: boolean): TaskListItem[] {
+export function planItems(plan: AgentMessagePlan, streaming: boolean, stopped: boolean): TaskListItem[] {
   return plan.steps.map((step) => {
     const state =
       step.status === "completed" ? "done" : step.status === "inProgress" && streaming ? "active" : "pending";
-    return { id: step.id, label: state === "active" ? (step.activeText ?? step.text) : step.text, state };
+    const label = state === "active" ? (step.activeText ?? step.text) : step.text;
+    return { id: step.id, label, state, stopped: stopped && step.status === "inProgress" };
   });
 }
 
@@ -181,12 +182,12 @@ export function replacedPlanIds(messages: readonly AgentMessage[]): ReadonlySet<
   );
 }
 
-export function planTitle(plan: AgentMessagePlan, replaced: boolean): string {
+export function planTitle(plan: AgentMessagePlan, stopped: boolean): string {
   const { t } = currentText();
-  if (plan.stopped && !replaced && plan.steps.some((step) => step.status !== "completed"))
-    return t("chat.taskList.stopped");
-  if (plan.explanation && plan.explanation.length <= PLAN_TITLE_LIMIT) return plan.explanation;
-  return t("chat.taskList.title");
+  const count = plan.steps.length;
+  const explanation = plan.explanation && plan.explanation.length <= PLAN_TITLE_LIMIT ? plan.explanation : null;
+  const title = stopped ? t("chat.taskList.stopped") : explanation;
+  return title ? t("chat.plan.titled", { count, title }) : t("chat.plan.title", { count });
 }
 
 export function toAgentMessages(

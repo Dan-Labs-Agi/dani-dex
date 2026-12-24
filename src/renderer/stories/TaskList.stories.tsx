@@ -63,6 +63,62 @@ export const LongLabels: Story = {
   },
 };
 
+const PLAN_TITLE = "Plan · 5 steps · Move the settings to the new table";
+
+function atStep2(detail: string): TaskListItem[] {
+  return tasks(1).map((item, index) => ({
+    ...item,
+    ms: [48_000, 21_000][index],
+    detail: index === 1 ? detail : undefined,
+  }));
+}
+
+export const RunningAtStep2: Story = {
+  args: { title: PLAN_TITLE, items: atStep2("Reading your files"), run: "running", ms: 74_000 },
+};
+
+export const WaitingAtStep2: Story = {
+  args: { title: PLAN_TITLE, items: atStep2("Waiting for you"), run: "waiting", ms: 74_000 },
+};
+
+export const DoneWithTimes: Story = {
+  args: {
+    title: PLAN_TITLE,
+    items: tasks(LABELS.length).map((item, index) => ({ ...item, ms: 12_000 + index * 19_000 })),
+    run: "ended",
+    ms: 262_000,
+  },
+};
+
+function stoppedTasks(times: readonly number[]): TaskListItem[] {
+  return tasks(2).map((item, index) => ({
+    ...item,
+    state: index < 2 ? "done" : "pending",
+    stopped: index === 2,
+    ms: times[index],
+  }));
+}
+
+export const StoppedAtStep3: Story = {
+  args: {
+    title: "Plan · 5 steps · Stopped",
+    items: stoppedTasks([48_000, 66_000]),
+    run: "stopped",
+    ms: 131_000,
+    onContinue: () => {},
+  },
+};
+
+export const AfterReload: Story = {
+  args: {
+    title: "Plan · 5 steps · Stopped",
+    items: stoppedTasks([]),
+    run: "stopped",
+    ms: 131_000,
+    onContinue: () => {},
+  },
+};
+
 export const Live: Story = {
   render: (args) => {
     const [step, setStep] = createSignal(0);
