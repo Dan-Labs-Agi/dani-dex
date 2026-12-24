@@ -1485,11 +1485,14 @@ Network traffic can also occur when:
   dani-dex for Claude, and with the sign-in to Composio. dani-dex looks for a goal that can continue
   every 5 minutes by default, at the start of the app, and after a new goal or answer of the user. When
   there is one, dani-dex first opens a connection to `api.anthropic.com` and to
-  `connect.composio.dev` to see that they can be reached, and sends nothing on it. Then the installed
-  Hermes Agent works on the goal and sends to `api.anthropic.com`, with that API key: the instructions
-  and tools of Hermes and Autopilot, the time on this computer, the text of the goals that can
-  continue, the user's answers, the actions already done, the saved progress, and what the apps give
-  back during the work. The searches and actions in the apps go to Composio, as the line above says;
+  `connect.composio.dev` to see that they can be reached, and sends nothing on it. Before the first
+  work, and again when the installed Hermes Agent changes, dani-dex tells Hermes to prepare its own
+  packages. Hermes can then download packages from the addresses that Hermes sets. dani-dex gives this
+  step no API key and no goal. Then Hermes works on the goal and sends to `api.anthropic.com`, with that
+  API key: the instructions and tools of Hermes and Autopilot, the time on this computer, the text of
+  the goals that can continue, the user's answers, the actions already done, the saved progress, and
+  what the apps give back during the work. The searches and actions in the apps go to Composio, as the
+  line above says;
 - a user opens an explicitly labeled external support or setup link;
 - a Slack workspace is connected. See [Slack connections](#slack-connections);
 - a Discord server is connected. See [Discord connections](#discord-connections);
