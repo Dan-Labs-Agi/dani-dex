@@ -72,6 +72,11 @@ The voice runtime of the x64 AppImage needs glibc 2.32 or later, such as Ubuntu 
 On Ubuntu 20.04 or Debian 11, the dictation model downloads, but the runtime does not load, and
 voice prompts show an error. Use a newer distribution. The arm64 AppImage needs glibc 2.17 or later.
 
+## Autopilot does not start on an older Linux
+
+The Autopilot broker of the x64 and arm64 AppImage is made for glibc 2.35 or later, such as Ubuntu 22.04
+or Debian 12. On Ubuntu 20.04 or Debian 11 the broker does not start. Use a newer distribution.
+
 ## dani-dex is slow or stops because of the GPU on Linux
 
 On Linux, dani-dex uses the GPU until the GPU fails on your computer. If the GPU process crashes, or a

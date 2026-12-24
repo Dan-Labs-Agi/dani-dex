@@ -92,6 +92,10 @@ extraResources:
     to: licenses/Cohere-Transcribe-LICENSE
   - from: build/licenses/Supertone-Supertonic-3-LICENSE
     to: licenses/Supertone-Supertonic-3-LICENSE
+  - from: build/licenses/operator-broker-LICENSES
+    to: licenses/operator-broker-LICENSES
+  - from: build/licenses/operator-broker-Rust-library-LICENSES.html
+    to: licenses/operator-broker-Rust-library-LICENSES.html
 directories:
   output: dist
 toolsets:

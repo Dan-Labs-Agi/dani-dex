@@ -9,6 +9,7 @@ import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { FuseV1Options, getCurrentFuseWire } from "@electron/fuses";
 import { isMissingFileError } from "../../src/backend/files/file-errors";
 import { elfSearchPaths, ORIGIN_SEARCH_PATH } from "../build/elf-search-paths";
+import { verifyOperatorBroker } from "./verify-operator-broker";
 
 const logger = createDaniDexLogger("verify-linux-package");
 
@@ -63,6 +64,7 @@ const voiceSessionSettingsPath = resolve(voiceRuntimePath, "no-arena.cfg");
 const voiceHostPath = resolve(resourcesPath, "app.asar.unpacked/out/main/voice-transcription-host.js");
 const speechHostPath = resolve(resourcesPath, "app.asar.unpacked/out/main/voice-speech-host.js");
 
+verifyOperatorBroker(resourcesPath);
 await Promise.all([
   access(executablePath),
   access(resolve(resourcesPath, "app.asar.unpacked/node_modules/effect/package.json")),
@@ -72,6 +74,8 @@ await Promise.all([
   access(resolve(resourcesPath, "LICENSE")),
   access(resolve(resourcesPath, "THIRD_PARTY_NOTICES")),
   access(resolve(resourcesPath, "licenses/Electron-LICENSE")),
+  access(resolve(resourcesPath, "licenses/operator-broker-LICENSES")),
+  access(resolve(resourcesPath, "licenses/operator-broker-Rust-library-LICENSES.html")),
   access(resolve(appPath, "LICENSES.chromium.html")),
   access(resolve(resourcesPath, "licenses/sherpa-onnx-LICENSE")),
   access(resolve(resourcesPath, "licenses/onnxruntime-LICENSE")),

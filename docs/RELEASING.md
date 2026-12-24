@@ -362,6 +362,53 @@ inherited entitlements would drop the entitlement and break the driver's Automat
 Notarization accepts a nested binary signed by another Developer ID team, and
 `verify-macos-package.ts` fails if the Cua AI authority or the hardened runtime flag is ever lost.
 
+## Build the Autopilot broker
+
+Autopilot starts a small Rust program, the broker. Its source is in `native/dani-mcp`. No released
+binary exists: each packaging run builds the broker on the computer that it runs on.
+
+```bash
+bun run build:operator-broker
+```
+
+The script runs `cargo build --release --locked` and writes `resources/operator/dani-mcp`, or
+`dani-mcp.exe` on Windows. `electron-builder.yml` copies that folder into the app. Git ignores the file.
+Every `package`, `package:*`, `dist:*` and `dist:release` run builds the broker first. The jobs that call
+`electron-builder` directly run the script in their own step. The broker is built for the computer that
+builds it, so build each installer on its own system and architecture. The `verify-published` job of
+`remote-desktop-runtime.yml` also packages the app, so it builds the broker too.
+
+The `operator-broker.yml` workflow builds the broker on each runner label that a packaging job uses, and
+runs the tests of the broker on Linux. It starts when a push changes the broker or its scripts, and by hand
+after the file is on `main`. It publishes nothing. Make sure that it passed before you push a release tag:
+the macOS jobs of `release.yml` run only on a tag.
+
+`native/dani-mcp/rust-toolchain.toml` pins the Rust version. Install Rust with [rustup](https://rustup.rs):
+it reads this file and installs that version by itself. The GitHub runners have rustup. A different
+version stops the script.
+
+These checks stop a release that has no working broker:
+
+- The script stops when cargo is missing, when the build fails, or when the new broker does not start.
+- `scripts/build/after-pack.mjs` stops `electron-builder` when the app folder has no broker.
+- `scripts/checks/verify-operator-broker.ts <resources folder>` reads the broker from the packaged app. It
+  checks the system and the architecture, then it runs the broker with an empty database. The package
+  verifiers and each build job of `desktop-release-direct.yml` run this check.
+
+On Linux, the check also refuses a broker that needs the OpenSSL of the system or a glibc later than 2.35.
+On Windows, it refuses a broker that needs the Visual C++ runtime files. The Linux broker uses `rustls`
+with the root certificates of the system. The Windows and macOS brokers use the TLS of the system.
+
+The app also ships the copyright notices and the license texts of the Rust crates and of the Rust standard
+library. Both files are in `build/licenses`, and their names start with `operator-broker`. After a change to
+`Cargo.lock` or to the Rust version, run this command and commit both files:
+
+```bash
+bun run licenses:operator-broker
+```
+
+The build stops when the first file does not name each crate of `Cargo.lock` and the pinned Rust version.
+
 ## Pin the Bun tool runtime
 
 `native-runtime.lock.json` also pins Bun, which is not a provider CLI: it is the runtime a STDIO MCP

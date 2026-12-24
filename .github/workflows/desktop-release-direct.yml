@@ -98,6 +98,7 @@ jobs:
           bun run prepare:remote-desktop-runtime
           bun run verify:remote-desktop-runtime
           bun run prepare:cua-driver
+          bun run build:operator-broker
           bun run build
           bunx electron-builder --mac dmg zip --${{ matrix.arch }} --config.mac.identity=null --config.mac.notarize=false --publish never
           ls -la dist/*.dmg dist/*.zip dist/latest-mac.yml
@@ -111,6 +112,7 @@ jobs:
           test -d "$R/remote-desktop-runtime/darwin/${{ matrix.arch }}"
           OTHER=$([ "${{ matrix.arch }}" = x64 ] && echo arm64 || echo x64)
           test ! -e "$R/cua-driver/darwin/$OTHER"
+          bun scripts/checks/verify-operator-broker.ts "$R"
 
       - name: Keep the files for the publish job
         uses: actions/upload-artifact@v4
@@ -197,9 +199,14 @@ jobs:
           bun scripts/build/prepare-remote-desktop-runtime.ts win32 x64
           bun run verify:remote-desktop-runtime --windows
           bun scripts/build/install-cua-driver.ts win32 x64
+          bun run build:operator-broker
           bun run build
           bunx electron-builder --win nsis --x64 --publish never
           ls -la dist/*.exe
+
+      - name: Check the app has a working Autopilot broker
+        shell: bash
+        run: bun scripts/checks/verify-operator-broker.ts dist/win-unpacked/resources
 
       - name: Publish to the download host and the beta feed
         shell: bash
@@ -256,6 +263,9 @@ jobs:
           set -euo pipefail
           bun run ${{ matrix.script }}
           ls -la dist/*.AppImage dist/latest-linux*.yml
+
+      - name: Check the app has a working Autopilot broker
+        run: bun scripts/checks/verify-operator-broker.ts dist/linux*-unpacked/resources
 
       - name: Keep the files for the publish job
         uses: actions/upload-artifact@v4
