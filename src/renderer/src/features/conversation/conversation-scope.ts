@@ -21,7 +21,6 @@ import { AGENT_PERSONAS_CAPABILITY, requestedPersonaRole } from "@dani-dex/contr
 import { AGENT_SPEED_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-speed-v1";
 import { dialogShown, toast } from "@dani-dex/ui";
 import type { QuestionPromptComposerAnswer } from "@dani-dex/ui/components/QuestionPromptBubble";
-import type { AgentMessage } from "@dani-dex/ui/data";
 import { awaitingReplyEnded } from "@dani-dex/ui/features/conversation/AwaitingReplies";
 import type { QuoteRequest } from "@dani-dex/ui/features/conversation/ComposerEditor";
 import type { AgentThreadVoice } from "@dani-dex/ui/features/conversation/threads/AgentThreadView";
@@ -50,6 +49,7 @@ import { serverSupportsCapability } from "../servers/server-capabilities";
 import { codexLiveAccess } from "../speech/codex-live-access";
 import { followDictatedChannelReply } from "../speech/speech-replies";
 import { insideOverlay } from "../window/workspace-shortcuts";
+import { answerStartOffset, newAnswerAtEnd } from "./answer-start";
 import { createAttachmentImportSounds } from "./attachment-import-sounds";
 import { createChangeMarkerActions } from "./change-marker-actions";
 import type { ChatSearchMatch } from "./chat-search";
@@ -109,29 +109,6 @@ function builtInBrowserPage(url: string): boolean {
   return (page?.protocol === "http:" || page?.protocol === "https:") && relayableSignInLink(url) === null;
 }
 
-function newAnswerAtEnd(
-  rows: readonly AgentMessage[],
-  drawnBefore: ReadonlyMap<VirtualItem["key"], number>,
-  rowKey: (message: AgentMessage) => string,
-): AgentMessage | undefined {
-  let answer: AgentMessage | undefined;
-  for (let index = rows.length - 1; index >= Math.max(0, rows.length - NEW_ROWS_LIMIT); index -= 1) {
-    const row = rows[index];
-    if (!row) return undefined;
-    if (drawnBefore.has(row.id) || drawnBefore.has(rowKey(row))) return answer;
-    if (row.author === "agent" && row.kind === "text" && row.itemType !== "commentary") answer = row;
-  }
-  return undefined;
-}
-
-function answerStartOffset(element: HTMLDivElement, messageId: string): number | undefined {
-  const marker = element.querySelector<HTMLElement>(`[data-chat-search-message="${CSS.escape(messageId)}"]`);
-  const row = marker?.closest<HTMLElement>(".virtual-chat-row") ?? marker;
-  if (!row) return undefined;
-  const top = row.getBoundingClientRect().top - element.getBoundingClientRect().top + element.scrollTop;
-  return Math.max(0, top - ANSWER_START_GAP_PX);
-}
-
 const CHAT_GLIDE_TIME_CONSTANT_MS = 70;
 const CHAT_GLIDE_MAX_STEP_MS = 34;
 const CHAT_PUSH_DURATION_MS = 280;
@@ -140,8 +117,6 @@ const CHAT_GLIDE_OPEN_DELAY_MS = 600;
 const MEDIA_SETTLE_MS = 150;
 const MEDIA_LAYOUT_EVENTS = ["load", "error", "loadedmetadata"] as const;
 const SENT_MESSAGE_PIN_MS = 400;
-const NEW_ROWS_LIMIT = 8;
-const ANSWER_START_GAP_PX = 16;
 const WAITING_QUESTION_CARD = '.question-prompt-bubble:not([data-state="done"])';
 
 export function createConversationViewScope(props: ConversationProps) {
