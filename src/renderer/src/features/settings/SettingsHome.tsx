@@ -77,7 +77,7 @@ export function SettingsHome(props: SettingsHomeProps) {
           <ItemGroup class="settings-home-changed-list">
             <For each={props.changed} keyed={(item) => item.id}>
               {(item) => (
-                <Item class="settings-home-changed-row" data-changed-setting={item().id}>
+                <Item class="settings-home-changed-row">
                   <ItemContent>
                     <ItemTitle>
                       <Button

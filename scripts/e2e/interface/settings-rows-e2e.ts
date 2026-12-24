@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { DEFAULT_APP_APPEARANCE } from "@dani-dex/contracts/app-appearance";
 import type { AppAppearance, DaniDexDesktopApi } from "@dani-dex/contracts/ipc";
 import { translateFor } from "@dani-dex/i18n";
 import { createDaniDexLogger } from "@dani-dex/logging";
@@ -51,9 +52,24 @@ const SEARCHES: readonly { query: string; row: string }[] = [
   { query: "langauge", row: "settings.language.title" },
 ];
 
-const REFUSED_COMMANDS = ["bypass", "sign out", "delete server"];
-const THEME = "settings.appearance.theme.title";
-const THEME_SETTING = `appearance:${THEME}`;
+const NO_OFFER = [
+  "bypass",
+  "sign out",
+  "delete server",
+  "computer use",
+  "this computer",
+  "automatic updates",
+  "auto",
+  "flight",
+  "quiet on",
+  "do not disturb on",
+  "sleep off",
+  "stop sleep",
+];
+const RESET_THEME = t("settings.home.resetOne", {
+  name: t("settings.appearance.theme.title"),
+  value: t(`settings.appearance.theme.${DEFAULT_APP_APPEARANCE}`),
+});
 
 interface TabRows {
   tab: string;
@@ -96,16 +112,19 @@ async function openSettings(page: Page) {
   }
   await page
     .getByRole("navigation", { name: t("app.rail.label") })
-    .getByRole("button", { name: t("app.rail.settings"), exact: true })
+    .getByRole("button", { name: new RegExp(`^${t("app.rail.settings")}(?:\\.|$)`, "u") })
     .click();
   await title.waitFor();
-  await page.getByRole("list", { name: t("settings.home.tasks") }).waitFor();
+  const tasks = page.getByRole("list", { name: t("settings.home.tasks") });
+  for (const task of [t("settings.task.looks.title"), t("settings.task.quiet.title")])
+    await tasks.getByRole("button", { name: new RegExp(`^${task}\\s*\\S`, "u") }).waitFor();
 }
 
 async function changedSettings(page: Page): Promise<string[]> {
   return page
-    .locator("[data-changed-setting]")
-    .evaluateAll((items) => items.map((item) => item.getAttribute("data-changed-setting") ?? "").sort());
+    .getByRole("region", { name: t("settings.home.changed"), exact: true })
+    .getByRole("button")
+    .evaluateAll((buttons) => buttons.map((button) => button.getAttribute("aria-label") ?? button.textContent ?? ""));
 }
 
 async function declaredRows(page: Page): Promise<TabRows[]> {
@@ -124,9 +143,16 @@ async function savedTheme(page: Page): Promise<AppAppearance> {
 }
 
 async function themeBecomes(page: Page, theme: AppAppearance): Promise<boolean> {
-  const deadline = Date.now() + 5_000;
-  while (Date.now() < deadline) if ((await savedTheme(page)) === theme) return true;
-  return false;
+  return page
+    .waitForFunction(
+      async (wanted) => (await window.daniDex.getAppAppearancePreference()).appearance === wanted,
+      theme,
+      { polling: 100, timeout: 5_000 },
+    )
+    .then(
+      () => true,
+      () => false,
+    );
 }
 
 async function appears(page: Page, anchor: string): Promise<boolean> {
@@ -158,7 +184,7 @@ try {
   if (!(await searchField(page).evaluate((field) => field === document.activeElement)))
     failures.push("The search field does not have the focus when the settings open.");
   before = await changedSettings(page);
-  assert.ok(!before.includes(THEME_SETTING), "Set the theme to its default value first.");
+  assert.ok(!before.includes(RESET_THEME), "Set the theme to its default value first.");
 
   for (const { tab, rows } of await declaredRows(page)) {
     await openAllSettings(page);
@@ -168,10 +194,14 @@ try {
       continue;
     }
     await trigger.click();
-    for (const anchor of rows) {
+    await page.locator(`.settings-page-content .settings-modal-tab-panel[data-tab="${tab}"]`).waitFor();
+    for (const anchor of rows.filter((entry) => !STATE_ROWS.has(entry))) {
       if (await appears(page, anchor)) shown += 1;
-      else if (STATE_ROWS.has(anchor)) absent.push(anchor);
       else failures.push(`The row ${anchor} is not on the page ${tab}.`);
+    }
+    for (const anchor of rows.filter((entry) => STATE_ROWS.has(entry))) {
+      if (await row(page, anchor).first().isVisible()) shown += 1;
+      else absent.push(anchor);
     }
   }
 
@@ -181,8 +211,8 @@ try {
     if (!(await appears(page, anchor))) failures.push(`The search for "${query}" does not show ${anchor}.`);
   }
 
-  for (const query of REFUSED_COMMANDS) {
-    await openSettings(page);
+  await openSettings(page);
+  for (const query of NO_OFFER) {
     await searchField(page).fill(query);
     await page.locator(".settings-page-content .settings-page-intro").waitFor();
     if ((await page.locator("button.settings-page-offer").count()) > 0)
@@ -196,10 +226,9 @@ try {
   await page.getByRole("button", { name: t("settings.home.undo"), exact: true }).waitFor();
   if (!(await themeBecomes(page, "light"))) failures.push("Enter did not set the theme.");
   await openSettings(page);
-  const themeRow = page.locator(`[data-changed-setting="${THEME_SETTING}"]`);
-  await themeRow.waitFor();
-  await themeRow.getByRole("button", { name: t("settings.home.reset") }).click();
-  await themeRow.waitFor({ state: "detached" });
+  const resetTheme = page.getByRole("button", { name: RESET_THEME, exact: true });
+  await resetTheme.click();
+  await resetTheme.waitFor({ state: "detached" });
   if (!(await themeBecomes(page, theme))) failures.push("Reset did not put the default theme back.");
   const after = await changedSettings(page);
   if (after.join() !== before.join()) failures.push(`Reset left other changes: ${after.join(", ")}.`);
