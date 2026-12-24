@@ -1,4 +1,5 @@
 import { type AgentTask, isQueuedAgentReply, type QueueDelivery, type QueueSnapshot } from "@dani-dex/contracts/ipc";
+import type { AgentMessage } from "@dani-dex/ui/data";
 
 export function withoutSideThreadTurns(queue: QueueSnapshot, tasks: readonly AgentTask[]): QueueSnapshot {
   const sideTurns = new Set(tasks.flatMap((task) => (task.activeTurnId ? [task.activeTurnId] : [])));
@@ -27,6 +28,20 @@ export function queuedDeliveriesInOrder(snapshot: QueueSnapshot | undefined): Qu
       const rightPosition = right.position ?? Number.MAX_SAFE_INTEGER;
       return leftPosition - rightPosition || left.createdAt.localeCompare(right.createdAt);
     });
+}
+
+export function withoutReturnedNotes(
+  messages: readonly AgentMessage[],
+  snapshot: QueueSnapshot | undefined,
+): readonly AgentMessage[] {
+  const waiting = new Set(
+    (snapshot?.deliveries ?? []).flatMap(({ id, sender, status }) =>
+      status === "queued" && sender.kind === "user" ? [id] : [],
+    ),
+  );
+  if (waiting.size === 0) return messages;
+  const shown = messages.filter((message) => !message.steered || !waiting.has(message.id));
+  return shown.length === messages.length ? messages : shown;
 }
 
 export function presentQueueDeliveries(input: {
