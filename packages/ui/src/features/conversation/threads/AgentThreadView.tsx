@@ -745,6 +745,7 @@ export function AgentThreadView(props: AgentThreadViewProps) {
   const hasRow = () =>
     Boolean(props.onRemoveAttachment) &&
     ((props.rowAttachments?.length ?? 0) > 0 || (props.pendingImages?.length ?? 0) > 0);
+  const oneRow = () => !hasRow() && !("modeControl" in props) && !("modelControl" in props);
   createEffect(hasRow, () => draftRows.measure());
   const draftEmpty = () => props.draft.trim().length === 0 && (props.rowAttachments?.length ?? 0) === 0;
   const sendButton = () => (
@@ -1138,6 +1139,7 @@ export function AgentThreadView(props: AgentThreadViewProps) {
         <form
           ref={draftRows.form}
           class="composer agent-thread-composer"
+          data-compact={oneRow() ? "true" : undefined}
           onSubmit={(event) => {
             event.preventDefault();
             void send();
