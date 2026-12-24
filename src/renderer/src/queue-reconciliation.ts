@@ -30,20 +30,27 @@ export function queuedDeliveriesInOrder(snapshot: QueueSnapshot | undefined): Qu
     });
 }
 
-export function createReturnedNotes() {
-  const given = new Set<string>();
-  return (messages: readonly AgentMessage[], snapshot: QueueSnapshot | undefined): readonly AgentMessage[] => {
-    if (!snapshot) return messages;
-    const waiting = new Set(snapshot.deliveries.flatMap(({ id, status }) => (status === "queued" ? [id] : [])));
-    const returned = new Set<string>();
-    for (const { id, author, steered, createdAt } of messages) {
-      if (!steered || author !== "you") continue;
-      const key = `${id}@${createdAt}`;
-      if (!waiting.has(id)) given.add(key);
-      else if (given.has(key)) returned.add(id);
+const givenNotes = new Set<string>();
+const returnedNotes = new Set<string>();
+
+export function withoutReturnedNotes(
+  messages: readonly AgentMessage[],
+  snapshot: QueueSnapshot | undefined,
+): readonly AgentMessage[] {
+  const deliveries = new Map(snapshot?.deliveries.map((delivery) => [delivery.id, delivery]));
+  const shown = messages.filter(({ id, author, steered, createdAt, turnId }) => {
+    if (!steered || author !== "you") return true;
+    const key = `${id}@${createdAt}`;
+    const delivery = deliveries.get(id);
+    if (delivery?.status === "queued" || delivery?.status === "cancelled") {
+      if (givenNotes.has(key)) returnedNotes.add(key);
+    } else if (delivery) {
+      givenNotes.add(key);
+      if (delivery.status !== "starting" && delivery.turnId === turnId) returnedNotes.delete(key);
     }
-    return returned.size === 0 ? messages : messages.filter(({ id }) => !returned.has(id));
-  };
+    return !returnedNotes.has(key);
+  });
+  return shown.length === messages.length ? messages : shown;
 }
 
 export function presentQueueDeliveries(input: {

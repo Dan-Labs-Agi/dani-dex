@@ -1,5 +1,5 @@
 import { createMemo, onCleanup } from "solid-js";
-import { createReturnedNotes } from "../../queue-reconciliation";
+import { withoutReturnedNotes } from "../../queue-reconciliation";
 import { ConversationView } from "./ConversationView";
 import { useConversationController } from "./conversation-controller-context";
 import type { ConversationProps } from "./conversation-types";
@@ -9,7 +9,6 @@ export { createConversationController } from "./conversation-controller";
 export function Conversation(props: ConversationProps) {
   const controller = useConversationController();
   const { resources } = controller;
-  const withoutReturnedNotes = createReturnedNotes();
   const messages = createMemo(() => withoutReturnedNotes(props.messages, props.queue));
 
   onCleanup(() => {
