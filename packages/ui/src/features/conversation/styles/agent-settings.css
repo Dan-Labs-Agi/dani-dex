@@ -447,6 +447,10 @@
   padding-top: 0;
 }
 
+.agent-routine-editor .agent-routine-history {
+  margin-top: var(--dani-space-4);
+}
+
 .agent-routine-run-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
