@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "ClickUp",
   "iconUrl": "https://clickup.com/favicons/apple-touch-icon.png",
+  "composioSlug": "clickup",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-find-tasks", "text": "Find my open ClickUp tasks due this week." },
@@ -31,6 +32,5 @@
   ],
   "websiteUrl": "https://clickup.com",
   "privacyPolicyUrl": "https://clickup.com/terms/privacy",
-  "termsUrl": "https://clickup.com/terms",
-  "skills": []
+  "termsUrl": "https://clickup.com/terms"
 }

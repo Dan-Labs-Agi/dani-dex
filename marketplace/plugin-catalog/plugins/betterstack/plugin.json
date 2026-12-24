@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Better Stack",
   "iconUrl": "https://betterstack.com/assets/favicon-64296699.png",
+  "composioSlug": "better_stack",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-incidents", "text": "Which incidents are open, and what caused them?" },

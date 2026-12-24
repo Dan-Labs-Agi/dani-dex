@@ -6,6 +6,7 @@
   "category": "research",
   "creatorName": "Apollo.io",
   "iconUrl": "https://www.apollo.io/apple-icon.png",
+  "composioSlug": "apollo",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-find-contacts", "text": "Find VPs of engineering at fintech companies in London." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.apollo.io",
   "privacyPolicyUrl": "https://www.apollo.io/privacy-policy",
-  "termsUrl": "https://www.apollo.io/terms",
-  "skills": []
+  "termsUrl": "https://www.apollo.io/terms"
 }

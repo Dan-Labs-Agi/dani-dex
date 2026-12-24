@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Fireflies.ai",
   "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9c/f8/a6/9cf8a6d8-e782-75a0-40b5-6a7e24e49f88/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+  "composioSlug": "fireflies",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-recent-meetings", "text": "List my meetings from this week with a one-line summary of each." },

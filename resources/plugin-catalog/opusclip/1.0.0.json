@@ -6,6 +6,7 @@
   "category": "design",
   "creatorName": "OpusClip",
   "iconUrl": "https://cdn.prod.website-files.com/6388604483b03a9ecb34d695/6435197bfb1d6e486e04c37b_webclip.png",
+  "composioSlug": "opus_clip",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-clip", "text": "Make short clips from this podcast episode link." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.opus.pro",
   "privacyPolicyUrl": "https://www.opus.pro/privacy-policy",
-  "termsUrl": "https://www.opus.pro/terms-of-service",
-  "skills": []
+  "termsUrl": "https://www.opus.pro/terms-of-service"
 }

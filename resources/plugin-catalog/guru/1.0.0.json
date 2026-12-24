@@ -6,6 +6,7 @@
   "category": "documents",
   "creatorName": "Guru",
   "iconUrl": "https://cdn.prod.website-files.com/5d8d029013ffd80bbb91320d/6216a21ee8829c7531435bc8_Guru_G_Black%202256.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-policy", "text": "What is our travel expense policy according to Guru?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.getguru.com",
   "privacyPolicyUrl": "https://www.getguru.com/privacy",
-  "termsUrl": "https://www.getguru.com/terms-of-service",
-  "skills": []
+  "termsUrl": "https://www.getguru.com/terms-of-service"
 }

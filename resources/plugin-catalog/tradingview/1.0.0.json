@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "TradingView",
   "iconUrl": "https://static.tradingview.com/static/images/favicon/apple-touch-icon-180x180.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-symbol-overview", "text": "Give me an overview of AAPL's price action over the last month." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.tradingview.com",
   "privacyPolicyUrl": "https://www.tradingview.com/privacy-policy/",
-  "termsUrl": "https://www.tradingview.com/policies/",
-  "skills": []
+  "termsUrl": "https://www.tradingview.com/policies/"
 }

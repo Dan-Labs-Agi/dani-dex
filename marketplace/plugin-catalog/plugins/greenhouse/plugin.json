@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Greenhouse",
   "iconUrl": "https://cdn.prod.website-files.com/6668a687e71e2722fccb8357/679a83f9b21b5caab0c682c9_GH-logo-web.png",
+  "composioSlug": "greenhouse",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-open-jobs", "text": "List my open jobs and how many active candidates each has." },

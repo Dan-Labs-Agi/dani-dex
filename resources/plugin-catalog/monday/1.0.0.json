@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "monday.com",
   "iconUrl": "https://cdn.prod.website-files.com/656da6fea306219773d04208/65af6bd6e742d497b5f23f69_645898132bbaac20f1963919_256x256.png",
+  "composioSlug": "monday",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-my-items", "text": "What items are assigned to me and due this week?" },
@@ -31,6 +32,5 @@
   ],
   "websiteUrl": "https://monday.com",
   "privacyPolicyUrl": "https://monday.com/l/privacy/privacy-policy/",
-  "termsUrl": "https://monday.com/l/legal/tos/",
-  "skills": []
+  "termsUrl": "https://monday.com/l/legal/tos/"
 }

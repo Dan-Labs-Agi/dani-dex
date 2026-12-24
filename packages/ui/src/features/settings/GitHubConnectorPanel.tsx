@@ -29,7 +29,7 @@ import {
 } from "@dani-dex/ui";
 import { createEffect, createMemo, createSignal, For, Match, Show, Switch } from "solid-js";
 import { useText } from "../../text";
-import { GitHubTile } from "./brand-marks";
+import { ConnectorLogo } from "../connectors/connector-catalog";
 import {
   DangerZone,
   IntegrationPage,
@@ -115,7 +115,7 @@ export function GitHubConnectorPanel(props: GitHubConnectorPanelProps) {
   return (
     <IntegrationPage
       class="github-connector"
-      logo={<GitHubTile />}
+      logo={<ConnectorLogo id="github" />}
       name={t("connector.github.title")}
       status={header().status}
       statusLabel={t(header().label)}
@@ -370,7 +370,7 @@ function ConnectDialog(props: GitHubConnection & { open: boolean; onClose: () =>
       closeLabel={running() ? t("connector.github.cancelConnecting") : t("connector.github.close")}
       dismissible={!running()}
       onClose={props.onClose}
-      logo={<GitHubTile />}
+      logo={<ConnectorLogo id="github" />}
       link={link()}
       title={title()}
       description={description()}
@@ -531,7 +531,7 @@ function DisconnectDialog(props: {
       open={props.open}
       closeLabel={t("connector.github.close")}
       onClose={props.onClose}
-      logo={<GitHubTile />}
+      logo={<ConnectorLogo id="github" />}
       link="broken"
       title={t("connector.github.disconnectConfirmTitle")}
       description={

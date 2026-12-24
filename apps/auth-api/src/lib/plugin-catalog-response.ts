@@ -21,8 +21,7 @@ export function createPluginCatalogResponder(
     plugins: index.plugins.flatMap((entry) => {
       const detail = details[entry.slug];
       if (!detail) return [];
-      const { skills: _skills, ...plugin } = detail;
-      return [{ ...plugin, featured: entry.featured, updatedAt: index.updatedAt }];
+      return [{ ...detail, featured: entry.featured, updatedAt: index.updatedAt }];
     }),
   });
   return (request) => {

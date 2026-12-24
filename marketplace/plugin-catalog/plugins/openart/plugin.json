@@ -6,6 +6,7 @@
   "category": "design",
   "creatorName": "OpenArt",
   "iconUrl": "https://openart.ai/pageforge-assets/favicon/apple-touch-icon.png",
+  "composioSlug": "openart_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-image", "text": "Generate a watercolor illustration of a lighthouse at sunset." },

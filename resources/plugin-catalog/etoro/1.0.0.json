@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "eToro",
   "iconUrl": "https://www.etoro.com/wp-content/uploads/favicons/favicon.ico",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-portfolio", "text": "Summarize my eToro portfolio and how it moved today." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.etoro.com",
   "privacyPolicyUrl": "https://www.etoro.com/customer-service/privacy/",
-  "termsUrl": "https://www.etoro.com/customer-service/terms-conditions/",
-  "skills": []
+  "termsUrl": "https://www.etoro.com/customer-service/terms-conditions/"
 }

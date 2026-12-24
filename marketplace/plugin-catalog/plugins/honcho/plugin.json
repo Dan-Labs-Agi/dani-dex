@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Plastic Labs",
   "iconUrl": "https://honcho.dev/favicon.ico",
+  "composioSlug": "honcho",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-recall", "text": "Ask Honcho what it knows about how I like to work before we start." },

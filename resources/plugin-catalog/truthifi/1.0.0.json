@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Truthifi",
   "iconUrl": "https://framerusercontent.com/images/u37AxMviOa9x9r67PQkR35LJQ.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-allocation", "text": "What is my current asset allocation across all accounts?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://truthifi.com",
   "privacyPolicyUrl": "https://truthifi.com/privacy",
-  "termsUrl": "https://truthifi.com/terms",
-  "skills": []
+  "termsUrl": "https://truthifi.com/terms"
 }

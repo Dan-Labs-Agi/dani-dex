@@ -6,6 +6,7 @@
   "category": "other",
   "creatorName": "freee",
   "iconUrl": "https://avatars.githubusercontent.com/u/13896447?s=256&v=4",
+  "composioSlug": "freee",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-monthly-pl", "text": "Summarize this month's income and expenses in freee accounting." },

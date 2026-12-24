@@ -20,6 +20,7 @@ import type {
 } from "@dani-dex/contracts/team-blueprint";
 import type { AgentPersonaListing } from "@dani-dex/contracts/team-protocol/agent-personas-v1";
 import type { JSX } from "@solidjs/web";
+import type { AppLogoSource } from "../connectors/ComposioLogo";
 import type { ConnectorDetail } from "../connectors/ConnectorDetailPanel";
 import type { ConnectorId } from "../connectors/connectors";
 import type {
@@ -44,6 +45,8 @@ export interface MarketplaceSkillChange {
 export type AgentListingState = "add" | "added" | "update";
 
 export const X_APP_ID = "x";
+
+export const X_LOGO = { composioSlug: "twitter" } as const satisfies AppLogoSource;
 
 export type SkillRead = "idle" | "loading" | "loaded" | "failed";
 

@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Artie",
   "iconUrl": "https://www.artie.com/apple-icon.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-status", "text": "Which of my pipelines have errors or lag right now?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.artie.com",
   "privacyPolicyUrl": "https://www.artie.com/privacy",
-  "termsUrl": "https://www.artie.com/docs/legal/terms-of-service",
-  "skills": []
+  "termsUrl": "https://www.artie.com/docs/legal/terms-of-service"
 }

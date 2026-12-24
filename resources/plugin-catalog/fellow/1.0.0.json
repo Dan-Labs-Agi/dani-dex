@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Fellow",
   "iconUrl": "https://framerusercontent.com/images/W3zP48ABQ5JvFZqDFzSM0WCWKg.png",
+  "composioSlug": "fellow_ai_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-open-actions", "text": "Which action items from my meetings this week are still open?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://fellow.ai",
   "privacyPolicyUrl": "https://fellow.ai/privacy-policy",
-  "termsUrl": "https://fellow.ai/terms-of-use",
-  "skills": []
+  "termsUrl": "https://fellow.ai/terms-of-use"
 }

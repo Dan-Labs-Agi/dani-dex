@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Vectorize",
   "iconUrl": "https://ui.hindsight.vectorize.io/apple-touch-icon.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-recall", "text": "Recall from Hindsight what we know about this project before we start." },
@@ -50,6 +51,5 @@
   ],
   "websiteUrl": "https://hindsight.vectorize.io",
   "privacyPolicyUrl": "https://vectorize.io/privacy",
-  "termsUrl": "https://vectorize.io/terms",
-  "skills": []
+  "termsUrl": "https://vectorize.io/terms"
 }

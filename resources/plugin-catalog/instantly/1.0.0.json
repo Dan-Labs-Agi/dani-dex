@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Instantly",
   "iconUrl": "https://avatars.githubusercontent.com/u/218805310?s=256&v=4",
+  "composioSlug": "instantly",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-campaign-stats", "text": "Compare the open and reply rates of my active campaigns." },
@@ -31,6 +32,5 @@
   ],
   "websiteUrl": "https://instantly.ai",
   "privacyPolicyUrl": "https://instantly.ai/privacy",
-  "termsUrl": "https://instantly.ai/terms",
-  "skills": []
+  "termsUrl": "https://instantly.ai/terms"
 }

@@ -6,6 +6,7 @@
   "category": "research",
   "creatorName": "Hugging Face",
   "iconUrl": "https://huggingface.co/favicon.ico",
+  "composioSlug": "hugging_face",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-models", "text": "Find small open models for speech recognition on Hugging Face." },

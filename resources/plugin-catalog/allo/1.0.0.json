@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Allo",
   "iconUrl": "https://www.withallo.com/favicon.ico",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-missed", "text": "Which calls did I miss today, and what did the callers want?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.withallo.com",
   "privacyPolicyUrl": "https://www.withallo.com/privacy-policy",
-  "termsUrl": "https://www.withallo.com/terms-conditions",
-  "skills": []
+  "termsUrl": "https://www.withallo.com/terms-conditions"
 }

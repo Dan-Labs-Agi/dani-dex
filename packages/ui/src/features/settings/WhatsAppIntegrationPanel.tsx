@@ -45,7 +45,7 @@ import {
 import type { JSX } from "@solidjs/web";
 import { createEffect, createSignal, createStore, For, Match, onCleanup, Show, Switch, untrack } from "solid-js";
 import { useText } from "../../text";
-import { WhatsAppTile } from "./brand-marks";
+import { ConnectorLogo } from "../connectors/connector-catalog";
 import {
   type ChannelAgent,
   ChannelConnectionRow,
@@ -257,7 +257,7 @@ export function WhatsAppIntegrationPanel(props: WhatsAppIntegrationPanelProps) {
   return (
     <ChannelPage
       text={props.hostName ? WHATSAPP_HOST_TEXT : WHATSAPP_TEXT}
-      logo={<WhatsAppTile />}
+      logo={<ConnectorLogo id="whatsapp" />}
       state={whatsappIntegrationState(props.connections, props.agents, props.loadError)}
       connections={props.connections}
       unknown={messagingStateUnknown(props)}
@@ -292,7 +292,7 @@ export function WhatsAppIntegrationPanel(props: WhatsAppIntegrationPanelProps) {
                   <>
                     <ChannelConnectionRow
                       text={WHATSAPP_TEXT}
-                      logo={<WhatsAppTile />}
+                      logo={<ConnectorLogo id="whatsapp" />}
                       connection={connection}
                       note={note(connection)}
                       busy={props.busy}
@@ -426,7 +426,7 @@ export function WhatsAppIntegrationPanel(props: WhatsAppIntegrationPanelProps) {
       />
       <ChannelDisconnectDialog
         text={WHATSAPP_TEXT}
-        logo={<WhatsAppTile />}
+        logo={<ConnectorLogo id="whatsapp" />}
         connection={disconnecting()}
         title={t("connector.whatsapp.disconnectTitle", { number: disconnectingName() })}
         description={t("connector.whatsapp.disconnectDescription", { number: disconnectingName() })}
@@ -669,7 +669,7 @@ function ContactDialog(props: {
       open={props.workspaceId !== null}
       closeLabel={t("connector.whatsapp.close")}
       onClose={props.onClose}
-      logo={<WhatsAppTile />}
+      logo={<ConnectorLogo id="whatsapp" />}
       link="connected"
       title={t("connector.whatsapp.contactTitle")}
       description={t("connector.whatsapp.contactDescription")}
@@ -780,7 +780,7 @@ function GroupDialog(props: {
       open={props.workspaceId !== null}
       closeLabel={t("connector.whatsapp.close")}
       onClose={props.onClose}
-      logo={<WhatsAppTile />}
+      logo={<ConnectorLogo id="whatsapp" />}
       link="connected"
       title={t("connector.whatsapp.groupTitle")}
       description={t("connector.whatsapp.groupDescription")}
@@ -983,7 +983,7 @@ export function WhatsAppLinkDialog(props: {
       closeLabel={t("connector.whatsapp.close")}
       onClose={props.onClose}
       dismissible={phase() !== "waiting"}
-      logo={<WhatsAppTile />}
+      logo={<ConnectorLogo id="whatsapp" />}
       link={dialogLink()}
       title={copy().title}
       description={copy().description}

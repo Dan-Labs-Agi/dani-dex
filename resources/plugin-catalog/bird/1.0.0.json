@@ -6,6 +6,7 @@
   "category": "automation",
   "creatorName": "Bird",
   "iconUrl": "https://bird.com/favicon-light.png",
+  "composioSlug": "bird_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-delivery", "text": "Why did the last password reset email to this address fail?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://bird.com",
   "privacyPolicyUrl": "https://bird.com/legal/privacy",
-  "termsUrl": "https://bird.com/legal/terms",
-  "skills": []
+  "termsUrl": "https://bird.com/legal/terms"
 }

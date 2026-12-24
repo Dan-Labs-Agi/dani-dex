@@ -6,6 +6,7 @@
   "category": "design",
   "creatorName": "Paper",
   "iconUrl": "https://paper.design/apple-touch-icon.png",
+  "composioSlug": "paper_mcp",
   "version": "1.0.1",
   "prompts": [
     {
@@ -26,6 +27,5 @@
   ],
   "websiteUrl": "https://paper.design",
   "privacyPolicyUrl": "https://paper.design/legal/privacy",
-  "termsUrl": "https://paper.design/legal/tos",
-  "skills": []
+  "termsUrl": "https://paper.design/legal/tos"
 }

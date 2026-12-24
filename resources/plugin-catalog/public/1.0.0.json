@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Public",
   "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9e/3a/fd/9e3afdec-0f26-740b-bc67-2e3c62bf8f97/AppIconProd-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-portfolio", "text": "Summarize my Public portfolio and how it moved today." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://public.com",
   "privacyPolicyUrl": "https://public.com/privacy-policy",
-  "termsUrl": "https://public.com/terms-of-service",
-  "skills": []
+  "termsUrl": "https://public.com/terms-of-service"
 }

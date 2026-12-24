@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Hangzhou Suishouji Network Technology",
   "iconUrl": "https://cncdn.dida365.com/web/static/img/apple-touch-icon-152x152.png",
+  "composioSlug": "ticktick",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-today", "text": "Which DIDA tasks are due today?" },

@@ -27,7 +27,7 @@ import {
 } from "@dani-dex/ui";
 import { createEffect, createSignal, Match, Show, Switch } from "solid-js";
 import { useText } from "../../text";
-import { ProtonPassTile } from "./brand-marks";
+import { ConnectorLogo } from "../connectors/connector-catalog";
 import {
   IntegrationPage,
   type IntegrationPageSlots,
@@ -145,7 +145,7 @@ export function ProtonPassConnectorPanel(props: ProtonPassConnectorPanelProps) {
   return (
     <IntegrationPage
       class="proton-pass-connector"
-      logo={<ProtonPassTile />}
+      logo={<ConnectorLogo id="protonpass" />}
       name={t("connector.protonPass.title")}
       subtitle={
         props.hostName
@@ -419,7 +419,7 @@ function ConnectDialog(props: {
       dismissible={false}
       closeLabel={t("connector.protonPass.close")}
       onClose={close}
-      logo={<ProtonPassTile />}
+      logo={<ConnectorLogo id="protonpass" />}
       link={link()}
       title={current().title}
       description={current().description}

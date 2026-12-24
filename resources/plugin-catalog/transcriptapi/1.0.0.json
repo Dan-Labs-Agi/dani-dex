@@ -6,6 +6,7 @@
   "category": "research",
   "creatorName": "TranscriptAPI",
   "iconUrl": "https://transcriptapi.com/brand/logo-180.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     {
@@ -31,6 +32,5 @@
   ],
   "websiteUrl": "https://transcriptapi.com",
   "privacyPolicyUrl": "https://transcriptapi.com/privacy",
-  "termsUrl": "https://transcriptapi.com/terms",
-  "skills": []
+  "termsUrl": "https://transcriptapi.com/terms"
 }

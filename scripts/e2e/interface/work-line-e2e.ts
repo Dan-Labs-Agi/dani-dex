@@ -193,12 +193,12 @@ async function run(): Promise<void> {
     await undo.waitFor();
     assert.equal(agentPermissionLevel(await permissionLevel()), "full");
     await modeButton("bypass").waitFor({ timeout: WAIT_MS });
-    passed("Always allow asks first, gives the agent full access, sets the mode to YOLO and shows Undo.");
+    passed("Always allow asks first, gives the agent full access, sets the mode to Full access and shows Undo.");
     await undo.click();
     await undo.waitFor({ state: "detached" });
     assert.equal(agentPermissionLevel(await permissionLevel()), "ask");
     await modeButton("ask").waitFor({ timeout: WAIT_MS });
-    passed("Undo sets the agent back to Ask, and the message box shows it.");
+    passed("Undo sets the agent back to Request approval, and the message box shows it.");
 
     logger.info(writeReport(NAME, { generatedAt: new Date().toISOString(), agentId, checks }));
   } finally {

@@ -27,9 +27,14 @@ export const COMPOSIO_CONNECT_STATES = ["connected", "opened"] as const;
 export type ComposioConnectState = (typeof COMPOSIO_CONNECT_STATES)[number];
 
 const SLUG_PATTERN = /^[a-z0-9][a-z0-9_-]{0,99}$/u;
+const LOGO_SLUG_PATTERN = /^[a-z0-9_][a-z0-9_-]{0,99}$/u;
 
 export function isComposioSlug(value: unknown): value is string {
   return isString(value) && SLUG_PATTERN.test(value);
+}
+
+export function isComposioLogoSlug(value: unknown): value is string {
+  return isString(value) && LOGO_SLUG_PATTERN.test(value);
 }
 
 export function composioLogoUrl(slug: string, dark: boolean): string {

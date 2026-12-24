@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Runpod",
   "iconUrl": "https://cdn.prod.website-files.com/69ce570adca53340abab8376/69e08b4ced16e020149fc61d_favicon_www_runpod_io_256x256.png",
+  "composioSlug": "runpod",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-running-pods", "text": "List my running pods and their GPU types." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.runpod.io",
   "privacyPolicyUrl": "https://www.runpod.io/legal/privacy-policy",
-  "termsUrl": "https://www.runpod.io/legal/terms-of-service",
-  "skills": []
+  "termsUrl": "https://www.runpod.io/legal/terms-of-service"
 }

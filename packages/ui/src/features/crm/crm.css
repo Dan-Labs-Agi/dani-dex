@@ -1780,20 +1780,6 @@
   text-align: start;
 }
 
-.crm-connector-mark {
-  display: flex;
-  width: 28px;
-  height: 28px;
-  flex: 0 0 auto;
-  overflow: hidden;
-  border-radius: var(--dani-radius-sm);
-}
-
-.crm-connector-mark > .connector-brand-tile {
-  width: 100%;
-  height: 100%;
-}
-
 .crm-connector-name {
   flex: 1 1 auto;
   min-width: 0;

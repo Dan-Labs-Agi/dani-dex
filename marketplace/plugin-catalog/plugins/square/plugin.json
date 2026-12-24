@@ -6,6 +6,7 @@
   "category": "other",
   "creatorName": "Block",
   "iconUrl": "https://squareup.com/favicon.ico",
+  "composioSlug": "square",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-sales", "text": "What were my total sales yesterday?" },

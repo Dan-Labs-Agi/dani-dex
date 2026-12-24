@@ -6,6 +6,7 @@
   "category": "automation",
   "creatorName": "Make",
   "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a6/10/3a/a6103aa2-67be-7823-c860-326e3df1ae14/AppIcon-0-0-1x_U007emarketing-0-6-0-sRGB-85-220.png/512x512bb.jpg",
+  "composioSlug": "make",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-scenarios", "text": "List my active scenarios and which ones failed this week." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.make.com",
   "privacyPolicyUrl": "https://www.make.com/privacy-notice",
-  "termsUrl": "https://www.make.com/terms-and-conditions",
-  "skills": []
+  "termsUrl": "https://www.make.com/terms-and-conditions"
 }

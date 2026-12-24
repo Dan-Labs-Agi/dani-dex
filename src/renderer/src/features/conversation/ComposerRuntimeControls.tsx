@@ -127,8 +127,12 @@ export function ComposerModeControl() {
       {(mode) => (
         <ComposerModeMenu
           mode={mode()}
-          modes={agentModes(provider())}
+          modes={agentModes(
+            provider(),
+            props.agentStatus?.providers?.find((status) => status.id === provider())?.toolsUngated,
+          )}
           asksWhenTold={agentAsksWhenTold(provider())}
+          workspaceOnly={props.agent !== undefined && workspaceAccessEnforced(props.agent)}
           onChange={async (next) => {
             const agent = props.agent;
             if (agent) await props.onUpdateAgentPermissions?.(agentModeUpdate(agent.id, next));

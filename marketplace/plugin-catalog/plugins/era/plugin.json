@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Era",
   "iconUrl": "https://era.app/favicon.ico",
+  "composioSlug": "era_context_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-spending", "text": "How much did I spend on restaurants last month?" },

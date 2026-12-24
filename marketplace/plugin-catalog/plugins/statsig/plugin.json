@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Statsig",
   "iconUrl": "https://statsig.com/images/favicons/favicon256.png",
+  "composioSlug": "statsig",
   "version": "1.0.0",
   "prompts": [
     {

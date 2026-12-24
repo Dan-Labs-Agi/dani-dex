@@ -20,7 +20,7 @@ import {
 } from "@dani-dex/ui";
 import { createEffect, createSignal, createStore, createUniqueId, For, Match, Show, Switch } from "solid-js";
 import { useText } from "../../text";
-import { DiscordTile, SlackTile } from "./brand-marks";
+import { ConnectorLogo } from "../connectors/connector-catalog";
 import {
   type ChannelAgent,
   type ChannelAvatar,
@@ -227,11 +227,7 @@ const ORCHESTRATOR_AVATAR = {
 } as const satisfies Record<WorkspacePlatform, ChannelAvatar>;
 
 export function MessagingMark(props: { platform?: WorkspacePlatform | undefined }) {
-  return (
-    <Show when={props.platform === "discord"} fallback={<SlackTile />}>
-      <DiscordTile />
-    </Show>
-  );
+  return <ConnectorLogo id={props.platform ?? "slack"} />;
 }
 
 export function slackOrchestrator<Agent extends { id: string }>(
@@ -592,7 +588,7 @@ function RolesDialog(props: {
       open={props.connection !== null}
       closeLabel={t("connector.discord.close")}
       onClose={props.onClose}
-      logo={<DiscordTile />}
+      logo={<ConnectorLogo id="discord" />}
       link="connected"
       title={t("connector.discord.accessDialogTitle", { workspace: props.connection?.workspaceName ?? "" })}
       description={t("connector.discord.accessDialogDescription")}

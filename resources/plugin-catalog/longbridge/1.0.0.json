@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Longbridge",
   "iconUrl": "https://assets.wbrks.com/assets/manifest-icons/icon-152x152.png",
+  "composioSlug": "longbridge_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-positions", "text": "Summarize my positions and their profit and loss today." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://longbridge.com",
   "privacyPolicyUrl": "https://longbridge.com/sg/support/topics/Other/privacy-policy",
-  "termsUrl": "https://open.longbridge.com/docs/legal",
-  "skills": []
+  "termsUrl": "https://open.longbridge.com/docs/legal"
 }

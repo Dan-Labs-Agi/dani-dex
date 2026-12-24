@@ -6,6 +6,7 @@
   "category": "research",
   "creatorName": "DataForSEO",
   "iconUrl": "https://dataforseo.com/wp-content/uploads/2022/04/cropped-favicon_512-1-192x192.png",
+  "composioSlug": "dataforseo",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-keywords", "text": "What is the monthly search volume for these keywords in the US?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://dataforseo.com",
   "privacyPolicyUrl": "https://dataforseo.com/privacy-policy/",
-  "termsUrl": "https://dataforseo.com/terms-of-service/",
-  "skills": []
+  "termsUrl": "https://dataforseo.com/terms-of-service/"
 }

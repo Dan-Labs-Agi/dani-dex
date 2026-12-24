@@ -6,6 +6,7 @@
   "category": "automation",
   "creatorName": "Composio",
   "iconUrl": "https://composio.dev/favicon.ico",
+  "composioSlug": "composio",
   "version": "1.2.0",
   "prompts": [
     { "id": "prompt-inbox", "text": "Summarize my unread email and draft replies to the urgent ones." },
@@ -45,6 +46,5 @@
   ],
   "websiteUrl": "https://composio.dev",
   "privacyPolicyUrl": "https://composio.dev/privacy-policy",
-  "termsUrl": "https://composio.dev/terms-of-service",
-  "skills": []
+  "termsUrl": "https://composio.dev/terms-of-service"
 }

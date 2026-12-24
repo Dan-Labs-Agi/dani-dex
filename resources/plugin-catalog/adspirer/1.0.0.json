@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Adspirer",
   "iconUrl": "https://www.adspirer.com/apple-icon.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-weekly", "text": "How did my Google Ads campaigns perform last week compared to the week before?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.adspirer.com",
   "privacyPolicyUrl": "https://www.adspirer.com/privacy",
-  "termsUrl": "https://www.adspirer.com/terms",
-  "skills": []
+  "termsUrl": "https://www.adspirer.com/terms"
 }

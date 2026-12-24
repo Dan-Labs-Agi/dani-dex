@@ -1,7 +1,7 @@
 import { Button, Check, Spinner } from "@dani-dex/ui";
 import { For, Match, Show, Switch } from "solid-js";
 import { useText } from "../../text";
-import { PluginIcon } from "../marketplace/PluginIcon";
+import { ComposioLogoTile } from "../connectors/ComposioLogo";
 import { UiBlockCard } from "./ui-blocks/UiBlockCard";
 
 export type AppConnectionState = "checking" | "idle" | "queued" | "waiting" | "failed" | "connected";
@@ -9,7 +9,6 @@ export type AppConnectionState = "checking" | "idle" | "queued" | "waiting" | "f
 export interface AppConnectionRow {
   slug: string;
   name: string;
-  iconUrl: string;
   state: AppConnectionState;
 }
 
@@ -65,7 +64,7 @@ export function AppConnectionsCard(props: AppConnectionsCardProps) {
         <For each={props.rows} keyed={(row) => row.slug}>
           {(row) => (
             <li class="app-connections-row" data-state={row().state}>
-              <PluginIcon iconUrl={row().iconUrl} class="app-connections-icon" />
+              <ComposioLogoTile app={{ composioSlug: row().slug }} size="sm" />
               <span class="app-connections-text">
                 <span class="app-connections-name">{row().name}</span>
                 <Show when={row().state !== "connected"}>

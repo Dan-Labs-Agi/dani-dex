@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "MrGo2",
   "iconUrl": "https://www.apple.com/apple-touch-icon.png",
+  "composioSlug": "apple",
   "version": "1.1.1",
   "prompts": [
     { "id": "prompt-unread", "text": "Summarize my unread email in Apple Mail from today." },

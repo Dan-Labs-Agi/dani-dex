@@ -491,6 +491,7 @@ body[data-skills-marketplace] :is(.integration-dialog-backdrop, .integration-wiz
 
 .marketplace-app-row > .integration-logo-tile {
   --integration-tile: 40px;
+  --integration-logo: 26px;
   pointer-events: none;
 }
 

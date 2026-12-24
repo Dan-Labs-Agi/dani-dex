@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Futu",
   "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/67/1c/d9/671cd94a-e08f-5702-e614-1013e8bdd98b/AppIcon-NiuNiu-Universal-0-0-1x_U007epad-0-1-sRGB-85-220.png/512x512bb.jpg",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-quote", "text": "What is the latest quote and day range for Tencent (00700)?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.futunn.com",
   "privacyPolicyUrl": "https://www.futunn.com/about/disclaimer?lang=en-us",
-  "termsUrl": "https://www.futunn.com/about/services?lang=en-us",
-  "skills": []
+  "termsUrl": "https://www.futunn.com/about/services?lang=en-us"
 }

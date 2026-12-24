@@ -6,6 +6,7 @@
   "category": "automation",
   "creatorName": "HeyReach",
   "iconUrl": "https://cdn.prod.website-files.com/6a295ff72cf042cd2bb5d03a/6a2961149bef90a92f912aea_HQ-Favicon-1000x1000.png",
+  "composioSlug": "heyreach",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-campaign-stats", "text": "How are my active campaigns doing on acceptance and reply rates?" },

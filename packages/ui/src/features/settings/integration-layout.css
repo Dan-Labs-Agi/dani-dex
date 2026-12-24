@@ -1,5 +1,6 @@
 .integration-logo-tile {
   --integration-tile: 36px;
+  --integration-logo: 24px;
   display: inline-grid;
   flex: none;
   width: var(--integration-tile);
@@ -11,8 +12,15 @@
   color: var(--dani-text-primary);
 }
 
+.integration-logo-tile[data-size="sm"] {
+  --integration-tile: 28px;
+  --integration-logo: 18px;
+  border-radius: var(--dani-radius-sm);
+}
+
 .integration-logo-tile[data-size="lg"] {
   --integration-tile: 48px;
+  --integration-logo: 32px;
   border-radius: var(--dani-radius-lg);
 }
 
@@ -29,9 +37,34 @@
   border-radius: inherit;
 }
 
-.integration-logo-tile > .connector-brand-tile {
-  width: 100%;
-  height: 100%;
+.composio-logo {
+  flex: none;
+  object-fit: contain;
+}
+
+.composio-logo-full {
+  border-radius: var(--dani-radius-xs);
+  outline: 1px solid var(--dani-border);
+  outline-offset: -1px;
+}
+
+.composio-logo-waiting {
+  display: none;
+}
+
+.integration-logo-tile > .composio-logo {
+  width: var(--integration-logo);
+  height: var(--integration-logo);
+  object-fit: contain;
+  border-radius: var(--dani-radius-xs);
+}
+
+.integration-logo-tile > .composio-logo-full {
+  width: var(--integration-tile);
+  max-width: none;
+  height: var(--integration-tile);
+  margin: -1px;
+  object-fit: cover;
   border-radius: inherit;
 }
 

@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Convex",
   "iconUrl": "https://www.convex.dev/favicon.ico",
+  "composioSlug": "convex",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-new-app", "text": "Start a new Convex app for a shared to-do list with sign-in." },

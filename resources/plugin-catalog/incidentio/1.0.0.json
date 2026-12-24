@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "incident.io",
   "iconUrl": "https://incident.io/apple-touch-icon.png",
+  "composioSlug": "incident_io",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-open-incidents", "text": "List the open incidents and their severity." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://incident.io",
   "privacyPolicyUrl": "https://incident.io/legal/privacy",
-  "termsUrl": "https://incident.io/legal/terms",
-  "skills": []
+  "termsUrl": "https://incident.io/legal/terms"
 }

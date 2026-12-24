@@ -6,6 +6,7 @@
   "category": "automation",
   "creatorName": "Customer.io",
   "iconUrl": "https://customer.io/favicon-96x96.png",
+  "composioSlug": "customerio",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-campaigns", "text": "How did my active Customer.io campaigns perform last month?" },

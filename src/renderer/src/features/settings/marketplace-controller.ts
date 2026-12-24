@@ -1,10 +1,5 @@
 import { X_AGENT_LISTING_ID, X_EXTENSION_URL } from "@dani-dex/contracts/browser-extension-x";
-import {
-  COMPOSIO_PLUGIN_SLUG,
-  type ComposioApp,
-  composioAppId,
-  composioLogoUrl,
-} from "@dani-dex/contracts/composio-apps";
+import { COMPOSIO_PLUGIN_SLUG, type ComposioApp, composioAppId } from "@dani-dex/contracts/composio-apps";
 import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import type {
   AddedAgent,
@@ -72,7 +67,7 @@ import type {
   SkillRead,
 } from "@dani-dex/ui/features/marketplace/marketplace-model";
 import { pluginNeedsMac, X_APP_ID } from "@dani-dex/ui/features/marketplace/marketplace-model";
-import { composioCategoryLabel, darkLogos, serverAddress } from "@dani-dex/ui/features/marketplace/marketplace-view";
+import { composioCategoryLabel, serverAddress } from "@dani-dex/ui/features/marketplace/marketplace-view";
 import type { McpConnectSubject } from "@dani-dex/ui/features/settings/McpConnectShell";
 import {
   currentPluginAppConfig,
@@ -87,7 +82,6 @@ import { errorReference } from "@dani-dex/user-errors";
 import { createEffect, createMemo, createSignal, createStore, onCleanup, untrack } from "solid-js";
 import { actionToast } from "../../action-toast";
 import { desktopAnalytics } from "../../analytics";
-import composioLogo from "../../assets/composio.svg";
 import { writeClipboardText } from "../../clipboard";
 import type { AgentSkillCalls } from "../../skills-port";
 import type { ConnectorRegistry } from "../connectors/connector-registry";
@@ -95,6 +89,7 @@ import type { McpServerSignIn, McpServerTools } from "../servers/mcp-server-tool
 import { mcpSignInRecord } from "../servers/mcp-servers";
 import { desktopMarketplaceCalls, type MarketplaceCalls, type MarketplaceSignInRelay } from "./marketplace-calls";
 import { createPluginAppConfig } from "./marketplace-plugin-catalog";
+import { appLogoOfServer } from "./marketplace-plugin-source";
 import { localizedPlugin } from "./marketplace-plugin-text";
 import { agentHomeCache, marketplaceErrorMessage, skillHomeCache } from "./marketplace-shared";
 import {
@@ -934,7 +929,7 @@ export function createMarketplaceController(
   ): Promise<boolean> {
     return new Promise((resolve) => {
       setConnecting({
-        subject: { name: app.name, iconUrl: composioLogoUrl(app.slug, darkLogos()), config },
+        subject: { name: app.name, logo: { composioSlug: app.slug }, config },
         flows: [{ kind: "link", id: "link", label: "" }],
         signIn: async () => {
           const connected = (await composio.connect(app.slug)) === "connected" || (await composio.wait(app.slug));
@@ -1151,7 +1146,7 @@ export function createMarketplaceController(
       setConnecting({
         subject: {
           name: app.name,
-          iconUrl: app.id === composioPlugin()?.apps[0]?.id ? composioLogo : app.iconUrl,
+          logo: appLogoOfServer(config),
           config,
           next: connectingNext,
         },

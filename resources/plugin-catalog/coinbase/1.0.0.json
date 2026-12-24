@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Coinbase",
   "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/78/92/8c/78928ca2-63ef-1ae1-4b55-2be4bdc8f2e4/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/512x512bb.jpg",
+  "composioSlug": "coinbase",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-balances", "text": "What are my Coinbase balances in each portfolio?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.coinbase.com",
   "privacyPolicyUrl": "https://www.coinbase.com/legal/privacy",
-  "termsUrl": "https://www.coinbase.com/legal/user_agreement",
-  "skills": []
+  "termsUrl": "https://www.coinbase.com/legal/user_agreement"
 }

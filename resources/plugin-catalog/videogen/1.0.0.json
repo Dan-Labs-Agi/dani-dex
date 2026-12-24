@@ -6,6 +6,7 @@
   "category": "design",
   "creatorName": "VideoGen",
   "iconUrl": "https://videogen.io/favicon.ico",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-explainer", "text": "Make a 60-second explainer video from this product description." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://videogen.io",
   "privacyPolicyUrl": "https://videogen.io/privacy-policy",
-  "termsUrl": "https://videogen.io/terms-of-service",
-  "skills": []
+  "termsUrl": "https://videogen.io/terms-of-service"
 }

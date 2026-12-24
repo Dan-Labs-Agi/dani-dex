@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "SnapTrade",
   "iconUrl": "https://snaptrade.com/favicon.ico",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-positions", "text": "Summarize my positions across all my connected brokerage accounts." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://snaptrade.com",
   "privacyPolicyUrl": "https://snaptrade.com/privacy-policy",
-  "termsUrl": "https://snaptrade.com/terms-and-conditions",
-  "skills": []
+  "termsUrl": "https://snaptrade.com/terms-and-conditions"
 }

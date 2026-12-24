@@ -6,6 +6,7 @@
   "category": "design",
   "creatorName": "Mobbin",
   "iconUrl": "https://mobbin.com/mobbin-marketing-pages/images/apple-touch-icon.png",
+  "composioSlug": "mobbin",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-onboarding", "text": "Show me onboarding flows from popular finance apps." },

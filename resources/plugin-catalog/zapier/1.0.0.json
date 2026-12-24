@@ -6,6 +6,7 @@
   "category": "automation",
   "creatorName": "Zapier",
   "iconUrl": "https://zapier.com/favicon.ico",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-list-actions", "text": "Which Zapier actions can you use for me right now?" },
@@ -31,6 +32,5 @@
   ],
   "websiteUrl": "https://zapier.com",
   "privacyPolicyUrl": "https://zapier.com/privacy",
-  "termsUrl": "https://zapier.com/legal/terms-of-service",
-  "skills": []
+  "termsUrl": "https://zapier.com/legal/terms-of-service"
 }

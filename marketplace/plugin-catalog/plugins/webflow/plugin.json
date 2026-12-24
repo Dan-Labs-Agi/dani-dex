@@ -6,6 +6,7 @@
   "category": "design",
   "creatorName": "Webflow",
   "iconUrl": "https://cdn.prod.website-files.com/686294e263eb7e215bd232f7/686d53d0446d4237b2f38c5f_webclip.png",
+  "composioSlug": "webflow",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-cms-items", "text": "List the draft items in the blog collection and when they were last edited." },

@@ -6,6 +6,7 @@
   "category": "research",
   "creatorName": "Semrush",
   "iconUrl": "https://www.semrush.com/__static__/apple-touch-icon.fe16ae843d17.png",
+  "composioSlug": "semrush",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-competitors", "text": "Which domains compete with notion.so in organic search?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.semrush.com",
   "privacyPolicyUrl": "https://www.semrush.com/company/legal/privacy-policy/",
-  "termsUrl": "https://www.semrush.com/company/legal/terms-of-service/",
-  "skills": []
+  "termsUrl": "https://www.semrush.com/company/legal/terms-of-service/"
 }

@@ -379,8 +379,10 @@ is one folder per plugin in [`marketplace/plugin-catalog/`](../../marketplace/pl
 
 1. Add `marketplace/plugin-catalog/plugins/<slug>/plugin.json`, and add the slug to `order` in
    `catalog.json`. The fields are `slug`, `name`, `tagline`, `description`, `category`,
-   `creatorName`, `iconUrl`, `version`, `prompts`, `apps`, `skills` (`[]` for now) and the policy
-   URLs. The types are in [`scripts/build/build-plugin-catalog.ts`](../../scripts/build/build-plugin-catalog.ts).
+   `creatorName`, `iconUrl`, `composioSlug`, `version`, `prompts`, `apps`, `skills` (`[]` for now) and
+   the policy URLs. `composioSlug` gives the app its logo (see [App logos](#app-logos)). Leave it out when
+   Composio has no logo for the app: the app then shows `iconUrl`. The types are in
+   [`scripts/build/build-plugin-catalog.ts`](../../scripts/build/build-plugin-catalog.ts).
 2. Each app has a `server`: `http` with a `url`, or `stdio` with a `command` and `args`. Its `auth`
    names how the user connects:
    - `link`: a browser sign-in. dani-dex is the OAuth client (`McpOAuth` in
@@ -480,6 +482,38 @@ On this computer, Connect opens Linear's page in the browser and the grant comes
 On a joined server with `sign-in-relay-v1`, the Marketplace installs the app on the host, and the
 page opens in this computer's browser through the relay.
 
+### App logos
+
+The desktop app and the web client show the logo of an app through one part:
+[`ComposioLogo.tsx`](../../packages/ui/src/features/connectors/ComposioLogo.tsx). `ComposioLogoTile` is the
+logo in its box, in the sizes `sm`, `md` and `lg`. `ComposioLogo` is the picture only, for a place that has
+its own box. The part takes an `AppLogoSource`: a catalog entry, a connector of `CONNECTOR_LISTINGS`, or an
+object with the Composio slug. A caller does not choose the picture. The part uses the first of these that it can show:
+
+1. The Composio logo of `composioSlug`, in its light or its dark form.
+2. The mark in `BUNDLED_APP_MARKS` ([`brand-marks.tsx`](../../packages/ui/src/features/settings/brand-marks.tsx)),
+   which needs no network.
+3. The `iconUrl` of the catalog entry, when the app has no bundled mark.
+4. A glyph.
+
+A picture has a time limit, because a blocked host can give no answer and no error for minutes. The limit starts when the
+picture comes on the screen. It is one second for an app with a bundled mark, and four seconds for all other apps. After
+the limit, the part shows the next source and keeps the request open. When the Composio logo comes later, it takes its place.
+
+A logo that is a full square with its own background fills the box. All other logos keep an inner space. The host sends
+no CORS header, so the window cannot read the pixels.
+[`full-square-logos.json`](../../packages/ui/src/features/connectors/full-square-logos.json) lists the full squares: the
+Composio slug, or the `iconUrl` for an app's own icon. A picture is a full square when the middle of each of its four
+sides is opaque, or when it is a rounded square with a clear edge of one pixel. A logo that is not in the list keeps the inner space, so add the slug of a new full square.
+
+- The logo address answers an unknown slug with status 200 and a gray grid. So look at the picture of a new
+  slug (`https://logos.composio.dev/api/<slug>`, also with `?theme=dark`), and compare it with the brand.
+- The Worker serves `composioSlug` too, so an entry that comes after a release has its logo at once. `null` means
+  that the app has no Composio logo. When an older Worker does not send the field, or the value is not a valid slug, the
+  window uses the slug of its own bundled entry.
+- `iconUrl` stays in the entry: it is the second source, released clients refuse an entry without it, and the public
+  site and the phone use it.
+
 ## Add a connector
 
 A connector links dani-dex to an outside account for all agents. Each one has a main-process
@@ -512,9 +546,10 @@ To add a connector:
    lets a joined server run it, or `null` when only the user's own computer can, as for a vault app.
    [`connector-access.ts`](../../src/renderer/src/features/connectors/connector-access.ts) reads it;
    no surface has its own gate.
-5. Add its name, tagline, Marketplace category and mark to `CONNECTOR_LISTINGS` in
+5. Add its name, tagline, Marketplace category and Composio slug to `CONNECTOR_LISTINGS` in
    [`connector-catalog.tsx`](../../packages/ui/src/features/connectors/connector-catalog.tsx), its
-   panel to `ConnectorDetail` and `ConnectorDetailPanel`, and its row state to `connectorSummary`.
+   mark to `BUNDLED_APP_MARKS`, its panel to `ConnectorDetail` and `ConnectorDetailPanel`, and its row
+   state to `connectorSummary`.
 6. Add a controller (`ConnectorController` in
    [`connector-controller.ts`](../../src/renderer/src/features/connectors/connector-controller.ts)),
    with `createConnectorActions` for its actions, and create it in `createConnectorSet` in

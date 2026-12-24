@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Neon",
   "iconUrl": "https://neon.com/apple-touch-icon.png",
+  "composioSlug": "neon",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-projects", "text": "Which projects and branches are in my Neon account?" },

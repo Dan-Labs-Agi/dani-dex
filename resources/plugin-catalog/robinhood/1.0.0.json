@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Robinhood",
   "iconUrl": "https://robinhood.com/favicon.ico",
+  "composioSlug": "robinhood",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-positions", "text": "Summarize my Robinhood positions and how they moved today." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://robinhood.com",
   "privacyPolicyUrl": "https://robinhood.com/us/en/support/articles/privacy-policy/",
-  "termsUrl": "https://robinhood.com/us/en/about/legal/",
-  "skills": []
+  "termsUrl": "https://robinhood.com/us/en/about/legal/"
 }

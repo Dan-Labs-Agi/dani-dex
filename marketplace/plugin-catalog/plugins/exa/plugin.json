@@ -6,6 +6,7 @@
   "category": "research",
   "creatorName": "Exa",
   "iconUrl": "https://exa.ai/images/favicon-32x32.png",
+  "composioSlug": "exa",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-find-papers", "text": "Find recent papers on retrieval-augmented generation evaluation." },

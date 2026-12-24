@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "ServiceM8",
   "iconUrl": "https://cdn.prod.website-files.com/57d7ef8b3d16a9a554f037bf/57d7ef8c3d16a9a554f03886_webclip.png",
+  "composioSlug": "servicem8",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-tomorrow", "text": "Which jobs are scheduled for tomorrow?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.servicem8.com",
   "privacyPolicyUrl": "https://www.servicem8.com/privacy-policy",
-  "termsUrl": "https://www.servicem8.com/terms-of-service",
-  "skills": []
+  "termsUrl": "https://www.servicem8.com/terms-of-service"
 }

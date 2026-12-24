@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Ando",
   "iconUrl": "https://www.ando.so/icon.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-catch-up", "text": "Summarize what happened in the product channel today." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.ando.so",
   "privacyPolicyUrl": "https://www.ando.so/security/privacy-policy",
-  "termsUrl": "https://www.ando.so/security/terms-of-service",
-  "skills": []
+  "termsUrl": "https://www.ando.so/security/terms-of-service"
 }

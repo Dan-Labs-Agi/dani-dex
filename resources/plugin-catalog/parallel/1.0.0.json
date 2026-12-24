@@ -6,6 +6,7 @@
   "category": "research",
   "creatorName": "Parallel Web Systems",
   "iconUrl": "https://parallel.ai/apple-icon.png",
+  "composioSlug": "parallel",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-search", "text": "Find the latest release notes for PostgreSQL and summarize the new features." },
@@ -26,6 +27,5 @@
   ],
   "websiteUrl": "https://parallel.ai",
   "privacyPolicyUrl": "https://parallel.ai/privacy-policy",
-  "termsUrl": "https://parallel.ai/terms-of-service",
-  "skills": []
+  "termsUrl": "https://parallel.ai/terms-of-service"
 }

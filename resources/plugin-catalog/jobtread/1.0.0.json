@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "JobTread",
   "iconUrl": "https://www.jobtread.com/apple-touch-icon.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-active-jobs", "text": "List my active jobs and their current status." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.jobtread.com",
   "privacyPolicyUrl": "https://www.jobtread.com/privacy-policy",
-  "termsUrl": "https://www.jobtread.com/terms",
-  "skills": []
+  "termsUrl": "https://www.jobtread.com/terms"
 }

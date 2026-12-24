@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Windsor.ai",
   "iconUrl": "https://windsor.ai/wp-content/uploads/2020/02/favicon-310-300x300.png",
+  "composioSlug": "windsor_ai",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-ad-spend", "text": "Compare ad spend and conversions across Google Ads and Meta Ads last month." },

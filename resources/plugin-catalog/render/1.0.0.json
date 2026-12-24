@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Render",
   "iconUrl": "https://avatars.githubusercontent.com/u/114033652?s=256&v=4",
+  "composioSlug": "render",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-services", "text": "Which services are in my Render workspace?" },
@@ -46,6 +47,5 @@
   ],
   "websiteUrl": "https://render.com",
   "privacyPolicyUrl": "https://render.com/privacy",
-  "termsUrl": "https://render.com/terms",
-  "skills": []
+  "termsUrl": "https://render.com/terms"
 }

@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "SonarSource",
   "iconUrl": "https://www.sonarsource.com/app-icon.png",
+  "composioSlug": "sonarcloud",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-quality-gate", "text": "Did the quality gate pass on the main branch of my project?" },

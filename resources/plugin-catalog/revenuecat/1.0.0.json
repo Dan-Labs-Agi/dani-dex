@@ -6,6 +6,7 @@
   "category": "other",
   "creatorName": "RevenueCat",
   "iconUrl": "https://www.revenuecat.com/favicon/favicon-192x192.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-offerings", "text": "Which offerings and packages does my RevenueCat project have?" },
@@ -49,6 +50,5 @@
   ],
   "websiteUrl": "https://www.revenuecat.com",
   "privacyPolicyUrl": "https://www.revenuecat.com/privacy",
-  "termsUrl": "https://www.revenuecat.com/terms",
-  "skills": []
+  "termsUrl": "https://www.revenuecat.com/terms"
 }

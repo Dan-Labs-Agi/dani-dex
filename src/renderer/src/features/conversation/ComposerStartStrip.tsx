@@ -1,6 +1,4 @@
-import { composioLogoUrl } from "@dani-dex/contracts/composio-apps";
 import { type AgentTask, LOCAL_SERVER_ID } from "@dani-dex/contracts/ipc";
-import { documentColorScheme } from "@dani-dex/ui/document-color-scheme";
 import { createAgentFolders } from "@dani-dex/ui/features/conversation/AgentFolders";
 import { ComposerConnectApps } from "@dani-dex/ui/features/conversation/ComposerConnectApps";
 import { ComposerFolderMenu } from "@dani-dex/ui/features/conversation/ComposerFolderMenu";
@@ -122,11 +120,7 @@ function StartStrip() {
 function ConnectApps(props: { onOpen: () => void }) {
   const { props: view } = useConversationViewScope();
   const connected = createMemo(() => (view.server?.id === LOCAL_SERVER_ID ? connectedApps().connected : []));
-  const apps = createMemo(() => {
-    const dark = documentColorScheme() === "dark";
-    const shown = connected().length > 0 ? connected() : connectedApps().offered;
-    return shown.map(({ name, slug }) => ({ name, iconUrl: composioLogoUrl(slug, dark) }));
-  });
+  const apps = () => (connected().length > 0 ? connected() : connectedApps().offered);
   onSettled(() => {
     if (view.runtime) return;
     void readConnectedApps();

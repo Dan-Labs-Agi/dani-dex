@@ -6,6 +6,7 @@
   "category": "automation",
   "creatorName": "Blotato",
   "iconUrl": "https://www.blotato.com/favicon.webp",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-draft-thread", "text": "Draft a LinkedIn post from this blog article." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.blotato.com",
   "privacyPolicyUrl": "https://www.blotato.com/privacy-policy",
-  "termsUrl": "https://www.blotato.com/terms-of-service",
-  "skills": []
+  "termsUrl": "https://www.blotato.com/terms-of-service"
 }

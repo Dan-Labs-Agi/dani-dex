@@ -6,6 +6,7 @@
   "category": "other",
   "creatorName": "Brex",
   "iconUrl": "https://www.brex.com/favicon.ico",
+  "composioSlug": "brex",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-missing-receipts", "text": "Which of my expenses this month are missing receipts?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.brex.com",
   "privacyPolicyUrl": "https://www.brex.com/legal/privacy",
-  "termsUrl": "https://www.brex.com/legal/platform-agreement",
-  "skills": []
+  "termsUrl": "https://www.brex.com/legal/platform-agreement"
 }

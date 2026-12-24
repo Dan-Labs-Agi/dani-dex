@@ -6,6 +6,7 @@
   "category": "automation",
   "creatorName": "Resend",
   "iconUrl": "https://resend.com/static/favicons/favicon.ico",
+  "composioSlug": "resend",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-send", "text": "Send the launch announcement draft to the beta list." },

@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Atlassian",
   "iconUrl": "https://trello.com/favicon.ico",
+  "composioSlug": "trello",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-my-cards", "text": "Which Trello cards are assigned to me?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://trello.com",
   "privacyPolicyUrl": "https://www.atlassian.com/legal/privacy-policy",
-  "termsUrl": "https://www.atlassian.com/legal/atlassian-customer-agreement",
-  "skills": []
+  "termsUrl": "https://www.atlassian.com/legal/atlassian-customer-agreement"
 }

@@ -6,6 +6,7 @@
   "category": "design",
   "creatorName": "Canva",
   "iconUrl": "https://static.canva.com/static/images/apple-touch-icon-180x180.png",
+  "composioSlug": "canva",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-recent-design", "text": "Show me my most recently edited Canva design." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.canva.com",
   "privacyPolicyUrl": "https://www.canva.com/policies/privacy-policy/",
-  "termsUrl": "https://www.canva.com/policies/terms-of-use/",
-  "skills": []
+  "termsUrl": "https://www.canva.com/policies/terms-of-use/"
 }

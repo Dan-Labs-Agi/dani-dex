@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Akiflow",
   "iconUrl": "https://framerusercontent.com/images/6iPdkAmt5PSRYjZma5sMZn2QrhM.png",
+  "composioSlug": "akiflow_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-today", "text": "What is on my plan for today?" },

@@ -6,6 +6,7 @@
   "category": "other",
   "creatorName": "Ramp",
   "iconUrl": "https://ramp.com/apple-touch-icon.png",
+  "composioSlug": "ramp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-missing-receipts", "text": "Which of my card transactions this month are missing receipts?" },

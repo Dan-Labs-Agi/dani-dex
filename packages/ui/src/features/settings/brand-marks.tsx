@@ -9,6 +9,7 @@ import {
   WHATSAPP_MARK_PATH,
 } from "@dani-dex/brand/connector-mark-shape";
 import type { JSX } from "@solidjs/web";
+import composioMark from "../../assets/composio.svg";
 
 export function GitHubMark(props: { class?: string | undefined }) {
   return (
@@ -34,22 +35,6 @@ export function DiscordMark(props: { class?: string | undefined }) {
   );
 }
 
-export function TelegramMark(props: { class?: string | undefined }) {
-  return (
-    <svg class={props.class} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d={TELEGRAM_MARK_PATH} />
-    </svg>
-  );
-}
-
-export function WhatsAppMark(props: { class?: string | undefined }) {
-  return (
-    <svg class={props.class} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d={WHATSAPP_MARK_PATH} />
-    </svg>
-  );
-}
-
 const X_MARK_PATH =
   "m21.62 21.5-7.47-10.9 6.97-8.1H18.7l-5.62 6.54L8.6 2.5H2.48L9.68 13l-7.3 8.5H4.8l5.96-6.93 4.76 6.93zM7.8 4.03l10.93 15.94H16.3L5.38 4.03z";
 
@@ -61,9 +46,13 @@ export function XMark(props: { class?: string | undefined }) {
   );
 }
 
-function BrandTile(props: { background: string; children: JSX.Element }) {
+interface MarkProps {
+  class?: string | undefined;
+}
+
+function BrandTile(props: MarkProps & { background: string; children: JSX.Element }) {
   return (
-    <svg class="connector-brand-tile" viewBox="-6 -6 36 36" aria-hidden="true">
+    <svg class={props.class} viewBox="-6 -6 36 36" aria-hidden="true">
       <rect x="-6" y="-6" width="36" height="36" fill={props.background} />
       {props.children}
     </svg>
@@ -72,10 +61,10 @@ function BrandTile(props: { background: string; children: JSX.Element }) {
 
 const SLACK_ARM_COLORS = ["#E01E5A", "#36C5F0", "#2EB67D", "#ECB22E"] as const;
 
-export function SlackTile() {
+function SlackTile(props: MarkProps) {
   const parts = SLACK_MARK_PATH.split(/(?=M)/);
   return (
-    <BrandTile background="#FFFFFF">
+    <BrandTile class={props.class} background="#FFFFFF">
       {parts.map((d, index) => (
         <path d={d} fill={SLACK_ARM_COLORS[Math.floor(index / 2)]} />
       ))}
@@ -83,57 +72,57 @@ export function SlackTile() {
   );
 }
 
-export function XTile() {
+function XTile(props: MarkProps) {
   return (
-    <BrandTile background="#000000">
+    <BrandTile class={props.class} background="#000000">
       <path d={X_MARK_PATH} fill="#FFFFFF" />
     </BrandTile>
   );
 }
 
-export function DiscordTile() {
+function DiscordTile(props: MarkProps) {
   return (
-    <BrandTile background="#5865F2">
+    <BrandTile class={props.class} background="#5865F2">
       <path d={DISCORD_MARK_PATH} fill="#FFFFFF" />
     </BrandTile>
   );
 }
 
-export function StripeTile() {
+function StripeTile(props: MarkProps) {
   return (
-    <BrandTile background="#635BFF">
+    <BrandTile class={props.class} background="#635BFF">
       <path d={STRIPE_MARK_PATH} fill="#FFFFFF" />
     </BrandTile>
   );
 }
 
-export function TelegramTile() {
+function TelegramTile(props: MarkProps) {
   return (
-    <BrandTile background="#26A5E4">
+    <BrandTile class={props.class} background="#26A5E4">
       <path d={TELEGRAM_MARK_PATH} fill="#FFFFFF" />
     </BrandTile>
   );
 }
 
-export function WhatsAppTile() {
+function WhatsAppTile(props: MarkProps) {
   return (
-    <BrandTile background="#25D366">
+    <BrandTile class={props.class} background="#25D366">
       <path d={WHATSAPP_MARK_PATH} fill="#FFFFFF" />
     </BrandTile>
   );
 }
 
-export function GitHubTile() {
+function GitHubTile(props: MarkProps) {
   return (
-    <BrandTile background="#181717">
+    <BrandTile class={props.class} background="#181717">
       <path d={GITHUB_MARK_PATH} fill="#FFFFFF" />
     </BrandTile>
   );
 }
 
-export function OnePasswordTile() {
+function OnePasswordTile(props: MarkProps) {
   return (
-    <BrandTile background="#3B66BC">
+    <BrandTile class={props.class} background="#3B66BC">
       <path d={ONEPASSWORD_MARK_PATH} fill="#FFFFFF" />
     </BrandTile>
   );
@@ -143,19 +132,39 @@ const BITWARDEN_SHIELD_PATH =
   "M5.11 2.92h13.8c.208 0 .388.076.54.228a.737.737 0 01.227.539v9.2c0 .687-.134 1.367-.401 2.042a7.618 7.618 0 01-.995 1.797 11.097 11.097 0 01-1.413 1.528c-.547.495-1.052.906-1.515 1.234-.464.327-.947.636-1.45.928-.503.291-.86.489-1.072.593-.212.104-.381.184-.51.24a.687.687 0 01-.31.071.688.688 0 01-.312-.072 13.784 13.784 0 01-.51-.24 20.61 20.61 0 01-1.071-.592 19.133 19.133 0 01-1.45-.928 16.457 16.457 0 01-1.515-1.234 11.11 11.11 0 01-1.414-1.528 7.617 7.617 0 01-.994-1.797 5.502 5.502 0 01-.401-2.042v-9.2c0-.208.076-.387.227-.54a.737.737 0 01.54-.227z";
 const BITWARDEN_HALF_PATH = "M12.01 5.22v13.62c.95-.502 1.801-1.05 2.552-1.64 1.877-1.47 2.815-2.907 2.815-4.313V5.22Z";
 
-export function BitwardenTile() {
+function BitwardenTile(props: MarkProps) {
   return (
-    <BrandTile background="#175DDC">
+    <BrandTile class={props.class} background="#175DDC">
       <path d={BITWARDEN_SHIELD_PATH} fill="#FFFFFF" />
       <path d={BITWARDEN_HALF_PATH} fill="#175DDC" />
     </BrandTile>
   );
 }
 
-export function ProtonPassTile() {
+function ProtonPassTile(props: MarkProps) {
   return (
-    <BrandTile background="#6D4AFF">
+    <BrandTile class={props.class} background="#6D4AFF">
       <path d={PROTON_MARK_PATH} fill="#FFFFFF" />
     </BrandTile>
   );
 }
+
+function ComposioTile(props: MarkProps) {
+  return <img class={props.class} src={composioMark} alt="" draggable={false} />;
+}
+
+export const PROTON_PASS_MARK = "proton-pass";
+
+export const BUNDLED_APP_MARKS: ReadonlyMap<string, (props: MarkProps) => JSX.Element> = new Map([
+  ["slack", SlackTile],
+  ["discord", DiscordTile],
+  ["telegram", TelegramTile],
+  ["whatsapp", WhatsAppTile],
+  ["github", GitHubTile],
+  ["1password", OnePasswordTile],
+  ["bitwarden", BitwardenTile],
+  [PROTON_PASS_MARK, ProtonPassTile],
+  ["twitter", XTile],
+  ["stripe", StripeTile],
+  ["composio", ComposioTile],
+]);

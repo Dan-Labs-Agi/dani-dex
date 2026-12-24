@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "CoinGecko",
   "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/0a/b6/e7/0ab6e79d-7aee-d6dd-f978-88e5763e5af6/CoinGecko_Liquid_Glass-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
+  "composioSlug": "coingecko",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-price", "text": "What are the current prices of Bitcoin and Ethereum in EUR?" },

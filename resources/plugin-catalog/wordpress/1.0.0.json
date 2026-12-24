@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Automattic",
   "iconUrl": "https://wordpress.com/favicon.ico",
+  "composioSlug": "wordpress_com",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-recent-posts", "text": "List my ten most recent posts and their publish status." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://wordpress.com",
   "privacyPolicyUrl": "https://automattic.com/privacy/",
-  "termsUrl": "https://wordpress.com/tos/",
-  "skills": []
+  "termsUrl": "https://wordpress.com/tos/"
 }

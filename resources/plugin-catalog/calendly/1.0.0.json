@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Calendly",
   "iconUrl": "https://calendly.com/media/favicon/apple-touch-icon.png",
+  "composioSlug": "calendly",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-week", "text": "Which Calendly meetings do I have this week?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://calendly.com",
   "privacyPolicyUrl": "https://calendly.com/legal/privacy-notice",
-  "termsUrl": "https://calendly.com/legal/customer-terms-conditions",
-  "skills": []
+  "termsUrl": "https://calendly.com/legal/customer-terms-conditions"
 }

@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Mem0",
   "iconUrl": "https://app.mem0.ai/apple-icon.png",
+  "composioSlug": "mem0",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-recall", "text": "Search Mem0 for what you know about my current projects before we start." },
@@ -31,6 +32,5 @@
   ],
   "websiteUrl": "https://mem0.ai",
   "privacyPolicyUrl": "https://mem0.ai/privacy",
-  "termsUrl": "https://mem0.ai/terms",
-  "skills": []
+  "termsUrl": "https://mem0.ai/terms"
 }

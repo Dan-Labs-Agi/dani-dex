@@ -21,7 +21,7 @@ import {
 import type { JSX } from "@solidjs/web";
 import { createSignal, For, onSettled, Show } from "solid-js";
 import { useText } from "../../text";
-import { OnePasswordTile } from "./brand-marks";
+import { ConnectorLogo } from "../connectors/connector-catalog";
 import { IntegrationPage, type IntegrationPageSlots } from "./IntegrationLayout";
 import {
   SharedVaultSection,
@@ -86,7 +86,7 @@ export function OnePasswordConnectorPanel(props: OnePasswordConnectorPanelProps)
   return (
     <IntegrationPage
       class="onepassword-connector"
-      logo={<OnePasswordTile />}
+      logo={<ConnectorLogo id="onepassword" />}
       name={t("connector.onePassword.title")}
       status={header().status}
       statusLabel={t(header().label)}

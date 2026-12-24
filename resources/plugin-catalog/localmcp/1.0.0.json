@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Colibird",
   "iconUrl": "https://www.local-mcp.com/icon-192.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-calendar", "text": "What is on my calendar tomorrow?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.local-mcp.com",
   "privacyPolicyUrl": "https://www.local-mcp.com/en/privacy",
-  "termsUrl": "https://www.local-mcp.com/en/tos",
-  "skills": []
+  "termsUrl": "https://www.local-mcp.com/en/tos"
 }

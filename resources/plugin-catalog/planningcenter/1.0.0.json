@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Planning Center",
   "iconUrl": "https://avatars.githubusercontent.com/u/8658275?s=256&v=4",
+  "composioSlug": "planning_center",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-sunday", "text": "Who is scheduled to serve this Sunday, and who has not confirmed?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.planningcenter.com",
   "privacyPolicyUrl": "https://www.planningcenter.com/privacy",
-  "termsUrl": "https://www.planningcenter.com/terms",
-  "skills": []
+  "termsUrl": "https://www.planningcenter.com/terms"
 }

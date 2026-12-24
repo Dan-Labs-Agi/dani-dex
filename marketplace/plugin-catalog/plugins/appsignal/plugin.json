@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "AppSignal",
   "iconUrl": "https://www.appsignal.com/favicon.ico",
+  "composioSlug": "appsignal",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-new-errors", "text": "Which new errors did my production app get since the last deploy?" },

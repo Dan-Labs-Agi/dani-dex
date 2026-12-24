@@ -85,8 +85,11 @@ table, IPC channel or product string, or when a term in the code disagrees with 
   application's database and holds none of these. **owner**: the agent whose id
   `openbot_metadata` records for a table, and the only agent that can drop or alter it; every other
   agent can still read and write its rows, and the user can delete any table in agent settings.
-- **YOLO**: the name in the UI of the agent mode that does not ask. The code calls it `bypass`
-  (`AgentMode`, the text keys `composer.mode.bypass*`, `data-mode="bypass"`). Do not rename the id:
-  the IPC and Team API update of the agent settings accepts it as `mode`. The saved preference does
-  not contain it: YOLO is an automatic approval in `autoApproveOverrides`, and `HeldAgentMode` holds
-  only `plan` and `auto`.
+- **mode**: how much an agent asks, as the message box shows it (`AgentMode`, the text keys
+  `composer.mode.*`). The names in the UI and the ids in the code are Plan (`plan`), Request approval
+  (`ask`), Approve for me (`auto`), YOLO (`yolo`) and Full access (`bypass`). **YOLO** runs commands and
+  changes files without a question, and still asks before a tool of a connected app. **Full access**
+  asks before none of them. An agent whose provider is not Dani, Hermes or Claude has only Request
+  approval and Full access. Do not rename the ids: the IPC and Team API update of the agent settings
+  accepts them as `mode`. The saved preference holds `plan`, `auto` and `yolo` as `HeldAgentMode`; Full
+  access is an automatic approval in `autoApproveOverrides`.

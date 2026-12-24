@@ -79,10 +79,9 @@
   opacity: 1;
 }
 
-.composer-strip-logos > .skills-marketplace-icon {
+.composer-strip-logos > :is(img, svg) {
   width: var(--dani-icon-sm);
   height: var(--dani-icon-sm);
-  border-radius: var(--dani-radius-xs);
 }
 
 .composer-strip-more {

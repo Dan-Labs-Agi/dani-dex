@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Eden",
   "iconUrl": "https://eden.so/apple-touch-icon.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-trends", "text": "Which posts in my niche performed best this week?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://eden.so",
   "privacyPolicyUrl": "https://eden.so/privacy/",
-  "termsUrl": "https://eden.so/terms/",
-  "skills": []
+  "termsUrl": "https://eden.so/terms/"
 }

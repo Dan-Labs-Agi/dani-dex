@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Salesloft",
   "iconUrl": "https://www.salesloft.com/apple-touch-icon.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-stale-deals", "text": "Which of my deals have had no activity in two weeks?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.salesloft.com",
   "privacyPolicyUrl": "https://www.salesloft.com/legal/privacy-policies",
-  "termsUrl": "https://www.salesloft.com/legal/msa",
-  "skills": []
+  "termsUrl": "https://www.salesloft.com/legal/msa"
 }

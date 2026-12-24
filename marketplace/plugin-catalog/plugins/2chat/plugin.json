@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "2Chat",
   "iconUrl": "https://2chat.co/favicon/apple-touch-icon.png",
+  "composioSlug": "_2chat",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-unread", "text": "Summarize the WhatsApp conversations that have no reply yet." },

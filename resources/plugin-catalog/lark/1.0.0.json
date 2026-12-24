@@ -6,6 +6,7 @@
   "category": "documents",
   "creatorName": "Lark Technologies",
   "iconUrl": "https://www.larksuite.com/favicon.ico",
+  "composioSlug": "lark",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-find-doc", "text": "Find the latest product roadmap doc and summarize it." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.larksuite.com",
   "privacyPolicyUrl": "https://www.larksuite.com/en_us/privacy-policy",
-  "termsUrl": "https://www.larksuite.com/en_us/user-terms-of-service",
-  "skills": []
+  "termsUrl": "https://www.larksuite.com/en_us/user-terms-of-service"
 }
