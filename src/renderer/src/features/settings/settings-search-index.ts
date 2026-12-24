@@ -36,6 +36,8 @@ type SettingsTarget =
   | { kind: "task"; task: SettingsTask }
   | { kind: "app"; app: ConnectorId | null };
 
+const ROWS_OF_ONE_PROVIDER: ReadonlySet<AppTextKey> = new Set(["provider.settings.accounts", "provider.account.add"]);
+
 const SERVER_ROW_HELP: Partial<Record<AppTextKey, AppTextKey>> = {
   "settings.busyMessage.title": "settings.busyMessage.description",
   "settings.backgroundProcesses.title": "settings.backgroundProcesses.description",
@@ -144,27 +146,31 @@ export function useSettingsSearch(choices: () => readonly SettingChoice[]) {
     return SERVER_NAV_SECTIONS.filter((item) => sectionShown(item.value)).flatMap((item) => {
       const section = SERVER_SECTIONS[item.value];
       const page = t(section.title);
-      const entry = (titleKey: AppTextKey, anchor: string | undefined, words: string, help: string) => ({
+      const entry = (titleKey: AppTextKey, isRow: boolean, words: string, help: string) => ({
         item: {
-          id: `section:${item.value}:${anchor ?? ""}`,
-          target: { kind: "section" as const, section: item.value, anchor },
+          id: `section:${item.value}:${isRow ? titleKey : ""}`,
+          target: {
+            kind: "section" as const,
+            section: item.value,
+            anchor: isRow && !ROWS_OF_ONE_PROVIDER.has(titleKey) ? titleKey : undefined,
+          },
           title: t(titleKey),
-          place: anchor ? t("settings.home.serverPlace", { server: server.name, page }) : server.name,
+          place: isRow ? t("settings.home.serverPlace", { server: server.name, page }) : server.name,
           icon: item.icon,
         },
         title: t(titleKey),
         words,
-        page: anchor ? page : server.name,
+        page: isRow ? page : server.name,
         help,
       });
       const names = item.value === "providers" ? PROVIDER_SEARCH_NAMES.join(" ") : "";
       return [
-        entry(section.title, undefined, `${t(SERVER_SECTION_WORDS[item.value])} ${names}`, t(section.description)),
+        entry(section.title, false, `${t(SERVER_SECTION_WORDS[item.value])} ${names}`, t(section.description)),
         ...(SERVER_SECTION_ROWS[item.value] ?? [])
           .filter((titleKey) => serverRowOffered(titleKey, server))
           .map((titleKey) => {
             const help = SERVER_ROW_HELP[titleKey];
-            return entry(titleKey, titleKey, "", help ? t(help) : "");
+            return entry(titleKey, true, "", help ? t(help) : "");
           }),
       ];
     });

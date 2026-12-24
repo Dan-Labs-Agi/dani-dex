@@ -82,7 +82,7 @@ export function ServerSkillLearningSetting(
   }
 
   return (
-    <Item>
+    <Item data-settings-row="server.settings.skillLearning">
       <ItemContent>
         <ItemTitle id="server-settings-skill-learning-label">{t("server.settings.skillLearning")}</ItemTitle>
         <ItemDescription>{loadError() ?? t("server.settings.skillLearningDescription")}</ItemDescription>

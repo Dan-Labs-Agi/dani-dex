@@ -32,7 +32,7 @@ export function ServerRemoteChatContentSetting(props: {
   return (
     <SettingsSection title={t("server.settings.privacyTitle")}>
       <ItemGroup class="settings-modal-card">
-        <Item>
+        <Item data-settings-row="server.settings.remoteChatContent">
           <ItemContent>
             <ItemTitle id="server-settings-remote-chat-content-label">
               {t("server.settings.remoteChatContent")}

@@ -12,7 +12,7 @@ export function ServerCrmSetting(props: {
   const { t } = useText();
   const crm = createCrmEnabled(() => props.host);
   return (
-    <Item>
+    <Item data-settings-row="server.settings.experimentalCrm">
       <ItemContent>
         <ItemTitle id="server-settings-crm-label">{t("server.settings.experimentalCrm")}</ItemTitle>
         <ItemDescription>{t("server.settings.experimentalCrmDescription")}</ItemDescription>
