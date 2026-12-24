@@ -20,7 +20,7 @@ const INSTANCE_ID = developmentInstanceIdForWorktree(`${ROOT}#${NAME}`);
 const WAIT_MS = 60_000;
 const LARGE = { width: 1400, height: 1000 };
 const NARROW = { width: 1000, height: 1000 };
-const LOW = { width: 1400, height: 480 };
+const LOW = { width: 1400, height: 420 };
 const HEIGHT_STEP = 10;
 const SETTLE_MS = 200;
 
@@ -95,8 +95,6 @@ const namesSwitch = (page: Page) =>
 const PAGES = [
   english("app.rail.agents"),
   english("app.rail.tasks"),
-  english("app.rail.schedule"),
-  english("app.rail.workflows"),
   english("app.rail.usage"),
   english("app.rail.marketplace"),
   english("app.help.label"),

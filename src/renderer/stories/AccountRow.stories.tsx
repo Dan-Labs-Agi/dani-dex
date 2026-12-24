@@ -37,11 +37,12 @@ function FootPreview(
     name: string | null;
     onSignOut?: () => Promise<void>;
     updateReady?: boolean;
+    creditsShown?: boolean;
   },
 ) {
   const { t } = useText();
   const [current, setCurrent] = createSignal<PageRailPage | null>("agents");
-  const [hidden, setHidden] = createSignal<readonly PageRailHideableItem[]>([]);
+  const [hidden, setHidden] = createSignal<readonly PageRailHideableItem[]>(props.creditsShown ? [] : ["credits"]);
   const accountMenu = (): PageRailProps["accountMenu"] => ({
     account: { id: "person", email: "person@example.com", name: props.name, avatarUrl: null },
     settingsKeys: "Ctrl+,",
@@ -111,6 +112,10 @@ export const Default: Story = {};
 
 export const UpdateReady: Story = {
   args: { updateReady: true },
+};
+
+export const CreditsShown: Story = {
+  args: { creditsShown: true },
 };
 
 export const NoLimitData: Story = {

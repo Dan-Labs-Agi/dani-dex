@@ -377,11 +377,12 @@ function steps(): Step[] {
       listRoutes: [`POST ${routeTemplate(WORKFLOWS_ROUTES.list)}`],
       marks: [`sync:${WORKFLOWS_SYNC_COLLECTION.name}`],
       open: async (page) => {
-        const from = await pageNow(page);
         await page
-          .getByRole("button", { name: english("app.rail.workflows"), exact: true })
-          .first()
+          .getByRole("navigation", { name: english("app.rail.label"), exact: true })
+          .getByRole("button", { name: english("app.rail.more"), exact: true })
           .click();
+        const from = await pageNow(page);
+        await page.getByRole("menuitem", { name: english("app.rail.workflows"), exact: true }).click();
         await page
           .getByRole("button", { name: english("workflow.canvas.switcher.all") })
           .first()

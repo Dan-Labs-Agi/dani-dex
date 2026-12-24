@@ -629,8 +629,8 @@ export function PageRail(props: PageRailProps) {
               aria-label={t("app.rail.label")}
               disabled={!props.onHiddenChange}
             >
-              {pageButtons()}
               {marketplaceButton()}
+              {pageButtons()}
             </ContextMenu.Trigger>
             {itemsMenu()}
           </ContextMenu.Root>
