@@ -136,7 +136,8 @@
   white-space: nowrap;
 }
 
-.sidebar-thread-more {
+.sidebar-thread-more,
+.sidebar-thread-new {
   color: var(--dani-text-muted);
 }
 

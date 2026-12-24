@@ -542,6 +542,7 @@ function storyAgentThreads(): SidebarAgentThreads {
     generation: 0,
     threads: (agentId) => storyThreads[agentId] ?? [],
     openId: (agentId) => (agentId === "chief" ? "chief-board" : undefined),
+    hasDraft: (agentId) => agentId === "research",
     load: fn(),
     onOpen: fn(),
     onNew: fn(),

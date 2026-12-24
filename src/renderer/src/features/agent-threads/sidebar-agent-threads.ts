@@ -34,6 +34,7 @@ export function sidebarAgentThreads(input: SidebarAgentThreadsInput): SidebarAge
       const id = tabs.activeId(agentId);
       return id === MAIN_THREAD_ID ? undefined : id;
     },
+    hasDraft: tabs.hasDraft,
     load: tasks.ensureTasks,
     onOpen: input.openThread,
     onNew: input.onNew,

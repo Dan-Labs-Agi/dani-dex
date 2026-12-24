@@ -18,6 +18,10 @@ import type { SidebarPinnedItem } from "./sidebar-pins";
 
 export const SIDEBAR_HIDDEN_GROUP_OPEN_ID = "hidden-agents:open";
 
+export function sidebarAgentThreadsId(agentId: string): string {
+  return `agent-threads:${agentId}`;
+}
+
 export type SidebarChatOrder = "manual" | "recent" | "unread-group" | "unread-first";
 
 export const SIDEBAR_CHAT_ORDERS = [
@@ -133,6 +137,7 @@ export interface SidebarAgentThreads {
   generation: number;
   threads: (agentId: string) => readonly ThreadItem[];
   openId: (agentId: string) => string | undefined;
+  hasDraft: (agentId: string) => boolean;
   load: (agentId: string) => void;
   onOpen: (agentId: string, threadId: string) => void;
   onNew?: ((agentId: string) => void) | undefined;

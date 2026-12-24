@@ -97,6 +97,7 @@ export const messages = defineMessages("sidebar", {
   "sidebar.threads.hide": "Hide threads",
   "sidebar.threads.more": { one: "Show {count} more", other: "Show {count} more" },
   "sidebar.threads.less": "Show less",
+  "sidebar.threads.draft": "Draft",
   "sidebar.channelMenu.label": "Channel actions",
   "sidebar.channelMenu.edit": "Edit channel",
   "sidebar.channelMenu.delete": "Delete channel",

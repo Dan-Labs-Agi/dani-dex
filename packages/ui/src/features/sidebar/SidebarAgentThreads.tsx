@@ -5,25 +5,20 @@ import { observeOnScreen } from "../../on-screen";
 import { useText } from "../../text";
 import { ThreadStatusText, ThreadTabIcon } from "../conversation/threads/ThreadStatusMark";
 import { ThreadTitle } from "../conversation/threads/ThreadTitle";
-import { type ThreadItem, threadBusy } from "../conversation/threads/thread-types";
+import { DRAFT_THREAD_ID, type ThreadItem, threadBusy } from "../conversation/threads/thread-types";
 import { SidebarWaitChip } from "./SidebarAgentIndicator";
 import { sidebarMessageTime } from "./sidebar-filtering";
 import { useSidebarScope } from "./sidebar-scope";
-import type { SidebarAgentThreads as SidebarAgentThreadsModel } from "./sidebar-types";
+import { type SidebarAgentThreads as SidebarAgentThreadsModel, sidebarAgentThreadsId } from "./sidebar-types";
 
 const CARD_OPEN_DELAY = 700;
 const CARD_CLOSE_DELAY = 220;
-const EARLIER_LIMIT = 3;
+const RECENT_LIMIT = 4;
 
-function needsLook(thread: ThreadItem): boolean {
-  return thread.status.kind !== "idle" || (thread.unread ?? 0) > 0;
-}
-
-function shownThreads(threads: readonly ThreadItem[], openId: string | undefined, limit: number): ThreadItem[] {
-  const latest = threads.slice(0, limit);
-  const open = threads.find((thread) => thread.id === openId);
-  if (!open || latest.includes(open)) return latest;
-  return [...latest.slice(0, limit - 1), open];
+function staysShown(thread: ThreadItem, openId: string | undefined): boolean {
+  return (
+    thread.id === openId || threadBusy(thread.status) || thread.status.kind === "queued" || (thread.unread ?? 0) > 0
+  );
 }
 
 function ThreadRowItem(props: {
@@ -137,11 +132,13 @@ function InlineThreads(props: {
 }) {
   const { t } = useText();
   const [all, setAll] = createSignal(false);
-  const active = () => props.threads.filter(needsLook);
-  const earlier = () => props.threads.filter((thread) => !needsLook(thread));
-  const shownEarlier = () =>
-    all() ? earlier() : shownThreads(earlier(), props.model.openId(props.agentId), EARLIER_LIMIT);
-  const shown = () => [...active(), ...shownEarlier()];
+  const openId = () => props.model.openId(props.agentId);
+  const draft = () => props.model.hasDraft(props.agentId);
+  const recent = createMemo(() =>
+    props.threads.filter((thread, index) => index < RECENT_LIMIT || staysShown(thread, openId())),
+  );
+  const folded = () => props.threads.length - recent().length;
+  const shown = () => (all() ? props.threads : recent());
   return (
     <div class="sidebar-threads" data-open={props.open ? "" : undefined} inert={!props.open}>
       <div class="sidebar-threads-clip">
@@ -152,13 +149,13 @@ function InlineThreads(props: {
                 model={props.model}
                 agentId={props.agentId}
                 thread={thread()}
-                current={props.model.openId(props.agentId) === thread().id}
+                current={openId() === thread().id}
                 index={index()}
                 onOpen={() => props.model.onOpen(props.agentId, thread().id)}
               />
             )}
           </For>
-          <Show when={earlier().length > EARLIER_LIMIT}>
+          <Show when={folded() > 0}>
             <li class="sidebar-thread-item" style={{ "--sidebar-thread-index": shown().length }}>
               <Button
                 variant="ghost"
@@ -170,12 +167,32 @@ function InlineThreads(props: {
                   <ChevronDown class="sidebar-thread-more-icon" />
                 </span>
                 <span class="sidebar-thread-title">
-                  {all()
-                    ? t("sidebar.threads.less")
-                    : t("sidebar.threads.more", { count: earlier().length - shownEarlier().length })}
+                  {all() ? t("sidebar.threads.less") : t("sidebar.threads.more", { count: folded() })}
                 </span>
               </Button>
             </li>
+          </Show>
+          <Show when={props.model.onNew}>
+            {(onNew) => (
+              <li class="sidebar-thread-item" style={{ "--sidebar-thread-index": shown().length + 1 }}>
+                <Button
+                  variant="ghost"
+                  class="sidebar-thread-row sidebar-thread-new"
+                  aria-current={openId() === DRAFT_THREAD_ID ? "page" : undefined}
+                  onClick={() =>
+                    draft() ? props.model.onOpen(props.agentId, DRAFT_THREAD_ID) : onNew()(props.agentId)
+                  }
+                >
+                  <span class="sidebar-thread-icon" aria-hidden="true">
+                    <MessageCirclePlus />
+                  </span>
+                  <span class="sidebar-thread-title">{t("sidebar.agentMenu.newThread")}</span>
+                  <Show when={draft()}>
+                    <span class="sidebar-thread-time">{t("sidebar.threads.draft")}</span>
+                  </Show>
+                </Button>
+              </li>
+            )}
           </Show>
         </ul>
       </div>
@@ -251,6 +268,9 @@ function ThreadCard(props: {
                   <MessageCirclePlus />
                 </span>
                 <span class="sidebar-threads-card-title">{t("sidebar.agentMenu.newThread")}</span>
+                <Show when={props.model.hasDraft(props.agentId)}>
+                  <span class="sidebar-threads-card-time">{t("sidebar.threads.draft")}</span>
+                </Show>
               </Button>
             )}
           </Show>
@@ -311,9 +331,11 @@ export function SidebarAgentThreads(threadProps: {
   onCardChange?: ((open: boolean) => void) | undefined;
 }) {
   const { t } = useText();
-  const { agentThreadsOpen, toggleAgentThreads } = useSidebarScope();
+  const { props, sectionIsCollapsed } = useSidebarScope();
   const threads = createMemo(() => threadProps.model.threads(threadProps.agentId));
-  const expanded = () => agentThreadsOpen(threadProps.agentId);
+  const foldId = () => sidebarAgentThreadsId(threadProps.agentId);
+  const expanded = () => !sectionIsCollapsed(foldId());
+  const empty = () => threads().length === 0 && !threadProps.model.hasDraft(threadProps.agentId);
   const [card, setCard] = createSignal(false);
   let openTimer: ReturnType<typeof setTimeout> | undefined;
   let closeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -330,7 +352,7 @@ export function SidebarAgentThreads(threadProps: {
     threadProps.model.load(threadProps.agentId);
     if (expanded()) return;
     openTimer = setTimeout(() => {
-      if (!expanded() && !threadProps.menuOpen && threads().length > 0) setCard(true);
+      if (!expanded() && !threadProps.menuOpen && !empty()) setCard(true);
     }, CARD_OPEN_DELAY);
   };
   const leave = () => {
@@ -338,18 +360,12 @@ export function SidebarAgentThreads(threadProps: {
     closeTimer = setTimeout(() => setCard(false), CARD_CLOSE_DELAY);
   };
 
-  createEffect(expanded, (open) => {
-    if (open) threadProps.model.load(threadProps.agentId);
-  });
   createEffect(card, (open) => {
     threadProps.onCardChange?.(open);
   });
-  createEffect(
-    () => threads().length === 0,
-    (empty) => {
-      if (empty) close();
-    },
-  );
+  createEffect(empty, (isEmpty) => {
+    if (isEmpty) close();
+  });
   onCleanup(() => {
     clear();
     threadProps.onCardChange?.(false);
@@ -380,7 +396,7 @@ export function SidebarAgentThreads(threadProps: {
   );
 
   return (
-    <Show when={threads().length > 0}>
+    <Show when={!empty()}>
       <Button
         variant="ghost"
         class="sidebar-threads-toggle"
@@ -390,7 +406,7 @@ export function SidebarAgentThreads(threadProps: {
         title={expanded() ? t("sidebar.threads.hide") : t("sidebar.threads.show")}
         onClick={() => {
           close();
-          toggleAgentThreads(threadProps.agentId);
+          props.onToggleSection(foldId());
         }}
       >
         <ChevronDown class="sidebar-threads-toggle-icon" aria-hidden="true" />
