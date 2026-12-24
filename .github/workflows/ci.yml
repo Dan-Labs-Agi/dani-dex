@@ -391,6 +391,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: bun scripts/e2e/releases/release-version-comparator-e2e.ts
 
+      - name: Run the update feed E2E test
+        if: ${{ !cancelled() }}
+        run: bun scripts/e2e/releases/update-feed-e2e.ts
+
       - name: Upload the Team API routes E2E report
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -400,6 +404,7 @@ jobs:
             .dani-build/team-api-routes-e2e/
             .dani-build/crm-team-api-e2e/
             .dani-build/release-version-comparator-e2e.json
+            .dani-build/update-feed-e2e.json
           if-no-files-found: ignore
 
   reverse-actions-e2e:
