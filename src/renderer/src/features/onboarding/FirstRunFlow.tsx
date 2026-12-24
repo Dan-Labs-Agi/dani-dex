@@ -6,6 +6,7 @@ import type {
   CentralAuthUser,
   DesktopPlatform,
 } from "@dani-dex/contracts/ipc";
+import { PICKER_PROVIDERS } from "@dani-dex/contracts/ipc";
 import { DEFAULT_STARTER_TEAM_ID } from "@dani-dex/contracts/team-templates";
 import { Button, ErrorReference } from "@dani-dex/ui";
 import { useText } from "@dani-dex/ui/text";
@@ -109,6 +110,10 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
   const lastStep = () => stepNumber() === steps().length;
   const option = (provider: AgentProviderId | null) =>
     providers.options().find((candidate) => candidate.id === provider);
+  const connectedProvider = () => {
+    const starting = PICKER_PROVIDERS.find((provider) => option(provider)?.state === "available");
+    return starting && starting !== "dani" ? option(starting)?.name : undefined;
+  };
 
   createEffect(
     () => state.step === "plan",
@@ -438,6 +443,7 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
                         team={team}
                         account={props.account}
                         onUpdateAccountName={props.onUpdateAccountName}
+                        connectedProvider={connectedProvider()}
                         selectedTeamId={state.selectedTeamId}
                         onSelectTeam={(teamId) =>
                           setState((current) => {

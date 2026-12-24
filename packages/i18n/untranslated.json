@@ -7068,6 +7068,22 @@
   "notification.operatorQuestion": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "notification.workflowApproval": ["ko"],
   "notification.workflowOutput": ["ko"],
+  "onboarding.choice.launchNoteConnected": [
+    "ar",
+    "de",
+    "es",
+    "fr",
+    "he",
+    "it",
+    "ja",
+    "ko",
+    "nl",
+    "pl",
+    "pt",
+    "ru",
+    "tr",
+    "zh"
+  ],
   "onboarding.import.detail": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "onboarding.import.dialogDetail": [
     "ar",

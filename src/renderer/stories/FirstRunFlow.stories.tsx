@@ -1,4 +1,4 @@
-import type { AgentProviderId, AppSetupState } from "@dani-dex/contracts/ipc";
+import type { AgentProviderId, AgentStatus, AppSetupState } from "@dani-dex/contracts/ipc";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { FirstRunFlow, type FirstRunFlowProps } from "../src/features/onboarding/FirstRunFlow";
@@ -6,9 +6,22 @@ import { FakeProviderDownloads, lazyProviderAgentStatus, MockedOnboardingApi } f
 
 const setupState: AppSetupState = { completed: false, preferredProvider: null, preferredModel: null };
 
-function NewComputerFirstRun(props: { args: FirstRunFlowProps; downloaded?: boolean; tickMs?: number }) {
+const claudeConnectedAgentStatus: AgentStatus = {
+  ...lazyProviderAgentStatus,
+  providers: lazyProviderAgentStatus.providers?.map((provider) =>
+    provider.id === "claude" ? { ...provider, state: "available" } : provider,
+  ),
+};
+
+function NewComputerFirstRun(props: {
+  args: FirstRunFlowProps;
+  agentStatus?: AgentStatus;
+  downloaded?: boolean;
+  tickMs?: number;
+}) {
   return (
     <FakeProviderDownloads
+      initialAgentStatus={props.agentStatus}
       downloaded={props.downloaded}
       tickMs={props.tickMs}
       render={(fake) => (
@@ -52,6 +65,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Choice: Story = {};
+
+export const StartsOnConnectedAccount: Story = {
+  render: (storyArgs) => <NewComputerFirstRun args={storyArgs} agentStatus={claudeConnectedAgentStatus} />,
+};
 
 export const PrefilledFromGoogle: Story = {
   args: {

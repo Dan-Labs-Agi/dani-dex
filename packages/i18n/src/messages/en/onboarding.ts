@@ -83,6 +83,8 @@ export const messages = defineMessages("onboarding", {
   "onboarding.choice.launchOrgTeam": "Launch {org} team",
   "onboarding.choice.launchTeam": "Launch {team}",
   "onboarding.choice.launchNote": "Starts on free models with no extra setup. Switch models anytime.",
+  "onboarding.choice.launchNoteConnected":
+    "Starts on your {provider} account, not on free models. Switch models anytime.",
   "onboarding.team.label": "Starter agent team",
   "onboarding.intent.question": "What do you want help with?",
   "onboarding.intent.business": "My business",
