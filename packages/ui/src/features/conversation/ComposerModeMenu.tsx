@@ -1,7 +1,18 @@
 import type { AgentMode } from "@dani-dex/contracts/ipc";
 import type { AppTextKey } from "@dani-dex/i18n";
-import { Check, ChevronDown, ConfirmDialog, DropdownMenu, toast } from "@dani-dex/ui";
+import {
+  Check,
+  ChevronDown,
+  ClipboardList,
+  ConfirmDialog,
+  DropdownMenu,
+  Hand,
+  LockOpen,
+  ShieldHalf,
+  toast,
+} from "@dani-dex/ui";
 import { useText } from "@dani-dex/ui/text";
+import { Dynamic } from "@solidjs/web";
 import { createSignal, For, Show } from "solid-js";
 
 export interface ComposerModeMenuProps {
@@ -13,16 +24,18 @@ export interface ComposerModeMenuProps {
 
 const MODE_ORDER = ["ask", "auto", "plan", "bypass"] as const satisfies readonly AgentMode[];
 
-const MODE_TEXT = {
-  plan: { label: "composer.mode.plan", detail: "composer.mode.planDetail" },
-  ask: { label: "composer.mode.ask", detail: "composer.mode.askDetail" },
-  auto: { label: "composer.mode.auto", detail: "composer.mode.autoDetail" },
-  bypass: { label: "composer.mode.bypass", detail: "composer.mode.bypassDetail" },
-} as const satisfies Record<AgentMode, { label: AppTextKey; detail: AppTextKey }>;
+const MODE_VIEW = {
+  plan: { icon: ClipboardList, label: "composer.mode.plan", detail: "composer.mode.planDetail" },
+  ask: { icon: Hand, label: "composer.mode.ask", detail: "composer.mode.askDetail" },
+  auto: { icon: ShieldHalf, label: "composer.mode.auto", detail: "composer.mode.autoDetail" },
+  bypass: { icon: LockOpen, label: "composer.mode.bypass", detail: "composer.mode.bypassDetail" },
+} as const satisfies Record<AgentMode, { icon: typeof Hand; label: AppTextKey; detail: AppTextKey }>;
 
 export function ComposerModeMenu(props: ComposerModeMenuProps) {
   const { t } = useText();
   const [confirming, setConfirming] = createSignal(false);
+  const name = () => t(MODE_VIEW[props.mode].label);
+  const label = () => t("composer.mode.label", { mode: name() });
   const save = (mode: AgentMode) => {
     void props.onChange(mode).catch(() => toast.error(t("composer.mode.failed")));
   };
@@ -34,13 +47,10 @@ export function ComposerModeMenu(props: ComposerModeMenuProps) {
   return (
     <>
       <DropdownMenu.Root placement="top-start" gutter={8} modal={false}>
-        <DropdownMenu.Trigger
-          class="composer-mode"
-          data-mode={props.mode}
-          aria-label={t("composer.mode.label", { mode: t(MODE_TEXT[props.mode].label) })}
-        >
-          <span>{t(MODE_TEXT[props.mode].label)}</span>
-          <ChevronDown aria-hidden="true" />
+        <DropdownMenu.Trigger class="composer-mode" data-mode={props.mode} aria-label={label()} title={label()}>
+          <Dynamic component={MODE_VIEW[props.mode].icon} class="composer-mode-icon" aria-hidden="true" />
+          <span class="composer-mode-name">{name()}</span>
+          <ChevronDown class="composer-mode-chevron" aria-hidden="true" />
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
           <DropdownMenu.Content class="composer-mode-menu" aria-label={t("composer.mode.title")}>
@@ -52,9 +62,10 @@ export function ComposerModeMenu(props: ComposerModeMenuProps) {
                   class={{ "ui-action-menu-danger": mode === "bypass" }}
                   onSelectAfterClose={() => choose(mode)}
                 >
+                  <Dynamic component={MODE_VIEW[mode].icon} class="composer-mode-icon" aria-hidden="true" />
                   <span class="composer-mode-option">
-                    <strong>{t(MODE_TEXT[mode].label)}</strong>
-                    <span>{t(MODE_TEXT[mode].detail)}</span>
+                    <strong>{t(MODE_VIEW[mode].label)}</strong>
+                    <span>{t(MODE_VIEW[mode].detail)}</span>
                   </span>
                   <Show when={mode === props.mode}>
                     <Check aria-hidden="true" />

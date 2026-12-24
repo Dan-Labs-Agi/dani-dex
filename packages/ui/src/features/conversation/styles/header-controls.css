@@ -189,7 +189,7 @@
     opacity var(--dani-duration-normal) var(--dani-ease-out);
 }
 
-.composer-toolbar[data-model-fit] .provider-model-trigger-effort,
+.composer-toolbar[data-model-fit]:not([data-model-fit="tight"]) .provider-model-trigger-effort,
 .composer-toolbar[data-model-fit="icon"] .provider-model-trigger-name {
   width: 0;
   margin-inline-start: calc(var(--dani-space-1-5) * -1);
