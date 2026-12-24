@@ -45,7 +45,7 @@
   "src/backend/browser/browser-cdp.ts": 4246,
   "src/backend/browser/browser-host.ts": 5247,
   "src/backend/channels/channel-service.ts": 4123,
-  "src/backend/providers/claude/claude-client.ts": 3916,
+  "src/backend/providers/claude/claude-client.ts": 3806,
   "src/backend/process/cli.ts": 1591,
   "src/backend/stores/mailbox-store.ts": 4650,
   "src/backend/mcp/mcp-oauth-provider.ts": 1912,
