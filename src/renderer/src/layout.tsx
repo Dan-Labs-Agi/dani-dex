@@ -103,7 +103,7 @@ const Layout = createSimpleContext({
   name: "Layout",
   init: (props: { iconRail?: boolean }) => {
     const platform = usePlatform();
-    const unchosenForm: SidebarForm = "rail";
+    const unchosenForm: SidebarForm = platform.landingPreview ? "rail" : "one";
     const [sidebarForm, setSidebarFormSignal] = createSignal<SidebarForm>(readSidebarForm(unchosenForm));
     const oneSidebar = createMemo(() => !props.iconRail && sidebarForm() === "one" && platform.chatWindow === null);
     const [chosenLeftPanelWidth, setLeftPanelWidth] = createSignal(
