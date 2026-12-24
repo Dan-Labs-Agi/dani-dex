@@ -1576,7 +1576,7 @@ downloads the result only from Sunra's file hosts. Sunra keeps the file in a pro
 of the signed-in Sunra account, and the credits of that account pay for it. dani-dex does not change
 which Sunra account pays. While the Canvas page is open, the computer also asks Sunra for the credits
 of that account, with Sunra's `get_balance` tool, which spends no credits. It shows the number only
-in the page rail, and each member of a joined server who can use workflows can see it. Sunra's own
+in the page rail or at the foot of the sidebar, and each member of a joined server who can use workflows can see it. Sunra's own
 privacy policy covers what Sunra keeps.
 
 A step with a Higgsfield model uses the Higgsfield sign-in of that computer's Apps in the same way.
@@ -1586,7 +1586,7 @@ then asks Higgsfield to make the file, and downloads the result only from Higgsf
 Higgsfield keeps the file in the history of the signed-in Higgsfield account, and the credits of that
 account pay for it. dani-dex never spends an unlimited-generation allowance of that account. While the
 Canvas page is open, the computer also asks Higgsfield for the credits of that account, with
-Higgsfield's `balance` tool, which spends no credits. It shows the number only in the page rail, and
+Higgsfield's `balance` tool, which spends no credits. It shows the number only in the page rail or at the foot of the sidebar, and
 each member of a joined server who can use workflows can see it. Higgsfield's own privacy policy
 covers what Higgsfield keeps.
 

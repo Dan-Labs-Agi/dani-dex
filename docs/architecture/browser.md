@@ -9,6 +9,8 @@ sidebar, and full conversation view. `ConversationRuntime` routes host actions t
 the browser connection; its desktop default is the preload API. The desktop `WorkspaceShell` and the
 web client draw the same `WorkspaceFrame` under `LayoutProvider`, so the rail geometry, the sidebar
 resizer and compact modes, the compatibility screen, and the usage report slot are the same on both.
+The web client sets `iconRail` on `LayoutProvider`, so it always shows the icon rail and the list. The
+desktop also has the one sidebar form ([structure](structure.md)).
 The overlays that both clients raise - join, marketplace, shared agent, server settings, global
 search and channel creation - are prop-driven views in `WorkspaceOverlayViews.tsx`.
 `WorkspaceOverlays` fills them from the desktop contexts, and the web client fills them from its

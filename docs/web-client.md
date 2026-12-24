@@ -60,12 +60,13 @@ mock. The separate web preview implements the browser runtime with that same moc
   Every write needs the same origin and `X-dani-dex-Browser: 1`; all send JSON except the avatar
   upload, which sends the image bytes. A site delete also needs an `Idempotency-Key`. A host logo is
   given to a member of that host, for its current `logoKey` only.
-- The page rail is the same as on desktop: Agents, the pinned pages, More, Marketplace, Settings,
-  and Help. More lists Routines and Tasks (when the host supports them), Schedule, and Usage, and
+- The web client always shows the icon rail and the list, which is the "Icon rail and list" form of the
+  desktop app. The page rail has Agents, the pinned pages, More, Marketplace, Settings, and Help.
+  More lists Routines and Tasks (when the host supports them), Schedule, and Usage, and
   each row has a pin that adds the page to the rail. Usage starts pinned. This browser keeps the
   pins (`openbot:rail-pins`). Each icon has the name of its page below it. A window that is narrower
   than 1060 px, or too low for all the names, shows only the icons. The names can also be turned off
-  in Preferences, and on the desktop in Settings > Appearance (`openbot:rail-names`). The usage rings
+  in Preferences, and in the same form on the desktop in Settings > Appearance (`openbot:rail-names`). The usage rings
   have no name. Settings opens a page with the desktop Profile tab
   (with Sign out), Preferences (the interface language and the completion sound), and a Billing
   button below the tabs. The server menu opens the Server settings page of the connected host.
