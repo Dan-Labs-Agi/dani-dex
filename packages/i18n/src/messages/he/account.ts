@@ -42,6 +42,7 @@ export const messages = {
   "account.usage.window.total": "סך הכול",
   "account.usage.window.group": "{group} · {window}",
   "account.usage.window.remaining": "נותרו {percent}",
+  "account.usage.card.resetIn": "מתאפס בעוד {time}",
   "account.update.failedRetry": "העדכון נכשל. יש לנסות שוב.",
   "account.update.managedByHost": "מנוהל על ידי המארח",
   "account.update.restart": "הפעלה מחדש",

@@ -194,9 +194,8 @@ export const messages = {
   "routine.calendar.upcoming": "Komende runs",
   "routine.calendar.upcomingEmpty": "Geen komende runs.",
   "routine.calendar.dayEmpty": "Geen runs op deze dag.",
-  "routine.calendar.emptyLead": "Stel het één keer in.",
-  "routine.calendar.emptyTitle": "Word wakker en het is {done}.",
-  "routine.calendar.emptyDone": "klaar",
+  "routine.calendar.emptyLead": "Nog geen routines.",
+  "routine.calendar.emptyTitle": "Maak er een om werk volgens een schema uit te voeren.",
   "routine.calendar.emptySchedule": "Je agents houden hun eigen schema bij.",
   "routine.calendar.emptyNote": "Elke run laat een notitie achter.",
   "routine.calendar.sample.morningBrief": "Ochtendbriefing",
@@ -321,7 +320,8 @@ export const messages = {
   "routine.webhook.stepSecretHint":
     "De afzender ondertekent elk verzoek met dit geheim. Dani Dex weigert een verzoek zonder geldige handtekening.",
   "routine.webhook.howToSign": "Een verzoek ondertekenen",
-  "routine.webhook.howToSignHint": "Bewaar het geheim in OPENBOT_WEBHOOK_SECRET bij de afzender. Zet het niet in code.",
+  "routine.webhook.howToSignHint":
+    "Bewaar het geheim in DANI_DEX_WEBHOOK_SECRET bij de afzender. Zet het niet in code.",
   "routine.webhook.stepTest": "Stuur een testevent",
   "routine.webhook.stepTestHint":
     "Dani Dex ondertekent een event dat bij deze routine past en ontvangt het als echt verzoek. De routine draait één keer.",

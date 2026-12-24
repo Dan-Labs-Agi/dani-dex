@@ -28,6 +28,7 @@ const MODE_VIEW = {
   plan: { icon: ClipboardList, label: "composer.mode.plan", detail: "composer.mode.planDetail" },
   ask: { icon: Hand, label: "composer.mode.ask", detail: "composer.mode.askDetail" },
   auto: { icon: ShieldHalf, label: "composer.mode.auto", detail: "composer.mode.autoDetail" },
+  yolo: { icon: ShieldHalf, label: "composer.mode.auto", detail: "composer.mode.autoDetail" },
   bypass: { icon: LockOpen, label: "composer.mode.bypass", detail: "composer.mode.bypassDetail" },
 } as const satisfies Record<AgentMode, { icon: typeof Hand; label: AppTextKey; detail: AppTextKey }>;
 

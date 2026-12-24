@@ -1,13 +1,5 @@
 * {
   box-sizing: border-box;
-  scrollbar-color: var(--dani-scrollbar-thumb) transparent;
-  scrollbar-width: thin;
-}
-
-@media (forced-colors: active) {
-  * {
-    scrollbar-color: auto;
-  }
 }
 
 html,

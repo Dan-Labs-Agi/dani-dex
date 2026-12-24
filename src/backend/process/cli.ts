@@ -14,6 +14,7 @@ import { providerCheckTimeoutMs } from "../disk-restore";
 import type { SignInRegion } from "../providers/kimi/kimi-region";
 import { type ProviderClientOperationError, providerCall, providerFailure } from "../providers/provider-client-effects";
 import { PROVIDER_PROCESS_GROUP, readProcessGroupOutput } from "../providers/provider-process-group";
+import { afterHermesPrepared } from "./hermes-preparation";
 
 export { compareReleases, isVersion, olderVersion } from "@dani-dex/contracts/cli-version";
 
@@ -471,7 +472,7 @@ export const resolveHermesCli: (input?: {
   function* (
     input: { systemCandidates?: string[] } = {},
   ): Effect.fn.Return<HermesCliInfo, ProviderClientOperationError> {
-    const candidates = yield* cliCandidates("hermes", input.systemCandidates, null);
+    const candidates = yield* afterHermesPrepared(cliCandidates("hermes", input.systemCandidates, null));
     let found = false;
     for (const candidate of candidates) {
       if (!(yield* isExecutable(candidate.executable))) continue;
@@ -493,7 +494,6 @@ export const resolveHermesCli: (input?: {
           : yield* Effect.result(read(["--version"]));
       if (Result.isSuccess(attempt)) return attempt.success;
       const error = attempt.failure.cause;
-
       if (isCliTimeout(error)) throw error;
     }
     throw new CodexCliError(

@@ -65,20 +65,11 @@ const SECTIONS = [
 
 export function TasksEmptyPitch() {
   const { t } = useText();
-  const title = () => {
-    const marker = "\u0000";
-    const [before = "", after = ""] = t("conversation.tasks.empty.title", { answer: marker }).split(marker);
-    return { before, after };
-  };
   return (
     <div class="tasks-page-empty-pitch">
       <h3 class="tasks-page-empty-title">
         <span class="tasks-page-empty-lead">{t("conversation.tasks.empty.lead")}</span>
-        <span>
-          {title().before}
-          <span class="tasks-page-empty-word">{t("conversation.tasks.empty.answer")}</span>
-          {title().after}
-        </span>
+        <span>{t("conversation.tasks.empty.title")}</span>
       </h3>
       <p class="tasks-page-empty-lines">
         <span>{t("conversation.tasks.empty.together")}</span>

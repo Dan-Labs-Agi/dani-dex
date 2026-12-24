@@ -1,23 +1,28 @@
 .window-page-veil,
 .window-page-card {
-  position: absolute;
-  z-index: 0;
-  grid-area: 1 / -2 / 2 / -1;
+  position: fixed;
+  z-index: calc(var(--dani-layer-popover) - 1);
+  inset: 0;
+  -webkit-app-region: no-drag;
 }
 
 .window-page-veil {
-  inset: 0;
-  border-end-end-radius: calc(var(--dani-radius-card) - 1px);
   background: color-mix(in srgb, var(--dani-bg-frame) 55%, transparent);
   animation: ui-dialog-overlay-in var(--dani-duration-overlay) var(--dani-ease-out);
 }
 
+.window-page-veil::before {
+  position: absolute;
+  inset-block: 0 auto;
+  inset-inline: 0;
+  height: var(--left-header-height);
+  content: "";
+  -webkit-app-region: drag;
+}
+
 .window-page-card {
-  --window-page-card-gap: clamp(var(--dani-space-2), calc((100cqi - 900px) / 10), var(--dani-space-8));
-  inset-block: calc(var(--left-header-height) + var(--window-page-card-gap)) var(--window-page-card-gap);
-  inset-inline: var(--window-page-card-gap);
-  max-width: 1120px;
-  max-height: 860px;
+  width: min(1100px, calc(100% - 2 * var(--dani-space-6)));
+  height: min(820px, calc(100% - 2 * var(--dani-space-8)));
   margin: auto;
   border-radius: var(--dani-radius-card);
   background: var(--dani-bg-canvas);
@@ -26,7 +31,6 @@
     var(--dani-shadow-raised);
   container: window-page-card / inline-size;
   animation: ui-confirm-dialog-in var(--dani-duration-overlay) var(--dani-ease-out);
-  -webkit-app-region: no-drag;
 }
 
 .window-page-card > * {
@@ -42,16 +46,136 @@
   border-radius: var(--dani-radius-pill);
 }
 
-.window-page-card > .settings-page[data-settings-view] {
+.window-page-card > .settings-page {
+  --settings-page-groups-width: clamp(160px, 36cqi, 256px);
+  grid-template-columns: var(--settings-page-groups-width) minmax(0, 1fr);
   grid-template-rows: var(--left-header-height) auto minmax(0, 1fr);
 }
 
+.window-page-card > .settings-page > .settings-page-nav {
+  grid-area: 1 / 1 / -1 / 2;
+  gap: 0;
+  border-block-end: 0;
+  border-inline-end: 1px solid var(--dani-border);
+  padding: 0;
+}
+
+.window-page-card > .settings-page > .settings-page-nav > .settings-page-title {
+  min-height: var(--left-header-height);
+  flex: none;
+  align-content: center;
+  margin: 0;
+  padding-inline: calc(var(--dani-space-4) + var(--dani-space-1)) var(--dani-space-3);
+  font-size: var(--dani-text-lg);
+  line-height: var(--dani-leading-lg);
+}
+
+.window-page-card > .settings-page > .settings-page-nav > .settings-page-heading {
+  display: none;
+}
+
+.window-page-card > .settings-page > .settings-page-nav > .settings-page-bar {
+  padding: 0 var(--dani-space-3) var(--dani-space-3);
+}
+
+.window-page-card .settings-page-bar > .settings-page-search {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+.window-page-card .settings-page-bar > .settings-page-back {
+  position: absolute;
+  inset-block-start: calc((var(--left-header-height) - var(--dani-control-xl)) / 2);
+  inset-inline-start: calc(var(--settings-page-groups-width) + var(--dani-space-3));
+}
+
+.window-page-card .settings-page-groups {
+  display: block;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden auto;
+  border-top: 1px solid var(--dani-border);
+  padding: var(--dani-space-2) var(--dani-space-3) var(--dani-space-3);
+}
+
+.window-page-card .settings-page-sections:empty,
+.window-page-card .settings-page-sections:empty ~ .settings-page-footer {
+  visibility: hidden;
+}
+
+.window-page-card .settings-page-groups .settings-modal-nav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: visible;
+  gap: var(--dani-space-0-5);
+}
+
+.window-page-card .settings-page-groups .settings-modal-nav-item {
+  width: 100%;
+  min-height: var(--dani-control-sm);
+  font-weight: var(--dani-weight-regular);
+}
+
+.window-page-card .settings-page-groups :is(.settings-modal-nav-item > span, .settings-modal-nav-heading) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.window-page-card .settings-page-groups .settings-modal-nav-heading {
+  display: block;
+  margin: var(--dani-space-2) 0 var(--dani-space-0-5);
+  border-top: 1px solid var(--dani-border);
+  padding-block: var(--dani-space-3) 0;
+}
+
+.window-page-card
+  > .settings-page:is([data-settings-view="home"], [data-settings-view="search"], [data-settings-view="task"])
+  .settings-modal-nav-item[data-selected]:not(:hover, :focus-visible) {
+  background: transparent;
+  color: var(--dani-text-secondary);
+}
+
+.window-page-card
+  > .settings-page:is([data-settings-view="home"], [data-settings-view="search"], [data-settings-view="task"])
+  .settings-modal-nav-item[data-selected]:not(:hover, :focus-visible)
+  > svg:first-child {
+  color: var(--dani-text-muted);
+}
+
+.window-page-card > .settings-page > .settings-page-close {
+  grid-area: 1 / 2;
+  align-self: center;
+  margin-block-start: 0;
+}
+
 .window-page-card > .settings-page > .settings-page-path-row {
-  padding-block-start: 0;
+  grid-area: 1 / 2;
+  padding-block: 0;
+  padding-inline: calc(var(--dani-control-xl) + var(--dani-space-4)) var(--settings-page-close-room);
 }
 
 .app-window > .app-frame-page-card > .window-page-card > .settings-page > .settings-page-path-row > .page-header {
-  padding-inline: var(--dani-space-6) 0;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: 0;
+}
+
+.window-page-card > .settings-page > .settings-page-main {
+  grid-area: 2 / 2;
+  padding-inline: var(--dani-space-6);
+}
+
+.window-page-card > .settings-page[data-settings-view="home"] > .settings-page-main {
+  grid-row: 2 / -1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding-bottom: var(--dani-space-8);
+}
+
+.window-page-card > .settings-page > .settings-page-content {
+  grid-area: 3 / 2;
 }
 
 .app-window > .app-frame-page-card > .window-page-card :is(.page-header, .skills-marketplace-topbar) {

@@ -17,13 +17,16 @@ workflows:
       - name: Install Bun
         script: |
           curl -fsSL https://bun.sh/install | bash -s "bun-v${BUN_VERSION}"
+      - name: Install Rust
+        script: |
+          curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
       - name: Install dependencies
         script: |
           export PATH="$HOME/.bun/bin:$PATH"
           bun install --frozen-lockfile
       - name: Build the unsigned macOS app
         script: |
-          export PATH="$HOME/.bun/bin:$PATH"
+          export PATH="$HOME/.cargo/bin:$HOME/.bun/bin:$PATH"
           bun run dist:mac
     artifacts:
       - dist/*.dmg

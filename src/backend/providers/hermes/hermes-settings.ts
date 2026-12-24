@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { type AgentProviderId, agentAsksWhenTold } from "@dani-dex/contracts/ipc";
 import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { createDaniDexLogger } from "@dani-dex/logging";
 import { isMap, isSeq, parseDocument, parse as parseYaml, stringify as stringifyYaml } from "yaml";
@@ -215,6 +216,15 @@ export function hermesIsolationPaths(
 ): Readonly<{ HERMES_HOME: string; [HERMES_SHARED_ROOT_ENV]: string }> | null {
   if (!directory || env.HERMES_HOME?.trim()) return null;
   return { HERMES_HOME: join(directory, "hermes-home"), [HERMES_SHARED_ROOT_ENV]: hermesSharedRoot(env) };
+}
+
+export function toolCallsAreGated(
+  provider: AgentProviderId,
+  env: NodeJS.ProcessEnv,
+  directory: string | undefined,
+): boolean {
+  if (!agentAsksWhenTold(provider)) return false;
+  return provider === "claude" || hermesIsolationPaths(env, directory) !== null;
 }
 
 /**

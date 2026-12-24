@@ -15,6 +15,16 @@ const END_WORDS = {
   stopped: { alone: "chat.work.stopped", counted: "chat.work.stoppedAfter" },
 } as const;
 
+export function useWorkWords() {
+  const { t } = useText();
+  return (line: { work: AgentWork; detail?: string | null | undefined; waitingFor?: string | null | undefined }) => {
+    const provider = line.waitingFor;
+    if (provider) return t("chat.activity.waitingFor", { provider });
+    if (line.work.state === "waiting") return t("uiBlock.status.waiting");
+    return line.detail || t(line.work.state === "writing" ? "chat.work.write" : ACTIVITY_ICON_WORDS[line.work.kind]);
+  };
+}
+
 export function WorkLine(props: {
   agentName: string | undefined;
   work: AgentWork;
@@ -29,6 +39,7 @@ export function WorkLine(props: {
   const text = useText();
   const { t } = text;
   const workCount = useWorkCount();
+  const workWords = useWorkWords();
   const steps = () => props.steps ?? NO_STEPS;
   const view = createAgentStepsView({
     get steps() {
@@ -45,12 +56,7 @@ export function WorkLine(props: {
     () => props.work.state === "working" || props.work.state === "writing" || props.work.state === "waiting",
   );
   const seenLive = createMemo<boolean>((seen) => seen === true || live());
-  const liveWords = () => {
-    const provider = props.waitingFor;
-    if (provider) return t("chat.activity.waitingFor", { provider });
-    if (props.work.state === "waiting") return t("uiBlock.status.waiting");
-    return props.detail || t(props.work.state === "writing" ? "chat.work.write" : ACTIVITY_ICON_WORDS[props.work.kind]);
-  };
+  const liveWords = () => workWords(props);
   const count = (length: "long" | "short") => {
     const { steps: tools, ms } = props.work;
     const counted = tools > 0 ? t("chat.steps.count", { count: tools }) : "";

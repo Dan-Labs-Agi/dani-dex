@@ -39,7 +39,6 @@ import { countableTimelineMessage } from "@dani-dex/ui/features/conversation/new
 import { ownMessageAuthor } from "@dani-dex/ui/features/conversation/own-bubble";
 import { PendingSendStatus } from "@dani-dex/ui/features/conversation/PendingSendStatus";
 import { SubagentDock, SubagentGroup } from "@dani-dex/ui/features/conversation/Subagents";
-import { TaskList } from "@dani-dex/ui/features/conversation/TaskList";
 import { MAIN_THREAD_ID } from "@dani-dex/ui/features/conversation/threads/thread-types";
 import { UnreadMessagesBanner, UnreadMessagesDivider } from "@dani-dex/ui/features/conversation/UnreadMessages";
 import { VoicePlayer } from "@dani-dex/ui/features/conversation/VoicePlayer";
@@ -48,7 +47,6 @@ import { NearPaymentRecordCard } from "@dani-dex/ui/features/vault/NearPaymentRe
 import { useText } from "@dani-dex/ui/text";
 import { createMemo, createSignal, For, Loading, onSettled, Show, untrack } from "solid-js";
 import { useShowAgentSteps } from "../../agent-steps-preference";
-import { planItems, planTitle, replacedPlanIds } from "../../app-message-projection";
 import { useChatBubbleStyle } from "../../chat-bubble-style-preference";
 import { useCompactMessageActions } from "../../compact-message-actions-preference";
 import { useRemoteChatContent } from "../servers/remote-chat-content";
@@ -95,6 +93,7 @@ import { McpSignInChatCard } from "./McpSignInChatCard";
 import { useMessageBackdropAction, watchAgentBackdrops } from "./message-backdrop";
 import { createMessageImageFiles, decodedPath } from "./message-image-files";
 import { useNearPaymentApproval } from "./near-payment-approval";
+import { createPlanFacts, PlanCard } from "./PlanCard";
 import { RoutineChatCard } from "./RoutineChatCard";
 import { createChatWebhookRoutines, RoutineWebhookChatCard } from "./RoutineWebhookChatCard";
 import { createRoutineRunFailures, type RoutineRunFailureSource } from "./routine-run-failures";
@@ -287,7 +286,7 @@ export function ConversationTimeline() {
     if (channel || !props.threads?.onBranch || !branchPoints().has(message.id)) return;
     return () => void branchThread(null, message.id);
   };
-  const replacedPlans = createMemo(() => replacedPlanIds(timelineMessages()));
+  const planFacts = createPlanFacts();
   const spokenReplyIds = createMemo(() => {
     const ids = new Set<string>();
     let spoken = false;
@@ -695,6 +694,7 @@ export function ConversationTimeline() {
     messages: () => props.messages,
     lines: () => props.turnStepLines,
     activeTurnId: () => props.activeTurnId,
+    joinedQueue: () => (props.server?.kind === "remote" ? props.queue : undefined),
   });
   const showAgentSteps = useShowAgentSteps();
   const compactActions = useCompactMessageActions();
@@ -1268,10 +1268,11 @@ export function ConversationTimeline() {
                         >
                           <Show when={plan()}>
                             {(current) => (
-                              <TaskList
-                                items={planItems(current(), message()?.streaming === true)}
-                                title={planTitle(current(), replacedPlans().has(initialMessage.id))}
-                                defaultOpen={untrack(() => initialMessage.streaming === true)}
+                              <PlanCard
+                                plan={current()}
+                                message={message() ?? initialMessage}
+                                facts={planFacts()}
+                                turnSteps={turnSteps}
                               />
                             )}
                           </Show>

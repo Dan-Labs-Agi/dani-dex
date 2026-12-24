@@ -13,8 +13,8 @@ type Story = StoryObj<typeof meta>;
 
 const TOAST_ID = "story-github-star";
 
-function raise(): void {
-  const [thanked, setThanked] = createSignal(false);
+function raise(alreadyThanked: boolean): void {
+  const [thanked, setThanked] = createSignal(alreadyThanked);
   toast(
     () => (
       <GitHubStarToast thanked={thanked()} onStar={() => setThanked(true)} onClose={() => toast.dismiss(TOAST_ID)} />
@@ -34,8 +34,22 @@ export const AfterThirdMessage: Story = {
     onCleanup(() => toast.dismiss(TOAST_ID));
     return (
       <main class="foundation-story">
-        <Button type="button" onClick={raise}>
+        <Button type="button" onClick={() => raise(false)}>
           Send the third message
+        </Button>
+        <Toaster />
+      </main>
+    );
+  },
+};
+
+export const AfterTheStar: Story = {
+  render: () => {
+    onCleanup(() => toast.dismiss(TOAST_ID));
+    return (
+      <main class="foundation-story">
+        <Button type="button" onClick={() => raise(true)}>
+          Star the project
         </Button>
         <Toaster />
       </main>

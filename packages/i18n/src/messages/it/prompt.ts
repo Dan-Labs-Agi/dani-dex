@@ -27,8 +27,10 @@ export const messages = {
   "prompt.approval.deny": "Nega",
   "prompt.approval.cut":
     "Questa scheda mostra solo l’inizio della richiesta, quindi offre solo Rifiuta. Se Consenti non appare a breve, aggiorna Dani Dex sul server.",
-  "prompt.approval.report.bugHeadline": "Hai trovato un bug? Risolviamolo.",
-  "prompt.approval.report.ideaHeadline": "Hai un'idea? Realizziamola.",
+  "prompt.approval.report.bugHeadline": "Inviare questa segnalazione di bug?",
+  "prompt.approval.report.ideaHeadline": "Inviare questa idea?",
+  "prompt.approval.report.bugTitle": "Segnalazione di bug",
+  "prompt.approval.report.ideaTitle": "Idea",
   "prompt.approval.report.dontSend": "Non ora",
   "prompt.approval.report.send": "Invia al team di Dani Dex",
   "prompt.approval.report.phoneOnly":

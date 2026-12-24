@@ -182,6 +182,24 @@
   color: var(--dani-text-primary);
 }
 
+.agent-step-note {
+  display: flex;
+  min-width: 0;
+  gap: var(--dani-space-2);
+}
+
+.agent-step-note-word {
+  flex: 0 0 auto;
+  color: var(--dani-text-muted);
+}
+
+.agent-step-note-text {
+  overflow: hidden;
+  color: var(--dani-text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .agent-step-memory-action,
 .agent-step-memory-previous,
 .agent-step-memory[data-action="forgotten"] s {

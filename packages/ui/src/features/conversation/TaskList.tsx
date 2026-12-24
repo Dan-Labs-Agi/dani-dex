@@ -4,6 +4,7 @@ import { ActivityIcon } from "../../activity-icon";
 import { createDigitRoll } from "../../digit-roll";
 import { DigitRuns } from "../../digit-runs";
 import { useText } from "../../text";
+import { useDuration } from "./Subagents";
 
 export type TaskListItemState = "pending" | "active" | "done";
 export type TaskMarkState = TaskListItemState | "failed";
@@ -13,6 +14,9 @@ export interface TaskListItem {
   label: string;
   state: TaskListItemState;
   progress?: number | undefined;
+  detail?: string | undefined;
+  ms?: number | undefined;
+  stopped?: boolean | undefined;
 }
 
 export interface TaskListProps {
@@ -20,6 +24,10 @@ export interface TaskListProps {
   title?: string;
   defaultOpen?: boolean;
   class?: string;
+  run?: "running" | "waiting" | "stopped" | "ended" | undefined;
+  ms?: number | undefined;
+  onContinue?: ((step: number) => void) | undefined;
+  continueDisabled?: boolean | undefined;
 }
 
 const STATE_LABEL = {
@@ -32,10 +40,30 @@ const RING_RADIUS = 7.25;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 
 export function TaskList(props: TaskListProps) {
-  const { t } = useText();
+  const { t, format } = useText();
+  const duration = useDuration();
   const panelId = createUniqueId();
   const playState = createTaskListPlayState();
   const [open, setOpen] = createSignal(untrack(() => props.defaultOpen ?? true));
+  const run = () => props.run ?? (active() ? "running" : "ended");
+  const place = () => {
+    if (run() === "ended") return done();
+    return props.items.findIndex((item) => item.state === "active" || item.stopped) + 1 || done();
+  };
+  const footWords = () => {
+    const at = { step: place(), total: total() };
+    switch (run()) {
+      case "running":
+        return t("chat.plan.running", at);
+      case "waiting":
+        return t("chat.plan.waiting", at);
+      case "stopped":
+        return props.items.some((item) => item.stopped) ? t("chat.plan.stoppedAt", at) : t("chat.taskList.stopped");
+      default:
+        return t("chat.plan.ended", { done: done(), count: total() });
+    }
+  };
+  const shownTime = (ms: number | undefined) => (ms !== undefined && ms >= 1_000 ? duration(ms) : undefined);
   const total = () => props.items.length;
   const done = () => props.items.filter((item) => item.state === "done").length;
   const active = () => props.items.find((item) => item.state === "active");
@@ -43,7 +71,7 @@ export function TaskList(props: TaskListProps) {
   return (
     <section
       style={{ "--task-list-play-state": playState() }}
-      class={["task-list", props.class]}
+      class={["task-list task-list-plan", props.class]}
       data-open={open() ? "" : undefined}
     >
       <TaskListHeader
@@ -58,31 +86,71 @@ export function TaskList(props: TaskListProps) {
         planIcon={seenActive() ? "once" : "rest"}
       />
       <div id={panelId} class="task-list-panel" inert={open() ? undefined : true}>
-        <ol class="task-list-items">
-          <For each={props.items} keyed={(item) => item.id}>
-            {(item, index) => {
-              const percent = () => {
-                const current = item();
-                return current.state === "active" && current.progress !== undefined
-                  ? Math.min(Math.max(current.progress, 0), 1)
-                  : undefined;
-              };
-              return (
-                <li class="task-list-item" data-state={item().state} style={{ "--task-list-index": index() }}>
-                  <span class="task-list-item-mark" role="img" aria-label={t(STATE_LABEL[item().state])}>
-                    <TaskMark state={item().state} />
-                  </span>
-                  <span class="task-list-item-label">
-                    <span class="task-list-item-text">{item().label}</span>
-                  </span>
-                  <Show when={percent() !== undefined}>
-                    <TaskProgress value={percent() ?? 0} />
-                  </Show>
-                </li>
-              );
-            }}
-          </For>
-        </ol>
+        <div class="task-list-body">
+          <ol class="task-list-items">
+            <For each={props.items} keyed={(item) => item.id}>
+              {(item, index) => {
+                const percent = () => {
+                  const current = item();
+                  return current.state === "active" && current.progress !== undefined
+                    ? Math.min(Math.max(current.progress, 0), 1)
+                    : undefined;
+                };
+                return (
+                  <li
+                    class="task-list-item"
+                    data-state={item().state}
+                    data-stopped={item().stopped ? "" : undefined}
+                    style={{ "--task-list-index": index() }}
+                  >
+                    <span
+                      class="task-list-item-mark"
+                      role="img"
+                      aria-label={t(item().stopped ? "chat.taskList.stopped" : STATE_LABEL[item().state])}
+                    >
+                      <TaskMark state={item().stopped ? "failed" : item().state} />
+                    </span>
+                    <span class="task-list-item-number">{format.number(index() + 1)}</span>
+                    <span class="task-list-item-label">
+                      <span class="task-list-item-text">{item().label}</span>
+                      <Show when={item().detail}>
+                        {(detail) => <span class="task-list-item-detail">{detail()}</span>}
+                      </Show>
+                      <Show when={item().stopped}>
+                        <span class="task-list-item-stopped">
+                          <span>{t("chat.plan.stoppedHere")}</span>
+                          <Show when={props.onContinue}>
+                            {(onContinue) => (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="xs"
+                                disabled={props.continueDisabled === true}
+                                onClick={() => onContinue()(index() + 1)}
+                              >
+                                {t("chat.plan.continue")}
+                              </Button>
+                            )}
+                          </Show>
+                        </span>
+                      </Show>
+                    </span>
+                    <Show when={percent() !== undefined}>
+                      <TaskProgress value={percent() ?? 0} />
+                    </Show>
+                    <Show when={shownTime(item().ms)}>
+                      {(time) => <span class="task-list-item-time">{time()}</span>}
+                    </Show>
+                  </li>
+                );
+              }}
+            </For>
+          </ol>
+          <div class="task-list-foot">
+            <span>{footWords()}</span>
+            <Show when={shownTime(props.ms)}>{(time) => <span class="task-list-foot-time">{time()}</span>}</Show>
+          </div>
+        </div>
       </div>
     </section>
   );

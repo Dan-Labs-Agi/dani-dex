@@ -150,8 +150,6 @@ const WEB_EXTERNAL_DESTINATIONS: Partial<Record<ExternalDestination, string>> = 
   message: "https://dani.danlab.dev",
   changelog: "https://dani.danlab.dev/changelog",
   guides: "https://dani.danlab.dev/guides",
-  discord: "https://dani.danlab.dev",
-  x: "https://dani.danlab.dev",
 };
 
 export function openWebDestination(destination: ExternalDestination): Promise<void> {

@@ -22,7 +22,7 @@ export interface AccountLightPainter {
 
 type Rgb = readonly [number, number, number];
 
-const PANES = 9;
+const REACH = 2.1;
 const LEVELS = 24;
 const SHADES = 28;
 const COLUMN_STEP = 3;
@@ -139,8 +139,6 @@ export function createAccountLight(colors: AccountLightColors, density: number):
     centerY: number,
     level: number,
     shade: number,
-    paneStart: number,
-    paneEnd: number,
   ): void {
     const left = centerX - cell / 2;
     const top = centerY - cell / 2;
@@ -148,8 +146,8 @@ export function createAccountLight(colors: AccountLightColors, density: number):
     const reach = Math.ceil((radius * level) / LEVELS);
     const near = cell / 2 - reach;
     const far = cell / 2 + reach;
-    const firstX = Math.max(near, paneStart - left);
-    const lastX = Math.min(far, paneEnd - left);
+    const firstX = Math.max(near, -left);
+    const lastX = Math.min(far, frame.width - left);
     const lastY = Math.min(far, frame.height - top);
     for (let y = Math.max(near, -top); y < lastY; y += 1) {
       for (let x = firstX; x < lastX; x += 1) {
@@ -160,28 +158,19 @@ export function createAccountLight(colors: AccountLightColors, density: number):
     }
   }
 
-  function paintPane(pixels: Uint32Array, frame: AccountLightFrame, pane: number): void {
-    const { time, sway, height } = frame;
-    const start = Math.round((pane * frame.width) / PANES);
-    const end = Math.round(((pane + 1) * frame.width) / PANES) - Math.round(density);
-    const span = end - start;
-    const columns = 2 * (Math.ceil(span / half / 2) + 1);
+  function paintBand(pixels: Uint32Array, frame: AccountLightFrame): void {
+    const { width, height, time, sway } = frame;
+    const columns = Math.ceil(width / half) + 1;
     const rows = Math.ceil(height / line) + 1;
-    const lens = 1.9 + 0.9 * Math.sin(pane * 2.4 + 1);
-    const lift = 0.11 * Math.sin(pane * 1.9 + time * 0.09);
     for (let column = 0; column < columns; column += 1) {
       const x = column * half + inset;
-      const across = x / span - 0.5;
-      if (across > 0.53) break;
-      const place = (pane + 0.5 + lens * (across + 1.2 * across ** 3) + sway * 0.8) / PANES;
-      const bend = lift + 0.16 * across * across + 0.1 * across * Math.sin(pane * 2.9);
-      const middle =
-        0.5 + 0.25 * Math.sin(place * 3.6 + time * 0.12) + 0.08 * Math.sin(place * 9.1 - time * 0.19) + bend;
+      const place = (x / width) * REACH + sway * 0.09;
+      const middle = 0.56 + 0.17 * Math.sin(place * 3.6 + time * 0.12) + 0.05 * Math.sin(place * 9.1 - time * 0.19);
       const thickness =
-        0.17 + 0.12 * Math.sin(place * 4.7 - time * 0.14 + 1) + 0.04 * Math.sin(place * 11.3 + time * 0.2);
+        0.17 + 0.09 * Math.sin(place * 4.7 - time * 0.14 + 1) + 0.03 * Math.sin(place * 11.3 + time * 0.2);
       const upper = middle - thickness;
       const lower = middle + thickness * 0.9;
-      const thread = 0.42 - 0.34 * Math.sin(place * 2.9 + time * 0.1 + 0.5) - bend;
+      const thread = 0.42 - 0.34 * Math.sin(place * 2.9 + time * 0.1 + 0.5);
       const upperPower = 0.1 + 0.9 * smooth(0.1, 0.75, wave(place * 5.2 - time * 0.13 + 0.6));
       const lowerPower = 0.04 + 0.96 * smooth(0.25, 0.85, wave(place * 6.6 + time * 0.12 + 3.4));
       const threadPower = 0.8 * smooth(0.4, 0.95, wave(place * 4.1 + time * 0.09 + 1.2));
@@ -204,9 +193,9 @@ export function createAccountLight(colors: AccountLightColors, density: number):
             : brightest === lowerLight
               ? ribbonShade(lower - down, lowerTail)
               : ribbonShade(down - thread, threadTail);
-        const size = strength ** 0.56 * (0.93 + 0.12 * grain(column * 3 + pane * 91, row));
+        const size = strength ** 0.56 * (0.93 + 0.12 * grain(column * 3, row));
         const level = Math.min(LEVELS, Math.round(LEVELS * size));
-        if (level > 0) stamp(pixels, frame, start + x, y, level, Math.round(shade * (SHADES - 1)), start, end);
+        if (level > 0) stamp(pixels, frame, x, y, level, Math.round(shade * (SHADES - 1)));
       }
     }
   }
@@ -215,7 +204,7 @@ export function createAccountLight(colors: AccountLightColors, density: number):
     density,
     paint(pixels, frame) {
       pixels.fill(0);
-      for (let pane = 0; pane < PANES; pane += 1) paintPane(pixels, frame, pane);
+      paintBand(pixels, frame);
     },
   };
 }

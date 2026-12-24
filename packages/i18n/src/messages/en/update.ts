@@ -32,7 +32,7 @@ export const messages = defineMessages("update", {
   "update.provider.showDetails": "Show details",
   "update.provider.hideDetails": "Hide details",
 
-  "update.scheduled.title": "{name} scheduled an Dani Dex update",
+  "update.scheduled.title": "{name} scheduled a Dani Dex update",
   "update.scheduled.automaticTitle": "Dani Dex installs an update",
   "update.scheduled.whenIdle": "Dani Dex restarts when the agents are idle.",
   "update.scheduled.now": "Dani Dex restarts when the update is downloaded.",
