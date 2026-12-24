@@ -105,13 +105,15 @@ const turnOf = (prompt) => {
     write(frame({ type: "user", uuid, message, tool_use_result: toolUseResult ?? output }));
     return id;
   };
+  const think = (thinking) => write(event({ type: "content_block_start", index: 1, content_block: { type: "thinking", thinking: "" } }),
+    event({ type: "content_block_delta", index: 1, delta: { type: "thinking_delta", thinking } }));
   const result = (fields) => write(frame({ duration_ms: 1, duration_api_ms: 1, num_turns: 1, total_cost_usd: 0,
     usage: { input_tokens: 1, output_tokens: 1 }, permission_denials: [], ...taken, ...fields, type: "result" }));
   const done = (text) => {
     confirmText(text);
     result({ subtype: "success", is_error: false, result: text, terminal_reason: "completed" });
   };
-  return { open, words, say: (text) => write(words(text)), confirmText, tool, result, done };
+  return { open, words, say: (text) => write(words(text)), confirmText, tool, think, result, done };
 };
 const scenarios = {
   async tool({ open, say, confirmText, tool, done }) {
@@ -179,6 +181,20 @@ const scenarios = {
     await gate("channel");
     say("is complete.");
     done("Channel answer is complete.");
+  },
+  async silent({ open, say, confirmText, think, result, done }) {
+    open();
+    const attempts = join(${JSON.stringify(gatesDir)}, "silent.at");
+    if (fs.existsSync(attempts)) {
+      say("The second run answers.");
+      done("The second run answers.");
+      return;
+    }
+    fs.writeFileSync(attempts, "");
+    say("I read the question.");
+    confirmText("I read the question.");
+    think("There is nothing to add.");
+    result({ subtype: "success", is_error: false, result: "", terminal_reason: "completed" });
   },
   async other({ open, say, done }) {
     open();
@@ -572,57 +588,67 @@ try {
   report.checks.marker = markerTexts;
 
   const person = { id: "local", name: "Alex" };
-  const channelId = randomUUID();
-  await runCauseEffect(
-    agents.channels.command(
-      {
-        type: "save",
-        operationId: randomUUID(),
-        channelId,
-        draft: {
-          name: "live",
-          title: "",
-          instructions: "",
-          members: [{ agentId: agent.id }],
-          leadAgentId: agent.id,
+  const askInNewChannel = async (scenario: string) => {
+    const channelId = randomUUID();
+    await runCauseEffect(
+      agents.channels.command(
+        {
+          type: "save",
+          operationId: randomUUID(),
+          channelId,
+          draft: {
+            name: scenario,
+            title: "",
+            instructions: "",
+            members: [{ agentId: agent.id }],
+            leadAgentId: agent.id,
+          },
         },
-      },
-      person,
-    ),
-  );
-  await runCauseEffect(
-    agents.channels.command(
-      {
-        type: "send",
-        operationId: randomUUID(),
-        channelId,
-        text: "Please run:channel",
-        recipientAgentId: agent.id,
-        replyToMessageId: null,
-        attachmentDraftIds: [],
-      },
-      person,
-    ),
-  );
-  const channelTexts = () =>
+        person,
+      ),
+    );
+    await runCauseEffect(
+      agents.channels.command(
+        {
+          type: "send",
+          operationId: randomUUID(),
+          channelId,
+          text: `Please run:${scenario}`,
+          recipientAgentId: agent.id,
+          replyToMessageId: null,
+          attachmentDraftIds: [],
+        },
+        person,
+      ),
+    );
+    return channelId;
+  };
+  const channelTexts = (channelId: string) =>
     agents.channels.store
       .messages(channelId)
       .filter((entry) => entry.author.kind === "agent")
       .map((entry) => entry.message.text);
+  const channelId = await askInNewChannel("channel");
   await waitFor("the stored part of the channel answer", () =>
     database.connection
       .prepare("SELECT 1 FROM projection_thread_messages WHERE instr(message_json, ?) > 0 LIMIT 1")
       .get('"text":"Channel answer "'),
   );
-  const channelBefore = channelTexts();
+  const channelBefore = channelTexts(channelId);
   assert.ok(
     channelBefore.every((text) => !text.includes("Channel answer")),
     "The channel does not show a part of the answer.",
   );
   openGate("channel");
-  await waitFor("the channel answer", () => channelTexts().includes("Channel answer is complete."));
+  await waitFor("the channel answer", () => channelTexts(channelId).includes("Channel answer is complete."));
   report.checks.channelBefore = channelBefore;
-  report.checks.channelAfter = channelTexts();
+  report.checks.channelAfter = channelTexts(channelId);
+
+  const silentId = await askInNewChannel("silent");
+  await waitFor("the second run after a channel turn with no answer", () =>
+    channelTexts(silentId).includes("The second run answers."),
+  );
+  report.checks.silentChannel = channelTexts(silentId);
   report.passed = true;
 } catch (error) {
   report.error = error instanceof Error ? (error.stack ?? error.message) : String(error);
