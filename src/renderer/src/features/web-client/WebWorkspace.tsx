@@ -2761,7 +2761,6 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
     workspace,
     threads: agentThreads,
     pausedAgentIds,
-    activeTurns: () => sidebarActivity().activeTurns,
     running: runningNow,
   });
   const threads = createMemo((): ConversationThreads | undefined => {
