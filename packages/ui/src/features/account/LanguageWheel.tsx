@@ -1,14 +1,12 @@
-import { AppLogo } from "@dani-dex/brand";
-import type { AppVariant } from "@dani-dex/contracts/ipc";
 import { TRANSLATED_LOCALES, type TranslatedLocale } from "@dani-dex/i18n";
 import { APP_LANGUAGE_OPTIONS, type AppLanguageOption } from "@dani-dex/i18n/languages";
 import { ArrowRight, Button, ChevronDown, ChevronUp, IconButton, RadioGroup } from "@dani-dex/ui";
 import { createSignal, createStore, For, onSettled } from "solid-js";
 import { useText } from "../../text";
+import { AccountStage } from "./AccountStage";
 import { flagAsset } from "./language-flag";
 
 interface LanguageWheelProps {
-  variant: AppVariant;
   systemLocale: string;
   language: TranslatedLocale;
   onChange: (language: TranslatedLocale) => void;
@@ -20,7 +18,6 @@ interface WheelEntry {
   option: AppLanguageOption;
 }
 
-const PRODUCT_NAME = "Dani Dex";
 const TITLE_ID = "language-wheel-title";
 
 const WHEEL: readonly WheelEntry[] = APP_LANGUAGE_OPTIONS.flatMap((option) => {
@@ -227,26 +224,26 @@ function LanguageWheelPicker(props: {
 export function LanguageWheel(props: LanguageWheelProps) {
   const { t } = useText();
   return (
-    <main class="account-login-screen" lang={props.language}>
-      <div class="language-wheel-shell">
-        <header class="account-login-brand-lockup">
-          <AppLogo variant={props.variant} animation="blink" interactive class="account-login-logo" />
-          <span class="account-login-wordmark">{PRODUCT_NAME}</span>
-        </header>
-        <h1 id={TITLE_ID} class="language-wheel-title">
-          {t("account.language.title")}
-        </h1>
-        <LanguageWheelPicker
-          systemLocale={props.systemLocale}
-          language={props.language}
-          onChange={props.onChange}
-          onConfirm={props.onContinue}
-        />
-        <Button type="button" class="language-wheel-continue" onClick={() => props.onContinue()}>
-          {t("account.language.continue")}
-          <ArrowRight aria-hidden="true" />
-        </Button>
-      </div>
-    </main>
+    <AccountStage lang={props.language}>
+      <section class="account-login" aria-labelledby={TITLE_ID}>
+        <div class="account-login-copy">
+          <h1 id={TITLE_ID} class="account-login-title">
+            {t("account.language.title")}
+          </h1>
+        </div>
+        <div class="account-login-panel">
+          <LanguageWheelPicker
+            systemLocale={props.systemLocale}
+            language={props.language}
+            onChange={props.onChange}
+            onConfirm={props.onContinue}
+          />
+          <Button type="button" class="language-wheel-continue" onClick={() => props.onContinue()}>
+            {t("account.language.continue")}
+            <ArrowRight aria-hidden="true" />
+          </Button>
+        </div>
+      </section>
+    </AccountStage>
   );
 }

@@ -9,7 +9,7 @@ export interface AppLogoProps {
   class?: string;
 }
 
-const APP_MARK_URL = new URL("./app-mark.png", import.meta.url).href;
+export const APP_MARK_URL = new URL("./app-mark.png", import.meta.url).href;
 
 export function AppLogo(props: AppLogoProps) {
   const className = () => ["app-logo", props.class].filter(Boolean).join(" ");

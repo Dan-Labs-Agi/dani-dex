@@ -1442,5 +1442,4 @@ html:active-view-transition-type(open)::view-transition-new(*) {
 
 .setup-read-error-actions {
   justify-content: center;
-  margin-top: var(--dani-space-3);
 }

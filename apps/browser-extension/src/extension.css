@@ -6,6 +6,7 @@
 @import "@dani-dex/ui/styles.css";
 @import "@dani-dex/ui/features/account/otp-input.css";
 @import "@dani-dex/ui/features/account/auth.css";
+@import "@dani-dex/ui/features/account/account-stage.css";
 @import "@dani-dex/ui/styles/sr-only.css";
 @import "@dani-dex/ui/styles/sliding-tabs.css";
 @import "@dani-dex/ui/styles/action-menu.css";
@@ -19,6 +20,7 @@
 @import "@dani-dex/ui/styles/settings-panel.css";
 @import "@dani-dex/ui/features/settings/chat-color-picker.css";
 @import "@dani-dex/ui/features/agents/avatar-editor.css";
+@import "@dani-dex/ui/features/agents/agent-avatar-motion.css";
 
 @source "../../../packages/ui/src";
 
@@ -356,6 +358,10 @@ textarea:focus-visible {
   flex: 0 0 auto;
   place-items: center;
   overflow: visible;
+}
+
+.agent-avatar:not(.account-login-logo) :is(.agent-avatar-body, .agent-avatar-blink, .agent-avatar-arm) {
+  animation: none;
 }
 
 .agent-avatar > svg {

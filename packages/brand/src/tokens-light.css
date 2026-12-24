@@ -43,6 +43,10 @@
   --dani-text-readable: rgba(20, 20, 20, 0.6);
   --dani-settings-text-muted: rgba(20, 20, 20, 0.6);
 
+  --dani-signin-light-ink: #6b45e0;
+  --dani-signin-light-warm: #b85400;
+  --dani-signin-light-night: #a68fec;
+
   --dani-surface-light: #1c1c1e;
   --dani-text-on-light: #ffffff;
   --dani-text-muted-on-light: rgba(255, 255, 255, 0.64);

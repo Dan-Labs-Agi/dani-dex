@@ -1,18 +1,15 @@
-import { AppLogo, type AppLogoVariant } from "@dani-dex/brand";
 import type { UpdateStatus } from "@dani-dex/contracts/ipc";
 import { createSignal, Show } from "solid-js";
 import { Button } from "../../button";
 import { TriangleAlert } from "../../icons";
 import { Progress } from "../../progress";
 import { useText } from "../../text";
+import { AccountStage } from "../account/AccountStage";
 import { restartReasonKey } from "./restart-reasons";
 import { presentUpdateStatus } from "./update-status";
 
-const PRODUCT_NAME = "Dani Dex";
-
 export interface UpdateRequiredScreenProps {
   status: UpdateStatus;
-  logoVariant: AppLogoVariant;
   onUpdate: () => Promise<void>;
   onOpenDownloadPage: () => void;
   onDismiss?: () => void;
@@ -47,17 +44,13 @@ export function UpdateRequiredScreen(props: UpdateRequiredScreenProps) {
   }
 
   return (
-    <main class="account-login-screen">
-      <div class="account-login-shell">
-        <header class="account-login-brand-lockup">
-          <AppLogo variant={props.logoVariant} animation="blink" interactive class="account-login-logo" />
-          <span class="account-login-wordmark">{PRODUCT_NAME}</span>
-        </header>
-        <section
-          class="account-login update-required"
-          aria-labelledby="update-required-title"
-          aria-describedby="update-required-description"
-        >
+    <AccountStage>
+      <section
+        class="account-login update-required"
+        aria-labelledby="update-required-title"
+        aria-describedby="update-required-description"
+      >
+        <div class="account-login-copy">
           <h1 id="update-required-title" class="account-login-title">
             {t("update.required.title")}
           </h1>
@@ -67,6 +60,8 @@ export function UpdateRequiredScreen(props: UpdateRequiredScreenProps) {
               minimum: props.status.requiredVersion ?? "",
             })}
           </p>
+        </div>
+        <div class="account-login-panel">
           <Show when={failure()}>
             {(message) => (
               <p class="update-required-note update-required-error" role="alert">
@@ -151,8 +146,8 @@ export function UpdateRequiredScreen(props: UpdateRequiredScreenProps) {
               )}
             </Show>
           </Show>
-        </section>
-      </div>
-    </main>
+        </div>
+      </section>
+    </AccountStage>
   );
 }

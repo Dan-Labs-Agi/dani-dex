@@ -1,14 +1,12 @@
-import { AppLogo } from "@dani-dex/brand";
 import type { CentralAuthState } from "@dani-dex/contracts/ipc";
 import { Button } from "@dani-dex/ui";
 import { AccountLogin } from "@dani-dex/ui/features/account/AccountLogin";
+import { AccountStage } from "@dani-dex/ui/features/account/AccountStage";
 import { useText } from "@dani-dex/ui/text";
 import { createSignal, Show } from "solid-js";
 import { SignInIssue, signInOutcome, signInWithWeb } from "./account";
 import { track } from "./analytics";
 import type { ExtensionSession } from "./extension-storage";
-
-const PRODUCT_NAME = "dani-dex";
 
 interface SignInScreenProps {
   login: CentralAuthState;
@@ -18,8 +16,6 @@ interface SignInScreenProps {
   onReset: () => Promise<void>;
   onSignedIn: (session: ExtensionSession) => Promise<void>;
 }
-
-const variant = import.meta.env.DEV ? "dev" : "production";
 
 export function SignInScreen(props: SignInScreenProps) {
   const { t, sourceText } = useText();
@@ -51,7 +47,6 @@ export function SignInScreen(props: SignInScreenProps) {
       when={!withCode() && props.login.status !== "loading"}
       fallback={
         <AccountLogin
-          variant={variant}
           state={props.login}
           onRetry={props.onRetry}
           onRequestEmailCode={props.onRequestEmailCode}
@@ -61,23 +56,21 @@ export function SignInScreen(props: SignInScreenProps) {
         />
       }
     >
-      <main class="account-login-screen">
-        <div class="account-login-shell">
-          <header class="account-login-brand-lockup">
-            <AppLogo variant={variant} animation="blink" interactive class="account-login-logo" />
-            <span class="account-login-wordmark">{PRODUCT_NAME}</span>
-          </header>
-          <section
-            class="account-login"
-            aria-labelledby="extension-sign-in-title"
-            aria-describedby="extension-sign-in-description"
-          >
+      <AccountStage>
+        <section
+          class="account-login"
+          aria-labelledby="extension-sign-in-title"
+          aria-describedby="extension-sign-in-description"
+        >
+          <div class="account-login-copy">
             <h1 id="extension-sign-in-title" class="account-login-title">
               {t("extension.signIn.title")}
             </h1>
             <p id="extension-sign-in-description" class="account-login-description">
               {pending() ? t("extension.signIn.waiting") : t("extension.signIn.description")}
             </p>
+          </div>
+          <div class="account-login-panel">
             <div class="account-login-form">
               <Show when={issue()}>
                 {(text) => (
@@ -99,9 +92,9 @@ export function SignInScreen(props: SignInScreenProps) {
                 {t("extension.signIn.withCode")}
               </Button>
             </div>
-          </section>
-        </div>
-      </main>
+          </div>
+        </section>
+      </AccountStage>
     </Show>
   );
 }

@@ -73,33 +73,32 @@
   animation: agent-avatar-bow 3.6s ease-in-out infinite;
 }
 
-.agent-avatar:not(.agent-avatar-on-screen) :is(.agent-avatar-body, .agent-avatar-blink),
-:root[data-dani-ambient-motion-paused] .agent-avatar :is(.agent-avatar-body, .agent-avatar-blink) {
+.agent-avatar:not(.agent-avatar-on-screen) :is(.agent-avatar-body, .agent-avatar-blink, .agent-avatar-arm),
+:root[data-dani-ambient-motion-paused] .agent-avatar :is(.agent-avatar-body, .agent-avatar-blink, .agent-avatar-arm) {
   animation-play-state: paused;
 }
 
-/* Hover: stand still, smile and wave the right hand high. */
-.agent-avatar-motion-hover:hover .agent-avatar-body {
+.agent-avatar-motion-hover:is(:hover, .agent-avatar-greeting) .agent-avatar-body {
   animation: agent-avatar-hello 1.2s ease-in-out infinite;
 }
-.agent-avatar-motion-hover:hover .agent-avatar-blink {
+.agent-avatar-motion-hover:is(:hover, .agent-avatar-greeting) .agent-avatar-blink {
   animation: none;
   opacity: 0;
 }
-.agent-avatar-motion-hover:hover .agent-avatar-happy {
+.agent-avatar-motion-hover:is(:hover, .agent-avatar-greeting) .agent-avatar-happy {
   opacity: 1;
 }
-.agent-avatar-motion-hover:hover .agent-avatar-arm {
+.agent-avatar-motion-hover:is(:hover, .agent-avatar-greeting) .agent-avatar-arm {
   animation: agent-avatar-wave 0.5s ease-in-out infinite;
 }
 
 @keyframes agent-avatar-dani {
   0%,
   100% {
-    transform: translateX(-9%) rotate(-3deg);
+    transform: translateX(calc(-9% * var(--agent-avatar-sway, 1))) rotate(calc(-3deg * var(--agent-avatar-sway, 1)));
   }
   50% {
-    transform: translateX(9%) rotate(3deg);
+    transform: translateX(calc(9% * var(--agent-avatar-sway, 1))) rotate(calc(3deg * var(--agent-avatar-sway, 1)));
   }
 }
 

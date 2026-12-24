@@ -8,6 +8,7 @@ import daniChief from "../../assets/plush/dani-chief.webp";
 import type { AvatarMotion, SupportedAvatarSilhouetteId } from "../../bloub-avatar";
 import type { AgentProfile } from "../../data";
 import { observeOnScreen } from "../../on-screen";
+import { cx } from "../../utils";
 import { agentTargetHue } from "./agent-colour";
 import { CHIEF_SEED, characterSpritesFor } from "./character-faces";
 
@@ -62,6 +63,42 @@ function CharacterAvatar(props: {
   );
 }
 
+function CharacterFigure(props: {
+  class: string;
+  style: Record<string, string> | undefined;
+  mood: AvatarMood;
+  seed: string;
+  tint: string;
+}) {
+  const sprites = createMemo(() => characterSpritesFor(props.seed));
+  return (
+    <CharacterAvatar class={props.class} style={props.style} mood={props.mood}>
+      <span
+        class={`agent-avatar-body ${sprites().bodyClass}`}
+        style={{ "--avatar-phase": `${(hashPhase(props.seed) % 3000) / -1000}s`, "--avatar-tint": props.tint }}
+      >
+        <img class="agent-avatar-layer" src={sprites().body} alt="" draggable={false} />
+        <Show when={sprites().blink}>
+          {(blink) => <img class="agent-avatar-layer agent-avatar-blink" src={blink()} alt="" draggable={false} />}
+        </Show>
+        <Show when={sprites().happy}>
+          {(happy) => <img class="agent-avatar-happy" src={happy()} alt="" draggable={false} />}
+        </Show>
+        <Show when={sprites().crown}>
+          {(crown) => <img class="agent-avatar-layer agent-avatar-crown" src={crown()} alt="" draggable={false} />}
+        </Show>
+        <img class="agent-avatar-layer agent-avatar-arm" src={sprites().arm} alt="" draggable={false} />
+      </span>
+    </CharacterAvatar>
+  );
+}
+
+export function ChiefCharacter(props: { class?: string; greeting?: boolean | undefined }) {
+  const className = () =>
+    cx("agent-avatar", MOTION_CLASS.hover, props.greeting && "agent-avatar-greeting", props.class);
+  return <CharacterFigure class={className()} style={undefined} mood="idle" seed={CHIEF_SEED} tint="none" />;
+}
+
 export function AgentAvatar(props: AgentAvatarProps) {
   const seed = createMemo(() => props.seed ?? props.agent?.avatarSeed ?? "agent");
   const url = createMemo(() => (props.url !== undefined ? props.url : (props.agent?.avatarUrl ?? null)));
@@ -79,7 +116,6 @@ export function AgentAvatar(props: AgentAvatarProps) {
       setImageFailed(false);
     },
   );
-  const sprites = createMemo(() => characterSpritesFor(seed()));
   const targetHue = (): number | null =>
     agentTargetHue(
       seed(),
@@ -88,7 +124,7 @@ export function AgentAvatar(props: AgentAvatarProps) {
     );
   const tint = () => {
     const target = targetHue();
-    return target === null ? "none" : `hue-rotate(${Math.round(target - sprites().hue)}deg)`;
+    return target === null ? "none" : `hue-rotate(${Math.round(target - characterSpritesFor(seed()).hue)}deg)`;
   };
   const motionClass = () => MOTION_CLASS[props.motion === "idle" ? "idle" : "hover"];
   const className = () => `agent-avatar ${motionClass()} ${props.class ?? ""}`;
@@ -96,26 +132,7 @@ export function AgentAvatar(props: AgentAvatarProps) {
   return (
     <Show
       when={image() && !imageFailed()}
-      fallback={
-        <CharacterAvatar class={className()} style={props.style} mood={mood()}>
-          <span
-            class={`agent-avatar-body ${sprites().bodyClass}`}
-            style={{ "--avatar-phase": `${(hashPhase(seed()) % 3000) / -1000}s`, "--avatar-tint": tint() }}
-          >
-            <img class="agent-avatar-layer" src={sprites().body} alt="" draggable={false} />
-            <Show when={sprites().blink}>
-              {(blink) => <img class="agent-avatar-layer agent-avatar-blink" src={blink()} alt="" draggable={false} />}
-            </Show>
-            <Show when={sprites().happy}>
-              {(happy) => <img class="agent-avatar-happy" src={happy()} alt="" draggable={false} />}
-            </Show>
-            <Show when={sprites().crown}>
-              {(crown) => <img class="agent-avatar-layer agent-avatar-crown" src={crown()} alt="" draggable={false} />}
-            </Show>
-            <img class="agent-avatar-layer agent-avatar-arm" src={sprites().arm} alt="" draggable={false} />
-          </span>
-        </CharacterAvatar>
-      }
+      fallback={<CharacterFigure class={className()} style={props.style} mood={mood()} seed={seed()} tint={tint()} />}
     >
       <span
         class={`${className()} agent-avatar-custom${king() ? " agent-avatar-king" : ""}`}

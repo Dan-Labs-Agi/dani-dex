@@ -16,7 +16,7 @@ export function InviteCorner(props: InviteCornerProps) {
   let corner: HTMLDivElement | undefined;
   return (
     <div class="account-login-invite" ref={corner}>
-      <Popover.Root open={open()} onOpenChange={setOpen} placement="top-start" gutter={8} modal={false}>
+      <Popover.Root open={open()} onOpenChange={setOpen} placement="top-end" gutter={8} modal={false}>
         <Popover.Trigger class="account-login-quiet" data-has-code={props.code ? "true" : undefined}>
           <Gift size={14} aria-hidden="true" />
           <Show when={props.code} fallback={t("account.login.inviteCorner")}>

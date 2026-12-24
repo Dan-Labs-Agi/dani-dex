@@ -1,38 +1,27 @@
-import { AppLogo } from "@dani-dex/brand";
 import { Button, ErrorReference } from "@dani-dex/ui";
+import { AccountStage } from "@dani-dex/ui/features/account/AccountStage";
 import { useText } from "@dani-dex/ui/text";
-import { usePlatform } from "../../platform";
 import { useSetup } from "./onboarding-context";
-
-const PRODUCT_NAME = "dani-dex";
 
 export function SetupReadError() {
   const { t } = useText();
-  const platform = usePlatform();
   const setup = useSetup();
   return (
-    <main class="account-login-screen">
-      <div class="account-login-shell">
-        <header class="account-login-brand-lockup">
-          <AppLogo
-            variant={platform.appInfo()?.variant ?? "production"}
-            animation="blink"
-            interactive
-            class="account-login-logo"
-          />
-          <span class="account-login-wordmark">{PRODUCT_NAME}</span>
-        </header>
-        <section
-          class="account-login"
-          aria-labelledby="setup-read-error-title"
-          aria-describedby="setup-read-error-description"
-        >
+    <AccountStage>
+      <section
+        class="account-login"
+        aria-labelledby="setup-read-error-title"
+        aria-describedby="setup-read-error-description"
+      >
+        <div class="account-login-copy">
           <h1 id="setup-read-error-title" class="account-login-title">
             {t("onboarding.readFailed.title")}
           </h1>
           <p id="setup-read-error-description" class="account-login-description">
             {t("onboarding.readFailed.description")}
           </p>
+        </div>
+        <div class="account-login-panel">
           <ErrorReference reference={setup.setupReadReference()} />
           <Button
             variant="default"
@@ -56,8 +45,8 @@ export function SetupReadError() {
               {t("onboarding.readFailed.setUpAgain")}
             </Button>
           </div>
-        </section>
-      </div>
-    </main>
+        </div>
+      </section>
+    </AccountStage>
   );
 }

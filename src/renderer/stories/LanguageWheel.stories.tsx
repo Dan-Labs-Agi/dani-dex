@@ -18,7 +18,6 @@ function LiveWheel(props: WheelArgs) {
   return (
     <TextProvider locale={language()}>
       <LanguageWheel
-        variant="production"
         systemLocale={props.systemLocale}
         language={language()}
         onChange={setLanguage}

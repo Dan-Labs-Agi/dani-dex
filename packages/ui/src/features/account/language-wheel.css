@@ -1,27 +1,3 @@
-.language-wheel-shell {
-  width: min(100%, 360px);
-  min-height: 100%;
-  margin-inline: auto;
-  padding: var(--dani-space-8) var(--dani-space-4);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--dani-space-3);
-  -webkit-app-region: no-drag;
-}
-
-.language-wheel-shell .account-login-brand-lockup {
-  margin-bottom: var(--dani-space-4);
-}
-
-.language-wheel-title {
-  margin: 0;
-  color: var(--dani-text-muted);
-  font-size: var(--dani-text-md);
-  font-weight: var(--dani-weight-medium);
-}
-
 .language-wheel-frame {
   position: relative;
   width: 100%;
@@ -35,6 +11,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--dani-space-1);
+  -webkit-app-region: no-drag;
 }
 
 .language-wheel-arrows svg {
@@ -132,7 +109,7 @@
 }
 
 .language-wheel-continue {
-  width: min(100%, 288px);
+  width: 100%;
   min-height: 44px;
   margin-top: var(--dani-space-2);
   border-radius: var(--dani-radius-pill);

@@ -1,4 +1,3 @@
-import type { AppVariant } from "@dani-dex/contracts/ipc";
 import { type AppLanguage, formatLocale, type TranslatedLocale } from "@dani-dex/i18n";
 import { LanguageWheel } from "@dani-dex/ui/features/account/LanguageWheel";
 import { TextProvider } from "@dani-dex/ui/text";
@@ -6,7 +5,7 @@ import { createSignal, onSettled } from "solid-js";
 import { desktopAnalytics } from "../../analytics";
 import { useI18n } from "../../i18n-context";
 
-export function LanguageStep(props: { variant: AppVariant; reopened: boolean; onDone: () => void }) {
+export function LanguageStep(props: { reopened: boolean; onDone: () => void }) {
   const i18n = useI18n();
   const [chosen, setChosen] = createSignal<TranslatedLocale | null>(null);
   const language = () => chosen() ?? i18n.locale();
@@ -27,13 +26,7 @@ export function LanguageStep(props: { variant: AppVariant; reopened: boolean; on
       locale={language()}
       formatLocale={formatLocale(formatLanguage(), navigator.language, i18n.hourCycle())}
     >
-      <LanguageWheel
-        variant={props.variant}
-        systemLocale={navigator.language}
-        language={language()}
-        onChange={setChosen}
-        onContinue={finish}
-      />
+      <LanguageWheel systemLocale={navigator.language} language={language()} onChange={setChosen} onContinue={finish} />
     </TextProvider>
   );
 }

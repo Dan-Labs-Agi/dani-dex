@@ -26,8 +26,6 @@ interface ShareColors {
   border: string;
   accent: string;
   accentSoft: string;
-  logo: string;
-  logoEye: string;
 }
 
 export async function renderProfileShareImage(
@@ -68,8 +66,6 @@ function shareColors(): ShareColors {
     border: token("--dani-paper-border"),
     accent: token("--dani-accent"),
     accentSoft: token("--dani-accent-soft"),
-    logo: token("--dani-logo-production"),
-    logoEye: token("--dani-logo-production-eye"),
   };
 }
 
@@ -113,7 +109,7 @@ async function drawHeader(
   context.fillStyle = colors.muted;
   context.font = `500 24px ${FONT}`;
   context.fillText(t("settings.profile.share.caption"), textX, PAD + 78);
-  await drawLogo(context, WIDTH - PAD - logoSize, PAD + (AVATAR - logoSize) / 2, logoSize, colors);
+  await drawLogo(context, WIDTH - PAD - logoSize, PAD + (AVATAR - logoSize) / 2, logoSize);
 }
 
 async function loadPhoto(url: string): Promise<HTMLImageElement | null> {

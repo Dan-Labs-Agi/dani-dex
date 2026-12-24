@@ -98,7 +98,6 @@ export function AppAccessGate() {
       <Show when={started() && updateRequired()}>
         <UpdateRequiredScreen
           status={updates.status()}
-          logoVariant={platform.appInfo()?.variant ?? "production"}
           onUpdate={updates.runAction}
           onOpenDownloadPage={() => void appPort().openExternal("download")}
           onDismiss={() => setRequiredUpdateDismissed(true)}
@@ -113,7 +112,6 @@ export function AppAccessGate() {
                 when={languageStepShown()}
                 fallback={
                   <AccountLogin
-                    variant={platform.appInfo()?.variant ?? "production"}
                     state={auth.centralAuth()}
                     onRetry={auth.retryCentralAccount}
                     onRequestEmailCode={auth.requestEmailCode}
@@ -126,11 +124,7 @@ export function AppAccessGate() {
                   />
                 }
               >
-                <LanguageStep
-                  variant={platform.appInfo()?.variant ?? "production"}
-                  reopened={languageStep.reopened()}
-                  onDone={languageStep.complete}
-                />
+                <LanguageStep reopened={languageStep.reopened()} onDone={languageStep.complete} />
               </Show>
             </Loading>
           }
