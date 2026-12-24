@@ -72,6 +72,7 @@ export const messages = defineMessages("sidebar", {
   "sidebar.pin": "Pin",
   "sidebar.unpin": "Unpin",
   "sidebar.pinned.label": "Pinned chats",
+  "sidebar.pinned.title": "Pinned",
   "sidebar.pinned.dropHint": "Drag here to pin",
   "sidebar.pinned.agent": "{name}, pinned agent",
   "sidebar.pinned.agentWithState": "{name}, pinned agent. {state}",

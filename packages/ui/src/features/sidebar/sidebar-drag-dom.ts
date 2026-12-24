@@ -4,6 +4,7 @@ import type {
   PersonDragSlot,
   SectionDragSlot,
   SidebarDragGeometry,
+  SidebarNativeDragStart,
 } from "./sidebar-drag-model";
 
 export const SIDEBAR_DRAG_SELECTORS = {
@@ -128,7 +129,29 @@ export function clearSidebarDragDecorations(list: HTMLElement | undefined): void
   }
 }
 
-export function createSidebarChatDragCard(source: HTMLElement): HTMLElement {
+function createSidebarRowDragCard(source: HTMLElement): HTMLElement {
+  const card = document.createElement("div");
+  card.className = "sidebar-list sidebar-row-drag-card";
+  const row = source.querySelector(".agent-row")?.cloneNode(true);
+  if (row) card.append(row);
+  return card;
+}
+
+export function sidebarRowDragPreview(
+  source: HTMLElement,
+): Pick<SidebarNativeDragStart, "createPreview" | "previewSize"> {
+  const row = source.querySelector<HTMLElement>(".agent-row") ?? source;
+  return {
+    createPreview: createSidebarRowDragCard,
+    previewSize: { height: row.offsetHeight, width: row.offsetWidth },
+  };
+}
+
+export function sidebarTileDragPreview(): Pick<SidebarNativeDragStart, "createPreview" | "previewSize"> {
+  return { createPreview: createSidebarChatDragCard, previewSize: { height: 102, width: 72 } };
+}
+
+function createSidebarChatDragCard(source: HTMLElement): HTMLElement {
   const card = document.createElement("div");
   card.className = "agent-row sidebar-pinned-row sidebar-agent-drag-card";
 

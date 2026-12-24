@@ -13,6 +13,7 @@ export function SidebarAgentSection(sectionProps: { sectionId: string; depth: nu
     dragOffset,
     filteredChatsBySection,
     listFiltered,
+    oneSidebar,
     props,
     sectionChildren,
     sectionDragClasses,
@@ -28,6 +29,8 @@ export function SidebarAgentSection(sectionProps: { sectionId: string; depth: nu
     sectionId() === SIDEBAR_UNASSIGNED_SECTION_ID ? t("sidebar.section.unassigned") : (custom()?.name ?? "");
   const headed = () =>
     (Boolean(custom()) || props.layout.sections.length > 0) && !(listFiltered() && custom() && chats().length === 0);
+  const quietLabel = () =>
+    chats().some((chat) => chat.kind === "agent") ? t("sidebar.filter.agents") : t("sidebar.filter.channels");
   const collapsed = () => headed() && sectionIsCollapsed(sectionId());
   return (
     <Show when={name() && (chats().length > 0 || custom())}>
@@ -44,6 +47,11 @@ export function SidebarAgentSection(sectionProps: { sectionId: string; depth: nu
       >
         <Show when={headed()}>
           <SidebarSectionHeader sectionId={sectionId()} name={name()} depth={sectionProps.depth} />
+        </Show>
+        <Show when={oneSidebar() && !headed() && !custom()}>
+          <header>
+            <h2 class="sidebar-section-name">{quietLabel()}</h2>
+          </header>
         </Show>
         <div
           class="sidebar-section-collapse"
