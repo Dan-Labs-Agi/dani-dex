@@ -1,34 +1,31 @@
 import { Button, Plug } from "@dani-dex/ui";
 import { createAgentFolders } from "@dani-dex/ui/features/conversation/AgentFolders";
 import { ComposerFolderMenu } from "@dani-dex/ui/features/conversation/ComposerFolderMenu";
+import { ComposerStackCard } from "@dani-dex/ui/features/conversation/ComposerStackCard";
 import { useText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, Show, untrack } from "solid-js";
 import { usePlatform } from "../../platform";
 import { serverCanManageMcp } from "../servers/server-capabilities";
-import { createAgentFolderAccess } from "./agent-folder-access";
+import { createAgentFolderAccess, wideFolderAccess } from "./agent-folder-access";
+import { chatAtStart, chatIsIdle } from "./chat-start";
 import { useConversationViewScope } from "./conversation-scope";
 
 export function ComposerStartStrip() {
   const platform = usePlatform();
-  const { channel, presentedQueueDeliveries, props, renderedAgentActivity, timelineMessages } =
-    useConversationViewScope();
-  const emptyChat = createMemo(
+  const scope = useConversationViewScope();
+  const { channel, currentChatConversationKey, props } = scope;
+  const shown = createMemo(
     () =>
       platform.chatWindow === null &&
       !channel &&
       props.agent !== undefined &&
       props.loaded &&
-      timelineMessages().length === 0 &&
-      !props.hasOlder &&
-      !props.activeTurnId &&
-      presentedQueueDeliveries().length === 0 &&
-      !(props.queue?.welcome && props.queue.agentId === props.agent.id) &&
-      !renderedAgentActivity() &&
-      !props.prompt,
+      chatIsIdle(scope) &&
+      chatAtStart(scope),
   );
   return (
-    <Show when={emptyChat()}>
-      <StartStrip />
+    <Show when={currentChatConversationKey()} keyed>
+      {(_conversation) => <ComposerStackCard when={shown()}>{() => <StartStrip />}</ComposerStackCard>}
     </Show>
   );
 }
@@ -63,6 +60,15 @@ function StartStrip() {
   const otherFolders = createMemo(() =>
     props.agents.flatMap((agent) => (agent.id === props.agent?.id ? [] : (agent.additionalFolders ?? []))),
   );
+  const accessNote = () => {
+    const wide = props.agent && wideFolderAccess(props.agent, props.agentAutoApproves);
+    if (!props.agent || !wide) return undefined;
+    return t("agentSettings.folders.wideAccess", {
+      access: t(wide === "ask" ? "agentSettings.access.ask" : "agentSettings.access.full"),
+      agent: props.agent.name,
+      workspace: t("agentSettings.access.workspace"),
+    });
+  };
   const connectApps = () => (serverCanManageMcp(props.server) ? props.onOpenMarketplaceApp : undefined);
   return (
     <>
@@ -73,6 +79,7 @@ function StartStrip() {
             <ComposerFolderMenu
               folders={folders}
               agentName={props.agent?.name ?? ""}
+              accessNote={accessNote()}
               otherFolders={otherFolders()}
               onOpen={() => {
                 if (props.server?.kind === "remote" || folders.state.list === null) folders.load(folderSource());

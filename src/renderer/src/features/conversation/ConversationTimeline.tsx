@@ -77,6 +77,7 @@ import { ConversationBrowserTakeover } from "./ConversationBrowserTakeover";
 import { ConversationLiveActivity } from "./ConversationLiveActivity";
 import { ConversationQuestionPrompt } from "./ConversationQuestionPrompt";
 import { chatSearchCanOpen, chatSearchOpensMessage } from "./chat-search";
+import { chatIsIdle } from "./chat-start";
 import {
   ApprovalCard,
   NearPaymentCard,
@@ -740,11 +741,7 @@ export function ConversationTimeline() {
     !channel &&
     timelineMessages().length === 0 &&
     !props.hasOlder &&
-    !props.activeTurnId &&
-    presentedQueueDeliveries().length === 0 &&
-    !(props.queue?.welcome && props.queue.agentId === props.agent?.id) &&
-    !renderedAgentActivity() &&
-    !props.prompt
+    chatIsIdle({ presentedQueueDeliveries, props, renderedAgentActivity })
       ? props.agent
       : undefined,
   );

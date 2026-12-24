@@ -20,6 +20,7 @@ import type { AgentFolders } from "./AgentFolders";
 export interface ComposerFolderMenuProps {
   folders: AgentFolders;
   agentName: string;
+  accessNote?: string | undefined;
   otherFolders: readonly string[];
   onOpen?: (() => void) | undefined;
 }
@@ -35,6 +36,7 @@ const FOLDERS_WITHOUT_SEARCH = 7;
 export function ComposerFolderMenu(props: ComposerFolderMenuProps) {
   const { t } = useText();
   const scopeId = createUniqueId();
+  const accessNoteId = createUniqueId();
   const [query, setQuery] = createSignal("");
   const [clearing, setClearing] = createSignal({ open: false, count: 0 });
   const closeQuestion = () => setClearing((question) => ({ ...question, open: false }));
@@ -95,7 +97,7 @@ export function ComposerFolderMenu(props: ComposerFolderMenuProps) {
           <DropdownMenu.Content
             class="composer-folder-menu"
             aria-label={t("composer.folders.title")}
-            aria-describedby={scopeId}
+            aria-describedby={props.accessNote ? `${scopeId} ${accessNoteId}` : scopeId}
             onOpenAutoFocus={search.onOpenAutoFocus}
             onFocusIn={search.onFocusIn}
           >
@@ -118,6 +120,7 @@ export function ComposerFolderMenu(props: ComposerFolderMenuProps) {
             <div class="ui-menu-label composer-folder-head">
               <strong aria-hidden="true">{t("composer.folders.title")}</strong>
               <span id={scopeId}>{t("composer.folders.scope", { agent: props.agentName })}</span>
+              <Show when={props.accessNote}>{(note) => <span id={accessNoteId}>{note()}</span>}</Show>
             </div>
             <div class="composer-folder-list" ref={search.bindList}>
               <Show when={props.folders.state.list !== null && needle() === ""}>
