@@ -1,15 +1,17 @@
 import type { AgentMode } from "@dani-dex/contracts/ipc";
+import { isOneOf } from "@dani-dex/contracts/runtime-values";
 import type { AppTextKey } from "@dani-dex/i18n";
 import {
   Check,
-  ChevronDown,
+  CircleCheck,
   ClipboardList,
   ConfirmDialog,
+  type ConfirmDialogTone,
   DropdownMenu,
   Hand,
-  LockOpen,
-  ShieldHalf,
+  ShieldAlert,
   toast,
+  Zap,
 } from "@dani-dex/ui";
 import { useText } from "@dani-dex/ui/text";
 import { Dynamic } from "@solidjs/web";
@@ -19,56 +21,101 @@ export interface ComposerModeMenuProps {
   mode: AgentMode;
   modes: readonly AgentMode[];
   asksWhenTold: boolean;
+  workspaceOnly: boolean;
   onChange: (mode: AgentMode) => Promise<void>;
 }
-
-const MODE_ORDER = ["ask", "auto", "plan", "bypass"] as const satisfies readonly AgentMode[];
 
 const MODE_VIEW = {
   plan: { icon: ClipboardList, label: "composer.mode.plan", detail: "composer.mode.planDetail" },
   ask: { icon: Hand, label: "composer.mode.ask", detail: "composer.mode.askDetail" },
-  auto: { icon: ShieldHalf, label: "composer.mode.auto", detail: "composer.mode.autoDetail" },
-  yolo: { icon: ShieldHalf, label: "composer.mode.auto", detail: "composer.mode.autoDetail" },
-  bypass: { icon: LockOpen, label: "composer.mode.bypass", detail: "composer.mode.bypassDetail" },
+  auto: { icon: CircleCheck, label: "composer.mode.auto", detail: "composer.mode.autoDetail" },
+  yolo: { icon: Zap, label: "composer.mode.yolo", detail: "composer.mode.yoloDetail" },
+  bypass: { icon: ShieldAlert, label: "composer.mode.bypass", detail: "composer.mode.bypassDetail" },
 } as const satisfies Record<AgentMode, { icon: typeof Hand; label: AppTextKey; detail: AppTextKey }>;
+
+const CONFIRMED_MODES = ["yolo", "bypass"] as const satisfies readonly AgentMode[];
+type ConfirmedMode = (typeof CONFIRMED_MODES)[number];
+
+const CONFIRM_VIEW = {
+  yolo: { tone: "default", title: "composer.mode.yoloTitle", confirm: "composer.mode.yoloConfirm" },
+  bypass: { tone: "destructive", title: "composer.mode.bypassTitle", confirm: "composer.mode.bypassConfirm" },
+} as const satisfies Record<ConfirmedMode, { tone: ConfirmDialogTone; title: AppTextKey; confirm: AppTextKey }>;
+
+export function ComposerModeConfirm(props: {
+  mode: ConfirmedMode;
+  open: boolean;
+  asksWhenTold: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  const { t } = useText();
+  const description = () => {
+    if (props.mode === "yolo") return t("composer.mode.yoloDescription");
+    return t(props.asksWhenTold ? "composer.mode.bypassDescriptionAskFirst" : "composer.mode.bypassDescription");
+  };
+  return (
+    <ConfirmDialog
+      open={props.open}
+      tone={CONFIRM_VIEW[props.mode].tone}
+      initialFocus="cancel"
+      icon={<Dynamic component={MODE_VIEW[props.mode].icon} />}
+      confirmIcon={<Dynamic component={MODE_VIEW[props.mode].icon} aria-hidden="true" />}
+      title={t(CONFIRM_VIEW[props.mode].title)}
+      description={description()}
+      cancelLabel={t("common.cancel")}
+      confirmLabel={t(CONFIRM_VIEW[props.mode].confirm)}
+      onCancel={props.onCancel}
+      onConfirm={props.onConfirm}
+    />
+  );
+}
 
 export function ComposerModeMenu(props: ComposerModeMenuProps) {
   const { t } = useText();
-  const [confirming, setConfirming] = createSignal(false);
-  const name = () => t(MODE_VIEW[props.mode].label);
+  const [confirming, setConfirming] = createSignal<ConfirmedMode | null>(null);
+  const shown = () => (props.modes.includes(props.mode) ? props.mode : "ask");
+  const name = () => t(MODE_VIEW[shown()].label);
   const label = () => t("composer.mode.label", { mode: name() });
+  const detail = (mode: AgentMode) =>
+    t(
+      props.workspaceOnly && mode === shown() && mode !== "plan"
+        ? "composer.mode.workspaceDetail"
+        : MODE_VIEW[mode].detail,
+    );
   const save = (mode: AgentMode) => {
     void props.onChange(mode).catch(() => toast.error(t("composer.mode.failed")));
   };
   const choose = (mode: AgentMode) => {
     if (mode === props.mode) return;
-    if (mode === "bypass") setConfirming(true);
+    if (isOneOf(CONFIRMED_MODES, mode)) setConfirming(mode);
     else save(mode);
   };
   return (
     <>
       <DropdownMenu.Root placement="top-start" gutter={8} modal={false}>
-        <DropdownMenu.Trigger class="composer-mode" data-mode={props.mode} aria-label={label()} title={label()}>
-          <Dynamic component={MODE_VIEW[props.mode].icon} class="composer-mode-icon" aria-hidden="true" />
+        <DropdownMenu.Trigger class="composer-mode" data-mode={shown()} aria-label={label()} title={label()}>
+          <Dynamic component={MODE_VIEW[shown()].icon} class="composer-mode-icon" aria-hidden="true" />
           <span class="composer-mode-name">{name()}</span>
-          <ChevronDown class="composer-mode-chevron" aria-hidden="true" />
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
           <DropdownMenu.Content class="composer-mode-menu" aria-label={t("composer.mode.title")}>
-            <For each={MODE_ORDER.filter((mode) => props.modes.includes(mode))}>
+            <div class="ui-menu-label" aria-hidden="true">
+              {t("composer.mode.title")}
+            </div>
+            <For each={props.modes}>
               {(mode) => (
                 <DropdownMenu.Item
                   role="menuitemradio"
-                  aria-checked={mode === props.mode ? "true" : "false"}
-                  class={{ "ui-action-menu-danger": mode === "bypass" }}
+                  aria-checked={mode === shown() ? "true" : "false"}
+                  data-mode={mode}
                   onSelectAfterClose={() => choose(mode)}
                 >
                   <Dynamic component={MODE_VIEW[mode].icon} class="composer-mode-icon" aria-hidden="true" />
                   <span class="composer-mode-option">
                     <strong>{t(MODE_VIEW[mode].label)}</strong>
-                    <span>{t(MODE_VIEW[mode].detail)}</span>
+                    <span>{detail(mode)}</span>
                   </span>
-                  <Show when={mode === props.mode}>
+                  <Show when={mode === shown()}>
                     <Check aria-hidden="true" />
                   </Show>
                 </DropdownMenu.Item>
@@ -77,22 +124,20 @@ export function ComposerModeMenu(props: ComposerModeMenuProps) {
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
       </DropdownMenu.Root>
-      <ConfirmDialog
-        open={confirming()}
-        tone="default"
-        initialFocus="cancel"
-        title={t("composer.mode.bypassTitle")}
-        description={t(
-          props.asksWhenTold ? "composer.mode.bypassDescriptionAskFirst" : "composer.mode.bypassDescription",
+      <For each={CONFIRMED_MODES}>
+        {(mode) => (
+          <ComposerModeConfirm
+            mode={mode}
+            open={confirming() === mode}
+            asksWhenTold={props.asksWhenTold}
+            onCancel={() => setConfirming(null)}
+            onConfirm={() => {
+              setConfirming(null);
+              save(mode);
+            }}
+          />
         )}
-        cancelLabel={t("common.cancel")}
-        confirmLabel={t("composer.mode.bypassConfirm")}
-        onCancel={() => setConfirming(false)}
-        onConfirm={() => {
-          setConfirming(false);
-          save("bypass");
-        }}
-      />
+      </For>
     </>
   );
 }

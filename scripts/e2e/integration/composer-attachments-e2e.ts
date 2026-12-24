@@ -2,10 +2,17 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import type { DaniDexDesktopApi } from "@dani-dex/contracts/ipc";
 import { createDaniDexLogger } from "@dani-dex/logging";
 import type { Locator } from "playwright-core";
 import { assertMutationAllowed, connectToDevApp } from "../../dev-automation/cdp-client";
 import { readDevInstanceRecords } from "../../dev-automation/instance-registry";
+
+declare global {
+  interface Window {
+    daniDex: DaniDexDesktopApi;
+  }
+}
 
 const instance = readDevInstanceRecords().find(
   (record) => record.service === "app" && resolve(record.projectRoot) === resolve(process.cwd()),
@@ -386,27 +393,67 @@ try {
   await modeButton.click();
   await modeItems.first().waitFor();
   const modes = await modeItems.locator("strong").allTextContents();
-  assert.deepEqual(modes, modes.length === 2 ? ["Ask", "YOLO"] : ["Ask", "Auto", "Plan", "YOLO"]);
+  assert.deepEqual(
+    modes,
+    modes.length === 2
+      ? ["Request approval", "Full access"]
+      : ["Plan", "Request approval", "Approve for me", "YOLO", "Full access"],
+  );
+  assert.deepEqual(
+    await modeItems
+      .and(page.getByRole("menuitemradio", { checked: true }))
+      .locator("strong")
+      .allTextContents(),
+    [startMode],
+  );
   await page.screenshot({ path: resolve(out, "mode-menu.png") });
   await page.keyboard.press("Escape");
   await modeItems.first().waitFor({ state: "detached" });
-  if (startMode !== "YOLO") {
-    await pickMode("YOLO");
-    const question = page.getByRole("alertdialog", { name: "Switch this agent to YOLO?", exact: true });
+  const askedModes = ["YOLO", "Full access"];
+  for (const mode of askedModes.filter((name) => name !== startMode && modes.includes(name))) {
+    await pickMode(mode);
+    const question = page.getByRole("alertdialog", { name: `Switch this agent to ${mode}?`, exact: true });
     await question.waitFor();
-    assert.equal(((await question.textContent()) ?? "").includes("“ask me first”"), modes.includes("Auto"));
+    const questionText = (await question.textContent()) ?? "";
+    assert.ok(questionText.includes("“Workspace only”"));
+    assert.equal(questionText.includes("“ask me first”"), mode === "Full access" && modes.length > 2);
+    await page.waitForFunction(() => document.activeElement?.textContent === "Cancel");
     await question.getByRole("button", { name: "Cancel", exact: true }).click();
     await question.waitFor({ state: "hidden" });
     assert.equal(await modeButton.getAttribute("aria-label"), `Mode: ${startMode}`);
-    results.push("The mode menu has its modes in order. YOLO asks first, and Cancel keeps the mode.");
-    const nextMode = modes.find((mode) => mode !== startMode && mode !== "YOLO");
-    if (nextMode) {
-      await pickMode(nextMode);
-      await page.getByRole("button", { name: `Mode: ${nextMode}`, exact: true }).waitFor();
-      await pickMode(startMode);
-      await page.getByRole("button", { name: `Mode: ${startMode}`, exact: true }).waitFor();
-      results.push("A pick in the mode menu changes the mode of the agent.");
-    }
+    results.push(`${mode} asks first, with the focus on Cancel, and Cancel keeps the mode.`);
+  }
+  results.push("The mode menu has its modes in order, and the mode of the button has the check mark.");
+  const nextMode = modes.find((mode) => mode !== startMode && !askedModes.includes(mode));
+  if (nextMode && !askedModes.includes(startMode)) {
+    await pickMode(nextMode);
+    await page.getByRole("button", { name: `Mode: ${nextMode}`, exact: true }).waitFor();
+    await pickMode(startMode);
+    await page.getByRole("button", { name: `Mode: ${startMode}`, exact: true }).waitFor();
+    results.push("A pick in the mode menu changes the mode of the agent.");
+  }
+  if (modes.length === 2 && startMode === "Request approval") {
+    const agentId = await page.evaluate(async () => {
+      const agent = (await window.daniDex.agent.listAgents()).find(({ name }) => name === "Chief");
+      if (!agent) throw new Error("The agent Chief is not there.");
+      const shown = new Promise<void>((done) => {
+        const stop = window.daniDex.onApprovalAutomation(() => {
+          stop();
+          requestAnimationFrame(() => done());
+        });
+      });
+      await window.daniDex.agent.updateAgentAdminSettings({ agentId: agent.id, autoApprove: false, mode: "plan" });
+      await shown;
+      return agent.id;
+    });
+    assert.equal(await modeButton.getAttribute("aria-label"), "Mode: Request approval");
+    const heldMode = () =>
+      page.evaluate(async (id) => (await window.daniDex.getApprovalAutomation()).modes?.[id], agentId);
+    assert.equal(await heldMode(), "plan");
+    await pickMode("Request approval");
+    for (let tries = 0; tries < 50 && (await heldMode()); tries += 1) await page.waitForTimeout(100);
+    assert.equal(await heldMode(), undefined);
+    results.push("With two modes, one pick of Request approval ends a mode that a different provider left.");
   }
   await longTarget.fill("");
   passed = true;
