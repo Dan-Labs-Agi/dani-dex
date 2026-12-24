@@ -36,8 +36,15 @@ export function createRunningNow(input: {
   const { activeServer } = useServers();
   const { conversations } = useConversation();
   const { selectAgent } = useNavigation();
-  const { activeTurns, subagentTurns, backgroundWork, turnStepLines, answerPromptRequest, respondToApprovalRequest } =
-    useTurns();
+  const {
+    attentionComplete,
+    activeTurns,
+    subagentTurns,
+    backgroundWork,
+    turnStepLines,
+    answerPromptRequest,
+    respondToApprovalRequest,
+  } = useTurns();
   const agentTasks = useAgentTasks();
   const channels = useChannels();
   const windowPage = useWindowPage();
@@ -72,7 +79,7 @@ export function createRunningNow(input: {
         helperTurns: subagentTurns(),
         backgroundSince: (agentId, taskId) => backgroundWork()[backgroundWorkKey(agentId, taskId)],
         otherRequests: [...input.autopilotRequests(), ...workflowRequests()],
-        attentionComplete: true,
+        attentionComplete: attentionComplete(),
       });
     },
     { equals: sameData },
