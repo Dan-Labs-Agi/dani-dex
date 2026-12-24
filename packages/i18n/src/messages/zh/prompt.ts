@@ -26,8 +26,8 @@ export const messages = {
   "prompt.approval.alwaysAllow": "始终允许",
   "prompt.approval.deny": "拒绝",
   "prompt.approval.cut": "此卡片只显示请求的开头，因此只能拒绝。如果“允许”没有很快出现，请更新服务器上的 Dani Dex。",
-  "prompt.approval.report.bugHeadline": "发现了问题？我们来修复它。",
-  "prompt.approval.report.ideaHeadline": "有想法？我们来实现它。",
+  "prompt.approval.report.bugHeadline": "发送这份错误报告？",
+  "prompt.approval.report.ideaHeadline": "发送这个想法？",
   "prompt.approval.report.dontSend": "暂不",
   "prompt.approval.report.send": "发送给 Dani Dex 团队",
   "prompt.approval.report.phoneOnly":

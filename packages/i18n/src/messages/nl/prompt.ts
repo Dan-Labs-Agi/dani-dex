@@ -27,8 +27,8 @@ export const messages = {
   "prompt.approval.deny": "Weigeren",
   "prompt.approval.cut":
     "Deze kaart toont alleen het begin van het verzoek en biedt daarom alleen Weigeren. Verschijnt Toestaan niet snel, werk Dani Dex dan bij op de server.",
-  "prompt.approval.report.bugHeadline": "Een bug gevonden? Laten we hem oplossen.",
-  "prompt.approval.report.ideaHeadline": "Een idee? Laten we het waarmaken.",
+  "prompt.approval.report.bugHeadline": "Deze bugmelding versturen?",
+  "prompt.approval.report.ideaHeadline": "Dit idee versturen?",
   "prompt.approval.report.dontSend": "Niet nu",
   "prompt.approval.report.send": "Naar het dani-dex-team sturen",
   "prompt.approval.report.phoneOnly":

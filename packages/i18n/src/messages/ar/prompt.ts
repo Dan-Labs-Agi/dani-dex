@@ -27,8 +27,8 @@ export const messages = {
   "prompt.approval.deny": "رفض",
   "prompt.approval.cut":
     "تعرض هذه البطاقة بداية الطلب فقط، لذلك تقدّم الرفض فقط. إذا لم يظهر زر السماح قريبًا، فحدّث Dani Dex على الخادم.",
-  "prompt.approval.report.bugHeadline": "وجدت خطأً؟ لنُصلحه.",
-  "prompt.approval.report.ideaHeadline": "لديك فكرة؟ لنحققها.",
+  "prompt.approval.report.bugHeadline": "هل تريد إرسال بلاغ الخطأ هذا؟",
+  "prompt.approval.report.ideaHeadline": "هل تريد إرسال هذه الفكرة؟",
   "prompt.approval.report.dontSend": "ليس الآن",
   "prompt.approval.report.send": "إرسال إلى فريق Dani Dex",
   "prompt.approval.report.phoneOnly":

@@ -27,8 +27,8 @@ export const messages = {
   "prompt.approval.deny": "Negar",
   "prompt.approval.cut":
     "Este cartão mostra só o início da solicitação, então oferece apenas Negar. Se Permitir não aparecer logo, atualize o Dani Dex no servidor.",
-  "prompt.approval.report.bugHeadline": "Encontrou um erro? Vamos corrigi-lo.",
-  "prompt.approval.report.ideaHeadline": "Tem uma ideia? Vamos torná-la real.",
+  "prompt.approval.report.bugHeadline": "Enviar este relatório de erro?",
+  "prompt.approval.report.ideaHeadline": "Enviar esta ideia?",
   "prompt.approval.report.dontSend": "Agora não",
   "prompt.approval.report.send": "Enviar para a equipe do Dani Dex",
   "prompt.approval.report.phoneOnly":

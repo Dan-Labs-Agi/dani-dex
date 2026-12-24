@@ -27,8 +27,8 @@ export const messages = {
   "prompt.approval.deny": "Отклонить",
   "prompt.approval.cut":
     "На этой карточке только начало запроса, поэтому его можно только отклонить. Если кнопка «Разрешить» скоро не появится, обновите Dani Dex на сервере.",
-  "prompt.approval.report.bugHeadline": "Нашли ошибку? Давайте исправим.",
-  "prompt.approval.report.ideaHeadline": "Есть идея? Давайте воплотим.",
+  "prompt.approval.report.bugHeadline": "Отправить этот отчёт об ошибке?",
+  "prompt.approval.report.ideaHeadline": "Отправить эту идею?",
   "prompt.approval.report.dontSend": "Не сейчас",
   "prompt.approval.report.send": "Отправить команде Dani Dex",
   "prompt.approval.report.phoneOnly":
