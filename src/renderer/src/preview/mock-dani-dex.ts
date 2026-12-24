@@ -44,13 +44,11 @@ import {
   type AppInterfaceSizePreference,
   type AppLanguagePreference,
   type AppLogoColorPreference,
-  type ApprovalAutomationPreference,
   type AppSetupState,
   type ArchivedAgentTasksPage,
   type AttachmentImportEvent,
   type AvatarHue,
   agentAccessAuditChanges,
-  agentAutoApprovalEnabled,
   agentAutomationAllowed,
   agentBrowserProfile,
   agentComputerUseEnabled,
@@ -88,13 +86,11 @@ import {
   channelFolderCoverage,
   createMcpServerId,
   type DaniDexDesktopApi,
-  DEFAULT_AGENT_ACCESS,
   DEFAULT_AGENT_DEFAULTS,
   DEFAULT_AGENT_MEMORY_LIMIT,
   DEFAULT_APP_APPEARANCE,
   DEFAULT_APP_INTERFACE_SIZE,
   DEFAULT_APP_LOGO_COLOR,
-  DEFAULT_APPROVAL_AUTOMATION_PREFERENCE,
   DEFAULT_BROWSING_MEMORY_PREFERENCE,
   DEFAULT_BUSY_MESSAGE_MODE,
   DEFAULT_CACHE_EXPIRY_COMPACTION,
@@ -242,6 +238,7 @@ import {
 } from "./fixtures";
 import { mockAgentAnalytics, mockHostAnalytics } from "./mock-agent-analytics";
 import { createMockAgentFiles } from "./mock-agent-files";
+import { createMockAgentPermissions } from "./mock-agent-permissions";
 import { createMockAuth, type MockAuthOptions } from "./mock-auth";
 import { createMockBilling, previewBillingServers } from "./mock-billing";
 import { createMockBitwardenConnector } from "./mock-bitwarden-connector";
@@ -483,7 +480,6 @@ export function createMockDaniDex(options: MockDaniDexOptions = {}): MockDaniDex
     };
   };
   let analyticsPreference = clone<AnalyticsPreference>(options.analyticsPreference ?? { enabled: true });
-  let approvalAutomation = clone<ApprovalAutomationPreference>(DEFAULT_APPROVAL_AUTOMATION_PREFERENCE);
   let busyMessageMode: BusyMessageModePreference = { mode: DEFAULT_BUSY_MESSAGE_MODE };
   let agentDefaults: AgentDefaults = { ...DEFAULT_AGENT_DEFAULTS };
   const hostTurnLimits = createMockHostTurnLimits(() => emitAgentEvent({ type: "host-turn-limits-changed" }));
@@ -534,7 +530,6 @@ export function createMockDaniDex(options: MockDaniDexOptions = {}): MockDaniDex
   const appearanceListeners = new Set<(preference: AppAppearancePreference) => void>();
   let interfaceSizePreference: AppInterfaceSizePreference = { percent: DEFAULT_APP_INTERFACE_SIZE };
   const interfaceSizeListeners = new Set<(preference: AppInterfaceSizePreference) => void>();
-  const approvalAutomationListeners = new Set<(preference: ApprovalAutomationPreference) => void>();
   let dynamicIslandPreference: DynamicIslandPreference = { ...DEFAULT_DYNAMIC_ISLAND_PREFERENCE };
   let dynamicIslandPresentation: DynamicIslandPresentation = { serverId: "local", mode: "idle" };
   let agentStatus = clone(options.agentStatus ?? STORY_AGENT_STATUS);
@@ -558,6 +553,13 @@ export function createMockDaniDex(options: MockDaniDexOptions = {}): MockDaniDex
     return agentStatus;
   };
   let agents = clone(options.agents ?? STORY_AGENT_SUMMARIES);
+  const agentPermissions = createMockAgentPermissions(
+    (agentId) => agents.find((agent) => agent.id === agentId),
+    (agentId, access) => {
+      agents = agents.map((agent) => (agent.id === agentId ? { ...agent, access } : agent));
+      emitAgentEvent({ type: "agents-changed", agents });
+    },
+  );
   const agentNotificationLevels = new Map<string, Map<string, ServerNotificationLevel>>();
   const notificationLevelsOf = (serverId: string | undefined) => {
     const key = serverId ?? LOCAL_SERVER_ID;
@@ -1332,11 +1334,7 @@ export function createMockDaniDex(options: MockDaniDexOptions = {}): MockDaniDex
     },
     onAnalyticsPreference: () => () => undefined,
     reportRendererTiming: async () => undefined,
-    getApprovalAutomation: async () => clone(approvalAutomation),
-    onApprovalAutomation: (listener) => {
-      approvalAutomationListeners.add(listener);
-      return () => approvalAutomationListeners.delete(listener);
-    },
+    ...agentPermissions.approvals,
     getBusyMessageModePreference: async () => clone(busyMessageMode),
     getAppBehaviorPreference: async () => clone(appBehavior),
     setAppBehaviorPreference: async (change) => {
@@ -2316,15 +2314,7 @@ export function createMockDaniDex(options: MockDaniDexOptions = {}): MockDaniDex
       },
       listInstalledSkills: async (agentId) => clone(readInstalledSkills(agentId)),
       ...mockChannels,
-      getAgentAdminSettings: async (agentId) => {
-        const agent = agents.find((candidate) => candidate.id === agentId);
-        if (!agent) throw new Error("Agent not found");
-        return {
-          access: agent.access ?? DEFAULT_AGENT_ACCESS,
-          autoApprove: agentAutoApprovalEnabled(approvalAutomation, agentId),
-          autoApproveLocked: false,
-        };
-      },
+      ...agentPermissions.settings,
       getAgentHostSettings: async (agentId) => {
         const agent = agents.find((candidate) => candidate.id === agentId);
         if (!agent) throw new Error("Agent not found");
@@ -2564,26 +2554,6 @@ export function createMockDaniDex(options: MockDaniDexOptions = {}): MockDaniDex
         emitAgentEvent({ type: "browser-profiles-changed" });
       },
       listBrowserTabProfiles: async () => [],
-      updateAgentAdminSettings: async ({ agentId, access, autoApprove }) => {
-        const agent = agents.find((candidate) => candidate.id === agentId);
-        if (!agent) throw new Error("Agent not found");
-        if (access !== undefined) {
-          agents = agents.map((candidate) => (candidate.id === agentId ? { ...candidate, access } : candidate));
-          emitAgentEvent({ type: "agents-changed", agents });
-        }
-        if (autoApprove !== undefined) {
-          approvalAutomation = {
-            ...approvalAutomation,
-            autoApproveOverrides: { ...approvalAutomation.autoApproveOverrides, [agentId]: autoApprove },
-          };
-          for (const listener of approvalAutomationListeners) listener(clone(approvalAutomation));
-        }
-        return {
-          access: access ?? agent.access ?? DEFAULT_AGENT_ACCESS,
-          autoApprove: agentAutoApprovalEnabled(approvalAutomation, agentId),
-          autoApproveLocked: false,
-        };
-      },
       listAgentSkills: (agentId) => mockSkills.skills.listInstalled(agentId),
       listPersonas: async () => [
         {
