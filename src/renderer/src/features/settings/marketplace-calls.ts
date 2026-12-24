@@ -13,6 +13,7 @@ import type {
   TeamBlueprint,
 } from "@dani-dex/contracts/team-blueprint";
 import { appPort } from "../../app-port";
+import { refreshConnectedApps } from "../../connected-apps";
 import { type AgentSkillCalls, agentSkillCalls, type SkillsPort, skillsPort } from "../../skills-port";
 
 export interface MarketplaceCalls {
@@ -81,7 +82,11 @@ export function desktopMarketplaceCalls(): MarketplaceCalls {
       apps: () => port.skills.composioApps(),
       connected: () => port.skills.composioConnected(),
       connect: (slug) => port.skills.connectComposioApp(slug),
-      wait: (slug) => port.skills.waitForComposioApp(slug),
+      wait: async (slug) => {
+        const connected = await port.skills.waitForComposioApp(slug);
+        if (connected) refreshConnectedApps();
+        return connected;
+      },
     },
     agents: port.marketplaceAgents,
     teamBlueprints: appPort().teamBlueprints,
