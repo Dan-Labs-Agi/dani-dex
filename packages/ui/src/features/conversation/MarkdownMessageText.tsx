@@ -522,7 +522,7 @@ function MarkdownBlock(props: {
 function MarkdownList(props: {
   token: Tokens.List;
   content: MarkdownContentProps;
-  streaming?: boolean;
+  streaming?: boolean | undefined;
   streamingTailAfter?: number | undefined;
 }) {
   const items = createMemo(() => props.token.items);

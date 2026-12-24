@@ -37,7 +37,7 @@ function wranglerEnvironment(): NodeJS.ProcessEnv {
 export async function startLocalAccountService(options: {
   readonly state: string;
   readonly port: number;
-  readonly seed?: string;
+  readonly seed?: string | undefined;
   readonly vars?: Readonly<Record<string, string>>;
 }): Promise<LocalAccountService> {
   await mkdir(options.state, { recursive: true });

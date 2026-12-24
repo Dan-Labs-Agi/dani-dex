@@ -64,6 +64,7 @@ const config: KnipConfig = {
       ignoreDependencies: [
         // Vendored Baileys imports this directly; knip does not read vendor/.
         "@hapi/boom",
+        "@cloudflare/workers-types",
         "@speed-highlight/core",
         "class-variance-authority",
         "marked",
@@ -79,6 +80,7 @@ const config: KnipConfig = {
         "p-queue",
         "pino",
         "protobufjs",
+        "wrangler",
       ],
       ignoreUnresolved: ["scripts/.+\\.ts"],
       storybook: { config: ["config/storybook/main.ts"] },

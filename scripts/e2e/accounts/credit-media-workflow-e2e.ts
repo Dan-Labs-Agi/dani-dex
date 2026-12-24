@@ -209,7 +209,7 @@ async function flow() {
   check(
     "a model with no route stays by workflow id and full name, apart from the models that can run",
     JSON.stringify(listed.unavailable) ===
-      JSON.stringify([{ id: "dani-dex-kling-omni", name: "Kling 4.0 · Omni", kinds: ["video"] }]) &&
+      JSON.stringify([{ id: "openbot-kling-omni", name: "Kling 4.0 · Omni", kinds: ["video"] }]) &&
       entry("kling-omni") === undefined,
     { unavailable: listed.unavailable },
   );
@@ -465,8 +465,8 @@ async function flow() {
   check(
     "each finished job stores its file with the right type",
     stored.length === submits.length &&
-      stored.some((file) => file.name === "openbot-video.mp4" && file.mimeType === "video/mp4") &&
-      stored.some((file) => file.name === "openbot-image.png" && file.mimeType === "image/png"),
+      stored.some((file) => file.name === "dani-dex-video.mp4" && file.mimeType === "video/mp4") &&
+      stored.some((file) => file.name === "dani-dex-image.png" && file.mimeType === "image/png"),
     stored,
   );
   const refusedFor = async (reason: CreditMediaFailureReason | null) => {

@@ -6,7 +6,7 @@ export const OPERATOR_TASK = "owner";
 
 type Row = Record<string, SQLOutputValue>;
 
-export interface OperatorSend {
+interface OperatorSend {
   app: string;
   tool: string;
   summary: string;
