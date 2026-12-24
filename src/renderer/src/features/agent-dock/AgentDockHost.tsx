@@ -43,7 +43,11 @@ import {
   agentDockSeatKey,
 } from "@dani-dex/ui/features/agent-dock/AgentDock";
 import { isDockAnswer, isDockMessage, isDockVisualReply } from "@dani-dex/ui/features/agent-dock/AgentDockChat";
-import { type PlacedApprovalResult, placeApprovalResults } from "@dani-dex/ui/features/conversation/approval-results";
+import {
+  type ApprovalControls,
+  type PlacedApprovalResult,
+  placeApprovalResults,
+} from "@dani-dex/ui/features/conversation/approval-results";
 import type { UsageLimitAskCardProps } from "@dani-dex/ui/features/conversation/BackupModels";
 import { markdownPlainText } from "@dani-dex/ui/features/conversation/MarkdownMessageText";
 import { threadLists } from "@dani-dex/ui/features/conversation/threads/thread-items";
@@ -429,6 +433,13 @@ function createServerDock(serverId: string, options: { readWhenHidden: boolean }
     const thread = openThread(seat.id);
     return thread ? [{ agentId: seat.id, threadId: thread.threadId }, ...own] : own;
   };
+  const dockApprovals: ApprovalControls = {
+    ...approvalControls.controls,
+    alwaysAllow: (approval) =>
+      shownChannels().some((channel) => channel.threads?.some((thread) => thread.threadId === approval.threadId))
+        ? undefined
+        : approvalControls.controls.alwaysAllow(approval),
+  };
   const approvalOf = (seat: AgentDockSeatRef): AgentDockApproval | null => {
     const threads = threadsOf(seat);
     const approval = approvals().find((item) =>
@@ -440,7 +451,7 @@ function createServerDock(serverId: string, options: { readWhenHidden: boolean }
       attempt: attemptOf(answerKey("approval", approval.agentId, approval.requestId)),
       cut: approvalIsCut(approval),
       waiting: Math.min(approvalControls.controls.waiting(approval), AGENT_DOCK_LIMITS.count),
-      alwaysAllow: approvalControls.controls.alwaysAllow(approval) !== undefined,
+      alwaysAllow: dockApprovals.alwaysAllow(approval) !== undefined,
     };
   };
   const promptOf = (seat: AgentDockSeatRef): AgentDockPrompt | null => {
@@ -715,6 +726,7 @@ function createServerDock(serverId: string, options: { readWhenHidden: boolean }
     chat,
     channelMessages,
     agentMessages,
+    dockApprovals,
     openSeat,
     openChat(seat: AgentDockSeatRef | null) {
       setOpenSeat(seat ? { kind: seat.kind, id: seat.id } : null);
@@ -788,7 +800,7 @@ function createServerDock(serverId: string, options: { readWhenHidden: boolean }
       const approval = approvals().find(
         (item) => item.agentId === agentId && String(item.requestId) === String(requestId),
       );
-      const grant = approval && approvalControls.controls.alwaysAllow(approval);
+      const grant = approval && dockApprovals.alwaysAllow(approval);
       try {
         if (!(await grant?.())) failed(answerKey("approval", agentId, requestId));
       } catch (error) {
@@ -890,6 +902,7 @@ function WindowAgentDock(props: { serverId: string }) {
     usageLimitSend: (limit, option, remember) => dock.sendOnBackup(limit.agentId, option.key, remember),
     usageLimitWait: (limit) => dock.waitForReset(limit.agentId),
     media,
+    approvals: dock.dockApprovals,
   };
 
   return (

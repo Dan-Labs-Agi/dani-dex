@@ -201,7 +201,7 @@ function DesktopChannelConversation(props: { channelId: string; account: () => C
       onRespondToApproval={view.onRespondToApproval}
       mediaApproval={{
         ...view.mediaApproval,
-        approvals: approvalControls.controls,
+        approvals: { ...approvalControls.controls, alwaysAllow: () => undefined },
         setDefault: desktopMediaApprovalDefault(activeServerId),
         hold: creditsHoldControls({
           agents: agentList,
