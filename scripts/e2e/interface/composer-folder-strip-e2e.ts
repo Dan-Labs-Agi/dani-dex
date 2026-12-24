@@ -134,6 +134,19 @@ async function run(): Promise<void> {
 
     await buttonShows("Work in a folder");
     await buttonShows("Connect apps");
+    const offered = await page.evaluate(async () => {
+      const { skills } = window.daniDex;
+      const connected = await skills.composioConnected();
+      const apps = await skills.composioApps().catch(() => []);
+      return connected.length > 0 ? [] : apps.slice(0, 3).map((app) => app.name);
+    });
+    if (offered.length > 0) {
+      const names = offered.join(english("format.list.separator"));
+      const name = english("composer.connectApps.suggested", { names });
+      await strip.getByRole("button", { name, exact: true }).waitFor();
+      results.push("With no connected app, the Connect apps button names the first apps of the Composio list.");
+    } else
+      results.push("Not checked: the names on the Connect apps button. An app is connected, or there is no app list.");
     await trigger.click();
     assert.equal(await row("No folder").getAttribute("aria-checked"), "true");
     assert.equal(await menu.getByRole("menuitem").last().textContent(), "New folder…");
