@@ -57,6 +57,42 @@ async function clickVeil(): Promise<void> {
   await veil.click({ position: { x: box.width / 2, y: box.height - 3 } });
 }
 
+async function clickBehind(target: Locator): Promise<void> {
+  const box = await target.boundingBox();
+  assert.ok(box);
+  const point = { x: box.x + Math.min(box.width / 2, 10), y: box.y + box.height / 2 };
+  assert.equal(
+    await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.className, point),
+    "window-page-veil",
+    "The veil does not cover the left side of the window.",
+  );
+  await page.mouse.click(point.x, point.y);
+}
+
+async function cardIsCentred(name: string): Promise<void> {
+  const [inner, outer, size] = [
+    await card.boundingBox(),
+    await veil.boundingBox(),
+    await page.evaluate(() => ({ width: innerWidth, height: innerHeight })),
+  ];
+  assert.ok(inner && outer);
+  assert.deepEqual(outer, { x: 0, y: 0, ...size }, `The veil of ${name} does not cover the window.`);
+  const sides = [inner.x, size.width - inner.x - inner.width, inner.y, size.height - inner.y - inner.height];
+  assert.ok(Math.min(...sides) >= 23, `${name} fills the window.`);
+  assert.ok(Math.abs((sides[0] ?? 0) - (sides[1] ?? 0)) <= 1, `${name} is not in the centre of the window.`);
+  assert.ok(Math.abs((sides[2] ?? 0) - (sides[3] ?? 0)) <= 1, `${name} is not in the centre of the window.`);
+}
+
+async function tabStaysInCard(name: string): Promise<void> {
+  for (const key of ["Shift+Tab", "Shift+Tab", "Tab", "Tab", "Tab", "Tab"]) {
+    await page.keyboard.press(key);
+    const inside = await card.evaluate(
+      (node) => node.contains(document.activeElement) || document.activeElement === document.body,
+    );
+    assert.ok(inside, `${key} moves the focus out of ${name}.`);
+  }
+}
+
 const closers: readonly { name: string; close: () => Promise<void> }[] = [
   { name: "Escape", close: () => page.keyboard.press("Escape") },
   { name: "a click outside", close: clickVeil },
@@ -103,10 +139,8 @@ try {
       await holdsFocus(card);
       assert.equal(await field.isVisible(), true, `${name} hides the chat.`);
       assert.equal(await chatRow(agent.name).isVisible(), true, `${name} hides the chat list.`);
-      const [inner, outer] = [await card.boundingBox(), await veil.boundingBox()];
-      assert.ok(inner && outer);
-      assert.ok(inner.x > outer.x && inner.x + inner.width < outer.x + outer.width, `${name} fills the chat.`);
-      assert.ok(inner.y > outer.y && inner.y + inner.height < outer.y + outer.height, `${name} fills the chat.`);
+      await cardIsCentred(name);
+      if (closer === "a click outside") await tabStaysInCard(name);
       if (closer === "Escape") await page.screenshot({ path: resolve(OUT, `${name}.png`) });
       await close();
       await card.waitFor({ state: "detached" });
@@ -151,17 +185,62 @@ try {
   await card.waitFor({ state: "detached" });
   results.push("A click outside closes an open list first and closes usage after that.");
 
+  for (const behind of [rail.getByRole("button", { name: usage.button }).first(), chatRow(agent.name)]) {
+    await rail.getByRole("button", { name: settings.button }).first().click();
+    await settings.heading.waitFor();
+    await clickBehind(behind);
+    await card.waitFor({ state: "detached" });
+    assert.equal(await usage.heading.count(), 0, "A click on the veil also presses the button below it.");
+  }
+  assert.equal((await field.innerText()).trim(), DRAFT);
+  results.push("A click on the rail or on a chat below the veil closes the card and does nothing else.");
+
   await rail.getByRole("button", { name: settings.button }).first().click();
   await settings.heading.waitFor();
-  await rail.getByRole("button", { name: usage.button }).first().click();
-  await usage.heading.waitFor();
-  assert.equal(await settings.heading.count(), 0);
-  await chatRow(agent.name).click();
+  const groups = card.getByRole("tablist", { name: t("settings.sections.label"), exact: true });
+  const general = groups.getByRole("tab", { name: t("settings.tab.general.title"), exact: true });
+  const looks = groups.getByRole("tab", { name: t("settings.appearance.title"), exact: true });
+  await looks.waitFor();
+  assert.equal(await card.locator(".settings-page-groups").count(), 1);
+  await looks.click();
+  await card.locator('.settings-modal-tab-panel[data-tab="appearance"]').waitFor();
+  assert.equal(await looks.getAttribute("aria-current"), "page");
+  await general.click();
+  await card.locator('.settings-modal-tab-panel[data-tab="general"]').waitFor();
+  assert.equal(await looks.isVisible(), true, "The list of groups goes away when a group opens.");
+  await card.getByRole("button", { name: t("settings.home.backTo"), exact: true }).click();
+  await card.getByRole("list", { name: t("settings.home.tasks") }).waitFor();
+  await card
+    .getByRole("toolbar", { name: t("server.settings.sections"), exact: true })
+    .getByRole("button", { name: t("server.settings.membersTitle"), exact: true })
+    .click();
+  const members = card
+    .getByRole("tablist", { name: t("server.settings.sections"), exact: true })
+    .getByRole("tab", { name: t("server.settings.membersTitle"), exact: true });
+  await members.waitFor();
+  await holdsFocus(members);
+  assert.equal(await members.getAttribute("aria-current"), "page");
+  await card
+    .getByRole("toolbar", { name: t("settings.sections.label"), exact: true })
+    .getByRole("button", { name: t("settings.appearance.title"), exact: true })
+    .click();
+  await holdsFocus(looks);
+  await page.keyboard.press("Escape");
   await card.waitFor({ state: "detached" });
-  assert.equal((await field.innerText()).trim(), DRAFT);
-  results.push("The rail changes the page in the card, and a click on a chat closes the card.");
+  results.push("Escape closes settings with the focus in the list of groups.");
+  results.push("Settings shows one list with your groups and the server groups, and each group opens beside it.");
 
   await page.setViewportSize({ width: 960, height: 640 });
+  await rail.getByRole("button", { name: settings.button }).first().click();
+  await settings.heading.waitFor();
+  await cardIsCentred("settings in the smallest window");
+  assert.equal(await looks.isVisible(), true, "The smallest window hides the list of groups.");
+  await page.screenshot({ path: resolve(OUT, "settings-smallest.png") });
+  await page.keyboard.press("Escape");
+  await card.waitFor({ state: "detached" });
+  results.push("The smallest window shows the list of groups in the centred card.");
+
+  await page.setViewportSize({ width: 740, height: 640 });
   await rail.getByRole("button", { name: marketplace.button }).first().click();
   await marketplace.heading.waitFor();
   const title = card.getByRole("heading", { level: 2, name: t("marketplace.title"), exact: true });
@@ -172,13 +251,13 @@ try {
     await kinds.boundingBox(),
   ];
   assert.ok(cardBox && titleBox && kindsBox);
-  assert.ok(cardBox.width <= 720, "Open the sidebar at its default width first.");
+  assert.ok(cardBox.width <= 720);
   assert.ok(titleBox.width > 40 && titleBox.height > 10, "The narrow card hides the marketplace title.");
   assert.ok(titleBox.y >= cardBox.y && titleBox.y + titleBox.height <= kindsBox.y, "The title is not in the top row.");
   await page.screenshot({ path: resolve(OUT, "marketplace-narrow.png") });
   await page.keyboard.press("Escape");
   await card.waitFor({ state: "detached" });
-  results.push("The smallest window shows the marketplace title above the kinds.");
+  results.push("A narrow card, as with a large interface size, shows the marketplace title above the kinds.");
   passed = true;
 } finally {
   await composer?.fill("").catch((error) => logger.warn("the message box was not cleared", error));
