@@ -1211,6 +1211,16 @@ the last item ID of the turn. `ConversationRuntime` sends the text that waits in
 sends a snapshot, because the snapshot already has that text.
 `scripts/e2e/providers/claude-live-answer-e2e.ts` checks this with a stand-in CLI.
 
+An ACP agent whose flavor has `streamAnswerBeforePromptReturns` also sends its text to the window while the
+model writes it. `AcpAgentClient` sends only the text that `turn.text` gained, so a copy that
+`withoutRepeatedAnswer` drops does not show. Hermes can send the answer again whole at the end
+(`resendsAnswer`). `acp-live-answer.ts` finds a chunk that holds all the text before it as whole lines. That
+chunk waits for the next chunk or the end of the message, and then takes the place of the old text. When the
+final answer is the same as a short update of the turn and arrives in one chunk, the short update becomes the
+answer and no second message shows. A failure report and a part of the no-update marker do not show while the
+turn runs. The live text of an agent with `resendsAnswer` counts as work only when its item completes as an
+answer (`liveTextIsWork`). `scripts/e2e/providers/dani-live-answer-e2e.ts` checks this with a fake Hermes.
+
 A message from another agent follows the recipient's busy-message mode, as a message from the person
 does: a request, an answer, a requested result, or a notice. When the mode is "steer", the provider
 steers natively and the recipient runs a chat turn, `send_message` and the result relay take the
