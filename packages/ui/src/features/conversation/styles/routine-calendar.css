@@ -544,11 +544,6 @@
   color: var(--dani-text-muted);
 }
 
-.routine-planner-empty-done {
-  clip-path: inset(-0.4em 100% -0.4em -0.2em);
-  animation: routine-planner-empty-write 520ms linear 500ms forwards;
-}
-
 .routine-planner-empty-lines {
   display: grid;
   color: var(--dani-text-muted);
@@ -574,8 +569,7 @@
     .routine-planner-empty-run,
     .routine-planner-empty-check,
     .routine-planner-empty-line,
-    .routine-planner-empty-underline path,
-    .routine-planner-empty-done
+    .routine-planner-empty-underline path
   ) {
   animation: none;
   clip-path: none;

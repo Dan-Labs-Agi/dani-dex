@@ -102,23 +102,13 @@ export function RoutineCalendarEmpty(props: RoutineCalendarEmptyProps) {
     return () => window.clearInterval(timer);
   });
 
-  const title = () => {
-    const marker = "\u0000";
-    const [before = "", after = ""] = t("routine.calendar.emptyTitle", { done: marker }).split(marker);
-    return { before, after };
-  };
-
   return (
     <div class="routine-planner-empty" data-still={still() ? "" : undefined}>
       <RoutineCalendarEmptyBoard days={props.days} today={props.today} agents={props.agents} step={step()} />
       <div class="routine-planner-empty-pitch">
         <h3 class="routine-planner-empty-title">
           <span class="routine-planner-empty-lead">{t("routine.calendar.emptyLead")}</span>
-          <span>
-            {title().before}
-            <span class="routine-planner-hand routine-planner-empty-done">{t("routine.calendar.emptyDone")}</span>
-            {title().after}
-          </span>
+          <span>{t("routine.calendar.emptyTitle")}</span>
         </h3>
         <p class="routine-planner-empty-lines">
           <span>{t("routine.calendar.emptySchedule")}</span>
