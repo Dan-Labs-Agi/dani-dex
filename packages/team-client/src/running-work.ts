@@ -154,7 +154,8 @@ export function runningWork(input: RunningWorkInput): RunningWork {
       choice: approvalChoice(approval),
       stops: true,
     });
-  requests.push(...input.otherRequests);
+  const agentIds = new Set(input.agents.map((agent) => agent.id));
+  requests.push(...input.otherRequests.filter(({ place }) => place.agentId === null || agentIds.has(place.agentId)));
 
   const jobs: RunningJob[] = [];
   const run = (source: RunningJob["source"], place: WorkPlace, facts: Partial<RunningJob> = {}) =>
