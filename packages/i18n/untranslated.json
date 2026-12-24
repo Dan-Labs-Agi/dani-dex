@@ -7317,6 +7317,23 @@
     "tr",
     "zh"
   ],
+  "settings.railNames.description": [
+    "ar",
+    "de",
+    "es",
+    "fr",
+    "he",
+    "it",
+    "ja",
+    "ko",
+    "nl",
+    "pl",
+    "pt",
+    "ru",
+    "tr",
+    "zh"
+  ],
+  "settings.railNames.title": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "settings.skillRouter.catalog.issue.conflict": [
     "ar",
     "de",

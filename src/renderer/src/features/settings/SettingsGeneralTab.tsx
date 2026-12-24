@@ -252,6 +252,7 @@ export function SettingsGeneralTab(props: SettingsGeneralTabProps) {
 
 function AppearanceRows(props: SettingsGeneralTabProps) {
   const i18n = useI18n();
+  const layout = useLayout();
   const appearance = useAppearanceChoice();
   const logoColor = useLogoColorChoice();
   const bubbleStyle = useChatBubbleStyle();
@@ -386,6 +387,13 @@ function AppearanceRows(props: SettingsGeneralTabProps) {
               </Select>
             </ItemActions>
           </Item>
+          <SwitchField
+            data-settings-row="settings.railNames.title"
+            checked={layout.railNames()}
+            onChange={layout.setRailNames}
+            label={i18n.t("settings.railNames.title")}
+            description={i18n.t("settings.railNames.description")}
+          />
           <Item data-settings-row="settings.interfaceFont.title" class="settings-modal-row">
             <ItemContent>
               <ItemTitle id={interfaceFontTitleId}>{i18n.t("settings.interfaceFont.title")}</ItemTitle>

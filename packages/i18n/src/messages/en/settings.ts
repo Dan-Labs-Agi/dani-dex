@@ -15,6 +15,8 @@ export const messages = defineMessages("settings", {
     "Show the blurred desktop behind the window. Websites and menus then use the app theme.",
   "settings.interfaceSize.title": "Interface size",
   "settings.interfaceSize.description": "The size of text and controls in Dani Dex.",
+  "settings.railNames.title": "Names under the rail icons",
+  "settings.railNames.description": "Show the name of each page under its icon. A small window shows only the icons.",
   "settings.interfaceFont.title": "Interface font",
   "settings.interfaceFont.description": "The font of menus, chats and settings.",
   "settings.interfaceFont.default": "Default (Inter)",

@@ -268,6 +268,12 @@ export default function WebAccountSettings(props: WebAccountSettingsProps) {
                 </ItemActions>
               </Item>
               <SwitchField
+                checked={layout.railNames()}
+                onChange={layout.setRailNames}
+                label={t("settings.railNames.title")}
+                description={t("settings.railNames.description")}
+              />
+              <SwitchField
                 checked={showAgentSteps()}
                 onChange={(checked) => setShowAgentSteps(checked)}
                 label={t("settings.showAgentSteps.title")}
