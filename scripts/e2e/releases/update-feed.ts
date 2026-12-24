@@ -14,7 +14,7 @@ export const FEED_FILES = {
   "linux-arm64": "latest-linux-arm64.yml",
 } as const satisfies Record<ReleaseTarget, string>;
 
-export interface FeedRelease {
+interface FeedRelease {
   version: string;
   name: string;
   size: number;
