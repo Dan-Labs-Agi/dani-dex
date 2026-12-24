@@ -103,6 +103,7 @@ export const messages = defineMessages("sidebar", {
   "sidebar.channelMenu.edit": "Edit channel",
   "sidebar.channelMenu.delete": "Delete channel",
   "sidebar.channelMenu.restore": "Restore channel",
+  "sidebar.channel.members": { one: "{count} member", other: "{count} members" },
   "sidebar.channel.noMessages": "No messages yet",
   "sidebar.channel.workingPreview": "Working · {preview}",
   "sidebar.channel.unread": { one: "{count} unread message", other: "{count} unread messages" },

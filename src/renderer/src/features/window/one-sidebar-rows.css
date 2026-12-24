@@ -374,6 +374,14 @@
   color: var(--dani-text-dim);
 }
 
+.sidebar-list .sidebar-thread-row:dir(ltr) .sidebar-thread-title {
+  text-align: left;
+}
+
+.sidebar-list .sidebar-thread-row:dir(rtl) .sidebar-thread-title {
+  text-align: right;
+}
+
 .sidebar-list .sidebar-thread-row:is(.sidebar-thread-new, .sidebar-thread-more) {
   gap: calc(var(--dani-space-2) + var(--dani-space-0-5));
   padding-inline-start: 22px;

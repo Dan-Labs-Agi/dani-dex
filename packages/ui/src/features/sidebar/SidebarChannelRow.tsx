@@ -46,6 +46,8 @@ export function SidebarChannelRow(rowProps: { channel: ChannelSummary; waiting?:
   const previewPending = () => props.channelPreviewsPending === true && !rowProps.channel.lastMessage;
   const time = () =>
     previewPending() ? "" : sidebarMessageTime(rowProps.channel.lastMessage?.at ?? rowProps.channel.createdAt, format);
+  const timeAndMembers = () =>
+    [time(), t("sidebar.channel.members", { count: rowProps.channel.members.length })].filter(Boolean).join(" \u00b7 ");
   const lastMessageText = () => {
     const message = rowProps.channel.lastMessage;
     if (!message) return undefined;
@@ -148,7 +150,7 @@ export function SidebarChannelRow(rowProps: { channel: ChannelSummary; waiting?:
             preview={preview()}
             detail={stateLabel()}
             state={sidebarUnreadBadge(rowProps.channel.unreadCount, channelWait())}
-            time={time()}
+            time={timeAndMembers()}
             menuOpen={menuOpen()}
           >
             {row()}
@@ -161,7 +163,9 @@ export function SidebarChannelRow(rowProps: { channel: ChannelSummary; waiting?:
             menuOpen={menuOpen()}
             name={props.compact ? rowProps.channel.name : undefined}
             facts={
-              oneSidebar() ? <SidebarRowFacts name={rowProps.channel.name} title={title()} time={time()} /> : undefined
+              oneSidebar() ? (
+                <SidebarRowFacts name={rowProps.channel.name} title={title()} time={timeAndMembers()} />
+              ) : undefined
             }
           >
             {row()}
