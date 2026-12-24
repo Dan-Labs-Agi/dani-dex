@@ -171,15 +171,15 @@
   animation: approval-card-in var(--dani-duration-slow) var(--dani-ease-out) both;
 }
 
-.conversation-scroll > .conversation-live:has(> :is(.approval-card, .near-chat-card)),
-.agent-thread-scroll .virtual-chat-row:has(> :is(.approval-card, .near-chat-card)) {
+.conversation-scroll > .conversation-live:has(> :is(.approval-card, .near-payment-request)),
+.agent-thread-scroll .virtual-chat-row:has(> :is(.approval-card, .near-payment-request)) {
   position: sticky;
   bottom: 0;
   z-index: 5;
   background: var(--dani-bg-canvas);
 }
 
-:is(.approval-card, .near-chat-card)[data-status="pending"] > .ui-block-content {
+:is(.approval-card, .near-payment-request)[data-status="pending"] > .ui-block-content {
   border-color: color-mix(in srgb, var(--dani-warning) 55%, var(--dani-border));
 }
 

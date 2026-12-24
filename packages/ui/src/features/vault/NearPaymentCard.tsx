@@ -99,7 +99,7 @@ export function NearPaymentCard(props: NearPaymentCardProps) {
   return (
     <>
       <UiBlockCard
-        class="near-chat-card"
+        class="near-chat-card near-payment-request"
         status="pending"
         who={<ApprovalAgentRow agent={props.agent} count={props.count} />}
         icon={icon()}
