@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Supabase",
   "iconUrl": "https://supabase.com/favicon/favicon.ico",
+  "composioSlug": "supabase",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-projects", "text": "Which projects are in my Supabase organization?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://supabase.com",
   "privacyPolicyUrl": "https://supabase.com/privacy",
-  "termsUrl": "https://supabase.com/terms",
-  "skills": []
+  "termsUrl": "https://supabase.com/terms"
 }

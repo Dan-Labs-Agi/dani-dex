@@ -6,6 +6,7 @@
   "category": "other",
   "creatorName": "Pennylane",
   "iconUrl": "https://www.pennylane.com/favicon.ico",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-unpaid", "text": "List customer invoices that are overdue." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.pennylane.com",
   "privacyPolicyUrl": "https://www.pennylane.com/fr/legal/privacy",
-  "termsUrl": "https://www.pennylane.com/fr/conditions-generales",
-  "skills": []
+  "termsUrl": "https://www.pennylane.com/fr/conditions-generales"
 }

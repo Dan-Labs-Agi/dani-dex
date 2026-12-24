@@ -6,6 +6,7 @@
   "category": "design",
   "creatorName": "Cloudinary",
   "iconUrl": "https://cloudinary.com/favicon.ico",
+  "composioSlug": "cloudinary",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-find", "text": "Find the product images tagged summer in my Cloudinary account." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://cloudinary.com",
   "privacyPolicyUrl": "https://cloudinary.com/privacy",
-  "termsUrl": "https://cloudinary.com/tou",
-  "skills": []
+  "termsUrl": "https://cloudinary.com/tou"
 }

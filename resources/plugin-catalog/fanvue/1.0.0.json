@@ -6,6 +6,7 @@
   "category": "other",
   "creatorName": "Fanvue",
   "iconUrl": "https://www.fanvue.com/media/home/apple-touch-icon.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-earnings", "text": "How did my earnings this month compare with last month?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.fanvue.com",
   "privacyPolicyUrl": "https://legal.fanvue.com/privacy-policy",
-  "termsUrl": "https://legal.fanvue.com/terms-conditions",
-  "skills": []
+  "termsUrl": "https://legal.fanvue.com/terms-conditions"
 }

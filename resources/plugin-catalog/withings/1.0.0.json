@@ -6,6 +6,7 @@
   "category": "other",
   "creatorName": "Withings",
   "iconUrl": "https://www.withings.com/cdn/shop/files/favicon_www_withings_com_64x64_213c642c-0ccc-4d46-ab87-f3e7cf7ec36d.png",
+  "composioSlug": "withings",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-weight-trend", "text": "How has my weight changed over the last three months?" },
@@ -31,6 +32,5 @@
   ],
   "websiteUrl": "https://www.withings.com",
   "privacyPolicyUrl": "https://www.withings.com/en-us/policies/privacy-policy",
-  "termsUrl": "https://www.withings.com/en-us/policies/terms-of-service",
-  "skills": []
+  "termsUrl": "https://www.withings.com/en-us/policies/terms-of-service"
 }

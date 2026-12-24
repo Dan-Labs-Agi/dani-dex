@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "1inch",
   "iconUrl": "https://business.1inch.com/favicon/apple-touch-icon.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-swap-api", "text": "How do I get a swap quote with the 1inch API? Show the request parameters." },
@@ -23,6 +24,5 @@
   ],
   "websiteUrl": "https://business.1inch.com",
   "privacyPolicyUrl": "https://business.1inch.com/portal/privacy-policy",
-  "termsUrl": "https://business.1inch.com/portal/terms-of-service",
-  "skills": []
+  "termsUrl": "https://business.1inch.com/portal/terms-of-service"
 }

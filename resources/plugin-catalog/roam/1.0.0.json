@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Roam Research",
   "iconUrl": "https://roamresearch.com/assets/astro-192.png",
+  "composioSlug": "roam",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-daily-notes", "text": "What did I write in my daily notes this week?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://roamresearch.com",
   "privacyPolicyUrl": "https://roamresearch.com/#/app/help/page/bnQcAUM0i",
-  "termsUrl": "https://roamresearch.com/#/app/help/page/MHRK1dgTE",
-  "skills": []
+  "termsUrl": "https://roamresearch.com/#/app/help/page/MHRK1dgTE"
 }

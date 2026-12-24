@@ -6,6 +6,7 @@
   "category": "design",
   "creatorName": "Figma",
   "iconUrl": "https://static.figma.com/app/icon/2/icon-256.png",
+  "composioSlug": "figma",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-handoff", "text": "Hand off the checkout file: list screens, components, and styles." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.figma.com",
   "privacyPolicyUrl": "https://www.figma.com/privacy/",
-  "termsUrl": "https://www.figma.com/tos/",
-  "skills": []
+  "termsUrl": "https://www.figma.com/tos/"
 }

@@ -6,6 +6,7 @@
   "category": "other",
   "creatorName": "Whop",
   "iconUrl": "https://whop.com/apple-icon.png",
+  "composioSlug": "whop",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-members", "text": "How many active memberships does each of my products have?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://whop.com",
   "privacyPolicyUrl": "https://whop.com/privacy/",
-  "termsUrl": "https://whop.com/tos/",
-  "skills": []
+  "termsUrl": "https://whop.com/tos/"
 }

@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "AppSignal",
   "iconUrl": "https://www.appsignal.com/favicon.ico",
+  "composioSlug": "appsignal",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-new-errors", "text": "Which new errors did my production app get since the last deploy?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.appsignal.com",
   "privacyPolicyUrl": "https://www.appsignal.com/privacy-policy",
-  "termsUrl": "https://www.appsignal.com/terms",
-  "skills": []
+  "termsUrl": "https://www.appsignal.com/terms"
 }

@@ -6,6 +6,7 @@
   "category": "research",
   "creatorName": "You.com",
   "iconUrl": "https://you.com/apple-icon.png?apple-icon.04pft1wem7rx8.png",
+  "composioSlug": "yousearch",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-news", "text": "What changed in EU AI regulation this month? Cite the sources." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://you.com",
   "privacyPolicyUrl": "https://you.com/privacy",
-  "termsUrl": "https://you.com/terms",
-  "skills": []
+  "termsUrl": "https://you.com/terms"
 }

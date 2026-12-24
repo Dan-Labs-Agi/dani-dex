@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Clerk",
   "iconUrl": "https://avatars.githubusercontent.com/u/49538330?s=256&v=4",
+  "composioSlug": "clerk",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-apps", "text": "List my Clerk applications and their instances." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://clerk.com",
   "privacyPolicyUrl": "https://clerk.com/legal/privacy",
-  "termsUrl": "https://clerk.com/legal/standard-terms",
-  "skills": []
+  "termsUrl": "https://clerk.com/legal/standard-terms"
 }

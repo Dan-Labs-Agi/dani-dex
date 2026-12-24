@@ -6,6 +6,7 @@
   "category": "research",
   "creatorName": "Gojiberry",
   "iconUrl": "https://app.gojiberry.ai/favicon.ico",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-new-leads", "text": "Which leads showed buying signals this week?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://gojiberry.ai",
   "privacyPolicyUrl": "https://gojiberry.ai/privacy-policy",
-  "termsUrl": "https://gojiberry.ai/general-terms",
-  "skills": []
+  "termsUrl": "https://gojiberry.ai/general-terms"
 }

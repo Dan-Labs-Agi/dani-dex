@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Kensho Technologies",
   "iconUrl": "https://kensho.com/favicon.ico",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     {
@@ -31,6 +32,5 @@
   ],
   "websiteUrl": "https://kensho.com",
   "privacyPolicyUrl": "https://www.spglobal.com/en/privacy/privacy-policy-english",
-  "termsUrl": "https://www.spglobal.com/en/terms-of-use",
-  "skills": []
+  "termsUrl": "https://www.spglobal.com/en/terms-of-use"
 }

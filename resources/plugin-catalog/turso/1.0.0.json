@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Turso",
   "iconUrl": "https://avatars.githubusercontent.com/u/139391156?s=256&v=4",
+  "composioSlug": "turso",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-list-dbs", "text": "List my Turso databases and the regions they run in." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://turso.tech",
   "privacyPolicyUrl": "https://turso.tech/privacy-policy",
-  "termsUrl": "https://turso.tech/terms-of-use",
-  "skills": []
+  "termsUrl": "https://turso.tech/terms-of-use"
 }

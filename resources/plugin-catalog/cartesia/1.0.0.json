@@ -6,6 +6,7 @@
   "category": "design",
   "creatorName": "Cartesia",
   "iconUrl": "https://www.cartesia.ai/favicon.ico",
+  "composioSlug": "cartesia",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-speech", "text": "Read this paragraph aloud with a warm Cartesia voice and give me the audio." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.cartesia.ai",
   "privacyPolicyUrl": "https://www.cartesia.ai/legal/privacy",
-  "termsUrl": "https://www.cartesia.ai/legal/terms",
-  "skills": []
+  "termsUrl": "https://www.cartesia.ai/legal/terms"
 }

@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Cobrain",
   "iconUrl": "https://cobrain.space/apple-icon.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-start-session", "text": "Load my Cobrain context for this project before we start." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://cobrain.space",
   "privacyPolicyUrl": "https://cobrain.space/privacy",
-  "termsUrl": "https://cobrain.space/terms",
-  "skills": []
+  "termsUrl": "https://cobrain.space/terms"
 }

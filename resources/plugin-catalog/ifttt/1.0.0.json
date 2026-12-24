@@ -6,6 +6,7 @@
   "category": "automation",
   "creatorName": "IFTTT",
   "iconUrl": "https://ifttt.com/favicon.ico",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-services", "text": "Which of my connected services can you use through IFTTT?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://ifttt.com",
   "privacyPolicyUrl": "https://ifttt.com/privacy",
-  "termsUrl": "https://ifttt.com/terms",
-  "skills": []
+  "termsUrl": "https://ifttt.com/terms"
 }

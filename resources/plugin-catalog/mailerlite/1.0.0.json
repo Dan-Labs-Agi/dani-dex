@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "MailerLite",
   "iconUrl": "https://avatars.githubusercontent.com/u/1104512?s=256&v=4",
+  "composioSlug": "mailerlite",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-campaign-stats", "text": "Compare the open and click rates of my last five campaigns." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.mailerlite.com",
   "privacyPolicyUrl": "https://www.mailerlite.com/legal/privacy-policy",
-  "termsUrl": "https://www.mailerlite.com/legal/terms-of-service",
-  "skills": []
+  "termsUrl": "https://www.mailerlite.com/legal/terms-of-service"
 }

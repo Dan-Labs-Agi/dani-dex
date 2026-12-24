@@ -6,6 +6,7 @@
   "category": "other",
   "creatorName": "Extend",
   "iconUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d8/85/10/d885108f-802a-1620-923f-08d99dec774b/AppIcon-0-0-1x_U007emarketing-0-3-0-sRGB-85-220.png/512x512bb.jpg",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-card-spend", "text": "Which virtual cards had the most spend this month?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.paywithextend.com",
   "privacyPolicyUrl": "https://paywithextend.com/privacy",
-  "termsUrl": "https://paywithextend.com/terms",
-  "skills": []
+  "termsUrl": "https://paywithextend.com/terms"
 }

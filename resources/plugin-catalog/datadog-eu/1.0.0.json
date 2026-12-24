@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Datadog",
   "iconUrl": "https://www.datadoghq.com/favicon.ico",
+  "composioSlug": "datadog",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-errors", "text": "Which services had the most errors in the last hour?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.datadoghq.com",
   "privacyPolicyUrl": "https://www.datadoghq.com/legal/privacy/",
-  "termsUrl": "https://www.datadoghq.com/legal/terms/",
-  "skills": []
+  "termsUrl": "https://www.datadoghq.com/legal/terms/"
 }

@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "21st",
   "iconUrl": "https://21st.dev/apple-touch-icon.png",
+  "composioSlug": "21st_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-pricing-table", "text": "Find a pricing table component that fits this landing page." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://21st.dev",
   "privacyPolicyUrl": "https://21st.dev/privacy",
-  "termsUrl": "https://21st.dev/terms",
-  "skills": []
+  "termsUrl": "https://21st.dev/terms"
 }

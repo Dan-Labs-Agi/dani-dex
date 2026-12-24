@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Hospitable",
   "iconUrl": "https://framerusercontent.com/images/JXdZWJdlR7H6AvJLRxqTcU8Qqo.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-check-ins", "text": "Which guests check in this week, and at which properties?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://hospitable.com",
   "privacyPolicyUrl": "https://hospitable.com/legal/privacy-policy",
-  "termsUrl": "https://hospitable.com/legal/terms",
-  "skills": []
+  "termsUrl": "https://hospitable.com/legal/terms"
 }

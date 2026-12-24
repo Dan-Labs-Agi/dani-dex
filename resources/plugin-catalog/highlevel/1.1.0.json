@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "HighLevel",
   "iconUrl": "https://storage.googleapis.com/msgsndr/knES3eSWYIsc5YSZ3YLl/media/62b48689c85eccb36ca941fc.png",
+  "composioSlug": "highlevel_mcp",
   "version": "1.1.0",
   "prompts": [
     { "id": "prompt-new-leads", "text": "List the contacts that were added this week." },
@@ -52,6 +53,5 @@
   ],
   "websiteUrl": "https://www.gohighlevel.com",
   "privacyPolicyUrl": "https://www.gohighlevel.com/privacy-policy",
-  "termsUrl": "https://www.gohighlevel.com/terms-of-service",
-  "skills": []
+  "termsUrl": "https://www.gohighlevel.com/terms-of-service"
 }

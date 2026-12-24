@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Feishu",
   "iconUrl": "https://www.feishu.cn/favicon.ico",
+  "composioSlug": "lark",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-doc-summary", "text": "Summarize the Feishu document about the Q3 launch plan." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.feishu.cn",
   "privacyPolicyUrl": "https://www.feishu.cn/privacy",
-  "termsUrl": "https://www.feishu.cn/terms",
-  "skills": []
+  "termsUrl": "https://www.feishu.cn/terms"
 }

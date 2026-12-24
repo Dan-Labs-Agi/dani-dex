@@ -6,6 +6,7 @@
   "category": "design",
   "creatorName": "Miro",
   "iconUrl": "https://framerusercontent.com/images/6FBG66PBxjV2QFaDfIdUi5mi9A.png",
+  "composioSlug": "miro",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-summarize-board", "text": "Summarize the sticky notes on my retrospective board." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://miro.com",
   "privacyPolicyUrl": "https://miro.com/legal/privacy-policy/",
-  "termsUrl": "https://miro.com/legal/terms-of-service/",
-  "skills": []
+  "termsUrl": "https://miro.com/legal/terms-of-service/"
 }

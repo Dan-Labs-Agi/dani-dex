@@ -6,6 +6,7 @@
   "category": "research",
   "creatorName": "Lusha",
   "iconUrl": "https://www.lusha.com/wp-content/uploads/2020/09/cropped-Favicon-192x192.png",
+  "composioSlug": "lusha",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-company", "text": "Find the size, industry, and location of the company Acme Robotics." },
@@ -31,6 +32,5 @@
   ],
   "websiteUrl": "https://www.lusha.com",
   "privacyPolicyUrl": "https://www.lusha.com/legal/privacy-notice/",
-  "termsUrl": "https://www.lusha.com/legal/terms_and_conditions-2/",
-  "skills": []
+  "termsUrl": "https://www.lusha.com/legal/terms_and_conditions-2/"
 }

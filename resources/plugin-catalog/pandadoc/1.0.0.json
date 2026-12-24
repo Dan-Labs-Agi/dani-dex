@@ -6,6 +6,7 @@
   "category": "documents",
   "creatorName": "PandaDoc",
   "iconUrl": "https://developers.pandadoc.com/apple-touch-icon.png?v=b9ba294dfee0",
+  "composioSlug": "pandadoc",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-status", "text": "Which of my documents are waiting for a signature?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.pandadoc.com",
   "privacyPolicyUrl": "https://www.pandadoc.com/legal/privacy-notice/",
-  "termsUrl": "https://www.pandadoc.com/legal/master-services-agreement/",
-  "skills": []
+  "termsUrl": "https://www.pandadoc.com/legal/master-services-agreement/"
 }

@@ -6,6 +6,7 @@
   "category": "design",
   "creatorName": "Riverside",
   "iconUrl": "https://cdn.prod.website-files.com/685be7dcd32275d3830651d3/685be7dcd32275d383065e48_RS_favicon.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-find-topic", "text": "Find where my guest talked about pricing in last week's episode." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://riverside.com",
   "privacyPolicyUrl": "https://riverside.com/privacy-policy",
-  "termsUrl": "https://riverside.com/terms-conditions",
-  "skills": []
+  "termsUrl": "https://riverside.com/terms-conditions"
 }

@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "vidIQ",
   "iconUrl": "https://vidiq.com/favicons/apple-icon-180x180.png",
+  "composioSlug": "vidiq_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-top-videos", "text": "Which of my videos got the most views in the last 90 days?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://vidiq.com",
   "privacyPolicyUrl": "https://vidiq.com/privacy/",
-  "termsUrl": "https://vidiq.com/terms/",
-  "skills": []
+  "termsUrl": "https://vidiq.com/terms/"
 }

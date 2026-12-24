@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Profound",
   "iconUrl": "https://static.tryprofound.com/favicons/v1/production/apple-touch-icon.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-visibility", "text": "How did our brand visibility in AI answers change this month?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.tryprofound.com",
   "privacyPolicyUrl": "https://www.tryprofound.com/legal/privacy-policy",
-  "termsUrl": "https://www.tryprofound.com/legal/master-subscription-agreement",
-  "skills": []
+  "termsUrl": "https://www.tryprofound.com/legal/master-subscription-agreement"
 }

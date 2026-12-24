@@ -17,1556 +17,1556 @@ export interface PluginCatalogIndex {
 export const PLUGIN_CATALOG_INDEX: PluginCatalogIndex = {
   schemaVersion: 1,
   catalogVersion: "v1",
-  catalogSha256: "1208fea3848e0fd0149430a42bd94508412819d8339a6bfd104b2ee6918c5216",
+  catalogSha256: "5ae7f3ab773e49e43da86465dba69fcc1ba9ce737415063adacc9d023dded688",
   updatedAt: "2026-11-10T00:00:00.000Z",
   plugins: [
     {
       slug: "aave",
       version: "1.0.0",
       featured: true,
-      detailSha256: "720bef40809f071eb0b0a1e3b3283e758165726e4c9b516febaa634d5e883fb0",
+      detailSha256: "e21cc5dd02fe1d06bbb7ca6d7a9704bdf776e96c6edd9f5eb5ba7669a13751ab",
     },
     {
       slug: "canva",
       version: "1.0.0",
       featured: true,
-      detailSha256: "c3cb9682531e3e4cb1cf0ff4ae522c4e8d0d11b0b5f8450efcb14e352a5c0afb",
+      detailSha256: "d08998dd3e8326c91e45292f835052eed08f3cf357d424c6d2cb3e9636f27931",
     },
     {
       slug: "linear",
       version: "1.0.0",
       featured: false,
-      detailSha256: "87aab86daff02a34bf784170934b315ae6f6cd83429578974e951f968a6c2e69",
+      detailSha256: "04cd24fb330a9710309cd71775135359b64fd9c05f16546305cabe8ccbbbe8fd",
     },
     {
       slug: "notion",
       version: "1.0.0",
       featured: true,
-      detailSha256: "b4c6bacb2cdd0ceed7fbfadefa69a2fb08a02b072624c23db0382f8affa67e1a",
+      detailSha256: "8c3d9ffe12dd8d331b49a05719a1aeaa6694a61b623d237b7f301032c1a07578",
     },
     {
       slug: "obsidian",
       version: "1.1.0",
       featured: false,
-      detailSha256: "3869f8c6df24d2ea40bdc12fe627eedc27c2fc6886b486c30dcb26a48ef1b079",
+      detailSha256: "dd5daca9793d961429175833ef57dbe111bd7c139a654bb8aef4449593d87d29",
     },
     {
       slug: "atlassian",
       version: "1.0.0",
       featured: false,
-      detailSha256: "87a4c753d7d0e0803eee7543c94dd816579985accc83c0e2ef0faf93167a42f2",
+      detailSha256: "3c5729870feeed343feb98dfba19f61d55eaf8a23b5b395082bbc7e610ce1f86",
     },
     {
       slug: "todoist",
       version: "1.0.0",
       featured: false,
-      detailSha256: "5ead5bab31fb150bf62410b0f4f59106c1e0aa6b00c8449bd8a0d0557cfd48c5",
+      detailSha256: "06f4c0de9f43d10df61c2963d429f00256960106e771f9977839a4cad82622e8",
     },
     {
       slug: "ticktick",
       version: "1.0.0",
       featured: false,
-      detailSha256: "d78a41e454da4e0134d57a11d7da29b5b8c38accf4f5d4dfde2e28bf38601a93",
+      detailSha256: "eda083924d207a80b596e65662816b7ee93ce492df71f0f3477c05e6b50f2e65",
     },
     {
       slug: "trello",
       version: "1.0.0",
       featured: false,
-      detailSha256: "f85666d6f360a29f8cb29be4c7fd992e1c0d018b5b1a0f5c59cadddefa6883b8",
+      detailSha256: "006a1bbda1afcf33036422e7ceaac7d54a295ed97d58023863cdd0c14b53cee9",
     },
     {
       slug: "cobrain",
       version: "1.0.0",
       featured: false,
-      detailSha256: "223912ea4e10146bc8518f7d6cfa45cd19f52de7f76cee37e11c9e8c3be2dde5",
+      detailSha256: "d8237a5b0420db8dece42e66905fd921a1aaa2f48d196002c889ef4d7e9ca14b",
     },
     {
       slug: "honcho",
       version: "1.0.0",
       featured: false,
-      detailSha256: "83d846e515ca8b17103caf7728d0d2572e02c23e8da9466e9c5d56c3d89d5b94",
+      detailSha256: "8e7dfa4c3d3383015edace818616676ee54f1560eee89290fb43f468f1c53ba6",
     },
     {
       slug: "hindsight",
       version: "1.0.0",
       featured: false,
-      detailSha256: "80f274129e23931fd600442af43fc413f54d1dc3d08f5548edb590385b8f401f",
+      detailSha256: "5742ce4fb3463dd0d67e93eb0f98f93b829c9f3192a74798e8279a32946e6cdb",
     },
     {
       slug: "mem0",
       version: "1.0.0",
       featured: false,
-      detailSha256: "cf82f2efa3376545670f4ff3cd9dc4077a445fae2243df8956f2d1f66f9f37ae",
+      detailSha256: "a36d73f8b7665f7f87f5a10336dcef3802be284afcc11fd9c5af490564f5761d",
     },
     {
       slug: "figma",
       version: "1.1.0",
       featured: true,
-      detailSha256: "2bf36fe5c123d30a03aed18b660a73e8e4e9abb4644013cca40693039cf8f84c",
+      detailSha256: "cfa2ecf8792b9c566a9e9933aeaa7745acc637aafab3fe99c5f7fdcd17096304",
     },
     {
       slug: "figma-remote",
       version: "1.0.0",
       featured: false,
-      detailSha256: "e83fa4cf6f0b2546815f9edcf65806d5ba8a61cb62c4bc67ccdaeadfddef926d",
+      detailSha256: "8c111de2384874edb65747ed6f1c81a22912a231293f44d94e9ca065574dbaf2",
     },
     {
       slug: "paper",
       version: "1.0.1",
       featured: false,
-      detailSha256: "d28ce089cbf69ffc3357bcd48087f6a2906a7e7e15fb2d7a32f98a99a0bcdb4a",
+      detailSha256: "2e8c23d89ed8b781fc8120e4efb5c18367b54f2e195f210445d1d1d0986f87e6",
     },
     {
       slug: "higgsfield",
       version: "1.0.0",
       featured: false,
-      detailSha256: "d527206a8519ea548c3438fa2ee3c4c158a33c85557a650fc62686b257236271",
+      detailSha256: "ba0f6528af31d587059a0bc8b501e5cd44bd0afabbfb8f5a2ab3b66613b99c9a",
     },
     {
       slug: "sunra",
       version: "1.0.0",
       featured: false,
-      detailSha256: "d66c81db753e40551fde452f985a625e22e5681d63a8a4f87ed76ba5746dafdb",
+      detailSha256: "9123d7bd4f698ac3703ef27670d5382d52a327ad07f65e5b7b1ece0ee9ca4cf0",
     },
     {
       slug: "elevenlabs",
       version: "1.0.0",
       featured: false,
-      detailSha256: "89647f4be8ae4d078a7c42cf3a2ccd1046c15454d2af9e60057b03208996fd77",
+      detailSha256: "06012ed4e8137a7d615df65a3e63a646434bed0063d8baca89e2559572f54e12",
     },
     {
       slug: "apple-apps",
       version: "1.1.1",
       featured: false,
-      detailSha256: "bbcf5359b1772c6ab6ae25eb70ac1c00b8bc872b81352fb5aab7c5a121f1140f",
+      detailSha256: "27a276ab08657d4881404ad8c198a1b631219e117703645710698d1a1b18af16",
     },
     {
       slug: "sentry",
       version: "1.0.0",
       featured: false,
-      detailSha256: "414a33dd79f7318638bc68e56ecaeb81c77762666a9bd6f11a0e228c0323fcf1",
+      detailSha256: "71927b9456eea7044a9780e87c827d8bf071816896339fe6e5ac7f67beb31ee2",
     },
     {
       slug: "appsignal",
       version: "1.0.0",
       featured: false,
-      detailSha256: "06ac0cae59af375996995d2ba631b0cae72c22031e74ba20f6e1d1d393e27a1f",
+      detailSha256: "2774fe26796e8b52d49299bb181ce782a81d7c45c8262a77ed12f1d11cd441a1",
     },
     {
       slug: "gitlab",
       version: "1.0.0",
       featured: false,
-      detailSha256: "6c68c3cf7b4740ad41b0b155262a38525f244914d8a8bfacc7afb6be80ae3e37",
+      detailSha256: "718bc01f5e47714f4c8212a33fb7f5e76eb135fe8554462baa24d5ba5eb6bbd4",
     },
     {
       slug: "vercel",
       version: "1.0.0",
       featured: false,
-      detailSha256: "99aab229d823a2e97578ab867075e4260a362050f3fbb1e7facd67e619677956",
+      detailSha256: "04b72f3226184fe13952343e2ff720b93e2bdf3e0b6b38b1f1d564a075adb4b2",
     },
     {
       slug: "cloudflare",
       version: "1.0.1",
       featured: false,
-      detailSha256: "87d5ae7c3854194458d0bce21df9e0636313b7d2484bae30543653631a3bdddb",
+      detailSha256: "94edb339f94a54dc4e2a4a0a1ad1626049825b470a9d8689aa6b30cc863d9d47",
     },
     {
       slug: "supabase",
       version: "1.0.0",
       featured: false,
-      detailSha256: "ff403bfa7b3d486420e72b30d2f85b42092570a2ec7a61240ed1f73f316cc2f8",
+      detailSha256: "804ec26696d17f09796258ff69cd8c1bbd5837985f8c3520973d72e5d9774c16",
     },
     {
       slug: "neon",
       version: "1.0.0",
       featured: false,
-      detailSha256: "9506e513be5f5cb029bd2df95af8d1f9acc7eb6a7b92dba9d32b9bbfa11f0944",
+      detailSha256: "c69daa1fe58b60ec50c2755c61e3dcf69d77fac43ed4026a81a589f6b7144780",
     },
     {
       slug: "prisma",
       version: "1.0.0",
       featured: false,
-      detailSha256: "3f59e2b3f266a72782d56dd6f7b27b7ebbfeb1edb5823766b5cedfdb6a4cf75a",
+      detailSha256: "000a7277cd6ba151aa8c73b35d29ea19b9ee77839f0ba17b4dccb798d7b20890",
     },
     {
       slug: "netlify",
       version: "1.0.0",
       featured: false,
-      detailSha256: "45de8c7034470431121185d60752738dd8b3113fe9b651d57f8a03e11c9ae79f",
+      detailSha256: "ae39d4561d287b21a627a3fc935f55d1883415d19cbb659368804faf620421a2",
     },
     {
       slug: "railway",
       version: "1.0.0",
       featured: false,
-      detailSha256: "44cf37509ab2f1876483484322af0de3f2aa27b0caafb8df5e29cbd7332084db",
+      detailSha256: "caadd8d0417b70c7a54130052439e078297bc0d76562b511df604b4794afe832",
     },
     {
       slug: "render",
       version: "1.0.0",
       featured: false,
-      detailSha256: "6f49588f09b44f27f82958b558efd0d8521a5784e35f55c755337ed4b07e4b42",
+      detailSha256: "7d808b068f8abef30b1866338d89ad555eb722cd2739433f848caec307b7ec14",
     },
     {
       slug: "cloud66",
       version: "1.0.0",
       featured: false,
-      detailSha256: "a587a713c4a697281b8169d1067ee7d4ed02ca534d9e9264bbcc7a6e6868c7cd",
+      detailSha256: "aab33be4eb7d4a9de27ac8069553f4892842d19112a108de1a3e9d99c2cd8c91",
     },
     {
       slug: "context7",
       version: "1.0.0",
       featured: false,
-      detailSha256: "9aeb4286430c461f0a63e6d8de39ce4a98cbf25a29bc7113fc558d8fa6b45a27",
+      detailSha256: "2090fcd2f18c670baf4c19483a5c93814c9dd120d1889b76020b85ff2b79c7f6",
     },
     {
       slug: "huggingface",
       version: "1.0.0",
       featured: false,
-      detailSha256: "9d2fcadba352f1d1ba914609732c4dfb193004903356384ef83250174cfade45",
+      detailSha256: "edb4972e75865cd6113552063132ee8bac0ccad10a55967b79f7d474f1529ca8",
     },
     {
       slug: "stripe",
       version: "1.0.0",
       featured: false,
-      detailSha256: "1f73a94236d3a0be9a31ee48b56eaa2a2dca91e9e1a5fb476e38aa13f67b5846",
+      detailSha256: "82645c9c3c4072afd28ae4bf23463c3f2338c70122f4a94ba04b040382bdb67b",
     },
     {
       slug: "revenuecat",
       version: "1.0.0",
       featured: false,
-      detailSha256: "3e0e70a7291ef90ef651bb5b88550e9ecd00ccc5090969aa586050aff8cf0f18",
+      detailSha256: "ed84b9b2c931f7634b575f2f5164bc5cc43b8a1fe00703b0c5b4d3855608f4d2",
     },
     {
       slug: "posthog",
       version: "1.0.0",
       featured: false,
-      detailSha256: "0f046745727ede2b63de200dd5618a4b2dd0896111ade094d4136582be2aee1d",
+      detailSha256: "b9b5922b6b7ddb3947060981d9965575945e00181e8db337b4d9cc5d6e5e0b10",
     },
     {
       slug: "airtable",
       version: "1.0.1",
       featured: false,
-      detailSha256: "1856b983cfd5276b398b388d6de9a6430e3885727db3f571fba8a69a9fb8bcc6",
+      detailSha256: "54bc287b97c0297db513c5d5a0ed47e4e9c139499fc17927c129af327804cc9c",
     },
     {
       slug: "firecrawl",
       version: "1.0.0",
       featured: false,
-      detailSha256: "c82e20182383885515660dd72b85ec638d4ad7143f4fd04a5f950440c875ecbb",
+      detailSha256: "a329f9a13752b5d2f16c71a64230a5c2a2e0ebec6ba2194fd195868186725505",
     },
     {
       slug: "brave-search",
       version: "1.0.0",
       featured: false,
-      detailSha256: "72d5dafb6df35b2b642695478e4e442eeef9c7046453be40e2fd5dcefe75da42",
+      detailSha256: "96a8042621f81317408256666cfdfa67235a89bec5d1af686accb5a4530f6bad",
     },
     {
       slug: "resend",
       version: "1.0.0",
       featured: false,
-      detailSha256: "9bd3408ca7d9f8bc7169e8cb2515e3e6302007cbb38db7a777972f87b0563d24",
+      detailSha256: "a0df5b6c0d47a92ecf0bc8f4714c232e0a4dc097fe4bd9947ec953a2a62b9129",
     },
     {
       slug: "omnisend",
       version: "1.1.0",
       featured: false,
-      detailSha256: "8697d90f79d5d0c84198497d55424078f81339fe9881d4124d6fba61cbe6df74",
+      detailSha256: "a45a60f75d0705855421c75e796d8aaddfeb4ca4f27a40de0b8d5ba1ff5e9147",
     },
     {
       slug: "postiz",
       version: "1.0.0",
       featured: false,
-      detailSha256: "7a0d7ffb21a2bffd98f2b8e08e7dd9e778ee5054a96cfd69d791d77233aafd12",
+      detailSha256: "d74553e359d448118f844a9fa5ce2c6fd053ac5b46b4d247918f2127dd8568b5",
     },
     {
       slug: "trypost",
       version: "1.0.0",
       featured: false,
-      detailSha256: "872298599d7dedfa1d31e1f83a293a6d992b54a444809546d84e98cea0668765",
+      detailSha256: "53fc6f62aae7ce244ef5904cf5d00ccc4ac8c52f8c038a43cd13b149d44e41ee",
     },
     {
       slug: "composio",
       version: "1.2.0",
       featured: false,
-      detailSha256: "f76d7ba15fe424dafacab704b1ddb770cffb94359dc88d3e2dc8ffa890c32ce9",
+      detailSha256: "9575a7dd02199963f1bb1d343c610dd9e8f0222410d70f96129510101d9ae2ce",
     },
     {
       slug: "clickup",
       version: "1.0.0",
       featured: false,
-      detailSha256: "5014d267e7627c50d84ea1823d04e4d6c6f18e7096319f3e1351972e656c4449",
+      detailSha256: "cb927fe24c9a256161eaa419161fdd3b406629a1238fecd6ac0f54515c3bec92",
     },
     {
       slug: "coinbase",
       version: "1.0.0",
       featured: false,
-      detailSha256: "e805bf80072abe0a87728991ac49dd29b379f7aaaa62a58e6c70e4bdf2de96f1",
+      detailSha256: "4a613cec4a9e8731c66eb9793e8c580c15dac58a78e32866b92e0489a6cb26db",
     },
     {
       slug: "robinhood",
       version: "1.0.0",
       featured: false,
-      detailSha256: "de85730802e38802ee01f6695c0c4d3adba9381cf4b1665a52a228df00f01939",
+      detailSha256: "002202969e3e2002f7fd830c4a5bd8dd0ebb2ec336a7d71ccf574141c18235e7",
     },
     {
       slug: "1inch",
       version: "1.0.0",
       featured: false,
-      detailSha256: "ed0119057e821f7ca4dd4a5840db3479194836bb9757d3a915b366b6e0ed507f",
+      detailSha256: "259dc3bf0671daefd37df29588488dbc704061bf4fb8347f50a84da2d3ac3425",
     },
     {
       slug: "21st",
       version: "1.0.0",
       featured: false,
-      detailSha256: "6ffe9f985bb3695d0afacb5e4e62e353c0028a6caf986c6301b5950393384e91",
+      detailSha256: "ddb3f90fae6de431952889240d30cb219d6c1f2b4c55d53e8b17c28e104c6939",
     },
     {
       slug: "2chat",
       version: "1.0.0",
       featured: false,
-      detailSha256: "b3240d4ee6c9aea1eaad99aecd02e92773657b48918776f07a9cb25d0ab76e8b",
+      detailSha256: "02a22279e32b65daa5e213c07902932636ef99c15d34816e5523b77586e7cf88",
     },
     {
       slug: "adobe-analytics",
       version: "1.0.0",
       featured: false,
-      detailSha256: "152f37abfb2a3b385ad46fc03ba0405cd48cc9230f8c513b5c11b9b8dc526943",
+      detailSha256: "83892d80eb9d0bca624620a3498209ec68669a86760e9c6982d00242e2242b03",
     },
     {
       slug: "adspirer",
       version: "1.0.0",
       featured: false,
-      detailSha256: "de43723f588d293329c1fed226d774d373bdd800ed5b4156825d48ff1aceb460",
+      detailSha256: "afcfb3e39ad0f31cbcf6bf246b6d9e65e7b8de5354fa0f09b925487662fb2c49",
     },
     {
       slug: "affinity",
       version: "1.0.0",
       featured: false,
-      detailSha256: "6a07f453a881cfb8ee4a4ab500ee4947f2ce84418b97bca00da2a939a5e77716",
+      detailSha256: "0a832f833c72a4447de1d8ca10da32c7708cf8aa2a4dde0565e59bbc00337595",
     },
     {
       slug: "agentmail",
       version: "1.0.0",
       featured: false,
-      detailSha256: "4169a6c38e425609c304900aef32a78ed39a4625025ce388206d0b0db25933bc",
+      detailSha256: "7dd196fa398fd94ca7cb502c4a33078efeb1e1ca97f0386736308d3f26a2c8ee",
     },
     {
       slug: "ahrefs",
       version: "1.0.0",
       featured: false,
-      detailSha256: "43fd99960486f0f7269d9e396f01b96fd2b2df725bb4d334fe630f74663a1da6",
+      detailSha256: "44f4b06c080d94d840d4ca484da9fe4393bab17ff267035a69b8e6aa27090739",
     },
     {
       slug: "airwallex",
       version: "1.0.0",
       featured: false,
-      detailSha256: "34315183303278914e77fb241f7f09b6eb0452b2e08f96a929b014184b2ee87d",
+      detailSha256: "cae4ce849494ef0ec0c36310963d29720b8a8a08e691f1bc703e6c7349bcb96f",
     },
     {
       slug: "akiflow",
       version: "1.0.0",
       featured: false,
-      detailSha256: "5a1c0729617cb0cfa21dc388701b627beb5eb5bafff5bf84cafd20e3f3adaa1b",
+      detailSha256: "64b39f85c9247694e05f74a9a5f0d9dc30088eafab090172cbd0a86b89ec406b",
     },
     {
       slug: "aleph",
       version: "1.0.0",
       featured: false,
-      detailSha256: "f759356a43a9a96afdffff8167ebc200c6d99b032f089f80149f0720fcba6b68",
+      detailSha256: "fab3e2dab1703991cb9f6728e5b8d417d68b4ab0cc02eaab1abc311bc49cc95a",
     },
     {
       slug: "algolia",
       version: "1.0.0",
       featured: false,
-      detailSha256: "ce4dfc3242dec7e482072206a080fd67f5d73a7b5d0b6a6945a10b3bf2d81d37",
+      detailSha256: "b9eb27f845975e01bca338f4eea2f73ea9125a5f428b81d9cdf5caa7bbfccdf5",
     },
     {
       slug: "allo",
       version: "1.0.0",
       featured: false,
-      detailSha256: "497315bf20c7d060ccb315c86f6620096edb70c07abc9181748ff8f94307ebdd",
+      detailSha256: "4ce8112098d7997fdeb72658f13a8c06b8554bf9138b000646c2638a5aca4638",
     },
     {
       slug: "alphavantage",
       version: "1.0.0",
       featured: false,
-      detailSha256: "fbe9bd9683cd5076e243b8bd289b131dd01fe88ca55bd1ebc98b15589ffc9f6b",
+      detailSha256: "49cbcc764cc67af996a6dd13d8872d9808ec6e98258596cd3f6c742f2a564dc1",
     },
     {
       slug: "amplemarket",
       version: "1.0.0",
       featured: false,
-      detailSha256: "8d8a9438362752cf7a699b8bfa5f74f32cc4588e9ce1bb2efb57e353199d17c4",
+      detailSha256: "fbcb943cdfd3dd48113599caeadf32bffec28ebcf2387efd0775bd92564803a7",
     },
     {
       slug: "amplitude",
       version: "1.0.0",
       featured: false,
-      detailSha256: "dfea89a562de4415eb11320331b08ebe0b1baa78f04359b0fd76be865fbe363f",
+      detailSha256: "ba869eb7c59d2b57936dee46013185721d778b1a3a34828b32b2a6f716ed39e1",
     },
     {
       slug: "ando",
       version: "1.0.0",
       featured: false,
-      detailSha256: "d3de42108b126f6ddca68eddb3b990b65648710cb8447205d5e61e36e04d40be",
+      detailSha256: "17a534824d6cb1b4281113d9af90f0bdece65ee25275c26f9682f0331dd2b4e4",
     },
     {
       slug: "apify",
       version: "1.0.0",
       featured: false,
-      detailSha256: "f12a13d509247f49d0abf81b8f007d0ebd0ae6d795a6511e0d70073648388926",
+      detailSha256: "6abd74c473179f47ffaee07b56766ce3d0273884478bf8345f0f3b4fa8a5f62d",
     },
     {
       slug: "apollo",
       version: "1.0.0",
       featured: false,
-      detailSha256: "951bdd6ea65821bf997537679f28085294f51f4ea6ecef85ba306b1672f1bd68",
+      detailSha256: "79342806f08ad660bfd18fba91007abda79c6127555e6d5c8d31741ee40f15d6",
     },
     {
       slug: "artie",
       version: "1.0.0",
       featured: false,
-      detailSha256: "a28e13f1d97c7488063dcdebaff46472cf9224b213930724d66ebe24646fdc35",
+      detailSha256: "2c0654313f3a7fc5177f952c4c80d63a5d803b627dc384d545fba6a3a40a7560",
     },
     {
       slug: "atlan",
       version: "1.0.0",
       featured: false,
-      detailSha256: "8c252559ce51137205069eaae572c6415bf495374ddce4ae5b07ee352dd23285",
+      detailSha256: "9f57c32bf343073beb05600bb444709f2baa4602be784e1a5a893ce6835dc868",
     },
     {
       slug: "attio",
       version: "1.0.0",
       featured: false,
-      detailSha256: "9422e58247f644abf234503f9c4a3b340dc040d6900b44fbabeb788309d33b33",
+      detailSha256: "a59be0a216e8d3fae3c980d33e2295478092232ca93aaa0f8e0177b9142fe8a2",
     },
     {
       slug: "aws-knowledge",
       version: "1.0.0",
       featured: false,
-      detailSha256: "24b6fb850f0e7dfdff5e2ffbfac25ba0da2ecfe40eb3f7652df36d810828d741",
+      detailSha256: "91a50fee036415ef5f68db2c714e242cfd94b5a7eef586018359a3ffd4602f16",
     },
     {
       slug: "base44",
       version: "1.0.0",
       featured: false,
-      detailSha256: "b18e354476cf2d49ac27ffd24cf69a2393601e4861834ef54eb56ef254b0034a",
+      detailSha256: "455d2e15def2901eb81a8add596a2704d83eb01e0c50c8ed8a3886a94f4e2abf",
     },
     {
       slug: "basecamp",
       version: "1.0.0",
       featured: false,
-      detailSha256: "921fb1224ac4163157bf5fbbda83d5c88f3120994ec61e2c50dd81efea7e19f8",
+      detailSha256: "35f1ee3118b54db66c8b1c0aa2ffc003e8da847da850077fd1037b7104519fdd",
     },
     {
       slug: "beehiiv",
       version: "1.0.0",
       featured: false,
-      detailSha256: "95cb511a95a41f54145fc4bce4bb10a50131a9b1fbc9816d735457a74eda6296",
+      detailSha256: "46ae9297b1ef5d87c4017675776f87843df768d6b51ea8801f7db2b2c3f9b971",
     },
     {
       slug: "betterstack",
       version: "1.0.0",
       featured: false,
-      detailSha256: "f00753762b0b5f41b680f8f9b0a6990cf4f3e4159c4f3f3cc91681331c66128e",
+      detailSha256: "4ef2066f3ad7808705ce96dbee9c8a70c7519cd7f8fb9e2a459b376c4e38cc7f",
     },
     {
       slug: "bird",
       version: "1.0.0",
       featured: false,
-      detailSha256: "d6c86242a8edccf9844fc9b6f11e31195eef46c18bebe46021cfd1b1c70ae944",
+      detailSha256: "9f4adaf1e88df2117d1b400571fa52303acd95f8662362945085a516e3a7b474",
     },
     {
       slug: "blotato",
       version: "1.0.0",
       featured: false,
-      detailSha256: "bfb11d5db75b91c9af3097590644a61a8358eb6ef3d5f6be08a36cf9b49e80ac",
+      detailSha256: "4894a149e0b85257420fb62224c2197722d98ae2d409ad10109038c93fe8479d",
     },
     {
       slug: "brex",
       version: "1.0.0",
       featured: false,
-      detailSha256: "1b32c4bc08e11e0834c23cb545b5d3cd2e0fcbb2a6596b0edcd0b6a1027dc376",
+      detailSha256: "26f6e097dae11a29f10dfbe6c6bb1fb80970afb0c138b77722f176fdb6f9a6cf",
     },
     {
       slug: "brightdata",
       version: "1.0.0",
       featured: false,
-      detailSha256: "37c6ccfb90d55ae904e7b1425c6c4e8fde7776fab9f99069bcaf93ed49df503b",
+      detailSha256: "74cbbf718672253137278c0aa467dc75daac679531f6467f319de17988613e72",
     },
     {
       slug: "browserless",
       version: "1.0.0",
       featured: false,
-      detailSha256: "cb6f97d15c5f20d6cfed7fa0605a154fc752e3f4bf029fa570e66e75338072a7",
+      detailSha256: "6d8201317bf9c06fe693ead986e1c27008224193d3873b68a99c3d3bb1ac2f81",
     },
     {
       slug: "buffer",
       version: "1.0.0",
       featured: false,
-      detailSha256: "84efd04d92c98d977fa3edc69518b284ebf53dc0a2cd465acad69a1b07c7a8d2",
+      detailSha256: "fe191da6a49c863dca3448d1a28ca377b45ac3dd6f70e4094c885496fc1ee1a1",
     },
     {
       slug: "buildkite",
       version: "1.0.0",
       featured: false,
-      detailSha256: "73507cba964f0b5312541ff84e6b0ac41aa47b2fcfab9c9065ab1b930aaf6f73",
+      detailSha256: "89e2439bf1b60ec824ceb10ead11e076e7ac0e9131566ebbce307de5997a44c4",
     },
     {
       slug: "calendly",
       version: "1.0.0",
       featured: false,
-      detailSha256: "87829eacbb6655cfa871417660e0e3a438ec707b46309dc97a785b0471622b08",
+      detailSha256: "4c9f75d8fbff2abfbccb1525d6b258b427a5887280bd2a5b78dc33932e2d07b3",
     },
     {
       slug: "cartesia",
       version: "1.0.0",
       featured: false,
-      detailSha256: "8e513a9e86438a204d08a4964ffb1bb42ee394e99fd4e172ed1a5f3e0482649f",
+      detailSha256: "2296023652bfa7d41a858abd15da117b57368e28d53008298964571e02554771",
     },
     {
       slug: "circleback",
       version: "1.0.0",
       featured: false,
-      detailSha256: "5a7e8e1ee391afea2c23ca671adf70978bef8810ca06ab9794e8d14bf9006c4d",
+      detailSha256: "2d9688f94b0a37645f3244a367d31807ff72ea89daa979af9be5fb611f0318b8",
     },
     {
       slug: "clarify",
       version: "1.0.0",
       featured: false,
-      detailSha256: "d0a70e35196f94e776dc29a1c253342ef461b99b0304e382810a79af554db5f7",
+      detailSha256: "149512184b401d8c44c326f6edfbd202eecf249560e22291b8197b47e62d99d4",
     },
     {
       slug: "clerk",
       version: "1.0.0",
       featured: false,
-      detailSha256: "3757a7898a0ad8738568b97f45d39e1447bd7748a0bfcb23a0360c379627e185",
+      detailSha256: "b358f04a5e62c593c08e3e716e450f9bac681e43a9bfa0f86c742f599732f466",
     },
     {
       slug: "clickhouse",
       version: "1.0.0",
       featured: false,
-      detailSha256: "40f92c39aa0d75b05e64fbe7e45ad08cf10225c30da095fcc80c98988cf9fa7b",
+      detailSha256: "694b0d1562e23dc8c52370621026d79275b8f4fcf10f0e6b1abaddc66c012169",
     },
     {
       slug: "close",
       version: "1.0.0",
       featured: false,
-      detailSha256: "9e6468e51cd6060bed4c9d3763adc0963e13a5cd71f50a36322339e5508d22fe",
+      detailSha256: "35e6abecd6e7aa9b4708f9009894f96d228584a3dc014d74f7b0d49275d697e2",
     },
     {
       slug: "cloudinary",
       version: "1.0.0",
       featured: false,
-      detailSha256: "51d817e5b720afbc090e428a7e8b76a5f6f44819749b95b88c48293c950101bc",
+      detailSha256: "135a0dd50d12d44989b75ae7928e571af720079edb7460f50a5d0700368588f7",
     },
     {
       slug: "coda",
       version: "1.0.0",
       featured: false,
-      detailSha256: "954e9c16f2b616df2e0c59eef5d64da7bbe98dd8d0b4cabce54c708e487a3f88",
+      detailSha256: "712a428c9f2b9ca586278a2f35107bcf12e4dc6cd1a615f9d74419743a59b082",
     },
     {
       slug: "coingecko",
       version: "1.0.0",
       featured: false,
-      detailSha256: "8e560e0e2fb19409ff956ac7978867530dcf75a97629956d2e090f77aa2c27a9",
+      detailSha256: "7429816053c6c786fa6428eb438a7c070aad60765b23db35ac38990c03533712",
     },
     {
       slug: "coinmarketcap",
       version: "1.0.0",
       featured: false,
-      detailSha256: "ada077098e78b447a73bd7c8433f25b83e55762dbdebc9417df06206cd55a382",
+      detailSha256: "46fae93471b46629c40f07a31d98c95be0f1e7970858265f27567f088a86517f",
     },
     {
       slug: "convex",
       version: "1.0.0",
       featured: false,
-      detailSha256: "ad7c0fd01030c7ea70686e8a041929a3ac84c0b7985b54295266f641c5e670fe",
+      detailSha256: "d05f2b188d2fd4870a5396490cafedcbd7a590e42d77e97b657f6869203701bd",
     },
     {
       slug: "craft",
       version: "1.0.0",
       featured: false,
-      detailSha256: "81d28418538e53eecd8ac9379d63ea2c6ba3dd2b2d8d0db3ace7d0fe00f5eb4c",
+      detailSha256: "332bc49660e849b63f7b4f7afc01a3ad90ae5f2eeea2671f1d3dd7b698f82245",
     },
     {
       slug: "crustdata",
       version: "1.0.0",
       featured: false,
-      detailSha256: "afc2ed0b98d2baa8f5695ebcf707194ae05c587f1bdc3d756cbaab5aaba28b1c",
+      detailSha256: "3f714ff46e0b916401ea5433e243c75982c73ef0b51058b590d8e9570e10d023",
     },
     {
       slug: "customerio",
       version: "1.0.0",
       featured: false,
-      detailSha256: "81225b1043b52c653925c06179ed3ef690bdcee93015d070a598747625c6f4b3",
+      detailSha256: "c9c0361c344f822effa8864e00533b34ea21b374efe34e6fba4c930f51830808",
     },
     {
       slug: "dart",
       version: "1.0.0",
       featured: false,
-      detailSha256: "90f0056bf993e4279709f848522f3759d05ea38df3faab3c4997a45a436326f1",
+      detailSha256: "89fd20751761aadb6aa4f6f33dd9a35bc38df04d6b4a07510471d6722c369787",
     },
     {
       slug: "datadog",
       version: "1.0.0",
       featured: false,
-      detailSha256: "1babf747acf9d8791b437547ca1abe65a7dd49778b49170c5a7249e66d0988fc",
+      detailSha256: "6cc7d982539d696dfd23e1e7afb0b0e2479a52c711b1706c279f53caee36f908",
     },
     {
       slug: "datadog-eu",
       version: "1.0.0",
       featured: false,
-      detailSha256: "7c0875986a3df7e4e01b33067a9df194d1229e3d942cd7d61848cf3f78d43675",
+      detailSha256: "48d5e6857933a631392bd07257527d76d0c9f56f576f620703947cd7222e83a9",
     },
     {
       slug: "dataforseo",
       version: "1.0.0",
       featured: false,
-      detailSha256: "0346e266ba6db541e8155987349f0a79b0cbcb4513292e81771eeaf8ca903c8b",
+      detailSha256: "e4effc83a73e477a92a310e55e1502a1d1999edf4809e17b7d4e3c4804fbc900",
     },
     {
       slug: "dealroom",
       version: "1.0.0",
       featured: false,
-      detailSha256: "d148742dd39eece8cc08c181a46d3d1a22dd302751a24bda3809e097c0a2d0d2",
+      detailSha256: "daf6ccf150eb8dcd7a0f26ee56ef8cb5d38b4f241cb2078638ba75f35f8ad901",
     },
     {
       slug: "deepledger",
       version: "1.0.0",
       featured: false,
-      detailSha256: "3aad003c72e3b47041b018fac97b75186d8383498c570e97ad360d922c565396",
+      detailSha256: "d2cfad3ab4f6a8e03916edf87af9ae535161aec95af21ac6ff8912470fafd2a1",
     },
     {
       slug: "deepwiki",
       version: "1.0.0",
       featured: false,
-      detailSha256: "75d453e71065bac286e3a857ae6103286879404afef48eccd537b0a2bd138f49",
+      detailSha256: "3b5847c1e2e81aeb85fcee95f9ed8c889b7a38ddb86c39b26834d51847349ce1",
     },
     {
       slug: "dida365",
       version: "1.0.0",
       featured: false,
-      detailSha256: "23e1da2df2b8ee11b23e05f4334fa5607a8bb6239964fc5200ad252dc76922b8",
+      detailSha256: "bb221487fe1f9f86622e4cda0d3cec98275342986c0d538654ba949bbc13a551",
     },
     {
       slug: "digitalocean",
       version: "1.0.0",
       featured: false,
-      detailSha256: "baa0436586892d54de3fdc51cac9f64b39ca8f2ea76cdb5b96ca4ace9284e3bd",
+      detailSha256: "37c1df20b1d3ec28dc954c2aef164b32b69b8bf7f28f842901c631757a6360c7",
     },
     {
       slug: "dropbox",
       version: "1.0.0",
       featured: false,
-      detailSha256: "55c2e1635da602e49efa00401d9d3d3ee353a3c6e4712b81f161b3879ebdb45a",
+      detailSha256: "8cd3c7bc5004bb797ea87fcc43d9aca1426b35bb939ac96273a6e576369ca7cb",
     },
     {
       slug: "eden",
       version: "1.0.0",
       featured: false,
-      detailSha256: "f77d58b834b80eae4d1763bb34602425348d36b9cf5848ed78f9964a6182c5a8",
+      detailSha256: "0d7f1db0572240e2815a0d58a5ceb24794d57a4eaaee67103c14fe91efc9d067",
     },
     {
       slug: "era",
       version: "1.0.0",
       featured: false,
-      detailSha256: "ca1aaff46bd5e0f11d1d185de7270de58ab1a8a93116dbd73628b8d6ca7164da",
+      detailSha256: "1200838a31323af7a51ba00b8d758b46420679c379e37d28c7183758378132b4",
     },
     {
       slug: "etoro",
       version: "1.0.0",
       featured: false,
-      detailSha256: "dc77460ae4607440e0acac0619dc91fe67b1aaf7ef01f2f370a53bcaa71b94b4",
+      detailSha256: "2510013451c1924defec4b5b24bb69893d66ccd69bf0ae779433c772f46e8520",
     },
     {
       slug: "evernote",
       version: "1.0.0",
       featured: false,
-      detailSha256: "6f06e98dec753d7c802f3a7d9e268e4603a109b0bb384d07f630db6f46d5ce2b",
+      detailSha256: "3c74a974f0f404214a81d51333066b28bb70c175331edaa86bd76dc6311964ff",
     },
     {
       slug: "exa",
       version: "1.0.0",
       featured: false,
-      detailSha256: "703fb926aec018a3ca52da6d3f60768ffb3d3da457e0bfee71926dce1031c1ec",
+      detailSha256: "ad09a0e92c3ba84d54f649442cd04f200900aad4ee8c6d7c8f4d16a8dbe98cca",
     },
     {
       slug: "excalidraw",
       version: "1.0.0",
       featured: false,
-      detailSha256: "889c76436e79a7271e744382d360881f68c9d6bcc3fe6a5c63bff675026eb3b5",
+      detailSha256: "42304928347b3a99e6ca1cb5e46cb35f757c33ee1aed6aa4e96c14ef0097eea7",
     },
     {
       slug: "extend",
       version: "1.0.0",
       featured: false,
-      detailSha256: "04dff74879c8ddae8c7e9bdba0466157976db260c20f6c67082b0bde9be30c90",
+      detailSha256: "1f6360928cdd5580a4cbea6c90288bb74d6ef96a0c1234f0c7fb93e5cc413939",
     },
     {
       slug: "fal",
       version: "1.0.0",
       featured: false,
-      detailSha256: "32e31a0fda3c731aa1176f33d1e722e739bb6840c7bb4b0372c709e6b9e7636a",
+      detailSha256: "161e43d9e8c6795aafea532dd21eec69f2ce7d4625c3af0b37aead460ca91a1c",
     },
     {
       slug: "fanvue",
       version: "1.0.0",
       featured: false,
-      detailSha256: "42427654983beff5744864eaf09f5ae07d3d2055b6761d66825ad6073fc28e15",
+      detailSha256: "c613b293eadb4a88d167855ad790d4cee47903d98d33d3f5b6014a9fefba3a56",
     },
     {
       slug: "fastmail",
       version: "1.0.0",
       featured: false,
-      detailSha256: "cdd0cbfa9bee26920a1ea14d1e9f4e7057615d610ad6153c7543d1df2f47ae4a",
+      detailSha256: "f0aefb5d9e6b9a070a4233ee97a5cab9c1f79e6297b391da6aa96741b3227f1c",
     },
     {
       slug: "fathom",
       version: "1.0.0",
       featured: false,
-      detailSha256: "a87350a467d986ebb393d934d060df332e13eb249f1f8774765777fcc6947cc6",
+      detailSha256: "5eabcb7ccd449dc1df3610a32b20d1172eb6090af35e8e5b19d627b2caf4e2e5",
     },
     {
       slug: "feishu",
       version: "1.0.0",
       featured: false,
-      detailSha256: "09e9131a2111feb42698939bb8180e97bcb931cc254aba8003ed6a38446ab225",
+      detailSha256: "40e8daca7133297d89f246417f8c959d084c3b2dedf8e25122bb2967f9936be5",
     },
     {
       slug: "fellow",
       version: "1.0.0",
       featured: false,
-      detailSha256: "86f80467a306e9f022a56ebd6e9e1f73754fbb08be759067bb77d18495ae47a3",
+      detailSha256: "d1e11dac31852e0004e1c03f17a63767e82695f43ebb49a7391293990259109d",
     },
     {
       slug: "fireflies",
       version: "1.0.0",
       featured: false,
-      detailSha256: "9058d6cbc02048167637d256030b74e6cce9188425ae2997b4066e95100451fe",
+      detailSha256: "b906583176589ba8ada2b0d27428d3342588c48942289a21b94c4db47d50fb91",
     },
     {
       slug: "floot",
       version: "1.0.0",
       featured: false,
-      detailSha256: "80832b3238596b6f64fac39e48feab4bccc2e2f1e711598f5e58988bbc047ed4",
+      detailSha256: "8cc88a2e6faa6bc11a39970f772e928908797496ef890c1e8686ad5b98d45ab6",
     },
     {
       slug: "folk",
       version: "1.0.0",
       featured: false,
-      detailSha256: "24a981d12b27a27cb90993dd5f8b39c6d29c0fa4679aeb622d34d1ea8a7f765f",
+      detailSha256: "fbdee037276bc854f9de05d73f3439bdaf1145fb2c1f9bd0f9f93f0354b07fca",
     },
     {
       slug: "freee",
       version: "1.0.0",
       featured: false,
-      detailSha256: "e1991e6e6d8aecb4e6300b8d40ca2b781e7f79a27097f151141c49a920bc34c6",
+      detailSha256: "b935f32a4aa001f0b1bb2f1e920410d2599f560529cf9bbd9d23b84a181290f6",
     },
     {
       slug: "futu",
       version: "1.0.0",
       featured: false,
-      detailSha256: "3d94148e6682753384d5ac2b9dc147b7a0090f8ce77cdd3af20528023c22f1b2",
+      detailSha256: "4b5e6135f43dab6089ba1a3cc366b0310b3da85649000c76785aaeb92ede1cbb",
     },
     {
       slug: "gitbook",
       version: "1.0.0",
       featured: false,
-      detailSha256: "97a3aa3d4eb3bede7277853b62265adb7b8b5ac5ef49402e43ee22c1003d07d4",
+      detailSha256: "18cc6a99664a59837868b2ed2547699cf00a1054c483091a40bc728c5e15c640",
     },
     {
       slug: "godaddy",
       version: "1.0.0",
       featured: false,
-      detailSha256: "47c2cf0ed0ce9e1c85ce4ba6b8966601cdd4bf8c6e6dbac932f30f83677b5a30",
+      detailSha256: "edaf5fc9e1dcc99029940418bcbf2fb6675ca4af4125ffb19d9cea4f8a1e6aa9",
     },
     {
       slug: "gojiberry",
       version: "1.0.0",
       featured: false,
-      detailSha256: "20e3facdb69efb8be7dd2a18a83b454e090ea644d1f85ac4635245596cc2e845",
+      detailSha256: "03cc5fb156afae837974c51a0c3290b876ebb493e7688d59b7ca836db4d6235e",
     },
     {
       slug: "grafana",
       version: "1.0.0",
       featured: false,
-      detailSha256: "8207aa74890b704231c95b8d2f8ff5730a28cbd4ee5f7b5ee14095464f4b7614",
+      detailSha256: "4696d26b52a6aa77c2be08acbfedc4bd38dec6a59b46a543a437d46f325c30ca",
     },
     {
       slug: "granola",
       version: "1.0.0",
       featured: false,
-      detailSha256: "75d8cb0054435a9cdf586d838ece5ec0764dbd927f3f2be21029dbea38e043ba",
+      detailSha256: "3481a62a8132b6a910211d60767204b9abf2d814b610d93a395a6eb6fedfe83d",
     },
     {
       slug: "greenhouse",
       version: "1.0.0",
       featured: false,
-      detailSha256: "79bccb2e68d34a7e9b932b651c6e7b4e27e281a5ad36fd7b06e3f190083b0765",
+      detailSha256: "cd51a4248628ef43c1b502d48d4167a631204625c55ae22ad9f151fa8f562125",
     },
     {
       slug: "guru",
       version: "1.0.0",
       featured: false,
-      detailSha256: "82763d5ea20e3d92cbc88492761b12e8bbccd855db2d66ff05925252d529a583",
+      detailSha256: "89450ebdc10d74975387bde5f73f21e21c5b97c9f88537246d6e9e487bc03492",
     },
     {
       slug: "harmonic",
       version: "1.0.0",
       featured: false,
-      detailSha256: "8caef38e206d0f45d4fa4ff673e4c365874055cb7451c2b6fc9f0c382b26450e",
+      detailSha256: "5cc5dc6cd850b85ec7a5829540a97e5f3bc8424739e0bd3e5e30088707f02498",
     },
     {
       slug: "helium10",
       version: "1.0.0",
       featured: false,
-      detailSha256: "b6d50bba7ff6b0e52b1b53729684e5c10fc6f813ba3fc8b565cb80e516f7e6a5",
+      detailSha256: "06ca93477d2271701f547aa9653136ffaaaf594cf93639a7a23a162f063c96ce",
     },
     {
       slug: "helpscout",
       version: "1.0.0",
       featured: false,
-      detailSha256: "2eb1a5303a107efd46d3a09f785437812457702c4bdfa4877737785e644a0d8c",
+      detailSha256: "59c16fe5097d5629ef96b37f9204ba32a1ddbbfa1eed4773e8488efb1b73c74a",
     },
     {
       slug: "hex",
       version: "1.0.0",
       featured: false,
-      detailSha256: "91e0e08b776ade344b4128d798cc95ffb513deca4768aa1bb6a93876984f4a2f",
+      detailSha256: "e93e282189ec88ecfac9473b9794435753d3cf1f14dad14fd33b8b7a489a364a",
     },
     {
       slug: "heyreach",
       version: "1.0.0",
       featured: false,
-      detailSha256: "affb224fa6519d44327bc724015d2f449c7a386dcfd73a3a12241123204591da",
+      detailSha256: "0c83377fc2dafd711c58649e927204e222650687f73a2b666c32a0b0f3c58dc5",
     },
     {
       slug: "highlevel",
       version: "1.1.0",
       featured: false,
-      detailSha256: "50bf58de77f174276da93bfeec699f2883dc646f3a16cfcb0727fe0e2a051eac",
+      detailSha256: "3b415a24c8f53dd3e335dc44b3a897100fd1c78640b029835fd4058fbc5ea1dc",
     },
     {
       slug: "hospitable",
       version: "1.0.0",
       featured: false,
-      detailSha256: "ebd1ea97590bf5a6e63c96bd2167e4846e814b9d8007df7d2758d97e0c6d20b8",
+      detailSha256: "7c705a7b0eacdf5c596ae97eee73b762441c063547588cc27f10853c7764316f",
     },
     {
       slug: "hostinger",
       version: "1.0.0",
       featured: false,
-      detailSha256: "c54e87442750f3536c4ec39dbf6deba4638fa6943528ba5371190ee06e3819aa",
+      detailSha256: "499461b17df8b958d26d6a5d6e02138f7d0bb9c5f645dfe805c20ede8b19b583",
     },
     {
       slug: "hubspot",
       version: "1.0.0",
       featured: false,
-      detailSha256: "efb708a2f13a17c7dc7f7879b190f9e550949b7ac95737d04d589f21fbaefbb1",
+      detailSha256: "c01c3258ed33311ae525772a70dd32a56e9a20e07a415a361f5e969bc2888eee",
     },
     {
       slug: "ibkr",
       version: "1.0.0",
       featured: false,
-      detailSha256: "fc046014da4e1399239063a43099e05cc03c54314e18e31f2d411b3bd1203ed3",
+      detailSha256: "141aec62a53447a4801d8a95c15f401a897faaf977d2445e1a236101505edb19",
     },
     {
       slug: "ifttt",
       version: "1.0.0",
       featured: false,
-      detailSha256: "86ecc21e1d5ad08848beb9041e12285ad03431bd3b46134fcf4e7a4802df3f82",
+      detailSha256: "b5d94d0daeb6d1e912793a63b6f75547fbc81ae3c054f9f10b8e4c816421ccea",
     },
     {
       slug: "incidentio",
       version: "1.0.0",
       featured: false,
-      detailSha256: "cd6e9c7a7588e73baf8f1718654114edc4fa2acd0e7a34e7a927cecc3bdff3ff",
+      detailSha256: "d11d0f51cdde6f076b89606bb4c2d2bb58a976717476cd57b3af564bb52cde3c",
     },
     {
       slug: "instantly",
       version: "1.0.0",
       featured: false,
-      detailSha256: "55e478cd6b603388f974da6d88104faf31d733b1c7b4470650b574c838d36ceb",
+      detailSha256: "8f205efc0869a8807f66ac6a79e5aff08130369a6cfd22097905c5f265496069",
     },
     {
       slug: "intercom",
       version: "1.0.0",
       featured: false,
-      detailSha256: "7e48d3086d60aa5d569b09c9edaf759eaf04dc72a3041f74547bc0206adbfd6b",
+      detailSha256: "08c9ad42c076eacb08e3616790d7624ffb39692c62141f5baa33c7141d7c265c",
     },
     {
       slug: "invideo",
       version: "1.0.0",
       featured: false,
-      detailSha256: "ec416ff53473806862f9bf4b3adcfc9bacd45f8d1d31609d9066655b3831c2db",
+      detailSha256: "2d9c540eb419c588dc6458a1449adfb287685915e4f939ed4624d390ed1caad0",
     },
     {
       slug: "jobtread",
       version: "1.0.0",
       featured: false,
-      detailSha256: "b99a68f6c4df2aafb4bae71ba276139b1903cba217595e18fddc8561cbdcd603",
+      detailSha256: "c369b56172dc5ce4b15d450f12896232c9e6565a036064e43f8f3d35d15d42f0",
     },
     {
       slug: "kajabi",
       version: "1.0.0",
       featured: false,
-      detailSha256: "29c5eecbefdd48504df5d709fd23b914334ee3833afae4515c60ded450ac9715",
+      detailSha256: "d58cf2f36676c8c7a22029458b216f84f34534ce3b34513753c10e7dc804320f",
     },
     {
       slug: "kensho",
       version: "1.0.0",
       featured: false,
-      detailSha256: "4cb01ee1947db058a95a212973bdc2732ce759ad90600da2336d18ba6d64f0bb",
+      detailSha256: "c9c8b4700510e3c2fb31086d4b9244c90351c85d71aa57824da52324334087cc",
     },
     {
       slug: "kit",
       version: "1.0.0",
       featured: false,
-      detailSha256: "64a0b00c0fa7c6992fdfa2850dd47371c324470bc3d61ed62bea434793c9b892",
+      detailSha256: "8b3f398030a5d33758dd9ffbbae1f49fd9e48d9f5dd98d30b9820085d4759f33",
     },
     {
       slug: "klaviyo",
       version: "1.0.0",
       featured: false,
-      detailSha256: "92d222e300fef5e4231694fc21dc8db1bebbca3c45cba5e56cff43c9215ec5ad",
+      detailSha256: "f14fe9df10349f0e458f05b2514c96f4c21aff68a1f888da5cf1d8748366e048",
     },
     {
       slug: "knowify",
       version: "1.0.0",
       featured: false,
-      detailSha256: "f55cf181dc4c56241fef18bb4426a16adaedecbb172c85adbc202cc6b124d7ef",
+      detailSha256: "ffdaa3aba2ce6e40e1da65a7b6510e4bae13d50cf2c16c357af0418a7694b8f7",
     },
     {
       slug: "krisp",
       version: "1.0.0",
       featured: false,
-      detailSha256: "3f8c96601163382af8306726801357cfafe64688170968fa5477cdd88de06eb6",
+      detailSha256: "e288ad606e7a4b7922795dc75c32d776b69d022046f6db393ca5fba22bfc354d",
     },
     {
       slug: "lark",
       version: "1.0.0",
       featured: false,
-      detailSha256: "47da598e7200c692a1f518f32c18411e7ca5177e45efbc538c5290fb7439757e",
+      detailSha256: "66c3d283e1e87488c7e8bd025c5c2054670d9ac8c23f6ca884f0c00a21804ba7",
     },
     {
       slug: "launchdarkly",
       version: "1.0.0",
       featured: false,
-      detailSha256: "0c90faeb61463ad0a7e5ef1cb86d9b1478fad14c0f70cc8b410c788ac5a2b9c6",
+      detailSha256: "d4b047e13d937a2f84920e60fbea18c2f1b37eea456ad1115b857ebc054895a0",
     },
     {
       slug: "lemlist",
       version: "1.0.0",
       featured: false,
-      detailSha256: "a28e032a10d1ebe7ef0e3ef1e687d48379f719c67ff13c4c5d131526c427497c",
+      detailSha256: "4914c618bc0c12a90819c0ae504e0176db5d3610b6bbd7b270311974e546192d",
     },
     {
       slug: "littlebird",
       version: "1.0.0",
       featured: false,
-      detailSha256: "0955c19ebdfb8edcbf329222356d8ba30ef0f10d6cab080d933e55ad25571327",
+      detailSha256: "dba51deadb6982fb055d84393189427a0e7de0ed23dd9db607de91d31e627123",
     },
     {
       slug: "localmcp",
       version: "1.0.0",
       featured: false,
-      detailSha256: "1eb3b9390ad5fcb9367629f332c7454cded65ab226e41decdf53f291b7788c23",
+      detailSha256: "5b6abc79a571a4d1eb88eb59f24767f77a80d57326e60ee29bd05b79de70e4e7",
     },
     {
       slug: "longbridge",
       version: "1.0.0",
       featured: false,
-      detailSha256: "46f9dcf5331c564cb25cbdcf796d2203cf0b8780fc99f7f48b8fda5cc8a97e5e",
+      detailSha256: "ac7c9f8fe7aed98a4faabf63621cb0af46c8ef7ce374ad8efbc756df63407801",
     },
     {
       slug: "lovable",
       version: "1.0.0",
       featured: false,
-      detailSha256: "21ea66558e935327152efd73cdd99a667f29141e2fb2e5d534978f269476f792",
+      detailSha256: "84a46869979851bcea4cc860ceb93cc2adec0190901c26a9630a8e483b050572",
     },
     {
       slug: "lusha",
       version: "1.0.0",
       featured: false,
-      detailSha256: "34d4f9a2cc316ad2bf71fbb3b66e64c8e92c2d5b872bb88f83d8843e0287ef02",
+      detailSha256: "feda1baddc05aed1fe1c56598f9bc311dcfc10d51055f0f4750e9794e85f7209",
     },
     {
       slug: "magicpatterns",
       version: "1.0.0",
       featured: false,
-      detailSha256: "d2a2d55a2037eaace24bffed6551e72532837b75da33d2d7a48efb123135bbe3",
+      detailSha256: "d015f0b2ccddd271ad8a9ead133fb3ce95be0b70bc61492a94942f6bbf3f0d90",
     },
     {
       slug: "magnific",
       version: "1.0.0",
       featured: false,
-      detailSha256: "1f31a822f9d3e20790cae300278cc40d7c5956754cfe40f300f15c5039dba797",
+      detailSha256: "d81bbe918b908ca71149a7c8f0a259fd205c1e899948a29f811921b5f2839e1c",
     },
     {
       slug: "mailerlite",
       version: "1.0.0",
       featured: false,
-      detailSha256: "f51ef47da913d9dce4737d0a84587a506a46355281115bee8738a7f0446f0ea4",
+      detailSha256: "fb0780071bb9ba2461db14fa53690f4d7366aad57d815c4ccbfe4662d7e278ad",
     },
     {
       slug: "make",
       version: "1.0.0",
       featured: false,
-      detailSha256: "73e74a8eb03f5048fa7dd413ad914bd0d6a69f4bec58d2df8715a63296531032",
+      detailSha256: "e93b36ef3d9e8c9fcf7f93d2b98b1b15c45a66aca6023be276729d638224f253",
     },
     {
       slug: "massive",
       version: "1.0.0",
       featured: false,
-      detailSha256: "654c2433697435f87238cdfdb659466a685c827088568b972c3ec9f622be8691",
+      detailSha256: "6e7f7c8c6cc3ab4d5671432d019654b856a47afc836342343ccf0c82a5f8dff5",
     },
     {
       slug: "mem",
       version: "1.0.0",
       featured: false,
-      detailSha256: "fdbd7ba68d151a49656b1e4c7bbd04c8d0db7c79d7a4d118c151a08b48daabc2",
+      detailSha256: "f1b2bca372d7dadd48855aab146a11b8ba16f15c2d41adc6fc260f44de55e44c",
     },
     {
       slug: "mercury",
       version: "1.0.0",
       featured: false,
-      detailSha256: "8951a0bc9f83d041328bc927dedac2c8bf64b7b6786d56959194e7eb0f8e8eba",
+      detailSha256: "80863a098aabb56d71dd14d6fd1fe16f39bde3a8ef753aa5cc679c59d7040a49",
     },
     {
       slug: "meta-ads",
       version: "1.0.0",
       featured: false,
-      detailSha256: "dd8c768ccd143fccd0b971fbd1ca25c30d324cc141e056eeaa60f725d51c3d32",
+      detailSha256: "f8ce1a1f6970bd120111b54635a65bf4e81970faf3b4217c2611c5dcf668ee18",
     },
     {
       slug: "metricool",
       version: "1.0.0",
       featured: false,
-      detailSha256: "008dfe872eb41a2237977f241545269e5cd298320ba5d0bde7b2a64fcf1e80a9",
+      detailSha256: "ec2870ce418905329733380105f9261dac6ba7ac1041d1e4cee5f099fad49582",
     },
     {
       slug: "miro",
       version: "1.0.0",
       featured: false,
-      detailSha256: "691f10331d0b7dc1f4c4ee3091a7c3cf3064ed5c4b4ca355ed0c80df74453aa0",
+      detailSha256: "bfdaf66df971c5ce07acdf7cc3bfb8218f9dfccd2a56c367f6d0af1f53069362",
     },
     {
       slug: "mixpanel",
       version: "1.0.0",
       featured: false,
-      detailSha256: "369b2b014d41305ac076f366cf22204a49e82b797f222e72ba934d4b0bff00ff",
+      detailSha256: "b37d8e07f4b90dffed47b314c19dee734f6419e28972e20ebf3375e295110877",
     },
     {
       slug: "mobbin",
       version: "1.0.0",
       featured: false,
-      detailSha256: "3081ca9c7913fb81f1779678d9e18db7c9b6b7f4112e8bdeafdc7af6ef010ef6",
+      detailSha256: "21da37eebfdc348342b560cc18a73c18e96871364fa591734a1681b4187b47c8",
     },
     {
       slug: "monarch",
       version: "1.0.0",
       featured: false,
-      detailSha256: "31992fea40eabbf6053bc5cb6ab299d16e1346903d071c8bd0c4ac6b37a7f6a7",
+      detailSha256: "4059f71b8bd674c0f080ac2e6d03f6821ec0b6bdda118a72cb3bbb33dfd310b2",
     },
     {
       slug: "monday",
       version: "1.0.0",
       featured: false,
-      detailSha256: "d2aece992ac04b73ed82f7ad8bf318a30b4ff1829d835987dce81af836f6ec6f",
+      detailSha256: "eea2f6e715123a46db194562d047bd7d222dcb5af85f4b19d8740091bbef454a",
     },
     {
       slug: "moomoo",
       version: "1.0.0",
       featured: false,
-      detailSha256: "1d5c2b01a8dc4eb6bbeb827c326d142829864fbee83b77d927b6d65f51937d50",
+      detailSha256: "824466f774486330018306000d960f9af3307b9aa76a72d2247169692fa758dd",
     },
     {
       slug: "mural",
       version: "1.0.0",
       featured: false,
-      detailSha256: "c15bf80eb952af42edf3cb799c2aaf86df4bb69b4cd773af8404d338877e9a77",
+      detailSha256: "01005860cc5ebe6507ac171672a1d43304b7f6d5b06c473f9f73c488f5d51dc1",
     },
     {
       slug: "navan",
       version: "1.0.0",
       featured: false,
-      detailSha256: "a0a1ebeb1568fa67f8b3d6bb32bc18e4652314786cf6030ab8196ca393c3d273",
+      detailSha256: "6db89cf240665ce4943d5ffc5927bdb1cf462430d985d2bf9d84ab825fc7fe9f",
     },
     {
       slug: "northbeam",
       version: "1.0.0",
       featured: false,
-      detailSha256: "36c2739f30f64c79d8df0130264a80408d588e220a9e26a72198366c35765fed",
+      detailSha256: "90a363606dc2136bf94457b1c33cd252a3a4f59d0c52870aefd3f8d53ffc4f9c",
     },
     {
       slug: "omneky",
       version: "1.0.0",
       featured: false,
-      detailSha256: "5c1f49a8b0f032e25f6d8fe307e68583aa81901315a5f6a81359b1f2e65c037a",
+      detailSha256: "4b8584f739bb94f14b6b1326c6e8d2fc3cf90c2bc70e3db6a9a56e8ac5716269",
     },
     {
       slug: "openart",
       version: "1.0.0",
       featured: false,
-      detailSha256: "169b954291ca686aa699d47f6ec6df2b43acb86e3871dabe10fa7855c370aa07",
+      detailSha256: "27d6da5a20a07afb01ae9b77ab38f035780ce253a0db337de2aef6e138250626",
     },
     {
       slug: "opusclip",
       version: "1.0.0",
       featured: false,
-      detailSha256: "b5f7415c7bfda2cf1ffcd04119f77fae828c884412435bed884ce81a13506337",
+      detailSha256: "61f2ba7bd240837bb67f79cca68ccb4d6dfa1e42d0d747ee2fcac42d2ffa6ce0",
     },
     {
       slug: "otter",
       version: "1.0.0",
       featured: false,
-      detailSha256: "939d7bd977bcfbbc9976fee868af9db923d3b2fa5fe1d8322a9f1cd651773efa",
+      detailSha256: "d297d658a0f4fd2e00ecd9421b32222980b202151c5ea070b824e6c4f6a7997e",
     },
     {
       slug: "pandadoc",
       version: "1.0.0",
       featured: false,
-      detailSha256: "fcc62c55136b97aaae035e76c57a27ec20f54ef43ad39fdf374a12be2ba87a4c",
+      detailSha256: "081da408839e2834114e73562369d91bf2c5bc88dbc9a9992991f66df18715cd",
     },
     {
       slug: "parallel",
       version: "1.0.0",
       featured: false,
-      detailSha256: "1791099f213a2c97548e7fbf051c914c43772efbc69b825d3cc64b99f88d0b66",
+      detailSha256: "27fa60b5c4ad69c353b5b361cde12def0ad291286b7289d08c0ab1c79d5e0db1",
     },
     {
       slug: "pennylane",
       version: "1.0.0",
       featured: false,
-      detailSha256: "0d11a1b7572db76aa9715d0062b3e29136b9244544b332a23511e904ff786ccd",
+      detailSha256: "8c43ab152c1b47016d3603a29599055a9d34e5a98ff1ecf25ed480c630c7db2f",
     },
     {
       slug: "picsart",
       version: "1.0.0",
       featured: false,
-      detailSha256: "094fab7e0d2a07ed294f126694ca03f598ad5f0e8ae26cbfbc2431a5cc1fa564",
+      detailSha256: "9b1b26c2c5dc17648bdf99cda9ab4a856eb47d814e2f1829860f666f3d71d4f1",
     },
     {
       slug: "pipedrive",
       version: "1.0.0",
       featured: false,
-      detailSha256: "7e02f4e6f52dfcc9bcbf5ece9e67bb7330b4e2fef03a9b554907c4cfb322c4e0",
+      detailSha256: "edb809f653c7139af3c00dc1aba3cc8d78566b743c4373a7d56309746d482974",
     },
     {
       slug: "planetscale",
       version: "1.0.0",
       featured: false,
-      detailSha256: "91822c9d0a3c8031af1ee55396b6c97a4fa107698d04e348e3e9dd5ca9a72212",
+      detailSha256: "248285d66fa4bb3b821e9df0ef572d6400a48681c0ce73a56db205e47cd7a804",
     },
     {
       slug: "planningcenter",
       version: "1.0.0",
       featured: false,
-      detailSha256: "f934ceb4edada2b617d6e41f21549381bfe8b672ae40d9aac698a06bce2a9566",
+      detailSha256: "d8415194f46460bd67a26740ddeb7d91588c536e8c81552c982d1f0c77b0d559",
     },
     {
       slug: "plaud",
       version: "1.0.0",
       featured: false,
-      detailSha256: "3f35a72d41508525759008658e57e0ca916c69f1922fc59166b33d588a0e48ee",
+      detailSha256: "bc35aa0e722dba2a91461c08125a440d589449e103dc8621a7b7afa0a2d29d32",
     },
     {
       slug: "postman",
       version: "1.0.0",
       featured: false,
-      detailSha256: "013cd122b6f561231faffc412bd6cd40c00325ccf51b3b27e15dfd78fa8ab8b7",
+      detailSha256: "325fb8a3f3a75beac0fa497bec661028af9d398999e8b57d625db58ba8eeb4c5",
     },
     {
       slug: "profound",
       version: "1.0.0",
       featured: false,
-      detailSha256: "494cb3b614cf30dfc350ccf29c133d123ed2db0b220b1bbbb2793e3cdc4f3469",
+      detailSha256: "8e79e20d96d30ee3b6a7e5425fabe8c9e1d91e29de87cdb65c5d4f55f5bc71f0",
     },
     {
       slug: "public",
       version: "1.0.0",
       featured: false,
-      detailSha256: "e77906770e2c899462d8e7a47a503447975f4ebce992bd0415f9fee009ea78eb",
+      detailSha256: "bb51128e85411d7b57595fdb276df03d27956c4653c25f1d0593e8aa43829214",
     },
     {
       slug: "pylon",
       version: "1.0.0",
       featured: false,
-      detailSha256: "e91603ac539fd5666334241d91491efaeff86aee0414737fce129eea6252f950",
+      detailSha256: "e540ca0579dc11e90efbc60e37123bd6238715d1075c88f7145328f314aee7d4",
     },
     {
       slug: "qonto",
       version: "1.0.0",
       featured: false,
-      detailSha256: "3959be8d84f20460f43bdb9c87cff7d8aaa150a8387c56a3ad39c2791e771778",
+      detailSha256: "466ef1a2e6393e6f9cd043e74b8fbcf0771ed05d09c7ffa11ad1741e6ee1a0d9",
     },
     {
       slug: "quo",
       version: "1.0.0",
       featured: false,
-      detailSha256: "a25a2781d73d1be70fe18818a924aa7754564af41cd622ed3dc024581dc3c1d3",
+      detailSha256: "161a19b1210d4f596bc84eab1ad71a17fe74691c28521c1d1e11cb1f1651f64e",
     },
     {
       slug: "raindrop",
       version: "1.0.0",
       featured: false,
-      detailSha256: "e8e7e68584f79702ee2889c9a3bd80bdedb2f67bf358d827955344e6c2a06a6f",
+      detailSha256: "7e037f6414578647223ac85b179258c27d631bf7257332ecd24fdd2bf63a9bf1",
     },
     {
       slug: "ramp",
       version: "1.0.0",
       featured: false,
-      detailSha256: "763342a154a08fea663fbc6839c4a8f8f161164330ebee5374f5d5cb335172e6",
+      detailSha256: "68fce62df551c1df6ae68952d3cafbbfc1a640ecd26c62c12b803cacfdbfd06b",
     },
     {
       slug: "readai",
       version: "1.0.0",
       featured: false,
-      detailSha256: "ab5f7b05e746b013097d2d813262f6ac4017ade7a011e874d68b8580a10f84ae",
+      detailSha256: "e3efe81923ceccf03ec623e9bf9146bb0c7bb20ddcbbb5723f43d0aff67940eb",
     },
     {
       slug: "readwise",
       version: "1.0.0",
       featured: false,
-      detailSha256: "88966e086fdf70df13adb915d27e4d0f4673522e5af61ab93285119019e72bfb",
+      detailSha256: "d7a4a3fe6e047116404355145f8eebb560259e805875281f98a2093518b6e6b8",
     },
     {
       slug: "refero",
       version: "1.0.0",
       featured: false,
-      detailSha256: "5e6b73d243de8808f833a02924b71a053f1eea344232be8ad160d3f60c08660b",
+      detailSha256: "9dee543a630519748bf862f55d0e315684b53897f1379b76bbfc13c5898fa7c4",
     },
     {
       slug: "restream",
       version: "1.0.0",
       featured: false,
-      detailSha256: "e1aba40083cd2617658b759fe9486aa72f747858954a0d359b0ed1795916d96a",
+      detailSha256: "02befa3d71523653dd788c2b777f522a142227e87cc9b694326a86cab378e42f",
     },
     {
       slug: "riverside",
       version: "1.0.0",
       featured: false,
-      detailSha256: "1b59d96a19e180a477b4a1d72c595964d77a5a9afcc8a3cbe3fd856ea4b05223",
+      detailSha256: "e6e648e0b87e237b5543c4d9c4687ef8af7c6b60bb8d170796da002bcecd7026",
     },
     {
       slug: "roam",
       version: "1.0.0",
       featured: false,
-      detailSha256: "054477e20e84722b9533080de3934bd0ceabb20d894fa92347d8e9aa6cf75a15",
+      detailSha256: "9a8b1c35c05a7c3d2e163b5f60faefd3bac3ed292256695daf1353c4afbb11be",
     },
     {
       slug: "runpod",
       version: "1.0.0",
       featured: false,
-      detailSha256: "a7cf773913904e92e7ce340d88cec9a3a578bde69da7167963689e76ed9657a2",
+      detailSha256: "79cb8f26a43941b8e31ecbdbf1b5b0922b1ca245efc697c718fdc5490875d274",
     },
     {
       slug: "runway",
       version: "1.0.0",
       featured: false,
-      detailSha256: "d0aef8a4b1fb2ba7bc30f807ffe1841daa7ca4d96fbcdda01484380f5988ff45",
+      detailSha256: "a1f28cae4b40c1152e714c455fe43c6e8d2a940e2630451d729db1621f33d1f6",
     },
     {
       slug: "ryze",
       version: "1.0.0",
       featured: false,
-      detailSha256: "6f4d2332c57525adc81e0afad469dc854a7a35522a9dd9c0db147ab7a29a0761",
+      detailSha256: "4c098f3ef1fad6cbc4b152a270778eb40205dca628a3f8d2ce12570281f1c8dd",
     },
     {
       slug: "salesloft",
       version: "1.0.0",
       featured: false,
-      detailSha256: "1374e86cc438c219b35ba5e8aa3b73381e149c8d865b28614a3b8ee297b76774",
+      detailSha256: "e3e0094a7c2136a58258f789b070d6118d32b9ba7a6bd3022ae4c3ca65bc8ed5",
     },
     {
       slug: "sanity",
       version: "1.0.0",
       featured: false,
-      detailSha256: "adec7bf232de9e588d07872dcc76f228ea2aaf935b5799fbeebf7e5075f30e5d",
+      detailSha256: "809df88f41a82ac57000a151e6397e91daadf8a1ed661964b0418061eba9b53e",
     },
     {
       slug: "scrapecreators",
       version: "1.0.0",
       featured: false,
-      detailSha256: "32aa44496aa4cece24787a2fef51ae6523f65c03881ee897585baf8959e4f8ca",
+      detailSha256: "b5f7121220576d6425c0a1475610e3ce7c3ccb9bb2d34ccb2feb70c0d1611dce",
     },
     {
       slug: "searchatlas",
       version: "1.0.0",
       featured: false,
-      detailSha256: "96562cfa3c92686633fdee1640f9a29d1dba0ee1425a03fd7c645ebe4deac0e8",
+      detailSha256: "201d07e3f435a98977e4efdef1b1b5539b887eca05a801a7696dbc203ec81883",
     },
     {
       slug: "semrush",
       version: "1.0.0",
       featured: false,
-      detailSha256: "0887594643ea4656edfb9484813d333ed7fca8e0277aea046b5ee15b1f10d751",
+      detailSha256: "271d9e6906d00bea47e30b3c082d7a4336a3c805467cd1df33aa07b3bc340192",
     },
     {
       slug: "seranking",
       version: "1.0.0",
       featured: false,
-      detailSha256: "affeecb3a77e77f35484c18aa1f248c490e3064480251357574c3be811e31c45",
+      detailSha256: "65fa3e7ebae83c5c6befc4d80dc6df83db93bdce9161f11e6d3b880d0d47721e",
     },
     {
       slug: "servicem8",
       version: "1.0.0",
       featured: false,
-      detailSha256: "f98860339a343edc924de23e2e12605ee3ebbc047586ce87859c99bdedf5e1b6",
+      detailSha256: "f73c5011928061eb952ada4b061c50f15e1c3fb9a1710f2297dfabfdd5fa42a9",
     },
     {
       slug: "smartlead",
       version: "1.0.0",
       featured: false,
-      detailSha256: "8c8aa2a2f96c02ab6e718a0a6fd2c0ae5214c14a214d831727f52f29c4178efc",
+      detailSha256: "d9296ea9bca1ee262c6df014e5bd9b00b0dab90b7c69ec5b1baf0704251a6649",
     },
     {
       slug: "snaptrade",
       version: "1.0.0",
       featured: false,
-      detailSha256: "101192feee1ccd70d263c3bab9cbba042dbabcc102dfd915c59d49aec5b32571",
+      detailSha256: "9c09be9886c6c924de6ca9c484e3cd489d1228bf71902d977de9a5fcaffb8d63",
     },
     {
       slug: "sonarqube",
       version: "1.0.0",
       featured: false,
-      detailSha256: "e11cb3cf7a71d3383e48d87386f30c1ded12541235ac0baf3e3ed41306147ec0",
+      detailSha256: "02d5d9ee3b49a91f8305a0460bbb28d4db851964652906dd097634872c98f0a4",
     },
     {
       slug: "spacefast",
       version: "1.0.0",
       featured: false,
-      detailSha256: "3365983c75b8bb4c7a61304b64213414bf0a1e6da94362d70280403a4de06d7b",
+      detailSha256: "81d78bb6804a0d61eda918026df0bf124c969bec6b53d3497cf3d1e41a63a4c7",
     },
     {
       slug: "speko",
       version: "1.0.0",
       featured: false,
-      detailSha256: "82282a4938d65835f605365e86fbefbfb481f86813efaaae13439dde8554bc2e",
+      detailSha256: "859bb4f2e2e3a1c82bece0317238733950ecb89faf66d4245224018715bc3f89",
     },
     {
       slug: "square",
       version: "1.0.0",
       featured: false,
-      detailSha256: "f2a50a549bbe33e7fc6e64b257e5b77134d6ed792c153abd3aa0517d51287bb9",
+      detailSha256: "464f65f6b5d325fb41f14ace752802960eb76de56c44e4b7456e771908673269",
     },
     {
       slug: "statsig",
       version: "1.0.0",
       featured: false,
-      detailSha256: "ca091f0776664146c2fd19f1aebd66af1908286306f26af177dd68ebd09e201d",
+      detailSha256: "2adf5161edda00a131b179ea03dccd01be145985e5ba0dce6bf0e3bce2e555f6",
     },
     {
       slug: "sunsama",
       version: "1.0.0",
       featured: false,
-      detailSha256: "790db4bcb363360df79b2ae58a66cea557890a697d1f067a9c2c60b732f69b2a",
+      detailSha256: "93fdb81c29e5153d869c81c847c391270554ebcf886477fcca00e67278e07f66",
     },
     {
       slug: "superhuman",
       version: "1.0.0",
       featured: false,
-      detailSha256: "b72ca4564ca96691308c21ac052dd4ad497b04beacdfab368b74af10c0c1303e",
+      detailSha256: "f674217b53bc7cda8d7ca93a8e3b5ff1a2ff0f99f8aefa2f934cf5cb6be4ddaa",
     },
     {
       slug: "superme",
       version: "1.0.0",
       featured: false,
-      detailSha256: "6546f2f95c0e491cbf2ad342e6c7772351c858a9a18a047690e558235b2536f6",
+      detailSha256: "08fd65e70f72c5e47908e26b88d360d513917370b625c19342fbfe3292955806",
     },
     {
       slug: "supermemory",
       version: "1.0.0",
       featured: false,
-      detailSha256: "c5c1fe37ef88bc00051b95409a18c7edf4d6318819b8ba7e0db92bdff164407f",
+      detailSha256: "2092e86c2082b0d8316ecac9f6538a1431f7b6789723d00bad0ce4cfc4aa3b0d",
     },
     {
       slug: "svelte",
       version: "1.0.0",
       featured: false,
-      detailSha256: "47bcf7e340dd850885b3cb5740e2205ad6b7e40c3f10d4903062ec9ccd9095b5",
+      detailSha256: "861a50ed5866eec61ef258c4e5a748404cfcc13b17e0023642bc289f73b78cfc",
     },
     {
       slug: "syncro",
       version: "1.0.0",
       featured: false,
-      detailSha256: "db34bd7e389dbc7a6b86c39297a834b7c2d65b2a6106ee58117789974942227a",
+      detailSha256: "131eb009fcb4f4c4173c68b1e217d2e390ed06c907fbc78ef837f7bb44e46b30",
     },
     {
       slug: "tableau",
       version: "1.0.0",
       featured: false,
-      detailSha256: "7369db6b581223867fb475290cf745c15d2194bad8055ca300fb6610ca588ef4",
+      detailSha256: "7ce228882352336e308390804230ede29e621fd5d7f1996ac80d123a714b23c6",
     },
     {
       slug: "tavily",
       version: "1.0.0",
       featured: false,
-      detailSha256: "0263a73df8eb522f3f3071dcdc72152063611d461d20ce6e95eb6e91e9f80158",
+      detailSha256: "4d65812698aa8071b86e90930be3068cd7bedbcd16e062229f5e6bd36435f1e0",
     },
     {
       slug: "tessie",
       version: "1.1.0",
       featured: false,
-      detailSha256: "a91a28e7f52f0283d427f6891850a694a3a24881b2a25e430f778756ac30c0ab",
+      detailSha256: "e991c98b47e0a67306a3512c66f5eccf2e680d291f0efcdc3783f6fee7dd8403",
     },
     {
       slug: "tinyfish",
       version: "1.0.0",
       featured: false,
-      detailSha256: "5db8cf7186ddda2403808210e5f7238cd47e601b71ca4829657938e075fd4b0f",
+      detailSha256: "52ec46dcc70c7264ee14f4ea5a74e8dfc5c298e7c83f70509a50631691b7a1a8",
     },
     {
       slug: "tradingview",
       version: "1.0.0",
       featured: false,
-      detailSha256: "30af4afb8ae57434e605b50b94613b6dcb3177f2bfd45114a9c13dae93a73cfb",
+      detailSha256: "9768fb345d31172b9dfe95576e203b2402a200186494bbb3795ded58684f2089",
     },
     {
       slug: "transcriptapi",
       version: "1.0.0",
       featured: false,
-      detailSha256: "ac1e40265dca9338d5e59dd104c6da7227fb24e70c944a4467027a07ec9de65f",
+      detailSha256: "51487ad24337d0c8ac5c9549854d8dc81f6fbb27e1a62e9a8fd64a175c13466e",
     },
     {
       slug: "truthifi",
       version: "1.0.0",
       featured: false,
-      detailSha256: "c79a3226af2611dec10feed95e751d6db2fa7f29970adae912ab7bd7b155c9ea",
+      detailSha256: "1b0a6ebd1031d46b888b0f95ad880383bf820e1bfddc5130255c8e5865d355f7",
     },
     {
       slug: "turso",
       version: "1.0.0",
       featured: false,
-      detailSha256: "7f41c73cdbbb6fedb2f815c4c48bbe2607ba16388b58c45fadd538e4c1342d50",
+      detailSha256: "edf6cdef365d097fd973443da2b371fb6d636479b90798a0c98aa19d4ad9b8a3",
     },
     {
       slug: "twilio-docs",
       version: "1.0.0",
       featured: false,
-      detailSha256: "7a7316bf85a6aa42b16d9880ada2f1504ea65b59605d536481106b9ee8dc2874",
+      detailSha256: "7745fe3eebf823983a1147f72054bf5d97b0ce5b4f24cd385c6ed9aa2ab809c7",
     },
     {
       slug: "typeform",
       version: "1.0.0",
       featured: false,
-      detailSha256: "4e7e11479625f03c6609e5819e907e26a72b594007416d71cb3fb7dfc1e7323c",
+      detailSha256: "0d904b7be252e0219419715d230f7ce429a13d0133c1829263c4e40d8f002432",
     },
     {
       slug: "typefully",
       version: "1.0.0",
       featured: false,
-      detailSha256: "b8d14ce6e0519010721b86fb121ead40b3f5d15949ce3e18f6d74f2324d6eb48",
+      detailSha256: "abcae37d3221290c7934a95e9b49e501194f76b4bfe15486061b334126bf4eeb",
     },
     {
       slug: "ubersuggest",
       version: "1.0.0",
       featured: false,
-      detailSha256: "3523ff4df5c21aeb67efd16a6b465daaad0133dbcacdcea3372170043a6840fb",
+      detailSha256: "eb5cc347080c340957860e43eb769bca7c0dcc7f0cc8d651b5fd7f1b1309dddf",
     },
     {
       slug: "upwork",
       version: "1.0.0",
       featured: false,
-      detailSha256: "922c3535a34bcbea524bfc867c63dc3d8cec86aa1b28034bfb9abf59b1f92723",
+      detailSha256: "f0b3e500a57bf3a676c5aa76add38acf85db020af4347f3e766d9033c3159164",
     },
     {
       slug: "videogen",
       version: "1.0.0",
       featured: false,
-      detailSha256: "2ef2e0736ea5299830da1ef3cbc66141f18daa8f59fbf4163c5f10788ec76a60",
+      detailSha256: "e54d7881faeba0abe9adc9e5fe8be3f83a40f97f7dcb9f6cbbff9f120fb441aa",
     },
     {
       slug: "vidiq",
       version: "1.0.0",
       featured: false,
-      detailSha256: "22a5ca2bea9c758cb3d2adb3d6d899952c5ebe3aac8828376e6455580d234070",
+      detailSha256: "59173ed913e1712a39ae349a5a4012b24b1f55f077941e5fe1fc14d6b43d8ba6",
     },
     {
       slug: "webflow",
       version: "1.0.0",
       featured: false,
-      detailSha256: "4b24938e9bce29d1e675ff8deb93c98ad7ccbd1014d5ffcde0e92a48e4975c75",
+      detailSha256: "dd4e90a6488296e0bc70d325d9035571b2b849f827d0a11791c3f03781dbcb92",
     },
     {
       slug: "wellnessproject",
       version: "1.0.0",
       featured: false,
-      detailSha256: "572d1c92df40db0bd5aadca398ecdcfaf4ee1e90d7e663333898f45dfa8d1d14",
+      detailSha256: "32fe30936471962d0804947cf54b14f9cd377f581efaedcdde1e1bed876ae387",
     },
     {
       slug: "whop",
       version: "1.0.0",
       featured: false,
-      detailSha256: "61781d5ed5721fae00cf155291da14921239d9024bccbbd4a4c452040e315851",
+      detailSha256: "003711f62c4190a57fdffebf1e64c81d44304956e5dfdc916afd967871f5af87",
     },
     {
       slug: "windsor",
       version: "1.0.0",
       featured: false,
-      detailSha256: "780bb8c3d0d8265b439a626f12375d3f535f2dab6a93b726056b354c874c480c",
+      detailSha256: "8c0495fdf2ba834137e08d94da752864565ecc07fb8b093863305d77f9488b3c",
     },
     {
       slug: "withings",
       version: "1.0.0",
       featured: false,
-      detailSha256: "d2aafd4c9c4a07d7dd26a28112985239092b3fe90a35f8a0a944219fda332a0e",
+      detailSha256: "09cad1a4349dbe234f94fc52c0b4c2a6be4103f85f6aa116b041237450770d1d",
     },
     {
       slug: "wix",
       version: "1.0.0",
       featured: false,
-      detailSha256: "cbd7dfc51a72b4615b3b26784f270a71a6183123be941e9e3c07ab09884836ff",
+      detailSha256: "c85bec7dd0c317cefd79cd1edd7ad387045657689daf48078e2a72c8fd3a96c8",
     },
     {
       slug: "wordpress",
       version: "1.0.0",
       featured: false,
-      detailSha256: "afe91e68bd3e6da81e87e02e05f1ddda1a54a6b2298507f3e86b40487d19a6bc",
+      detailSha256: "e33ef27a9f643d9946768bfd30d8d432dd2450913dcd411f9e6f910d84aabaa0",
     },
     {
       slug: "workable",
       version: "1.0.0",
       featured: false,
-      detailSha256: "f463b01300483a5811dacbe88c0814c83be9c2849a6113669a4315d98b6eaca1",
+      detailSha256: "0e0d66c4c229ca6679bc5eb23e46ccc71e42cac0a3869f9cf86b380983d41efc",
     },
     {
       slug: "workos",
       version: "1.0.0",
       featured: false,
-      detailSha256: "42e9e966822bc6385099f0f0e990132e216db6b61fa395f62edfa0d4f7444741",
+      detailSha256: "4d3d226439a706771041b2d3a016b13d5c314bb4296d761390ff281fba72bf14",
     },
     {
       slug: "wpvibe",
       version: "1.0.0",
       featured: false,
-      detailSha256: "170900b1df090e0dece37d6788d4f14838518c0f23814a40f6605ca253af9026",
+      detailSha256: "5081b6c25dad039a655c274e6484f2d6a50900b1f7730e5a87dc6dda578cc4df",
     },
     {
       slug: "ynab",
       version: "1.0.0",
       featured: false,
-      detailSha256: "124d6291f558ec0b6bec66951f2901362c8f0b389ec743c10bbe32dc36150a2b",
+      detailSha256: "b113000d008e18be084726ec18eb7c1ea95c29dfc309b4068c9aab56731b7b4a",
     },
     {
       slug: "you",
       version: "1.0.0",
       featured: false,
-      detailSha256: "3f06785f5be9cbda3b73ff9dc1855dfb9893a47920d2de3a72b326b116344dfc",
+      detailSha256: "f7e3ba2c4942956757bba6d23eaa3453cf9cd49da581ac78d7c2dbf1d6c05dc8",
     },
     {
       slug: "zapier",
       version: "1.0.0",
       featured: false,
-      detailSha256: "4e5c02410087fd84b853e07a1b804a821fae5c16619e2a9e54549e88278053fd",
+      detailSha256: "f44c9f84588206d51559783e8ade736262a72dd2ae01c1d9fa60f4e0dd504d67",
     },
     {
       slug: "zoominfo",
       version: "1.0.0",
       featured: false,
-      detailSha256: "165a596c50c0bfcdfb4e79ddbb7a85ae01ab1149e7397c2422384244927c5510",
+      detailSha256: "65be71af1c3a94da3eb3309c0f8a1e7419d1758476cd5ad1ccd11d0a48ee8205",
     },
   ],
 };
@@ -1604,10 +1604,10 @@ export interface PluginCatalogDetail {
   category: string;
   creatorName: string;
   iconUrl: string | null;
+  composioSlug: string | null;
   version: string;
   prompts: PluginCatalogPrompt[];
   apps: PluginCatalogApp[];
-  skills: unknown[];
   websiteUrl: string | null;
   privacyPolicyUrl: string | null;
   termsUrl: string | null;
@@ -1623,6 +1623,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "Avara",
     iconUrl: "https://aave.com/images/icon-aave.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-stablecoin-yield", text: "Where can I earn the most on stablecoins across Aave right now?" },
@@ -1645,7 +1646,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://aave.com",
     privacyPolicyUrl: "https://aave.com/privacy",
     termsUrl: "https://aave.com/terms",
-    skills: [],
   },
   canva: {
     slug: "canva",
@@ -1656,6 +1656,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "design",
     creatorName: "Canva",
     iconUrl: "https://static.canva.com/static/images/apple-touch-icon-180x180.png",
+    composioSlug: "canva",
     version: "1.0.0",
     prompts: [
       { id: "prompt-recent-design", text: "Show me my most recently edited Canva design." },
@@ -1680,7 +1681,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.canva.com",
     privacyPolicyUrl: "https://www.canva.com/policies/privacy-policy/",
     termsUrl: "https://www.canva.com/policies/terms-of-use/",
-    skills: [],
   },
   linear: {
     slug: "linear",
@@ -1691,6 +1691,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Linear",
     iconUrl: "https://linear.app/favicon.ico",
+    composioSlug: "linear",
     version: "1.0.0",
     prompts: [
       { id: "prompt-my-week", text: "What is assigned to me this week?" },
@@ -1715,7 +1716,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://linear.app",
     privacyPolicyUrl: "https://linear.app/privacy",
     termsUrl: "https://linear.app/terms",
-    skills: [],
   },
   notion: {
     slug: "notion",
@@ -1726,6 +1726,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Notion",
     iconUrl: "https://www.notion.com/front-static/logo-ios.png",
+    composioSlug: "notion",
     version: "1.0.0",
     prompts: [
       { id: "prompt-find-spec", text: "Find the current launch spec and summarize the open questions." },
@@ -1750,7 +1751,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.notion.so",
     privacyPolicyUrl: "https://www.notion.so/privacy",
     termsUrl: "https://www.notion.so/terms",
-    skills: [],
   },
   obsidian: {
     slug: "obsidian",
@@ -1761,6 +1761,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Obsidian",
     iconUrl: "https://obsidian.md/apple-touch-icon.png",
+    composioSlug: null,
     version: "1.1.0",
     prompts: [
       { id: "prompt-recall", text: "What do my notes say about the decisions on this project?" },
@@ -1802,7 +1803,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://obsidian.md",
     privacyPolicyUrl: "https://obsidian.md/privacy",
     termsUrl: "https://obsidian.md/terms",
-    skills: [],
   },
   atlassian: {
     slug: "atlassian",
@@ -1813,6 +1813,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Atlassian",
     iconUrl: "https://www.atlassian.com/favicon.ico",
+    composioSlug: "atlassian_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-assigned", text: "Which open Jira work items are assigned to me?" },
@@ -1836,7 +1837,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.atlassian.com",
     privacyPolicyUrl: "https://www.atlassian.com/legal/privacy-policy",
     termsUrl: "https://www.atlassian.com/legal/atlassian-customer-agreement",
-    skills: [],
   },
   todoist: {
     slug: "todoist",
@@ -1847,6 +1847,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Doist",
     iconUrl: "https://www.todoist.com/static/apple-touch-icon.png",
+    composioSlug: "todoist",
     version: "1.0.0",
     prompts: [
       { id: "prompt-today", text: "Which Todoist tasks are due today?" },
@@ -1870,7 +1871,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.todoist.com",
     privacyPolicyUrl: "https://www.todoist.com/privacy",
     termsUrl: "https://www.todoist.com/terms-of-service",
-    skills: [],
   },
   ticktick: {
     slug: "ticktick",
@@ -1881,6 +1881,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "TickTick",
     iconUrl: "https://ticktick.com/static/img/apple-touch-icon.png",
+    composioSlug: "ticktick",
     version: "1.0.0",
     prompts: [
       { id: "prompt-today", text: "Which TickTick tasks are due today?" },
@@ -1904,7 +1905,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://ticktick.com",
     privacyPolicyUrl: "https://ticktick.com/privacy",
     termsUrl: "https://ticktick.com/tos",
-    skills: [],
   },
   trello: {
     slug: "trello",
@@ -1915,6 +1915,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Atlassian",
     iconUrl: "https://trello.com/favicon.ico",
+    composioSlug: "trello",
     version: "1.0.0",
     prompts: [
       { id: "prompt-my-cards", text: "Which Trello cards are assigned to me?" },
@@ -1938,7 +1939,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://trello.com",
     privacyPolicyUrl: "https://www.atlassian.com/legal/privacy-policy",
     termsUrl: "https://www.atlassian.com/legal/atlassian-customer-agreement",
-    skills: [],
   },
   cobrain: {
     slug: "cobrain",
@@ -1949,6 +1949,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Cobrain",
     iconUrl: "https://cobrain.space/apple-icon.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-start-session", text: "Load my Cobrain context for this project before we start." },
@@ -1972,7 +1973,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://cobrain.space",
     privacyPolicyUrl: "https://cobrain.space/privacy",
     termsUrl: "https://cobrain.space/terms",
-    skills: [],
   },
   honcho: {
     slug: "honcho",
@@ -1983,6 +1983,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Plastic Labs",
     iconUrl: "https://honcho.dev/favicon.ico",
+    composioSlug: "honcho",
     version: "1.0.0",
     prompts: [
       { id: "prompt-recall", text: "Ask Honcho what it knows about how I like to work before we start." },
@@ -2025,7 +2026,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://honcho.dev",
     privacyPolicyUrl: "https://app.honcho.dev/privacy",
     termsUrl: "https://app.honcho.dev/tos",
-    skills: [],
   },
   hindsight: {
     slug: "hindsight",
@@ -2036,6 +2036,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Vectorize",
     iconUrl: "https://ui.hindsight.vectorize.io/apple-touch-icon.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-recall", text: "Recall from Hindsight what we know about this project before we start." },
@@ -2081,7 +2082,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://hindsight.vectorize.io",
     privacyPolicyUrl: "https://vectorize.io/privacy",
     termsUrl: "https://vectorize.io/terms",
-    skills: [],
   },
   mem0: {
     slug: "mem0",
@@ -2092,6 +2092,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Mem0",
     iconUrl: "https://app.mem0.ai/apple-icon.png",
+    composioSlug: "mem0",
     version: "1.0.0",
     prompts: [
       { id: "prompt-recall", text: "Search Mem0 for what you know about my current projects before we start." },
@@ -2119,7 +2120,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://mem0.ai",
     privacyPolicyUrl: "https://mem0.ai/privacy",
     termsUrl: "https://mem0.ai/terms",
-    skills: [],
   },
   figma: {
     slug: "figma",
@@ -2130,6 +2130,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "design",
     creatorName: "Figma",
     iconUrl: "https://static.figma.com/app/icon/2/icon-256.png",
+    composioSlug: "figma",
     version: "1.1.0",
     prompts: [
       { id: "prompt-handoff", text: "Hand off the checkout file: list screens, components, and styles." },
@@ -2168,7 +2169,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.figma.com",
     privacyPolicyUrl: "https://www.figma.com/privacy/",
     termsUrl: "https://www.figma.com/tos/",
-    skills: [],
   },
   "figma-remote": {
     slug: "figma-remote",
@@ -2179,6 +2179,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "design",
     creatorName: "Figma",
     iconUrl: "https://static.figma.com/app/icon/2/icon-256.png",
+    composioSlug: "figma",
     version: "1.0.0",
     prompts: [
       { id: "prompt-handoff", text: "Hand off the checkout file: list screens, components, and styles." },
@@ -2202,7 +2203,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.figma.com",
     privacyPolicyUrl: "https://www.figma.com/privacy/",
     termsUrl: "https://www.figma.com/tos/",
-    skills: [],
   },
   paper: {
     slug: "paper",
@@ -2213,6 +2213,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "design",
     creatorName: "Paper",
     iconUrl: "https://paper.design/apple-touch-icon.png",
+    composioSlug: "paper_mcp",
     version: "1.0.1",
     prompts: [
       {
@@ -2235,7 +2236,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://paper.design",
     privacyPolicyUrl: "https://paper.design/legal/privacy",
     termsUrl: "https://paper.design/legal/tos",
-    skills: [],
   },
   higgsfield: {
     slug: "higgsfield",
@@ -2246,6 +2246,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "design",
     creatorName: "Higgsfield",
     iconUrl: "https://higgsfield.ai/apple-touch-icon.png",
+    composioSlug: "higgsfield",
     version: "1.0.0",
     prompts: [
       { id: "prompt-credits", text: "How many Higgsfield credits do I have?" },
@@ -2270,7 +2271,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://higgsfield.ai",
     privacyPolicyUrl: "https://higgsfield.ai/privacy-policy",
     termsUrl: "https://higgsfield.ai/terms-of-use-agreement",
-    skills: [],
   },
   sunra: {
     slug: "sunra",
@@ -2281,6 +2281,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "design",
     creatorName: "Sunra",
     iconUrl: "https://sunra.ai/apple-icon.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-balance", text: "How many Sunra credits do I have?" },
@@ -2305,7 +2306,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://sunra.ai",
     privacyPolicyUrl: "https://sunra.ai/privacy",
     termsUrl: "https://sunra.ai/terms",
-    skills: [],
   },
   elevenlabs: {
     slug: "elevenlabs",
@@ -2316,6 +2316,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "design",
     creatorName: "ElevenLabs",
     iconUrl: "https://elevenlabs.io/favicon.ico",
+    composioSlug: "elevenlabs",
     version: "1.0.0",
     prompts: [
       { id: "prompt-speech", text: "Read this paragraph aloud with a calm ElevenLabs voice and give me the audio." },
@@ -2340,7 +2341,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://elevenlabs.io",
     privacyPolicyUrl: "https://elevenlabs.io/privacy-policy",
     termsUrl: "https://elevenlabs.io/terms-of-use",
-    skills: [],
   },
   "apple-apps": {
     slug: "apple-apps",
@@ -2351,6 +2351,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "MrGo2",
     iconUrl: "https://www.apple.com/apple-touch-icon.png",
+    composioSlug: "apple",
     version: "1.1.1",
     prompts: [
       { id: "prompt-unread", text: "Summarize my unread email in Apple Mail from today." },
@@ -2374,7 +2375,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://github.com/MrGo2/icloud-mcp",
     privacyPolicyUrl: "https://github.com/MrGo2/icloud-mcp/blob/main/PRIVACY.md",
     termsUrl: "https://github.com/MrGo2/icloud-mcp/blob/main/LICENSE",
-    skills: [],
   },
   sentry: {
     slug: "sentry",
@@ -2385,6 +2385,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Sentry",
     iconUrl: "https://sentry.io/favicon.ico",
+    composioSlug: "sentry",
     version: "1.0.0",
     prompts: [
       { id: "prompt-new-errors", text: "What new errors appeared since yesterday's deploy?" },
@@ -2409,7 +2410,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://sentry.io",
     privacyPolicyUrl: "https://sentry.io/privacy/",
     termsUrl: "https://sentry.io/terms/",
-    skills: [],
   },
   appsignal: {
     slug: "appsignal",
@@ -2420,6 +2420,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "AppSignal",
     iconUrl: "https://www.appsignal.com/favicon.ico",
+    composioSlug: "appsignal",
     version: "1.0.0",
     prompts: [
       { id: "prompt-new-errors", text: "Which new errors did my production app get since the last deploy?" },
@@ -2444,7 +2445,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.appsignal.com",
     privacyPolicyUrl: "https://www.appsignal.com/privacy-policy",
     termsUrl: "https://www.appsignal.com/terms",
-    skills: [],
   },
   gitlab: {
     slug: "gitlab",
@@ -2455,6 +2455,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "GitLab",
     iconUrl: "https://avatars.githubusercontent.com/u/1086321?s=256&v=4",
+    composioSlug: "gitlab",
     version: "1.0.0",
     prompts: [
       { id: "prompt-review-queue", text: "Which merge requests wait for my review?" },
@@ -2479,7 +2480,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://about.gitlab.com",
     privacyPolicyUrl: "https://about.gitlab.com/privacy/",
     termsUrl: "https://about.gitlab.com/terms/",
-    skills: [],
   },
   vercel: {
     slug: "vercel",
@@ -2490,6 +2490,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Vercel",
     iconUrl: "https://assets.vercel.com/image/upload/q_auto/front/favicon/vercel/apple-touch-icon-256x256.png",
+    composioSlug: "vercel",
     version: "1.0.0",
     prompts: [
       { id: "prompt-failed-build", text: "Why did the last production deployment fail?" },
@@ -2514,7 +2515,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://vercel.com",
     privacyPolicyUrl: "https://vercel.com/legal/privacy-notice",
     termsUrl: "https://vercel.com/legal/terms",
-    skills: [],
   },
   cloudflare: {
     slug: "cloudflare",
@@ -2525,6 +2525,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Cloudflare",
     iconUrl: "https://developers.cloudflare.com/favicon.png",
+    composioSlug: "cloudflare",
     version: "1.0.1",
     prompts: [
       { id: "prompt-workers", text: "Which Workers are deployed in my Cloudflare account?" },
@@ -2548,7 +2549,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.cloudflare.com",
     privacyPolicyUrl: "https://www.cloudflare.com/privacypolicy/",
     termsUrl: "https://www.cloudflare.com/website-terms/",
-    skills: [],
   },
   supabase: {
     slug: "supabase",
@@ -2559,6 +2559,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Supabase",
     iconUrl: "https://supabase.com/favicon/favicon.ico",
+    composioSlug: "supabase",
     version: "1.0.0",
     prompts: [
       { id: "prompt-projects", text: "Which projects are in my Supabase organization?" },
@@ -2582,7 +2583,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://supabase.com",
     privacyPolicyUrl: "https://supabase.com/privacy",
     termsUrl: "https://supabase.com/terms",
-    skills: [],
   },
   neon: {
     slug: "neon",
@@ -2593,6 +2593,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Neon",
     iconUrl: "https://neon.com/apple-touch-icon.png",
+    composioSlug: "neon",
     version: "1.0.0",
     prompts: [
       { id: "prompt-projects", text: "Which projects and branches are in my Neon account?" },
@@ -2619,7 +2620,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://neon.com",
     privacyPolicyUrl: "https://www.databricks.com/legal/privacynotice",
     termsUrl: "https://neon.com/platform-terms",
-    skills: [],
   },
   prisma: {
     slug: "prisma",
@@ -2630,6 +2630,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Prisma",
     iconUrl: "https://www.prisma.io/apple-icon.png",
+    composioSlug: "prisma",
     version: "1.0.0",
     prompts: [
       { id: "prompt-databases", text: "Which databases are in my Prisma workspace?" },
@@ -2653,7 +2654,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.prisma.io",
     privacyPolicyUrl: "https://www.prisma.io/legal/privacy",
     termsUrl: "https://www.prisma.io/legal/terms",
-    skills: [],
   },
   netlify: {
     slug: "netlify",
@@ -2664,6 +2664,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Netlify",
     iconUrl: "https://www.netlify.com/favicon/apple-touch-icon.png",
+    composioSlug: "netlify_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-latest-deploy", text: "What is the status of the latest deploy of each of my Netlify projects?" },
@@ -2688,7 +2689,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.netlify.com",
     privacyPolicyUrl: "https://www.netlify.com/privacy/",
     termsUrl: "https://www.netlify.com/pdf/self-serve-subscription-agreement.pdf",
-    skills: [],
   },
   railway: {
     slug: "railway",
@@ -2699,6 +2699,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Railway",
     iconUrl: "https://railway.com/apple-touch-icon.png",
+    composioSlug: "railway",
     version: "1.0.0",
     prompts: [
       { id: "prompt-projects", text: "Which projects and services are in my Railway workspace?" },
@@ -2722,7 +2723,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://railway.com",
     privacyPolicyUrl: "https://railway.com/legal/privacy",
     termsUrl: "https://railway.com/legal/terms",
-    skills: [],
   },
   render: {
     slug: "render",
@@ -2733,6 +2733,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Render",
     iconUrl: "https://avatars.githubusercontent.com/u/114033652?s=256&v=4",
+    composioSlug: "render",
     version: "1.0.0",
     prompts: [
       { id: "prompt-services", text: "Which services are in my Render workspace?" },
@@ -2774,7 +2775,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://render.com",
     privacyPolicyUrl: "https://render.com/privacy",
     termsUrl: "https://render.com/terms",
-    skills: [],
   },
   cloud66: {
     slug: "cloud66",
@@ -2785,6 +2785,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Cloud 66",
     iconUrl: "https://app.cloud66.com/favicon.ico",
+    composioSlug: "cloud_66",
     version: "1.0.0",
     prompts: [
       { id: "prompt-applications", text: "Which applications are in my Cloud 66 accounts?" },
@@ -2809,7 +2810,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.cloud66.com",
     privacyPolicyUrl: "https://www.cloud66.com/privacy",
     termsUrl: "https://www.cloud66.com/terms",
-    skills: [],
   },
   context7: {
     slug: "context7",
@@ -2820,6 +2820,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "research",
     creatorName: "Upstash",
     iconUrl: "https://context7.com/favicon.ico",
+    composioSlug: "context7_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-api-check", text: "What is the current API for virtualized lists in this framework?" },
@@ -2838,7 +2839,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://context7.com",
     privacyPolicyUrl: "https://context7.com/privacy",
     termsUrl: "https://context7.com/terms",
-    skills: [],
   },
   huggingface: {
     slug: "huggingface",
@@ -2849,6 +2849,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "research",
     creatorName: "Hugging Face",
     iconUrl: "https://huggingface.co/favicon.ico",
+    composioSlug: "hugging_face",
     version: "1.0.0",
     prompts: [
       { id: "prompt-models", text: "Find small open models for speech recognition on Hugging Face." },
@@ -2867,7 +2868,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://huggingface.co",
     privacyPolicyUrl: "https://huggingface.co/privacy",
     termsUrl: "https://huggingface.co/terms-of-service",
-    skills: [],
   },
   stripe: {
     slug: "stripe",
@@ -2878,6 +2878,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "other",
     creatorName: "Stripe",
     iconUrl: "https://stripe.com/favicon.ico",
+    composioSlug: "stripe",
     version: "1.0.0",
     prompts: [
       { id: "prompt-payment", text: "Look up this payment and explain why it failed." },
@@ -2901,7 +2902,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://stripe.com",
     privacyPolicyUrl: "https://stripe.com/privacy",
     termsUrl: "https://stripe.com/ssa",
-    skills: [],
   },
   revenuecat: {
     slug: "revenuecat",
@@ -2912,6 +2912,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "other",
     creatorName: "RevenueCat",
     iconUrl: "https://www.revenuecat.com/favicon/favicon-192x192.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-offerings", text: "Which offerings and packages does my RevenueCat project have?" },
@@ -2957,7 +2958,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.revenuecat.com",
     privacyPolicyUrl: "https://www.revenuecat.com/privacy",
     termsUrl: "https://www.revenuecat.com/terms",
-    skills: [],
   },
   posthog: {
     slug: "posthog",
@@ -2968,6 +2968,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "PostHog",
     iconUrl: "https://app.posthog.com/static/icons/apple-touch-icon.png",
+    composioSlug: "posthog",
     version: "1.0.0",
     prompts: [
       { id: "prompt-funnel", text: "How does the signup funnel look for the last 14 days?" },
@@ -3009,7 +3010,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://posthog.com",
     privacyPolicyUrl: "https://posthog.com/privacy",
     termsUrl: "https://posthog.com/terms",
-    skills: [],
   },
   airtable: {
     slug: "airtable",
@@ -3020,6 +3020,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "Airtable",
     iconUrl: "https://static.airtable.com/images/favicon/baymax/apple-touch-icon.png",
+    composioSlug: "airtable",
     version: "1.0.1",
     prompts: [
       { id: "prompt-bases", text: "What bases do I have access to?" },
@@ -3053,7 +3054,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.airtable.com",
     privacyPolicyUrl: "https://www.airtable.com/privacy",
     termsUrl: "https://www.airtable.com/tos",
-    skills: [],
   },
   firecrawl: {
     slug: "firecrawl",
@@ -3064,6 +3064,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "research",
     creatorName: "Firecrawl",
     iconUrl: "https://www.firecrawl.dev/favicon.ico",
+    composioSlug: "firecrawl",
     version: "1.0.0",
     prompts: [
       { id: "prompt-scrape", text: "Extract the pricing table from this page as structured data." },
@@ -3105,7 +3106,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.firecrawl.dev",
     privacyPolicyUrl: "https://www.firecrawl.dev/privacy",
     termsUrl: "https://www.firecrawl.dev/terms",
-    skills: [],
   },
   "brave-search": {
     slug: "brave-search",
@@ -3117,6 +3117,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Brave",
     iconUrl:
       "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9e/b3/b2/9eb3b277-5183-0072-1921-39787c42ab35/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
+    composioSlug: "brave_search",
     version: "1.0.0",
     prompts: [
       { id: "prompt-search", text: "What are reviewers saying about this framework version?" },
@@ -3153,7 +3154,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://brave.com",
     privacyPolicyUrl: "https://brave.com/privacy/",
     termsUrl: "https://brave.com/terms-of-use/",
-    skills: [],
   },
   resend: {
     slug: "resend",
@@ -3164,6 +3164,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "automation",
     creatorName: "Resend",
     iconUrl: "https://resend.com/static/favicons/favicon.ico",
+    composioSlug: "resend",
     version: "1.0.0",
     prompts: [
       { id: "prompt-send", text: "Send the launch announcement draft to the beta list." },
@@ -3205,7 +3206,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://resend.com",
     privacyPolicyUrl: "https://resend.com/legal/privacy-policy",
     termsUrl: "https://resend.com/legal/terms",
-    skills: [],
   },
   omnisend: {
     slug: "omnisend",
@@ -3216,6 +3216,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "automation",
     creatorName: "Omnisend",
     iconUrl: "https://www.omnisend.com/wp-content/uploads/2022/07/cropped-favi-192x192.png",
+    composioSlug: "omnisend",
     version: "1.1.0",
     prompts: [
       { id: "prompt-last-campaign", text: "How did last week's campaigns perform compared to the week before?" },
@@ -3256,7 +3257,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.omnisend.com",
     privacyPolicyUrl: "https://www.omnisend.com/privacy/",
     termsUrl: "https://www.omnisend.com/terms/",
-    skills: [],
   },
   postiz: {
     slug: "postiz",
@@ -3267,6 +3267,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "automation",
     creatorName: "Postiz",
     iconUrl: "https://postiz.com/favicon.ico",
+    composioSlug: "postiz_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-channels", text: "Which social media channels are connected to Postiz?" },
@@ -3309,7 +3310,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://postiz.com",
     privacyPolicyUrl: "https://postiz.com/privacy",
     termsUrl: "https://postiz.com/terms",
-    skills: [],
   },
   trypost: {
     slug: "trypost",
@@ -3320,6 +3320,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "automation",
     creatorName: "TryPost",
     iconUrl: "https://app.trypost.it/images/integrations/openbot.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-week", text: "Which posts are scheduled for this week?" },
@@ -3343,7 +3344,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://trypost.it",
     privacyPolicyUrl: "https://trypost.it/en/privacy",
     termsUrl: "https://trypost.it/en/terms",
-    skills: [],
   },
   composio: {
     slug: "composio",
@@ -3354,6 +3354,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "automation",
     creatorName: "Composio",
     iconUrl: "https://composio.dev/favicon.ico",
+    composioSlug: "composio",
     version: "1.2.0",
     prompts: [
       { id: "prompt-inbox", text: "Summarize my unread email and draft replies to the urgent ones." },
@@ -3395,7 +3396,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://composio.dev",
     privacyPolicyUrl: "https://composio.dev/privacy-policy",
     termsUrl: "https://composio.dev/terms-of-service",
-    skills: [],
   },
   clickup: {
     slug: "clickup",
@@ -3406,6 +3406,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "ClickUp",
     iconUrl: "https://clickup.com/favicons/apple-touch-icon.png",
+    composioSlug: "clickup",
     version: "1.0.0",
     prompts: [
       { id: "prompt-find-tasks", text: "Find my open ClickUp tasks due this week." },
@@ -3432,7 +3433,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://clickup.com",
     privacyPolicyUrl: "https://clickup.com/terms/privacy",
     termsUrl: "https://clickup.com/terms",
-    skills: [],
   },
   coinbase: {
     slug: "coinbase",
@@ -3444,6 +3444,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Coinbase",
     iconUrl:
       "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/78/92/8c/78928ca2-63ef-1ae1-4b55-2be4bdc8f2e4/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/512x512bb.jpg",
+    composioSlug: "coinbase",
     version: "1.0.0",
     prompts: [
       { id: "prompt-balances", text: "What are my Coinbase balances in each portfolio?" },
@@ -3469,7 +3470,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.coinbase.com",
     privacyPolicyUrl: "https://www.coinbase.com/legal/privacy",
     termsUrl: "https://www.coinbase.com/legal/user_agreement",
-    skills: [],
   },
   robinhood: {
     slug: "robinhood",
@@ -3480,6 +3480,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "Robinhood",
     iconUrl: "https://robinhood.com/favicon.ico",
+    composioSlug: "robinhood",
     version: "1.0.0",
     prompts: [
       { id: "prompt-positions", text: "Summarize my Robinhood positions and how they moved today." },
@@ -3503,7 +3504,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://robinhood.com",
     privacyPolicyUrl: "https://robinhood.com/us/en/support/articles/privacy-policy/",
     termsUrl: "https://robinhood.com/us/en/about/legal/",
-    skills: [],
   },
   "1inch": {
     slug: "1inch",
@@ -3514,6 +3514,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "1inch",
     iconUrl: "https://business.1inch.com/favicon/apple-touch-icon.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-swap-api", text: "How do I get a swap quote with the 1inch API? Show the request parameters." },
@@ -3532,7 +3533,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://business.1inch.com",
     privacyPolicyUrl: "https://business.1inch.com/portal/privacy-policy",
     termsUrl: "https://business.1inch.com/portal/terms-of-service",
-    skills: [],
   },
   "21st": {
     slug: "21st",
@@ -3543,6 +3543,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "21st",
     iconUrl: "https://21st.dev/apple-touch-icon.png",
+    composioSlug: "21st_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-pricing-table", text: "Find a pricing table component that fits this landing page." },
@@ -3566,7 +3567,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://21st.dev",
     privacyPolicyUrl: "https://21st.dev/privacy",
     termsUrl: "https://21st.dev/terms",
-    skills: [],
   },
   "2chat": {
     slug: "2chat",
@@ -3577,6 +3577,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "2Chat",
     iconUrl: "https://2chat.co/favicon/apple-touch-icon.png",
+    composioSlug: "_2chat",
     version: "1.0.0",
     prompts: [
       { id: "prompt-unread", text: "Summarize the WhatsApp conversations that have no reply yet." },
@@ -3603,7 +3604,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://2chat.co",
     privacyPolicyUrl: "https://2chat.co/privacy-policy",
     termsUrl: "https://2chat.co/terms-of-service",
-    skills: [],
   },
   "adobe-analytics": {
     slug: "adobe-analytics",
@@ -3614,6 +3614,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "Adobe",
     iconUrl: "https://www.adobe.com/favicon.ico",
+    composioSlug: "adobe",
     version: "1.0.0",
     prompts: [
       { id: "prompt-top-pages", text: "Which pages had the most visits last week?" },
@@ -3638,7 +3639,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://business.adobe.com/products/analytics/adobe-analytics.html",
     privacyPolicyUrl: "https://www.adobe.com/privacy/policy.html",
     termsUrl: "https://www.adobe.com/legal/terms.html",
-    skills: [],
   },
   adspirer: {
     slug: "adspirer",
@@ -3649,6 +3649,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "Adspirer",
     iconUrl: "https://www.adspirer.com/apple-icon.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-weekly", text: "How did my Google Ads campaigns perform last week compared to the week before?" },
@@ -3672,7 +3673,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.adspirer.com",
     privacyPolicyUrl: "https://www.adspirer.com/privacy",
     termsUrl: "https://www.adspirer.com/terms",
-    skills: [],
   },
   affinity: {
     slug: "affinity",
@@ -3683,6 +3683,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Affinity",
     iconUrl: "https://cdn.prod.website-files.com/69e63af550c7ba21cdac9029/6a4bc0ce05a6646b5e61fbd1_Light.png",
+    composioSlug: "affinity",
     version: "1.0.0",
     prompts: [
       { id: "prompt-who-knows", text: "Who on my team has the strongest connection to this company?" },
@@ -3706,7 +3707,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.affinity.co",
     privacyPolicyUrl: "https://www.affinity.co/legal/privacy-policy",
     termsUrl: "https://www.affinity.co/legal/terms-of-use",
-    skills: [],
   },
   agentmail: {
     slug: "agentmail",
@@ -3717,6 +3717,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "automation",
     creatorName: "AgentMail",
     iconUrl: "https://www.agentmail.to/favicon.ico",
+    composioSlug: "agent_mail",
     version: "1.0.0",
     prompts: [
       { id: "prompt-new-inbox", text: "Create an inbox for the support agent." },
@@ -3740,7 +3741,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.agentmail.to",
     privacyPolicyUrl: "https://www.agentmail.to/legal/privacy",
     termsUrl: "https://www.agentmail.to/legal/terms",
-    skills: [],
   },
   ahrefs: {
     slug: "ahrefs",
@@ -3751,6 +3751,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "research",
     creatorName: "Ahrefs",
     iconUrl: "https://static.ahrefs.com/apple-touch-icon.png?v=2",
+    composioSlug: "ahrefs",
     version: "1.0.0",
     prompts: [
       { id: "prompt-keywords", text: "Find low-difficulty keywords about home espresso machines." },
@@ -3774,7 +3775,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://ahrefs.com",
     privacyPolicyUrl: "https://ahrefs.com/legal/privacy-policy",
     termsUrl: "https://ahrefs.com/legal/terms",
-    skills: [],
   },
   airwallex: {
     slug: "airwallex",
@@ -3786,6 +3786,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Airwallex",
     iconUrl:
       "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/90/b5/18/90b5186a-c2cc-d29d-9511-832e2292175a/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg",
+    composioSlug: "airwallex",
     version: "1.0.0",
     prompts: [
       { id: "prompt-balances", text: "What are my balances in each currency today?" },
@@ -3811,7 +3812,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.airwallex.com",
     privacyPolicyUrl: "https://www.airwallex.com/global/terms/privacy-policy",
     termsUrl: "https://www.airwallex.com/global/terms",
-    skills: [],
   },
   akiflow: {
     slug: "akiflow",
@@ -3822,6 +3822,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Akiflow",
     iconUrl: "https://framerusercontent.com/images/6iPdkAmt5PSRYjZma5sMZn2QrhM.png",
+    composioSlug: "akiflow_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-today", text: "What is on my plan for today?" },
@@ -3845,7 +3846,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://akiflow.com",
     privacyPolicyUrl: "https://akiflow.com/privacy-policy",
     termsUrl: "https://akiflow.com/terms-of-service",
-    skills: [],
   },
   aleph: {
     slug: "aleph",
@@ -3856,6 +3856,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "Aleph",
     iconUrl: "https://cdn.prod.website-files.com/6778d1207e03199a243dafef/6ababa65cb4c65e204c52e53_aleph-icon-512.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-variance", text: "Explain the variance between budget and actuals for last quarter." },
@@ -3880,7 +3881,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.getaleph.com",
     privacyPolicyUrl: "https://www.getaleph.com/privacy-policy",
     termsUrl: "https://www.getaleph.com/terms-of-service",
-    skills: [],
   },
   algolia: {
     slug: "algolia",
@@ -3891,6 +3891,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Algolia",
     iconUrl: "https://avatars.githubusercontent.com/u/2034458?s=256&v=4",
+    composioSlug: "algolia",
     version: "1.0.0",
     prompts: [
       { id: "prompt-no-results", text: "Which search queries returned no results last week?" },
@@ -3914,7 +3915,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.algolia.com",
     privacyPolicyUrl: "https://www.algolia.com/policies/privacy",
     termsUrl: "https://www.algolia.com/policies/terms",
-    skills: [],
   },
   allo: {
     slug: "allo",
@@ -3925,6 +3925,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Allo",
     iconUrl: "https://www.withallo.com/favicon.ico",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-missed", text: "Which calls did I miss today, and what did the callers want?" },
@@ -3948,7 +3949,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.withallo.com",
     privacyPolicyUrl: "https://www.withallo.com/privacy-policy",
     termsUrl: "https://www.withallo.com/terms-conditions",
-    skills: [],
   },
   alphavantage: {
     slug: "alphavantage",
@@ -3959,6 +3959,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "Alpha Vantage",
     iconUrl: "https://www.alphavantage.co/static/img/favicon.ico",
+    composioSlug: "alpha_vantage",
     version: "1.0.0",
     prompts: [
       { id: "prompt-quote", text: "What is the latest price and daily change for MSFT?" },
@@ -3983,7 +3984,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.alphavantage.co",
     privacyPolicyUrl: "https://www.alphavantage.co/privacy/",
     termsUrl: "https://www.alphavantage.co/terms_of_service/",
-    skills: [],
   },
   amplemarket: {
     slug: "amplemarket",
@@ -3994,6 +3994,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "research",
     creatorName: "Amplemarket",
     iconUrl: "https://cdn.prod.website-files.com/6350808bc45bd0c902af10e6/6703a3a5c41d8b7f3d96c0ce_am-webclip-256.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       {
@@ -4021,7 +4022,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.amplemarket.com",
     privacyPolicyUrl: "https://www.amplemarket.com/legal/privacy",
     termsUrl: "https://www.amplemarket.com/legal/terms",
-    skills: [],
   },
   amplitude: {
     slug: "amplitude",
@@ -4032,6 +4032,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "Amplitude",
     iconUrl: "https://avatars.githubusercontent.com/u/2291562?s=256&v=4",
+    composioSlug: "amplitude",
     version: "1.0.0",
     prompts: [
       { id: "prompt-retention", text: "How did week-one retention change after the last release?" },
@@ -4055,7 +4056,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://amplitude.com",
     privacyPolicyUrl: "https://amplitude.com/privacy",
     termsUrl: "https://amplitude.com/terms",
-    skills: [],
   },
   ando: {
     slug: "ando",
@@ -4066,6 +4066,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Ando",
     iconUrl: "https://www.ando.so/icon.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-catch-up", text: "Summarize what happened in the product channel today." },
@@ -4089,7 +4090,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.ando.so",
     privacyPolicyUrl: "https://www.ando.so/security/privacy-policy",
     termsUrl: "https://www.ando.so/security/terms-of-service",
-    skills: [],
   },
   apify: {
     slug: "apify",
@@ -4100,6 +4100,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "research",
     creatorName: "Apify",
     iconUrl: "https://apify.com/apple-icon.png?apple-icon.1qabm0kj8blk6.png?dpl=a834cddc87",
+    composioSlug: "apify",
     version: "1.0.0",
     prompts: [
       { id: "prompt-find-actor", text: "Find an Actor that extracts reviews from Google Maps." },
@@ -4123,7 +4124,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://apify.com",
     privacyPolicyUrl: "https://docs.apify.com/legal/privacy-policy",
     termsUrl: "https://docs.apify.com/legal/general-terms-and-conditions",
-    skills: [],
   },
   apollo: {
     slug: "apollo",
@@ -4134,6 +4134,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "research",
     creatorName: "Apollo.io",
     iconUrl: "https://www.apollo.io/apple-icon.png",
+    composioSlug: "apollo",
     version: "1.0.0",
     prompts: [
       { id: "prompt-find-contacts", text: "Find VPs of engineering at fintech companies in London." },
@@ -4157,7 +4158,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.apollo.io",
     privacyPolicyUrl: "https://www.apollo.io/privacy-policy",
     termsUrl: "https://www.apollo.io/terms",
-    skills: [],
   },
   artie: {
     slug: "artie",
@@ -4168,6 +4168,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "Artie",
     iconUrl: "https://www.artie.com/apple-icon.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-status", text: "Which of my pipelines have errors or lag right now?" },
@@ -4191,7 +4192,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.artie.com",
     privacyPolicyUrl: "https://www.artie.com/privacy",
     termsUrl: "https://www.artie.com/docs/legal/terms-of-service",
-    skills: [],
   },
   atlan: {
     slug: "atlan",
@@ -4202,6 +4202,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "Atlan",
     iconUrl: "https://atlan.com/favicon-96x96.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-find-table", text: "Which table holds the certified revenue numbers?" },
@@ -4225,7 +4226,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://atlan.com",
     privacyPolicyUrl: "https://atlan.com/privacy-policy/",
     termsUrl: "https://atlan.com/terms/",
-    skills: [],
   },
   attio: {
     slug: "attio",
@@ -4237,6 +4237,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Attio",
     iconUrl:
       "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/4f/b8/5d/4fb85d1f-cdcb-578f-ad1e-376174daaa60/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x512bb.jpg",
+    composioSlug: "attio",
     version: "1.0.0",
     prompts: [
       { id: "prompt-stale-deals", text: "Which open deals had no activity in the last two weeks?" },
@@ -4261,7 +4262,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://attio.com",
     privacyPolicyUrl: "https://attio.com/legal/privacy",
     termsUrl: "https://attio.com/legal/services-agreement",
-    skills: [],
   },
   "aws-knowledge": {
     slug: "aws-knowledge",
@@ -4272,6 +4272,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Amazon Web Services",
     iconUrl: "https://a0.awsstatic.com/libra-css/images/site/touch-icon-ipad-144-smile.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-region", text: "Is Amazon Bedrock available in eu-central-1?" },
@@ -4291,7 +4292,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://aws.amazon.com",
     privacyPolicyUrl: "https://aws.amazon.com/privacy/",
     termsUrl: "https://aws.amazon.com/terms/",
-    skills: [],
   },
   base44: {
     slug: "base44",
@@ -4303,6 +4303,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Base44",
     iconUrl:
       "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/3b/b0/3f/3bb03faa-e63d-0fb0-9918-c92a4c4e3c41/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-list-apps", text: "List my Base44 apps and when each one changed last." },
@@ -4327,7 +4328,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://base44.com",
     privacyPolicyUrl: "https://base44.com/about-us/legal/privacy-policy",
     termsUrl: "https://base44.com/about-us/legal/terms-of-service",
-    skills: [],
   },
   basecamp: {
     slug: "basecamp",
@@ -4338,6 +4338,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "37signals",
     iconUrl: "https://basecamp.com/assets/images/general/apple-touch-icon.png",
+    composioSlug: "basecamp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-catch-up", text: "Catch me up on the website redesign project this week." },
@@ -4361,7 +4362,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://basecamp.com",
     privacyPolicyUrl: "https://basecamp.com/about/policies/privacy",
     termsUrl: "https://basecamp.com/about/policies/terms",
-    skills: [],
   },
   beehiiv: {
     slug: "beehiiv",
@@ -4372,6 +4372,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "beehiiv",
     iconUrl: "https://avatars.githubusercontent.com/u/73256842?s=256&v=4",
+    composioSlug: "beehiiv",
     version: "1.0.0",
     prompts: [
       { id: "prompt-top-posts", text: "Which of my last ten posts had the best open and click rates?" },
@@ -4395,7 +4396,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.beehiiv.com",
     privacyPolicyUrl: "https://www.beehiiv.com/privacy",
     termsUrl: "https://www.beehiiv.com/tou",
-    skills: [],
   },
   betterstack: {
     slug: "betterstack",
@@ -4406,6 +4406,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Better Stack",
     iconUrl: "https://betterstack.com/assets/favicon-64296699.png",
+    composioSlug: "better_stack",
     version: "1.0.0",
     prompts: [
       { id: "prompt-incidents", text: "Which incidents are open, and what caused them?" },
@@ -4429,7 +4430,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://betterstack.com",
     privacyPolicyUrl: "https://betterstack.com/privacy",
     termsUrl: "https://betterstack.com/terms",
-    skills: [],
   },
   bird: {
     slug: "bird",
@@ -4440,6 +4440,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "automation",
     creatorName: "Bird",
     iconUrl: "https://bird.com/favicon-light.png",
+    composioSlug: "bird_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-delivery", text: "Why did the last password reset email to this address fail?" },
@@ -4463,7 +4464,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://bird.com",
     privacyPolicyUrl: "https://bird.com/legal/privacy",
     termsUrl: "https://bird.com/legal/terms",
-    skills: [],
   },
   blotato: {
     slug: "blotato",
@@ -4474,6 +4474,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "automation",
     creatorName: "Blotato",
     iconUrl: "https://www.blotato.com/favicon.webp",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-draft-thread", text: "Draft a LinkedIn post from this blog article." },
@@ -4497,7 +4498,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.blotato.com",
     privacyPolicyUrl: "https://www.blotato.com/privacy-policy",
     termsUrl: "https://www.blotato.com/terms-of-service",
-    skills: [],
   },
   brex: {
     slug: "brex",
@@ -4508,6 +4508,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "other",
     creatorName: "Brex",
     iconUrl: "https://www.brex.com/favicon.ico",
+    composioSlug: "brex",
     version: "1.0.0",
     prompts: [
       { id: "prompt-missing-receipts", text: "Which of my expenses this month are missing receipts?" },
@@ -4531,7 +4532,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.brex.com",
     privacyPolicyUrl: "https://www.brex.com/legal/privacy",
     termsUrl: "https://www.brex.com/legal/platform-agreement",
-    skills: [],
   },
   brightdata: {
     slug: "brightdata",
@@ -4542,6 +4542,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "research",
     creatorName: "Bright Data",
     iconUrl: "https://brightdata.com/wp-content/themes/brightdata/assets/images/favicon.png",
+    composioSlug: "brightdata",
     version: "1.0.0",
     prompts: [
       { id: "prompt-search", text: "Search the web for recent reviews of this product and summarize them." },
@@ -4569,7 +4570,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://brightdata.com",
     privacyPolicyUrl: "https://brightdata.com/privacy",
     termsUrl: "https://brightdata.com/license",
-    skills: [],
   },
   browserless: {
     slug: "browserless",
@@ -4580,6 +4580,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "automation",
     creatorName: "Browserless",
     iconUrl: "https://avatars.githubusercontent.com/u/51244358?s=256&v=4",
+    composioSlug: "browserless",
     version: "1.0.0",
     prompts: [
       { id: "prompt-read-page", text: "Open this page in a browser and give me its main text." },
@@ -4604,7 +4605,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.browserless.io",
     privacyPolicyUrl: "https://www.browserless.io/privacy-policy",
     termsUrl: "https://www.browserless.io/terms-of-service",
-    skills: [],
   },
   buffer: {
     slug: "buffer",
@@ -4615,6 +4615,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "automation",
     creatorName: "Buffer",
     iconUrl: "https://buffer.com/icons/apple-touch-icon.png",
+    composioSlug: "buffer",
     version: "1.0.0",
     prompts: [
       { id: "prompt-queue", text: "What is in my Buffer queue for this week?" },
@@ -4639,7 +4640,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://buffer.com",
     privacyPolicyUrl: "https://buffer.com/legal#privacy-policy",
     termsUrl: "https://buffer.com/legal#terms",
-    skills: [],
   },
   buildkite: {
     slug: "buildkite",
@@ -4650,6 +4650,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Buildkite",
     iconUrl: "https://buildkite.com/apple-touch-icon.png",
+    composioSlug: "buildkite",
     version: "1.0.0",
     prompts: [
       { id: "prompt-failed-build", text: "Why did the latest build on main fail?" },
@@ -4673,7 +4674,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://buildkite.com",
     privacyPolicyUrl: "https://buildkite.com/about/legal/privacy-policy/",
     termsUrl: "https://buildkite.com/about/legal/terms-of-service/",
-    skills: [],
   },
   calendly: {
     slug: "calendly",
@@ -4684,6 +4684,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Calendly",
     iconUrl: "https://calendly.com/media/favicon/apple-touch-icon.png",
+    composioSlug: "calendly",
     version: "1.0.0",
     prompts: [
       { id: "prompt-week", text: "Which Calendly meetings do I have this week?" },
@@ -4708,7 +4709,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://calendly.com",
     privacyPolicyUrl: "https://calendly.com/legal/privacy-notice",
     termsUrl: "https://calendly.com/legal/customer-terms-conditions",
-    skills: [],
   },
   cartesia: {
     slug: "cartesia",
@@ -4719,6 +4719,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "design",
     creatorName: "Cartesia",
     iconUrl: "https://www.cartesia.ai/favicon.ico",
+    composioSlug: "cartesia",
     version: "1.0.0",
     prompts: [
       { id: "prompt-speech", text: "Read this paragraph aloud with a warm Cartesia voice and give me the audio." },
@@ -4743,7 +4744,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.cartesia.ai",
     privacyPolicyUrl: "https://www.cartesia.ai/legal/privacy",
     termsUrl: "https://www.cartesia.ai/legal/terms",
-    skills: [],
   },
   circleback: {
     slug: "circleback",
@@ -4754,6 +4754,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Circleback",
     iconUrl: "https://circleback.ai/apple-touch-icon.png",
+    composioSlug: "circleback_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-last-meeting", text: "Summarize my last meeting with Acme and its action items." },
@@ -4778,7 +4779,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://circleback.ai",
     privacyPolicyUrl: "https://circleback.ai/privacy",
     termsUrl: "https://circleback.ai/terms",
-    skills: [],
   },
   clarify: {
     slug: "clarify",
@@ -4789,6 +4789,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "Searis",
     iconUrl: "https://cdn.prod.website-files.com/6aa46e94abf07cb2df2e9aef/6ac0ffbae88ea428fe23ff0f_512.png",
+    composioSlug: "clarify_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-trend", text: "How did the temperature signals at this site change over the last 24 hours?" },
@@ -4812,7 +4813,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.clarify.io",
     privacyPolicyUrl: "https://www.clarify.io/legals/privacy-policy-2021-06-30",
     termsUrl: "https://www.clarify.io/legals/terms-of-service-280421",
-    skills: [],
   },
   clerk: {
     slug: "clerk",
@@ -4823,6 +4823,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Clerk",
     iconUrl: "https://avatars.githubusercontent.com/u/49538330?s=256&v=4",
+    composioSlug: "clerk",
     version: "1.0.0",
     prompts: [
       { id: "prompt-apps", text: "List my Clerk applications and their instances." },
@@ -4846,7 +4847,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://clerk.com",
     privacyPolicyUrl: "https://clerk.com/legal/privacy",
     termsUrl: "https://clerk.com/legal/standard-terms",
-    skills: [],
   },
   clickhouse: {
     slug: "clickhouse",
@@ -4857,6 +4857,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "ClickHouse",
     iconUrl: "https://clickhouse.com/favicon.ico",
+    composioSlug: "clickhouse",
     version: "1.0.0",
     prompts: [
       { id: "prompt-tables", text: "Which tables are in the analytics database of my production service?" },
@@ -4881,7 +4882,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://clickhouse.com",
     privacyPolicyUrl: "https://clickhouse.com/legal/privacy-policy",
     termsUrl: "https://clickhouse.com/legal/agreements/terms-of-service",
-    skills: [],
   },
   close: {
     slug: "close",
@@ -4893,6 +4893,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Close",
     iconUrl:
       "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7f/a9/a1/7fa9a154-25db-df87-4e7e-532e9be4661a/AppIcon-0-0-1x_U007ephone-0-6-0-85-220.png/512x512bb.jpg",
+    composioSlug: "close",
     version: "1.0.0",
     prompts: [
       { id: "prompt-stale", text: "Which open opportunities had no activity in the last two weeks?" },
@@ -4917,7 +4918,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://close.com",
     privacyPolicyUrl: "https://close.com/privacy",
     termsUrl: "https://close.com/tos",
-    skills: [],
   },
   cloudinary: {
     slug: "cloudinary",
@@ -4928,6 +4928,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "design",
     creatorName: "Cloudinary",
     iconUrl: "https://cloudinary.com/favicon.ico",
+    composioSlug: "cloudinary",
     version: "1.0.0",
     prompts: [
       { id: "prompt-find", text: "Find the product images tagged summer in my Cloudinary account." },
@@ -4951,7 +4952,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://cloudinary.com",
     privacyPolicyUrl: "https://cloudinary.com/privacy",
     termsUrl: "https://cloudinary.com/tou",
-    skills: [],
   },
   coda: {
     slug: "coda",
@@ -4962,6 +4962,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "documents",
     creatorName: "Superhuman",
     iconUrl: "https://avatars.githubusercontent.com/u/7737862?s=256&v=4",
+    composioSlug: "coda",
     version: "1.0.0",
     prompts: [
       { id: "prompt-summary", text: "Summarize the project plan doc in Coda." },
@@ -4985,7 +4986,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://coda.io",
     privacyPolicyUrl: "https://superhuman.com/legal/privacy-policy",
     termsUrl: "https://superhuman.com/legal/terms",
-    skills: [],
   },
   coingecko: {
     slug: "coingecko",
@@ -4997,6 +4997,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "CoinGecko",
     iconUrl:
       "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/0a/b6/e7/0ab6e79d-7aee-d6dd-f978-88e5763e5af6/CoinGecko_Liquid_Glass-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
+    composioSlug: "coingecko",
     version: "1.0.0",
     prompts: [
       { id: "prompt-price", text: "What are the current prices of Bitcoin and Ethereum in EUR?" },
@@ -5016,7 +5017,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.coingecko.com",
     privacyPolicyUrl: "https://www.coingecko.com/en/privacy",
     termsUrl: "https://www.coingecko.com/en/terms",
-    skills: [],
   },
   coinmarketcap: {
     slug: "coinmarketcap",
@@ -5027,6 +5027,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "CoinMarketCap",
     iconUrl: "https://coinmarketcap.com/apple-touch-icon.png",
+    composioSlug: "coinmarketcap",
     version: "1.0.0",
     prompts: [
       {
@@ -5074,7 +5075,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://coinmarketcap.com",
     privacyPolicyUrl: "https://coinmarketcap.com/privacy",
     termsUrl: "https://coinmarketcap.com/terms",
-    skills: [],
   },
   convex: {
     slug: "convex",
@@ -5085,6 +5085,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Convex",
     iconUrl: "https://www.convex.dev/favicon.ico",
+    composioSlug: "convex",
     version: "1.0.0",
     prompts: [
       { id: "prompt-new-app", text: "Start a new Convex app for a shared to-do list with sign-in." },
@@ -5106,7 +5107,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.convex.dev",
     privacyPolicyUrl: "https://www.convex.dev/legal/privacy",
     termsUrl: "https://www.convex.dev/legal/tos",
-    skills: [],
   },
   craft: {
     slug: "craft",
@@ -5117,6 +5117,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "documents",
     creatorName: "Craft Docs",
     iconUrl: "https://www.craft.do/images/favicon-large.png",
+    composioSlug: "craft_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-search", text: "Find my Craft notes about the Q3 roadmap." },
@@ -5140,7 +5141,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.craft.do",
     privacyPolicyUrl: "https://www.craft.do/privacy",
     termsUrl: "https://www.craft.do/terms",
-    skills: [],
   },
   crustdata: {
     slug: "crustdata",
@@ -5151,6 +5151,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "research",
     creatorName: "Crustdata",
     iconUrl: "https://framerusercontent.com/images/E8mnzGlBd4YPo1cPiZk7sGel9Y.png",
+    composioSlug: "crustdata",
     version: "1.0.0",
     prompts: [
       { id: "prompt-companies", text: "Find Series A fintech companies in Berlin with 50 to 200 employees." },
@@ -5175,7 +5176,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://crustdata.com",
     privacyPolicyUrl: "https://crustdata.com/privacy",
     termsUrl: "https://crustdata.com/terms",
-    skills: [],
   },
   customerio: {
     slug: "customerio",
@@ -5186,6 +5186,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "automation",
     creatorName: "Customer.io",
     iconUrl: "https://customer.io/favicon-96x96.png",
+    composioSlug: "customerio",
     version: "1.0.0",
     prompts: [
       { id: "prompt-campaigns", text: "How did my active Customer.io campaigns perform last month?" },
@@ -5210,7 +5211,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://customer.io",
     privacyPolicyUrl: "https://customer.io/legal/privacy-policy",
     termsUrl: "https://customer.io/legal/terms-of-service",
-    skills: [],
   },
   dart: {
     slug: "dart",
@@ -5221,6 +5221,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Dart",
     iconUrl: "https://cdn.prod.website-files.com/659e83b16fe25e7824e48b3a/65ce9b667ac4c3ae776ba117_apple.png",
+    composioSlug: "dart",
     version: "1.0.0",
     prompts: [
       { id: "prompt-mine", text: "Which Dart tasks are assigned to me this week?" },
@@ -5244,7 +5245,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.dartai.com",
     privacyPolicyUrl: "https://app.dartai.com/legal/privacy-policy",
     termsUrl: "https://app.dartai.com/legal/terms-of-use",
-    skills: [],
   },
   datadog: {
     slug: "datadog",
@@ -5255,6 +5255,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Datadog",
     iconUrl: "https://www.datadoghq.com/favicon.ico",
+    composioSlug: "datadog",
     version: "1.0.0",
     prompts: [
       { id: "prompt-errors", text: "Which services had the most errors in the last hour?" },
@@ -5278,7 +5279,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.datadoghq.com",
     privacyPolicyUrl: "https://www.datadoghq.com/legal/privacy/",
     termsUrl: "https://www.datadoghq.com/legal/terms/",
-    skills: [],
   },
   "datadog-eu": {
     slug: "datadog-eu",
@@ -5289,6 +5289,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Datadog",
     iconUrl: "https://www.datadoghq.com/favicon.ico",
+    composioSlug: "datadog",
     version: "1.0.0",
     prompts: [
       { id: "prompt-errors", text: "Which services had the most errors in the last hour?" },
@@ -5313,7 +5314,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.datadoghq.com",
     privacyPolicyUrl: "https://www.datadoghq.com/legal/privacy/",
     termsUrl: "https://www.datadoghq.com/legal/terms/",
-    skills: [],
   },
   dataforseo: {
     slug: "dataforseo",
@@ -5324,6 +5324,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "research",
     creatorName: "DataForSEO",
     iconUrl: "https://dataforseo.com/wp-content/uploads/2022/04/cropped-favicon_512-1-192x192.png",
+    composioSlug: "dataforseo",
     version: "1.0.0",
     prompts: [
       { id: "prompt-keywords", text: "What is the monthly search volume for these keywords in the US?" },
@@ -5348,7 +5349,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://dataforseo.com",
     privacyPolicyUrl: "https://dataforseo.com/privacy-policy/",
     termsUrl: "https://dataforseo.com/terms-of-service/",
-    skills: [],
   },
   dealroom: {
     slug: "dealroom",
@@ -5359,6 +5359,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "research",
     creatorName: "Dealroom.co",
     iconUrl: "https://dealroom.co/favicon.ico",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-rounds", text: "Which climate tech startups in Europe raised a Series A this quarter?" },
@@ -5383,7 +5384,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://dealroom.co",
     privacyPolicyUrl: "https://dealroom.co/privacy-policy",
     termsUrl: "https://dealroom.co/terms-and-conditions",
-    skills: [],
   },
   deepledger: {
     slug: "deepledger",
@@ -5394,6 +5394,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "other",
     creatorName: "DeepLedger",
     iconUrl: "https://deepledger.ai/favicon.ico",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-pnl", text: "Show the profit and loss report for last month." },
@@ -5417,7 +5418,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://deepledger.ai",
     privacyPolicyUrl: "https://deepledger.ai/privacy",
     termsUrl: "https://deepledger.ai/terms",
-    skills: [],
   },
   deepwiki: {
     slug: "deepwiki",
@@ -5428,6 +5428,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Cognition",
     iconUrl: "https://avatars.githubusercontent.com/u/163493330?s=128&v=4",
+    composioSlug: "deepwiki_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-architecture", text: "Explain the architecture of the facebook/react repository." },
@@ -5446,7 +5447,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://deepwiki.com",
     privacyPolicyUrl: "https://cognition.ai/legal/privacy-policy",
     termsUrl: "https://cognition.ai/legal/platform-terms-of-service",
-    skills: [],
   },
   dida365: {
     slug: "dida365",
@@ -5457,6 +5457,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Hangzhou Suishouji Network Technology",
     iconUrl: "https://cncdn.dida365.com/web/static/img/apple-touch-icon-152x152.png",
+    composioSlug: "ticktick",
     version: "1.0.0",
     prompts: [
       { id: "prompt-today", text: "Which DIDA tasks are due today?" },
@@ -5480,7 +5481,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://dida365.com",
     privacyPolicyUrl: "https://dida365.com/about/privacy",
     termsUrl: "https://dida365.com/about/tos",
-    skills: [],
   },
   digitalocean: {
     slug: "digitalocean",
@@ -5491,6 +5491,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "DigitalOcean",
     iconUrl: "https://assets.digitalocean.com/favicon.ico",
+    composioSlug: "digital_ocean",
     version: "1.0.0",
     prompts: [
       { id: "prompt-droplets", text: "List my Droplets and their regions and sizes." },
@@ -5515,7 +5516,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.digitalocean.com",
     privacyPolicyUrl: "https://www.digitalocean.com/legal/privacy-policy",
     termsUrl: "https://www.digitalocean.com/legal/terms-of-service-agreement",
-    skills: [],
   },
   dropbox: {
     slug: "dropbox",
@@ -5526,6 +5526,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "documents",
     creatorName: "Dropbox",
     iconUrl: "https://cfl.dropboxstatic.com/static/metaserver/static/images/favicon.ico",
+    composioSlug: "dropbox",
     version: "1.0.0",
     prompts: [
       { id: "prompt-find", text: "Find the latest version of the Q3 report in my Dropbox." },
@@ -5549,7 +5550,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.dropbox.com",
     privacyPolicyUrl: "https://www.dropbox.com/privacy",
     termsUrl: "https://www.dropbox.com/terms",
-    skills: [],
   },
   eden: {
     slug: "eden",
@@ -5560,6 +5560,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Eden",
     iconUrl: "https://eden.so/apple-touch-icon.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-trends", text: "Which posts in my niche performed best this week?" },
@@ -5583,7 +5584,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://eden.so",
     privacyPolicyUrl: "https://eden.so/privacy/",
     termsUrl: "https://eden.so/terms/",
-    skills: [],
   },
   era: {
     slug: "era",
@@ -5594,6 +5594,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Era",
     iconUrl: "https://era.app/favicon.ico",
+    composioSlug: "era_context_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-spending", text: "How much did I spend on restaurants last month?" },
@@ -5617,7 +5618,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://era.app",
     privacyPolicyUrl: "https://era.app/privacy",
     termsUrl: "https://era.app/terms",
-    skills: [],
   },
   etoro: {
     slug: "etoro",
@@ -5628,6 +5628,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "eToro",
     iconUrl: "https://www.etoro.com/wp-content/uploads/favicons/favicon.ico",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-portfolio", text: "Summarize my eToro portfolio and how it moved today." },
@@ -5651,7 +5652,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.etoro.com",
     privacyPolicyUrl: "https://www.etoro.com/customer-service/privacy/",
     termsUrl: "https://www.etoro.com/customer-service/terms-conditions/",
-    skills: [],
   },
   evernote: {
     slug: "evernote",
@@ -5662,6 +5662,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "documents",
     creatorName: "Evernote",
     iconUrl: "https://evernote.com/images/evernote-logo-ios.png",
+    composioSlug: "evernote_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-search", text: "Find my Evernote notes about the kitchen renovation." },
@@ -5685,7 +5686,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://evernote.com",
     privacyPolicyUrl: "https://evernote.com/privacy/policy",
     termsUrl: "https://evernote.com/legal/terms-of-service",
-    skills: [],
   },
   exa: {
     slug: "exa",
@@ -5695,6 +5695,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "research",
     creatorName: "Exa",
     iconUrl: "https://exa.ai/images/favicon-32x32.png",
+    composioSlug: "exa",
     version: "1.0.0",
     prompts: [
       { id: "prompt-find-papers", text: "Find recent papers on retrieval-augmented generation evaluation." },
@@ -5713,7 +5714,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://exa.ai",
     privacyPolicyUrl: "https://exa.ai/privacy-policy",
     termsUrl: "https://exa.ai/assets/Exa_Labs_Terms_of_Service.pdf",
-    skills: [],
   },
   excalidraw: {
     slug: "excalidraw",
@@ -5724,6 +5724,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "design",
     creatorName: "Excalidraw",
     iconUrl: "https://excalidraw.com/apple-touch-icon.png",
+    composioSlug: "excalidraw_mcp",
     version: "1.0.0",
     prompts: [
       {
@@ -5745,7 +5746,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://excalidraw.com",
     privacyPolicyUrl: "https://plus.excalidraw.com/privacy-policy",
     termsUrl: "https://plus.excalidraw.com/terms-of-service",
-    skills: [],
   },
   extend: {
     slug: "extend",
@@ -5757,6 +5757,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Extend",
     iconUrl:
       "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d8/85/10/d885108f-802a-1620-923f-08d99dec774b/AppIcon-0-0-1x_U007emarketing-0-3-0-sRGB-85-220.png/512x512bb.jpg",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-card-spend", text: "Which virtual cards had the most spend this month?" },
@@ -5781,7 +5782,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.paywithextend.com",
     privacyPolicyUrl: "https://paywithextend.com/privacy",
     termsUrl: "https://paywithextend.com/terms",
-    skills: [],
   },
   fal: {
     slug: "fal",
@@ -5793,6 +5793,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "fal",
     iconUrl:
       "https://cdn.prod.website-files.com/6a72ef21c470312422dea9b3/6adae13a70a66b6d479f659e_fal-icon-favicon.png",
+    composioSlug: "fal_ai",
     version: "1.0.0",
     prompts: [
       { id: "prompt-find-model", text: "Which fal models can turn a product photo into a short video?" },
@@ -5820,7 +5821,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://fal.ai",
     privacyPolicyUrl: "https://fal.ai/legal/privacy-policy",
     termsUrl: "https://fal.ai/legal/terms-of-service",
-    skills: [],
   },
   fanvue: {
     slug: "fanvue",
@@ -5831,6 +5831,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "other",
     creatorName: "Fanvue",
     iconUrl: "https://www.fanvue.com/media/home/apple-touch-icon.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-earnings", text: "How did my earnings this month compare with last month?" },
@@ -5854,7 +5855,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.fanvue.com",
     privacyPolicyUrl: "https://legal.fanvue.com/privacy-policy",
     termsUrl: "https://legal.fanvue.com/terms-conditions",
-    skills: [],
   },
   fastmail: {
     slug: "fastmail",
@@ -5865,6 +5865,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Fastmail",
     iconUrl: "https://www.fastmail.com/apple-touch-icon.png",
+    composioSlug: "fastmail_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-inbox-summary", text: "Summarize the unread email in my inbox from today." },
@@ -5888,7 +5889,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.fastmail.com",
     privacyPolicyUrl: "https://www.fastmail.com/policies/privacy/",
     termsUrl: "https://www.fastmail.com/policies/terms-of-service/",
-    skills: [],
   },
   fathom: {
     slug: "fathom",
@@ -5899,6 +5899,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Fathom",
     iconUrl: "https://cdn.prod.website-files.com/6899da9beccbdbe92be49b5d/6a4282cf5eaacfd4a9c45526_fathom_favicon.png",
+    composioSlug: "fathom",
     version: "1.0.0",
     prompts: [
       { id: "prompt-last-call", text: "Summarize my last customer call and list the action items." },
@@ -5924,7 +5925,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.fathom.ai",
     privacyPolicyUrl: "https://www.fathom.ai/privacy",
     termsUrl: "https://www.fathom.ai/terms",
-    skills: [],
   },
   feishu: {
     slug: "feishu",
@@ -5935,6 +5935,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Feishu",
     iconUrl: "https://www.feishu.cn/favicon.ico",
+    composioSlug: "lark",
     version: "1.0.0",
     prompts: [
       { id: "prompt-doc-summary", text: "Summarize the Feishu document about the Q3 launch plan." },
@@ -5958,7 +5959,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.feishu.cn",
     privacyPolicyUrl: "https://www.feishu.cn/privacy",
     termsUrl: "https://www.feishu.cn/terms",
-    skills: [],
   },
   fellow: {
     slug: "fellow",
@@ -5969,6 +5969,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Fellow",
     iconUrl: "https://framerusercontent.com/images/W3zP48ABQ5JvFZqDFzSM0WCWKg.png",
+    composioSlug: "fellow_ai_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-open-actions", text: "Which action items from my meetings this week are still open?" },
@@ -5992,7 +5993,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://fellow.ai",
     privacyPolicyUrl: "https://fellow.ai/privacy-policy",
     termsUrl: "https://fellow.ai/terms-of-use",
-    skills: [],
   },
   fireflies: {
     slug: "fireflies",
@@ -6004,6 +6004,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Fireflies.ai",
     iconUrl:
       "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9c/f8/a6/9cf8a6d8-e782-75a0-40b5-6a7e24e49f88/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+    composioSlug: "fireflies",
     version: "1.0.0",
     prompts: [
       { id: "prompt-recent-meetings", text: "List my meetings from this week with a one-line summary of each." },
@@ -6029,7 +6030,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://fireflies.ai",
     privacyPolicyUrl: "https://fireflies.ai/privacy-policy",
     termsUrl: "https://fireflies.ai/terms-of-service",
-    skills: [],
   },
   floot: {
     slug: "floot",
@@ -6040,6 +6040,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Floot",
     iconUrl: "https://floot.com/favicon.ico",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-new-app", text: "Build a Floot app that tracks my team's weekly goals." },
@@ -6063,7 +6064,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://floot.com",
     privacyPolicyUrl: "https://floot.com/privacy",
     termsUrl: "https://floot.com/terms",
-    skills: [],
   },
   folk: {
     slug: "folk",
@@ -6075,6 +6075,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "folk",
     iconUrl:
       "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/69/d2/d1/69d2d138-46bf-eb1f-ff76-1cae782f8d10/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x512bb.jpg",
+    composioSlug: "folk",
     version: "1.0.0",
     prompts: [
       {
@@ -6102,7 +6103,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.folk.app",
     privacyPolicyUrl: "https://www.folk.app/privacy-policy",
     termsUrl: "https://www.folk.app/terms-of-use",
-    skills: [],
   },
   freee: {
     slug: "freee",
@@ -6113,6 +6113,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "other",
     creatorName: "freee",
     iconUrl: "https://avatars.githubusercontent.com/u/13896447?s=256&v=4",
+    composioSlug: "freee",
     version: "1.0.0",
     prompts: [
       { id: "prompt-monthly-pl", text: "Summarize this month's income and expenses in freee accounting." },
@@ -6136,7 +6137,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.freee.co.jp",
     privacyPolicyUrl: "https://corp.freee.co.jp/privacy/",
     termsUrl: "https://www.freee.co.jp/terms/",
-    skills: [],
   },
   futu: {
     slug: "futu",
@@ -6148,6 +6148,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Futu",
     iconUrl:
       "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/67/1c/d9/671cd94a-e08f-5702-e614-1013e8bdd98b/AppIcon-NiuNiu-Universal-0-0-1x_U007epad-0-1-sRGB-85-220.png/512x512bb.jpg",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-quote", text: "What is the latest quote and day range for Tencent (00700)?" },
@@ -6172,7 +6173,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.futunn.com",
     privacyPolicyUrl: "https://www.futunn.com/about/disclaimer?lang=en-us",
     termsUrl: "https://www.futunn.com/about/services?lang=en-us",
-    skills: [],
   },
   gitbook: {
     slug: "gitbook",
@@ -6183,6 +6183,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "documents",
     creatorName: "GitBook",
     iconUrl: "https://avatars.githubusercontent.com/u/7111340?s=256&v=4",
+    composioSlug: "gitbook_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-search-docs", text: "Search our GitBook docs for how API keys are rotated." },
@@ -6206,7 +6207,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.gitbook.com",
     privacyPolicyUrl: "https://gitbook.com/docs/policies/privacy-and-security/statement",
     termsUrl: "https://gitbook.com/docs/policies/terms",
-    skills: [],
   },
   godaddy: {
     slug: "godaddy",
@@ -6218,6 +6218,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "GoDaddy",
     iconUrl:
       "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/71/70/4f/71704f77-7c26-d166-ec77-ebcf5235e269/GoDaddy-App-Icon-0-0-1x_U007epad-0-1-0-0-85-220.png/512x512bb.jpg",
+    composioSlug: "godaddy_mcp",
     version: "1.0.0",
     prompts: [
       {
@@ -6243,7 +6244,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.godaddy.com",
     privacyPolicyUrl: "https://www.godaddy.com/legal/agreements/privacy-policy",
     termsUrl: "https://www.godaddy.com/legal/agreements/universal-terms-of-service-agreement",
-    skills: [],
   },
   gojiberry: {
     slug: "gojiberry",
@@ -6254,6 +6254,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "research",
     creatorName: "Gojiberry",
     iconUrl: "https://app.gojiberry.ai/favicon.ico",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-new-leads", text: "Which leads showed buying signals this week?" },
@@ -6277,7 +6278,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://gojiberry.ai",
     privacyPolicyUrl: "https://gojiberry.ai/privacy-policy",
     termsUrl: "https://gojiberry.ai/general-terms",
-    skills: [],
   },
   grafana: {
     slug: "grafana",
@@ -6289,6 +6289,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Grafana Labs",
     iconUrl:
       "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/1a/d7/9d/1ad79d36-8142-fb4a-0b83-61747215388e/AppIcon-0-0-1x_U007ephone-0-1-sRGB-85-220.png/512x512bb.jpg",
+    composioSlug: "grafana",
     version: "1.0.0",
     prompts: [
       { id: "prompt-firing-alerts", text: "Which alerts are firing right now and since when?" },
@@ -6313,7 +6314,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://grafana.com",
     privacyPolicyUrl: "https://grafana.com/legal/privacy-policy/",
     termsUrl: "https://grafana.com/legal/terms/",
-    skills: [],
   },
   granola: {
     slug: "granola",
@@ -6324,6 +6324,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Granola",
     iconUrl: "https://www.granola.ai/favicon/apple-touch-icon.png",
+    composioSlug: "granola_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-week-recap", text: "Recap my meetings this week and the decisions we made." },
@@ -6347,7 +6348,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.granola.ai",
     privacyPolicyUrl: "https://docs.granola.ai/help-center/policies/privacy-policy",
     termsUrl: "https://docs.granola.ai/help-center/policies/terms-of-service/application-terms-of-service",
-    skills: [],
   },
   greenhouse: {
     slug: "greenhouse",
@@ -6358,6 +6358,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Greenhouse",
     iconUrl: "https://cdn.prod.website-files.com/6668a687e71e2722fccb8357/679a83f9b21b5caab0c682c9_GH-logo-web.png",
+    composioSlug: "greenhouse",
     version: "1.0.0",
     prompts: [
       { id: "prompt-open-jobs", text: "List my open jobs and how many active candidates each has." },
@@ -6385,7 +6386,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.greenhouse.com",
     privacyPolicyUrl: "https://www.greenhouse.com/privacy-policy",
     termsUrl: "https://www.greenhouse.com/legal",
-    skills: [],
   },
   guru: {
     slug: "guru",
@@ -6397,6 +6397,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Guru",
     iconUrl:
       "https://cdn.prod.website-files.com/5d8d029013ffd80bbb91320d/6216a21ee8829c7531435bc8_Guru_G_Black%202256.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-policy", text: "What is our travel expense policy according to Guru?" },
@@ -6421,7 +6422,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.getguru.com",
     privacyPolicyUrl: "https://www.getguru.com/privacy",
     termsUrl: "https://www.getguru.com/terms-of-service",
-    skills: [],
   },
   harmonic: {
     slug: "harmonic",
@@ -6433,6 +6433,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Harmonic",
     iconUrl:
       "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/84/11/02/8411025a-7712-ec5b-cbe7-9b5039030f94/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/512x512bb.jpg",
+    composioSlug: "harmonic",
     version: "1.0.0",
     prompts: [
       {
@@ -6460,7 +6461,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://harmonic.ai",
     privacyPolicyUrl: "https://harmonic.ai/legal/privacy-policy",
     termsUrl: "https://harmonic.ai/legal/terms-of-service",
-    skills: [],
   },
   helium10: {
     slug: "helium10",
@@ -6472,6 +6472,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Helium 10",
     iconUrl:
       "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/75/34/66/75346691-9022-825b-29ab-300fbbf28116/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/512x512bb.jpg",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-keywords", text: "Find high-volume keywords for a stainless steel water bottle on Amazon US." },
@@ -6496,7 +6497,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.helium10.com",
     privacyPolicyUrl: "https://www.helium10.com/privacy-policy/",
     termsUrl: "https://www.helium10.com/terms-and-conditions/",
-    skills: [],
   },
   helpscout: {
     slug: "helpscout",
@@ -6507,6 +6507,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Help Scout",
     iconUrl: "https://www.helpscout.com/images/favicon/apple-touch-icon.png",
+    composioSlug: "help_scout",
     version: "1.0.0",
     prompts: [
       { id: "prompt-top-issues", text: "What were the most common customer issues this week?" },
@@ -6534,7 +6535,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.helpscout.com",
     privacyPolicyUrl: "https://www.helpscout.com/company/legal/privacy/",
     termsUrl: "https://www.helpscout.com/company/legal/terms-of-service/",
-    skills: [],
   },
   hex: {
     slug: "hex",
@@ -6545,6 +6545,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "Hex Technologies",
     iconUrl: "https://hex.tech/favicon-96x96.png",
+    composioSlug: "hex",
     version: "1.0.0",
     prompts: [
       { id: "prompt-find-project", text: "Find the Hex project that tracks weekly active users." },
@@ -6568,7 +6569,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://hex.tech",
     privacyPolicyUrl: "https://learn.hex.tech/docs/legal/privacy",
     termsUrl: "https://learn.hex.tech/docs/legal/terms-and-conditions",
-    skills: [],
   },
   heyreach: {
     slug: "heyreach",
@@ -6580,6 +6580,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "HeyReach",
     iconUrl:
       "https://cdn.prod.website-files.com/6a295ff72cf042cd2bb5d03a/6a2961149bef90a92f912aea_HQ-Favicon-1000x1000.png",
+    composioSlug: "heyreach",
     version: "1.0.0",
     prompts: [
       { id: "prompt-campaign-stats", text: "How are my active campaigns doing on acceptance and reply rates?" },
@@ -6607,7 +6608,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.heyreach.io",
     privacyPolicyUrl: "https://www.heyreach.io/privacy-policy",
     termsUrl: "https://www.heyreach.io/terms-of-service",
-    skills: [],
   },
   highlevel: {
     slug: "highlevel",
@@ -6618,6 +6618,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "HighLevel",
     iconUrl: "https://storage.googleapis.com/msgsndr/knES3eSWYIsc5YSZ3YLl/media/62b48689c85eccb36ca941fc.png",
+    composioSlug: "highlevel_mcp",
     version: "1.1.0",
     prompts: [
       { id: "prompt-new-leads", text: "List the contacts that were added this week." },
@@ -6666,7 +6667,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.gohighlevel.com",
     privacyPolicyUrl: "https://www.gohighlevel.com/privacy-policy",
     termsUrl: "https://www.gohighlevel.com/terms-of-service",
-    skills: [],
   },
   hospitable: {
     slug: "hospitable",
@@ -6677,6 +6677,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Hospitable",
     iconUrl: "https://framerusercontent.com/images/JXdZWJdlR7H6AvJLRxqTcU8Qqo.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-check-ins", text: "Which guests check in this week, and at which properties?" },
@@ -6701,7 +6702,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://hospitable.com",
     privacyPolicyUrl: "https://hospitable.com/legal/privacy-policy",
     termsUrl: "https://hospitable.com/legal/terms",
-    skills: [],
   },
   hostinger: {
     slug: "hostinger",
@@ -6712,6 +6712,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Hostinger",
     iconUrl: "https://avatars.githubusercontent.com/u/2630767?s=256&v=4",
+    composioSlug: "hostinger",
     version: "1.0.0",
     prompts: [
       { id: "prompt-domains", text: "List my domains and show which ones expire in the next 60 days." },
@@ -6735,7 +6736,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.hostinger.com",
     privacyPolicyUrl: "https://www.hostinger.com/legal/privacy-policy",
     termsUrl: "https://www.hostinger.com/legal/universal-terms-of-service-agreement",
-    skills: [],
   },
   hubspot: {
     slug: "hubspot",
@@ -6746,6 +6746,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "HubSpot",
     iconUrl: "https://www.hubspot.com/hubfs/HubSpot_Logos/HubSpot-Inversed-Favicon.png",
+    composioSlug: "hubspot",
     version: "1.0.0",
     prompts: [
       { id: "prompt-deals", text: "Summarize my open deals by stage and amount." },
@@ -6788,7 +6789,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.hubspot.com",
     privacyPolicyUrl: "https://legal.hubspot.com/privacy-policy",
     termsUrl: "https://legal.hubspot.com/terms-of-service",
-    skills: [],
   },
   ibkr: {
     slug: "ibkr",
@@ -6799,6 +6799,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "Interactive Brokers",
     iconUrl: "https://www.interactivebrokers.com/images/web/favicons/home-screen-icon-192x192.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-positions", text: "Summarize my current positions and their unrealized profit and loss." },
@@ -6823,7 +6824,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.interactivebrokers.com",
     privacyPolicyUrl: "https://www.interactivebrokers.com/en/accounts/legalDocuments/privacy.php",
     termsUrl: "https://www.interactivebrokers.com/en/accounts/forms-and-disclosures-client-agreements.php",
-    skills: [],
   },
   ifttt: {
     slug: "ifttt",
@@ -6834,6 +6834,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "automation",
     creatorName: "IFTTT",
     iconUrl: "https://ifttt.com/favicon.ico",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-services", text: "Which of my connected services can you use through IFTTT?" },
@@ -6857,7 +6858,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://ifttt.com",
     privacyPolicyUrl: "https://ifttt.com/privacy",
     termsUrl: "https://ifttt.com/terms",
-    skills: [],
   },
   incidentio: {
     slug: "incidentio",
@@ -6868,6 +6868,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "incident.io",
     iconUrl: "https://incident.io/apple-touch-icon.png",
+    composioSlug: "incident_io",
     version: "1.0.0",
     prompts: [
       { id: "prompt-open-incidents", text: "List the open incidents and their severity." },
@@ -6892,7 +6893,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://incident.io",
     privacyPolicyUrl: "https://incident.io/legal/privacy",
     termsUrl: "https://incident.io/legal/terms",
-    skills: [],
   },
   instantly: {
     slug: "instantly",
@@ -6903,6 +6903,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Instantly",
     iconUrl: "https://avatars.githubusercontent.com/u/218805310?s=256&v=4",
+    composioSlug: "instantly",
     version: "1.0.0",
     prompts: [
       { id: "prompt-campaign-stats", text: "Compare the open and reply rates of my active campaigns." },
@@ -6929,7 +6930,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://instantly.ai",
     privacyPolicyUrl: "https://instantly.ai/privacy",
     termsUrl: "https://instantly.ai/terms",
-    skills: [],
   },
   intercom: {
     slug: "intercom",
@@ -6940,6 +6940,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Intercom",
     iconUrl: "https://www.intercom.com/intercom-marketing-site/favicons/favicon.ico",
+    composioSlug: "intercom",
     version: "1.0.0",
     prompts: [
       { id: "prompt-open-conversations", text: "Summarize the open conversations from the last 24 hours." },
@@ -6963,7 +6964,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.intercom.com",
     privacyPolicyUrl: "https://www.intercom.com/legal/privacy",
     termsUrl: "https://www.intercom.com/legal/terms-and-policies",
-    skills: [],
   },
   invideo: {
     slug: "invideo",
@@ -6974,6 +6974,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "design",
     creatorName: "invideo",
     iconUrl: "https://invideo.io/apple-touch-icon.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-explainer", text: "Make a 60-second explainer video about how our app syncs files." },
@@ -6997,7 +6998,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://invideo.io",
     privacyPolicyUrl: "https://invideo.io/privacy-policy/",
     termsUrl: "https://invideo.io/terms-of-service/",
-    skills: [],
   },
   jobtread: {
     slug: "jobtread",
@@ -7008,6 +7008,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "JobTread",
     iconUrl: "https://www.jobtread.com/apple-touch-icon.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-active-jobs", text: "List my active jobs and their current status." },
@@ -7031,7 +7032,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.jobtread.com",
     privacyPolicyUrl: "https://www.jobtread.com/privacy-policy",
     termsUrl: "https://www.jobtread.com/terms",
-    skills: [],
   },
   kajabi: {
     slug: "kajabi",
@@ -7042,6 +7042,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Kajabi",
     iconUrl: "https://cdn.prod.website-files.com/693317e747432cd054b3bdc6/693318d5adf6755726c17fae_Dark.png",
+    composioSlug: "kajabi",
     version: "1.0.0",
     prompts: [
       { id: "prompt-products", text: "List my products and courses and how many members each one has." },
@@ -7065,7 +7066,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.kajabi.com",
     privacyPolicyUrl: "https://www.kajabi.com/policies/privacy",
     termsUrl: "https://www.kajabi.com/policies/terms",
-    skills: [],
   },
   kensho: {
     slug: "kensho",
@@ -7076,6 +7076,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "Kensho Technologies",
     iconUrl: "https://kensho.com/favicon.ico",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-financials", text: "Show the revenue and operating margin of Microsoft for the last five years." },
@@ -7099,7 +7100,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://kensho.com",
     privacyPolicyUrl: "https://www.spglobal.com/en/privacy/privacy-policy-english",
     termsUrl: "https://www.spglobal.com/en/terms-of-use",
-    skills: [],
   },
   kit: {
     slug: "kit",
@@ -7110,6 +7110,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Kit",
     iconUrl: "https://kit.com/favicon.ico",
+    composioSlug: "kit",
     version: "1.0.0",
     prompts: [
       { id: "prompt-growth", text: "How many subscribers did I gain this month, and from which forms?" },
@@ -7133,7 +7134,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://kit.com",
     privacyPolicyUrl: "https://kit.com/privacy",
     termsUrl: "https://kit.com/terms",
-    skills: [],
   },
   klaviyo: {
     slug: "klaviyo",
@@ -7144,6 +7144,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Klaviyo",
     iconUrl: "https://avatars.githubusercontent.com/u/1947230?s=256&v=4",
+    composioSlug: "klaviyo",
     version: "1.0.0",
     prompts: [
       { id: "prompt-campaign-report", text: "Which email campaigns had the highest revenue last month?" },
@@ -7170,7 +7171,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.klaviyo.com",
     privacyPolicyUrl: "https://www.klaviyo.com/legal/privacy-notice",
     termsUrl: "https://www.klaviyo.com/legal/terms-of-service",
-    skills: [],
   },
   knowify: {
     slug: "knowify",
@@ -7182,6 +7182,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Knowify",
     iconUrl:
       "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/a1/ec/6a/a1ec6a35-0919-3461-bb60-12a380637d44/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-active-jobs", text: "List my active jobs and how much of each budget is used." },
@@ -7206,7 +7207,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://knowify.com",
     privacyPolicyUrl: "https://knowify.com/privacy-policy/",
     termsUrl: "https://knowify.com/terms-of-service/",
-    skills: [],
   },
   krisp: {
     slug: "krisp",
@@ -7217,6 +7217,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Krisp",
     iconUrl: "https://krisp.ai/wp-content/uploads/2023/12/cropped-favicon-1-192x192.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-action-items", text: "List the action items from my meetings this week." },
@@ -7243,7 +7244,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://krisp.ai",
     privacyPolicyUrl: "https://krisp.ai/privacy-policy/",
     termsUrl: "https://krisp.ai/terms-of-use/",
-    skills: [],
   },
   lark: {
     slug: "lark",
@@ -7254,6 +7254,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "documents",
     creatorName: "Lark Technologies",
     iconUrl: "https://www.larksuite.com/favicon.ico",
+    composioSlug: "lark",
     version: "1.0.0",
     prompts: [
       { id: "prompt-find-doc", text: "Find the latest product roadmap doc and summarize it." },
@@ -7277,7 +7278,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.larksuite.com",
     privacyPolicyUrl: "https://www.larksuite.com/en_us/privacy-policy",
     termsUrl: "https://www.larksuite.com/en_us/user-terms-of-service",
-    skills: [],
   },
   launchdarkly: {
     slug: "launchdarkly",
@@ -7288,6 +7288,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "LaunchDarkly",
     iconUrl: "https://avatars.githubusercontent.com/u/8039656?s=256&v=4",
+    composioSlug: "launch_darkly",
     version: "1.0.0",
     prompts: [
       { id: "prompt-stale-flags", text: "Which feature flags have not changed in 90 days and are safe to clean up?" },
@@ -7314,7 +7315,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://launchdarkly.com",
     privacyPolicyUrl: "https://launchdarkly.com/policies/privacy/",
     termsUrl: "https://launchdarkly.com/terms-of-service/",
-    skills: [],
   },
   lemlist: {
     slug: "lemlist",
@@ -7325,6 +7325,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "lemlist",
     iconUrl: "https://www.lemlist.com/favicon.ico",
+    composioSlug: "lemlist",
     version: "1.0.0",
     prompts: [
       { id: "prompt-campaign-stats", text: "Compare the reply rates of my active campaigns." },
@@ -7348,7 +7349,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.lemlist.com",
     privacyPolicyUrl: "https://www.lemlist.com/legal/privacy-policy",
     termsUrl: "https://www.lemlist.com/legal/terms",
-    skills: [],
   },
   littlebird: {
     slug: "littlebird",
@@ -7360,6 +7360,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Littlebird",
     iconUrl:
       "https://cdn.prod.website-files.com/694043d273dceabab479f631/6a55a1a9ae6577ed7ad07aa1_69603245cff328dc64a18f61_Base%20Icon%20%5BDO%20NOT%20EDIT%5D%206.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-decisions", text: "What did we decide about the pricing change last week?" },
@@ -7384,7 +7385,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://littlebird.ai",
     privacyPolicyUrl: "https://littlebird.ai/privacy-policy",
     termsUrl: "https://littlebird.ai/terms-of-use",
-    skills: [],
   },
   localmcp: {
     slug: "localmcp",
@@ -7395,6 +7395,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Colibird",
     iconUrl: "https://www.local-mcp.com/icon-192.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-calendar", text: "What is on my calendar tomorrow?" },
@@ -7419,7 +7420,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.local-mcp.com",
     privacyPolicyUrl: "https://www.local-mcp.com/en/privacy",
     termsUrl: "https://www.local-mcp.com/en/tos",
-    skills: [],
   },
   longbridge: {
     slug: "longbridge",
@@ -7430,6 +7430,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "Longbridge",
     iconUrl: "https://assets.wbrks.com/assets/manifest-icons/icon-152x152.png",
+    composioSlug: "longbridge_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-positions", text: "Summarize my positions and their profit and loss today." },
@@ -7453,7 +7454,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://longbridge.com",
     privacyPolicyUrl: "https://longbridge.com/sg/support/topics/Other/privacy-policy",
     termsUrl: "https://open.longbridge.com/docs/legal",
-    skills: [],
   },
   lovable: {
     slug: "lovable",
@@ -7465,6 +7465,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Lovable",
     iconUrl:
       "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a7/07/33/a707336e-9828-a75d-44a6-927076691dfd/app-icon-0-0-1x_U007epad-0-0-0-1-0-85-220.png/512x512bb.jpg",
+    composioSlug: "lovable",
     version: "1.0.0",
     prompts: [
       { id: "prompt-projects", text: "List my Lovable projects and when each one was last changed." },
@@ -7489,7 +7490,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://lovable.dev",
     privacyPolicyUrl: "https://lovable.dev/privacy",
     termsUrl: "https://lovable.dev/terms",
-    skills: [],
   },
   lusha: {
     slug: "lusha",
@@ -7500,6 +7500,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "research",
     creatorName: "Lusha",
     iconUrl: "https://www.lusha.com/wp-content/uploads/2020/09/cropped-Favicon-192x192.png",
+    composioSlug: "lusha",
     version: "1.0.0",
     prompts: [
       { id: "prompt-company", text: "Find the size, industry, and location of the company Acme Robotics." },
@@ -7526,7 +7527,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.lusha.com",
     privacyPolicyUrl: "https://www.lusha.com/legal/privacy-notice/",
     termsUrl: "https://www.lusha.com/legal/terms_and_conditions-2/",
-    skills: [],
   },
   magicpatterns: {
     slug: "magicpatterns",
@@ -7537,6 +7537,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "design",
     creatorName: "Magic Patterns",
     iconUrl: "https://www.magicpatterns.com/apple-icon.png",
+    composioSlug: "magic_patterns_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-dashboard", text: "Design a settings page for a project management app." },
@@ -7560,7 +7561,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.magicpatterns.com",
     privacyPolicyUrl: "https://www.magicpatterns.com/docs/documentation/legal/privacy",
     termsUrl: "https://www.magicpatterns.com/docs/documentation/legal/terms",
-    skills: [],
   },
   magnific: {
     slug: "magnific",
@@ -7571,6 +7571,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "design",
     creatorName: "Magnific",
     iconUrl: "https://media.magnific.com/magnific-favicons/apple-touch-icon.png?w=180&v=2",
+    composioSlug: "magnific",
     version: "1.0.0",
     prompts: [
       { id: "prompt-hero-image", text: "Generate a hero image of a calm workspace at sunrise." },
@@ -7594,7 +7595,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.magnific.com",
     privacyPolicyUrl: "https://www.magnific.com/legal/privacy",
     termsUrl: "https://www.magnific.com/legal/terms-of-use",
-    skills: [],
   },
   mailerlite: {
     slug: "mailerlite",
@@ -7605,6 +7605,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "MailerLite",
     iconUrl: "https://avatars.githubusercontent.com/u/1104512?s=256&v=4",
+    composioSlug: "mailerlite",
     version: "1.0.0",
     prompts: [
       { id: "prompt-campaign-stats", text: "Compare the open and click rates of my last five campaigns." },
@@ -7629,7 +7630,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.mailerlite.com",
     privacyPolicyUrl: "https://www.mailerlite.com/legal/privacy-policy",
     termsUrl: "https://www.mailerlite.com/legal/terms-of-service",
-    skills: [],
   },
   make: {
     slug: "make",
@@ -7641,6 +7641,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Make",
     iconUrl:
       "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a6/10/3a/a6103aa2-67be-7823-c860-326e3df1ae14/AppIcon-0-0-1x_U007emarketing-0-6-0-sRGB-85-220.png/512x512bb.jpg",
+    composioSlug: "make",
     version: "1.0.0",
     prompts: [
       { id: "prompt-scenarios", text: "List my active scenarios and which ones failed this week." },
@@ -7665,7 +7666,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.make.com",
     privacyPolicyUrl: "https://www.make.com/privacy-notice",
     termsUrl: "https://www.make.com/terms-and-conditions",
-    skills: [],
   },
   massive: {
     slug: "massive",
@@ -7676,6 +7676,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "Massive",
     iconUrl: "https://massive.com/brands/favicon-massive.png",
+    composioSlug: "massive_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-daily-bars", text: "Show the daily closing prices of AAPL for the last month." },
@@ -7699,7 +7700,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://massive.com",
     privacyPolicyUrl: "https://massive.com/legal/privacy",
     termsUrl: "https://massive.com/legal/terms",
-    skills: [],
   },
   mem: {
     slug: "mem",
@@ -7711,6 +7711,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Mem",
     iconUrl:
       "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/83/28/66/83286612-9476-6bf1-72a5-db2c6f460175/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+    composioSlug: "mem",
     version: "1.0.0",
     prompts: [
       { id: "prompt-find-notes", text: "Find my notes about the Q3 planning meeting and summarize them." },
@@ -7736,7 +7737,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://mem.ai",
     privacyPolicyUrl: "https://mem.ai/privacy",
     termsUrl: "https://mem.ai/terms",
-    skills: [],
   },
   mercury: {
     slug: "mercury",
@@ -7747,6 +7747,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "other",
     creatorName: "Mercury",
     iconUrl: "https://mercury.com/apple-icon.png",
+    composioSlug: "mercury_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-balances", text: "What are the current balances of my Mercury accounts?" },
@@ -7771,7 +7772,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://mercury.com",
     privacyPolicyUrl: "https://mercury.com/legal/privacy",
     termsUrl: "https://mercury.com/legal/terms",
-    skills: [],
   },
   "meta-ads": {
     slug: "meta-ads",
@@ -7783,6 +7783,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Meta",
     iconUrl:
       "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ae/e1/2b/aee12bef-5d1f-62dc-1e55-f18ef82c4f93/AppIcon-MetaBrand-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg",
+    composioSlug: "metaads",
     version: "1.0.0",
     prompts: [
       {
@@ -7810,7 +7811,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.facebook.com/business",
     privacyPolicyUrl: "https://www.facebook.com/privacy/policy/",
     termsUrl: "https://www.facebook.com/legal/terms",
-    skills: [],
   },
   metricool: {
     slug: "metricool",
@@ -7821,6 +7821,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "Metricool",
     iconUrl: "https://metricool.com/wp-content/uploads/cropped-web-app-manifest-512x512-1-192x192.png",
+    composioSlug: "metricool_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-best-posts", text: "Which of my Instagram posts had the most engagement last month?" },
@@ -7847,7 +7848,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://metricool.com",
     privacyPolicyUrl: "https://metricool.com/privacy-policy/",
     termsUrl: "https://metricool.com/legal-terms/",
-    skills: [],
   },
   miro: {
     slug: "miro",
@@ -7858,6 +7858,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "design",
     creatorName: "Miro",
     iconUrl: "https://framerusercontent.com/images/6FBG66PBxjV2QFaDfIdUi5mi9A.png",
+    composioSlug: "miro",
     version: "1.0.0",
     prompts: [
       { id: "prompt-summarize-board", text: "Summarize the sticky notes on my retrospective board." },
@@ -7881,7 +7882,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://miro.com",
     privacyPolicyUrl: "https://miro.com/legal/privacy-policy/",
     termsUrl: "https://miro.com/legal/terms-of-service/",
-    skills: [],
   },
   mixpanel: {
     slug: "mixpanel",
@@ -7892,6 +7892,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "Mixpanel",
     iconUrl: "https://framerusercontent.com/images/j6EPdIw4BKPE9dPx3zrTjkkAM14.png",
+    composioSlug: "mixpanel",
     version: "1.0.0",
     prompts: [
       { id: "prompt-signups", text: "How many sign-ups did we get each week this quarter?" },
@@ -7915,7 +7916,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://mixpanel.com",
     privacyPolicyUrl: "https://mixpanel.com/legal/privacy-policy/",
     termsUrl: "https://mixpanel.com/legal/terms-of-use/",
-    skills: [],
   },
   mobbin: {
     slug: "mobbin",
@@ -7926,6 +7926,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "design",
     creatorName: "Mobbin",
     iconUrl: "https://mobbin.com/mobbin-marketing-pages/images/apple-touch-icon.png",
+    composioSlug: "mobbin",
     version: "1.0.0",
     prompts: [
       { id: "prompt-onboarding", text: "Show me onboarding flows from popular finance apps." },
@@ -7949,7 +7950,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://mobbin.com",
     privacyPolicyUrl: "https://mobbin.com/privacy",
     termsUrl: "https://mobbin.com/terms",
-    skills: [],
   },
   monarch: {
     slug: "monarch",
@@ -7960,6 +7960,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "other",
     creatorName: "Monarch",
     iconUrl: "https://www.monarch.com/apple-touch-icon.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-spending", text: "How much did I spend on dining out last month?" },
@@ -7983,7 +7984,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.monarch.com",
     privacyPolicyUrl: "https://www.monarch.com/privacy",
     termsUrl: "https://www.monarch.com/terms",
-    skills: [],
   },
   monday: {
     slug: "monday",
@@ -7995,6 +7995,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "monday.com",
     iconUrl:
       "https://cdn.prod.website-files.com/656da6fea306219773d04208/65af6bd6e742d497b5f23f69_645898132bbaac20f1963919_256x256.png",
+    composioSlug: "monday",
     version: "1.0.0",
     prompts: [
       { id: "prompt-my-items", text: "What items are assigned to me and due this week?" },
@@ -8023,7 +8024,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://monday.com",
     privacyPolicyUrl: "https://monday.com/l/privacy/privacy-policy/",
     termsUrl: "https://monday.com/l/legal/tos/",
-    skills: [],
   },
   moomoo: {
     slug: "moomoo",
@@ -8035,6 +8035,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "moomoo",
     iconUrl:
       "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/97/e3/1b/97e31b3b-f16c-238b-0c73-f70da6f0a3da/AppIcon-MooMoo-0-0-1x_U007epad-0-1-sRGB-85-220.png/512x512bb.jpg",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-quote", text: "What is the latest quote for AAPL and how did it move today?" },
@@ -8059,7 +8060,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.moomoo.com",
     privacyPolicyUrl: "https://www.moomoo.com/privacy",
     termsUrl: "https://www.moomoo.com/terms",
-    skills: [],
   },
   mural: {
     slug: "mural",
@@ -8070,6 +8070,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "design",
     creatorName: "Mural",
     iconUrl: "https://cdn.prod.website-files.com/62e11362da2667ac3d0e6ed5/638f8a64c53eead78bc582a7_Favicon_256x.png",
+    composioSlug: "mural",
     version: "1.0.0",
     prompts: [
       { id: "prompt-summarize", text: "Summarize the ideas on my brainstorming mural." },
@@ -8094,7 +8095,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.mural.co",
     privacyPolicyUrl: "https://www.mural.co/terms/privacy-statement",
     termsUrl: "https://www.mural.co/terms/terms-of-service",
-    skills: [],
   },
   navan: {
     slug: "navan",
@@ -8105,6 +8105,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "Navan",
     iconUrl: "https://navan.com/favicon.ico",
+    composioSlug: "navan",
     version: "1.0.0",
     prompts: [
       { id: "prompt-travel-spend", text: "What did our team spend on travel last quarter?" },
@@ -8128,7 +8129,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://navan.com",
     privacyPolicyUrl: "https://navan.com/privacy",
     termsUrl: "https://navan.com/terms-of-use",
-    skills: [],
   },
   northbeam: {
     slug: "northbeam",
@@ -8140,6 +8140,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Northbeam",
     iconUrl:
       "https://cdn.prod.website-files.com/63ce823acf939e1e64f927c4/63ce8880c8b33a63342faa54_Group%202072747819%20(1).png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-roas", text: "What was ROAS by channel over the last 30 days?" },
@@ -8164,7 +8165,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.northbeam.io",
     privacyPolicyUrl: "https://www.northbeam.io/privacy",
     termsUrl: "https://www.northbeam.io/terms-conditions",
-    skills: [],
   },
   omneky: {
     slug: "omneky",
@@ -8175,6 +8175,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "design",
     creatorName: "Omneky",
     iconUrl: "https://www.omneky.com/apple-icon.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-brand", text: "Summarize the brand guidelines saved in my Omneky account." },
@@ -8198,7 +8199,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.omneky.com",
     privacyPolicyUrl: "https://www.omneky.com/privacy-policy",
     termsUrl: "https://www.omneky.com/terms",
-    skills: [],
   },
   openart: {
     slug: "openart",
@@ -8209,6 +8209,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "design",
     creatorName: "OpenArt",
     iconUrl: "https://openart.ai/pageforge-assets/favicon/apple-touch-icon.png",
+    composioSlug: "openart_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-image", text: "Generate a watercolor illustration of a lighthouse at sunset." },
@@ -8232,7 +8233,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://openart.ai",
     privacyPolicyUrl: "https://openart.ai/privacy/",
     termsUrl: "https://openart.ai/terms/",
-    skills: [],
   },
   opusclip: {
     slug: "opusclip",
@@ -8243,6 +8243,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "design",
     creatorName: "OpusClip",
     iconUrl: "https://cdn.prod.website-files.com/6388604483b03a9ecb34d695/6435197bfb1d6e486e04c37b_webclip.png",
+    composioSlug: "opus_clip",
     version: "1.0.0",
     prompts: [
       { id: "prompt-clip", text: "Make short clips from this podcast episode link." },
@@ -8266,7 +8267,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.opus.pro",
     privacyPolicyUrl: "https://www.opus.pro/privacy-policy",
     termsUrl: "https://www.opus.pro/terms-of-service",
-    skills: [],
   },
   otter: {
     slug: "otter",
@@ -8277,6 +8277,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Otter.ai",
     iconUrl: "https://cdn.prod.website-files.com/618e9316785b3582a5178502/618e943a80919a98b5e9bf69_apple-icon.png",
+    composioSlug: "otter_ai_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-last-meeting", text: "Summarize my last meeting and list the action items." },
@@ -8300,7 +8301,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://otter.ai",
     privacyPolicyUrl: "https://otter.ai/privacy-policy",
     termsUrl: "https://otter.ai/terms-of-service",
-    skills: [],
   },
   pandadoc: {
     slug: "pandadoc",
@@ -8311,6 +8311,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "documents",
     creatorName: "PandaDoc",
     iconUrl: "https://developers.pandadoc.com/apple-touch-icon.png?v=b9ba294dfee0",
+    composioSlug: "pandadoc",
     version: "1.0.0",
     prompts: [
       { id: "prompt-status", text: "Which of my documents are waiting for a signature?" },
@@ -8335,7 +8336,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.pandadoc.com",
     privacyPolicyUrl: "https://www.pandadoc.com/legal/privacy-notice/",
     termsUrl: "https://www.pandadoc.com/legal/master-services-agreement/",
-    skills: [],
   },
   parallel: {
     slug: "parallel",
@@ -8346,6 +8346,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "research",
     creatorName: "Parallel Web Systems",
     iconUrl: "https://parallel.ai/apple-icon.png",
+    composioSlug: "parallel",
     version: "1.0.0",
     prompts: [
       { id: "prompt-search", text: "Find the latest release notes for PostgreSQL and summarize the new features." },
@@ -8368,7 +8369,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://parallel.ai",
     privacyPolicyUrl: "https://parallel.ai/privacy-policy",
     termsUrl: "https://parallel.ai/terms-of-service",
-    skills: [],
   },
   pennylane: {
     slug: "pennylane",
@@ -8379,6 +8379,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "other",
     creatorName: "Pennylane",
     iconUrl: "https://www.pennylane.com/favicon.ico",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-unpaid", text: "List customer invoices that are overdue." },
@@ -8402,7 +8403,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.pennylane.com",
     privacyPolicyUrl: "https://www.pennylane.com/fr/legal/privacy",
     termsUrl: "https://www.pennylane.com/fr/conditions-generales",
-    skills: [],
   },
   picsart: {
     slug: "picsart",
@@ -8413,6 +8413,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "design",
     creatorName: "Picsart",
     iconUrl: "https://avatars.githubusercontent.com/u/5361798?s=256&v=4",
+    composioSlug: "picsart_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-remove-bg", text: "Remove the background from this product photo." },
@@ -8436,7 +8437,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://picsart.com",
     privacyPolicyUrl: "https://picsart.com/privacy-policy/",
     termsUrl: "https://picsart.com/terms-of-use/",
-    skills: [],
   },
   pipedrive: {
     slug: "pipedrive",
@@ -8448,6 +8448,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Pipedrive",
     iconUrl:
       "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7d/43/00/7d43004f-75f0-48b0-cd19-469cc0f738f3/AppIcon-0-0-1x_U007epad-0-1-sRGB-85-220.png/512x512bb.jpg",
+    composioSlug: "pipedrive",
     version: "1.0.0",
     prompts: [
       { id: "prompt-pipeline", text: "Summarize my open deals by stage and value." },
@@ -8472,7 +8473,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.pipedrive.com",
     privacyPolicyUrl: "https://www.pipedrive.com/en/privacy",
     termsUrl: "https://www.pipedrive.com/en/terms-of-service",
-    skills: [],
   },
   planetscale: {
     slug: "planetscale",
@@ -8483,6 +8483,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "PlanetScale",
     iconUrl: "https://planetscale.com/apple-touch-icon.png",
+    composioSlug: "planetscale",
     version: "1.0.0",
     prompts: [
       { id: "prompt-databases", text: "List my databases and their branches." },
@@ -8507,7 +8508,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://planetscale.com",
     privacyPolicyUrl: "https://planetscale.com/legal/privacy",
     termsUrl: "https://planetscale.com/legal/agreement",
-    skills: [],
   },
   planningcenter: {
     slug: "planningcenter",
@@ -8518,6 +8518,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Planning Center",
     iconUrl: "https://avatars.githubusercontent.com/u/8658275?s=256&v=4",
+    composioSlug: "planning_center",
     version: "1.0.0",
     prompts: [
       { id: "prompt-sunday", text: "Who is scheduled to serve this Sunday, and who has not confirmed?" },
@@ -8542,7 +8543,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.planningcenter.com",
     privacyPolicyUrl: "https://www.planningcenter.com/privacy",
     termsUrl: "https://www.planningcenter.com/terms",
-    skills: [],
   },
   plaud: {
     slug: "plaud",
@@ -8553,6 +8553,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Plaud",
     iconUrl: "https://www.plaud.ai/cdn/shop/files/plaud-fa.png?crop=center&height=180&v=1765790183&width=180",
+    composioSlug: "plaud",
     version: "1.0.0",
     prompts: [
       { id: "prompt-latest", text: "Summarize my most recent recording." },
@@ -8576,7 +8577,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.plaud.ai",
     privacyPolicyUrl: "https://www.plaud.ai/policies/privacy-policy",
     termsUrl: "https://www.plaud.ai/policies/terms-of-service",
-    skills: [],
   },
   postman: {
     slug: "postman",
@@ -8587,6 +8587,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Postman",
     iconUrl: "https://www.postman.com/_mk-www-next/icons/apple-touch-icon.png",
+    composioSlug: "postman",
     version: "1.0.0",
     prompts: [
       { id: "prompt-collections", text: "List the collections in my team workspace." },
@@ -8611,7 +8612,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.postman.com",
     privacyPolicyUrl: "https://www.postman.com/legal/privacy-policy/",
     termsUrl: "https://www.postman.com/legal/terms/",
-    skills: [],
   },
   profound: {
     slug: "profound",
@@ -8622,6 +8622,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "Profound",
     iconUrl: "https://static.tryprofound.com/favicons/v1/production/apple-touch-icon.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-visibility", text: "How did our brand visibility in AI answers change this month?" },
@@ -8645,7 +8646,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.tryprofound.com",
     privacyPolicyUrl: "https://www.tryprofound.com/legal/privacy-policy",
     termsUrl: "https://www.tryprofound.com/legal/master-subscription-agreement",
-    skills: [],
   },
   public: {
     slug: "public",
@@ -8657,6 +8657,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Public",
     iconUrl:
       "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9e/3a/fd/9e3afdec-0f26-740b-bc67-2e3c62bf8f97/AppIconProd-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-portfolio", text: "Summarize my Public portfolio and how it moved today." },
@@ -8681,7 +8682,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://public.com",
     privacyPolicyUrl: "https://public.com/privacy-policy",
     termsUrl: "https://public.com/terms-of-service",
-    skills: [],
   },
   pylon: {
     slug: "pylon",
@@ -8692,6 +8692,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Pylon",
     iconUrl: "https://avatars.githubusercontent.com/u/117772394?s=256&v=4",
+    composioSlug: "pylon_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-waiting", text: "Which high-priority issues are still waiting on our reply?" },
@@ -8715,7 +8716,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.usepylon.com",
     privacyPolicyUrl: "https://www.usepylon.com/legal/privacy",
     termsUrl: "https://www.usepylon.com/legal/terms",
-    skills: [],
   },
   qonto: {
     slug: "qonto",
@@ -8727,6 +8727,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Qonto",
     iconUrl:
       "https://qonto.com/blog/assets/apple-touch-icon-4d8a168a3ba8d53fa08beaf4d665da32d9a43f49b88fa9f08d3017e23663ef53.png",
+    composioSlug: "qonto",
     version: "1.0.0",
     prompts: [
       { id: "prompt-balances", text: "What is the balance of each of my Qonto accounts?" },
@@ -8751,7 +8752,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://qonto.com",
     privacyPolicyUrl: "https://legal.qonto.com/en#template-6uiwuhdde",
     termsUrl: "https://legal.qonto.com/en",
-    skills: [],
   },
   quo: {
     slug: "quo",
@@ -8762,6 +8762,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Quo",
     iconUrl: "https://cdn.prod.website-files.com/6899ec2c2b29c1edf8c20f15/690d1eb54b67bdcacae054b6_quo-ios-256.png",
+    composioSlug: "quo",
     version: "1.0.0",
     prompts: [
       { id: "prompt-missed-calls", text: "Summarize the calls I missed yesterday." },
@@ -8785,7 +8786,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.quo.com",
     privacyPolicyUrl: "https://www.quo.com/privacy",
     termsUrl: "https://www.quo.com/terms",
-    skills: [],
   },
   raindrop: {
     slug: "raindrop",
@@ -8797,6 +8797,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Raindrop.io",
     iconUrl:
       "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/49/b9/ba/49b9baac-3b05-16fa-3fc4-5cf90840efb0/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",
+    composioSlug: "raindrop",
     version: "1.0.0",
     prompts: [
       { id: "prompt-find-saved", text: "Find my saved articles about TypeScript performance." },
@@ -8822,7 +8823,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://raindrop.io",
     privacyPolicyUrl: "https://help.raindrop.io/privacy",
     termsUrl: "https://help.raindrop.io/terms",
-    skills: [],
   },
   ramp: {
     slug: "ramp",
@@ -8833,6 +8833,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "other",
     creatorName: "Ramp",
     iconUrl: "https://ramp.com/apple-touch-icon.png",
+    composioSlug: "ramp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-missing-receipts", text: "Which of my card transactions this month are missing receipts?" },
@@ -8856,7 +8857,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://ramp.com",
     privacyPolicyUrl: "https://ramp.com/legal/privacy-policy",
     termsUrl: "https://ramp.com/legal/platform-agreement",
-    skills: [],
   },
   readai: {
     slug: "readai",
@@ -8868,6 +8868,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Read AI",
     iconUrl:
       "https://cdn.prod.website-files.com/614e5e239ea0f25fe5b6a797/615f71de842b191ea061fda6_ReadLogomark_256x256.png",
+    composioSlug: "read_ai_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-yesterday", text: "Summarize my meetings from yesterday." },
@@ -8892,7 +8893,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.read.ai",
     privacyPolicyUrl: "https://www.read.ai/privacy-policy",
     termsUrl: "https://www.read.ai/termsofservice",
-    skills: [],
   },
   readwise: {
     slug: "readwise",
@@ -8903,6 +8903,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "research",
     creatorName: "Readwise",
     iconUrl: "https://readwise.io/favicon.ico",
+    composioSlug: "readwise_reader",
     version: "1.0.0",
     prompts: [
       { id: "prompt-topic-highlights", text: "Find my highlights about habit formation." },
@@ -8926,7 +8927,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://readwise.io",
     privacyPolicyUrl: "https://readwise.io/privacy-policy",
     termsUrl: "https://readwise.io/terms-of-service",
-    skills: [],
   },
   refero: {
     slug: "refero",
@@ -8937,6 +8937,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "design",
     creatorName: "Refero",
     iconUrl: "https://refero.design/apple-icon-180x180.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-onboarding", text: "Find onboarding screens from fintech apps." },
@@ -8960,7 +8961,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://refero.design",
     privacyPolicyUrl: "https://doc.refero.design/legal/privacy-policy",
     termsUrl: "https://doc.refero.design/legal/terms-of-use",
-    skills: [],
   },
   restream: {
     slug: "restream",
@@ -8971,6 +8971,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Restream",
     iconUrl: "https://restream.io/apple-touch-icon.png",
+    composioSlug: "restream",
     version: "1.0.0",
     prompts: [
       { id: "prompt-upcoming", text: "List my upcoming scheduled streams." },
@@ -8995,7 +8996,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://restream.io",
     privacyPolicyUrl: "https://restream.io/privacy-policy",
     termsUrl: "https://restream.io/terms-of-service",
-    skills: [],
   },
   riverside: {
     slug: "riverside",
@@ -9006,6 +9006,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "design",
     creatorName: "Riverside",
     iconUrl: "https://cdn.prod.website-files.com/685be7dcd32275d3830651d3/685be7dcd32275d383065e48_RS_favicon.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-find-topic", text: "Find where my guest talked about pricing in last week's episode." },
@@ -9029,7 +9030,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://riverside.com",
     privacyPolicyUrl: "https://riverside.com/privacy-policy",
     termsUrl: "https://riverside.com/terms-conditions",
-    skills: [],
   },
   roam: {
     slug: "roam",
@@ -9040,6 +9040,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Roam Research",
     iconUrl: "https://roamresearch.com/assets/astro-192.png",
+    composioSlug: "roam",
     version: "1.0.0",
     prompts: [
       { id: "prompt-daily-notes", text: "What did I write in my daily notes this week?" },
@@ -9063,7 +9064,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://roamresearch.com",
     privacyPolicyUrl: "https://roamresearch.com/#/app/help/page/bnQcAUM0i",
     termsUrl: "https://roamresearch.com/#/app/help/page/MHRK1dgTE",
-    skills: [],
   },
   runpod: {
     slug: "runpod",
@@ -9075,6 +9075,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Runpod",
     iconUrl:
       "https://cdn.prod.website-files.com/69ce570adca53340abab8376/69e08b4ced16e020149fc61d_favicon_www_runpod_io_256x256.png",
+    composioSlug: "runpod",
     version: "1.0.0",
     prompts: [
       { id: "prompt-running-pods", text: "List my running pods and their GPU types." },
@@ -9100,7 +9101,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.runpod.io",
     privacyPolicyUrl: "https://www.runpod.io/legal/privacy-policy",
     termsUrl: "https://www.runpod.io/legal/terms-of-service",
-    skills: [],
   },
   runway: {
     slug: "runway",
@@ -9111,6 +9111,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "design",
     creatorName: "Runway",
     iconUrl: "https://runway.com/icon.png",
+    composioSlug: "runway",
     version: "1.0.0",
     prompts: [
       { id: "prompt-product-image", text: "Generate a square product image of a ceramic mug on a wooden table." },
@@ -9134,7 +9135,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://runway.com",
     privacyPolicyUrl: "https://runway.com/privacy-policy",
     termsUrl: "https://runway.com/terms-of-use",
-    skills: [],
   },
   ryze: {
     slug: "ryze",
@@ -9145,6 +9145,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "Ryze AI",
     iconUrl: "https://www.get-ryze.ai/favicon.ico",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       {
@@ -9171,7 +9172,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.get-ryze.ai",
     privacyPolicyUrl: "https://www.get-ryze.ai/privacy",
     termsUrl: "https://www.get-ryze.ai/terms-of-use",
-    skills: [],
   },
   salesloft: {
     slug: "salesloft",
@@ -9182,6 +9182,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Salesloft",
     iconUrl: "https://www.salesloft.com/apple-touch-icon.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-stale-deals", text: "Which of my deals have had no activity in two weeks?" },
@@ -9205,7 +9206,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.salesloft.com",
     privacyPolicyUrl: "https://www.salesloft.com/legal/privacy-policies",
     termsUrl: "https://www.salesloft.com/legal/msa",
-    skills: [],
   },
   sanity: {
     slug: "sanity",
@@ -9216,6 +9216,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Sanity",
     iconUrl: "https://www.sanity.io/favicon.ico",
+    composioSlug: "sanity",
     version: "1.0.0",
     prompts: [
       { id: "prompt-recent-posts", text: "List the blog posts published this month in my production dataset." },
@@ -9239,7 +9240,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.sanity.io",
     privacyPolicyUrl: "https://www.sanity.io/legal/privacy",
     termsUrl: "https://www.sanity.io/legal/tos",
-    skills: [],
   },
   scrapecreators: {
     slug: "scrapecreators",
@@ -9250,6 +9250,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "research",
     creatorName: "Scrape Creators",
     iconUrl: "https://scrapecreators.com/apple-touch-icon.png",
+    composioSlug: "scrapecreators",
     version: "1.0.0",
     prompts: [
       { id: "prompt-latest-posts", text: "Get the latest 10 posts from the @nasa Instagram account." },
@@ -9273,7 +9274,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://scrapecreators.com",
     privacyPolicyUrl: "https://scrapecreators.com/privacy",
     termsUrl: "https://scrapecreators.com/terms",
-    skills: [],
   },
   searchatlas: {
     slug: "searchatlas",
@@ -9284,6 +9284,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "research",
     creatorName: "Search Atlas",
     iconUrl: "https://searchatlas.com/favicon.ico",
+    composioSlug: "searchatlas_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-lost-rank", text: "Which keywords for my site lost rank this week?" },
@@ -9307,7 +9308,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://searchatlas.com",
     privacyPolicyUrl: "https://searchatlas.com/privacy-policy/",
     termsUrl: "https://searchatlas.com/terms-of-use/",
-    skills: [],
   },
   semrush: {
     slug: "semrush",
@@ -9318,6 +9318,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "research",
     creatorName: "Semrush",
     iconUrl: "https://www.semrush.com/__static__/apple-touch-icon.fe16ae843d17.png",
+    composioSlug: "semrush",
     version: "1.0.0",
     prompts: [
       { id: "prompt-competitors", text: "Which domains compete with notion.so in organic search?" },
@@ -9341,7 +9342,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.semrush.com",
     privacyPolicyUrl: "https://www.semrush.com/company/legal/privacy-policy/",
     termsUrl: "https://www.semrush.com/company/legal/terms-of-service/",
-    skills: [],
   },
   seranking: {
     slug: "seranking",
@@ -9352,6 +9352,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "research",
     creatorName: "SE Ranking",
     iconUrl: "https://avatars.githubusercontent.com/u/236332241?s=256&v=4",
+    composioSlug: "se_ranking",
     version: "1.0.0",
     prompts: [
       { id: "prompt-rankings", text: "How did my tracked keywords move this week?" },
@@ -9376,7 +9377,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://seranking.com",
     privacyPolicyUrl: "https://seranking.com/legal/privacy-statement.html",
     termsUrl: "https://seranking.com/legal/terms-of-service.html",
-    skills: [],
   },
   servicem8: {
     slug: "servicem8",
@@ -9387,6 +9387,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "ServiceM8",
     iconUrl: "https://cdn.prod.website-files.com/57d7ef8b3d16a9a554f037bf/57d7ef8c3d16a9a554f03886_webclip.png",
+    composioSlug: "servicem8",
     version: "1.0.0",
     prompts: [
       { id: "prompt-tomorrow", text: "Which jobs are scheduled for tomorrow?" },
@@ -9410,7 +9411,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.servicem8.com",
     privacyPolicyUrl: "https://www.servicem8.com/privacy-policy",
     termsUrl: "https://www.servicem8.com/terms-of-service",
-    skills: [],
   },
   smartlead: {
     slug: "smartlead",
@@ -9421,6 +9421,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "automation",
     creatorName: "Smartlead",
     iconUrl: "https://cdn.prod.website-files.com/6204a703ff61516512c04f55/6a6af43a690fcb45072c8410_512.png",
+    composioSlug: "smartlead",
     version: "1.0.0",
     prompts: [
       { id: "prompt-reply-rates", text: "Which campaigns had the highest reply rate last week?" },
@@ -9447,7 +9448,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.smartlead.ai",
     privacyPolicyUrl: "https://www.smartlead.ai/privacy-policy",
     termsUrl: "https://www.smartlead.ai/new-terms-and-conditions",
-    skills: [],
   },
   snaptrade: {
     slug: "snaptrade",
@@ -9458,6 +9458,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "SnapTrade",
     iconUrl: "https://snaptrade.com/favicon.ico",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-positions", text: "Summarize my positions across all my connected brokerage accounts." },
@@ -9481,7 +9482,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://snaptrade.com",
     privacyPolicyUrl: "https://snaptrade.com/privacy-policy",
     termsUrl: "https://snaptrade.com/terms-and-conditions",
-    skills: [],
   },
   sonarqube: {
     slug: "sonarqube",
@@ -9492,6 +9492,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "SonarSource",
     iconUrl: "https://www.sonarsource.com/app-icon.png",
+    composioSlug: "sonarcloud",
     version: "1.0.0",
     prompts: [
       { id: "prompt-quality-gate", text: "Did the quality gate pass on the main branch of my project?" },
@@ -9516,7 +9517,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.sonarsource.com/products/sonarqube/cloud/",
     privacyPolicyUrl: "https://www.sonarsource.com/company/privacy/",
     termsUrl: "https://www.sonarsource.com/legal/sonarcloud/terms-of-service/",
-    skills: [],
   },
   spacefast: {
     slug: "spacefast",
@@ -9527,6 +9527,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Automattic",
     iconUrl: "https://spacefast.com/apple-touch-icon.png;sf-icon",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-publish-report", text: "Publish this report as a Space." },
@@ -9550,7 +9551,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://spacefast.com",
     privacyPolicyUrl: "https://automattic.com/privacy/",
     termsUrl: "https://automattic.com/tos/",
-    skills: [],
   },
   speko: {
     slug: "speko",
@@ -9561,6 +9561,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "automation",
     creatorName: "Speko",
     iconUrl: "https://speko.ai/apple-icon.png",
+    composioSlug: "speko",
     version: "1.0.0",
     prompts: [
       { id: "prompt-list-agents", text: "List my voice agents and their phone numbers." },
@@ -9584,7 +9585,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://speko.ai",
     privacyPolicyUrl: "https://speko.ai/privacy-policy",
     termsUrl: "https://speko.ai/terms-of-service",
-    skills: [],
   },
   square: {
     slug: "square",
@@ -9595,6 +9595,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "other",
     creatorName: "Block",
     iconUrl: "https://squareup.com/favicon.ico",
+    composioSlug: "square",
     version: "1.0.0",
     prompts: [
       { id: "prompt-sales", text: "What were my total sales yesterday?" },
@@ -9618,7 +9619,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://squareup.com",
     privacyPolicyUrl: "https://squareup.com/us/en/legal/general/privacy",
     termsUrl: "https://squareup.com/us/en/legal/general/ua",
-    skills: [],
   },
   statsig: {
     slug: "statsig",
@@ -9629,6 +9629,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Statsig",
     iconUrl: "https://statsig.com/images/favicons/favicon256.png",
+    composioSlug: "statsig",
     version: "1.0.0",
     prompts: [
       {
@@ -9659,7 +9660,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://statsig.com",
     privacyPolicyUrl: "https://statsig.com/privacy",
     termsUrl: "https://statsig.com/terms",
-    skills: [],
   },
   sunsama: {
     slug: "sunsama",
@@ -9670,6 +9670,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Sunsama",
     iconUrl: "https://pub-f7ae218077e542729e28e6f8f45a9a40.r2.dev/images/62f64efc18d02fdccc4c7723_favicon.ico",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-today", text: "What is on my plan for today, and how much time is planned?" },
@@ -9696,7 +9697,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.sunsama.com",
     privacyPolicyUrl: "https://www.sunsama.com/privacy",
     termsUrl: "https://www.sunsama.com/terms",
-    skills: [],
   },
   superhuman: {
     slug: "superhuman",
@@ -9707,6 +9707,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Superhuman",
     iconUrl: "https://superhumanstatic.com/super-funnel/main/public/images/v4/favicons/superhuman-apple-touch-icon.png",
+    composioSlug: "superhuman_docs_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-inbox-summary", text: "Summarize the unread emails from this morning that need a reply." },
@@ -9732,7 +9733,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://superhuman.com",
     privacyPolicyUrl: "https://superhuman.com/legal/privacy-policy",
     termsUrl: "https://superhuman.com/legal/terms",
-    skills: [],
   },
   superme: {
     slug: "superme",
@@ -9743,6 +9743,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "research",
     creatorName: "SuperMe",
     iconUrl: "https://www.superme.ai/apple-touch-icon.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-pricing-advice", text: "Ask people who have run B2B startups how they set their first prices." },
@@ -9772,7 +9773,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.superme.ai",
     privacyPolicyUrl: "https://www.superme.ai/privacy",
     termsUrl: "https://www.superme.ai/terms",
-    skills: [],
   },
   supermemory: {
     slug: "supermemory",
@@ -9783,6 +9783,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Supermemory",
     iconUrl: "https://supermemory.ai/apple-touch-icon.png",
+    composioSlug: "supermemory",
     version: "1.0.0",
     prompts: [
       { id: "prompt-recall", text: "What do you remember about my preferences for code reviews?" },
@@ -9806,7 +9807,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://supermemory.ai",
     privacyPolicyUrl: "https://supermemory.ai/privacy/",
     termsUrl: "https://supermemory.ai/terms/",
-    skills: [],
   },
   svelte: {
     slug: "svelte",
@@ -9817,6 +9817,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Svelte",
     iconUrl: "https://svelte.dev/favicon.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-runes", text: "How do I migrate this component from stores to runes?" },
@@ -9836,7 +9837,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://svelte.dev",
     privacyPolicyUrl: null,
     termsUrl: null,
-    skills: [],
   },
   syncro: {
     slug: "syncro",
@@ -9847,6 +9847,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Syncro",
     iconUrl: "https://syncrosecure.com/wp-content/uploads/2024/09/Favicon-300x300.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-open-tickets", text: "Which open tickets have had no update for three days?" },
@@ -9870,7 +9871,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://syncrosecure.com",
     privacyPolicyUrl: "https://syncrosecure.com/privacy-policy/",
     termsUrl: "https://syncrosecure.com/terms-of-service/",
-    skills: [],
   },
   tableau: {
     slug: "tableau",
@@ -9881,6 +9881,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "Tableau",
     iconUrl: "https://avatars.githubusercontent.com/u/828667?s=128&v=4",
+    composioSlug: "tableau",
     version: "1.0.0",
     prompts: [
       {
@@ -9908,7 +9909,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.tableau.com",
     privacyPolicyUrl: "https://www.salesforce.com/company/privacy/",
     termsUrl: "https://www.tableau.com/legal",
-    skills: [],
   },
   tavily: {
     slug: "tavily",
@@ -9919,6 +9919,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "research",
     creatorName: "Tavily",
     iconUrl: "https://www.tavily.com/apple-icon.png",
+    composioSlug: "tavily",
     version: "1.0.0",
     prompts: [
       { id: "prompt-news", text: "Search for this week's news about EU AI regulation and summarize it with sources." },
@@ -9942,7 +9943,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.tavily.com",
     privacyPolicyUrl: "https://www.tavily.com/privacy",
     termsUrl: "https://www.tavily.com/terms",
-    skills: [],
   },
   tessie: {
     slug: "tessie",
@@ -9954,6 +9954,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Tessie",
     iconUrl:
       "https://cdn.prod.website-files.com/636438cc25b4915a5b7bc573/6552b78d94db7398c3281d27_square_crop_centered.png",
+    composioSlug: null,
     version: "1.1.0",
     prompts: [
       { id: "prompt-battery", text: "What is my car's battery level and range right now?" },
@@ -9996,7 +9997,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.tessie.com",
     privacyPolicyUrl: "https://www.tessie.com/privacy",
     termsUrl: "https://www.tessie.com/terms",
-    skills: [],
   },
   tinyfish: {
     slug: "tinyfish",
@@ -10007,6 +10007,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "automation",
     creatorName: "TinyFish",
     iconUrl: "https://www.tinyfish.ai/favicon-for-app/apple-icon.png",
+    composioSlug: "tinyfish",
     version: "1.0.0",
     prompts: [
       { id: "prompt-compare-prices", text: "Compare the listed prices for this laptop model on three retail sites." },
@@ -10030,7 +10031,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.tinyfish.ai",
     privacyPolicyUrl: "https://www.tinyfish.ai/privacy-policy",
     termsUrl: "https://www.tinyfish.ai/terms",
-    skills: [],
   },
   tradingview: {
     slug: "tradingview",
@@ -10041,6 +10041,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "TradingView",
     iconUrl: "https://static.tradingview.com/static/images/favicon/apple-touch-icon-180x180.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-symbol-overview", text: "Give me an overview of AAPL's price action over the last month." },
@@ -10064,7 +10065,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.tradingview.com",
     privacyPolicyUrl: "https://www.tradingview.com/privacy-policy/",
     termsUrl: "https://www.tradingview.com/policies/",
-    skills: [],
   },
   transcriptapi: {
     slug: "transcriptapi",
@@ -10075,6 +10075,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "research",
     creatorName: "TranscriptAPI",
     iconUrl: "https://transcriptapi.com/brand/logo-180.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-summarize-video", text: "Get the transcript of this YouTube video and summarize the main points." },
@@ -10098,7 +10099,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://transcriptapi.com",
     privacyPolicyUrl: "https://transcriptapi.com/privacy",
     termsUrl: "https://transcriptapi.com/terms",
-    skills: [],
   },
   truthifi: {
     slug: "truthifi",
@@ -10109,6 +10109,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "Truthifi",
     iconUrl: "https://framerusercontent.com/images/u37AxMviOa9x9r67PQkR35LJQ.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-allocation", text: "What is my current asset allocation across all accounts?" },
@@ -10132,7 +10133,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://truthifi.com",
     privacyPolicyUrl: "https://truthifi.com/privacy",
     termsUrl: "https://truthifi.com/terms",
-    skills: [],
   },
   turso: {
     slug: "turso",
@@ -10143,6 +10143,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Turso",
     iconUrl: "https://avatars.githubusercontent.com/u/139391156?s=256&v=4",
+    composioSlug: "turso",
     version: "1.0.0",
     prompts: [
       { id: "prompt-list-dbs", text: "List my Turso databases and the regions they run in." },
@@ -10166,7 +10167,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://turso.tech",
     privacyPolicyUrl: "https://turso.tech/privacy-policy",
     termsUrl: "https://turso.tech/terms-of-use",
-    skills: [],
   },
   "twilio-docs": {
     slug: "twilio-docs",
@@ -10177,6 +10177,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Twilio",
     iconUrl: "https://www.twilio.com/content/dam/twilio-com/core-assets/social/apple-touch-icon.png",
+    composioSlug: "twilio",
     version: "1.0.0",
     prompts: [
       {
@@ -10198,7 +10199,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.twilio.com",
     privacyPolicyUrl: "https://www.twilio.com/en-us/legal/privacy",
     termsUrl: "https://www.twilio.com/en-us/legal/tos",
-    skills: [],
   },
   typeform: {
     slug: "typeform",
@@ -10209,6 +10209,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Typeform",
     iconUrl: "https://cdn.prod.website-files.com/66ffe2174aa8e8d5661c2708/68b6f00951eb33cd19b77288_Frame%201867174.png",
+    composioSlug: "typeform",
     version: "1.0.0",
     prompts: [
       {
@@ -10236,7 +10237,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.typeform.com",
     privacyPolicyUrl: "https://www.typeform.com/legal/privacy-policy/",
     termsUrl: "https://www.typeform.com/legal/service-terms-and-conditions/",
-    skills: [],
   },
   typefully: {
     slug: "typefully",
@@ -10247,6 +10247,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Typefully",
     iconUrl: "https://typefully.com/icon/apple-icon.png",
+    composioSlug: "typefully",
     version: "1.0.0",
     prompts: [
       { id: "prompt-thread-draft", text: "Draft a thread about what we shipped this week from these release notes." },
@@ -10271,7 +10272,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://typefully.com",
     privacyPolicyUrl: "https://typefully.com/privacy",
     termsUrl: "https://typefully.com/terms",
-    skills: [],
   },
   ubersuggest: {
     slug: "ubersuggest",
@@ -10282,6 +10282,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "NP Digital",
     iconUrl: "https://ubersuggest.com/apple-icon.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-keywords", text: "Find keyword ideas for project management software with their search volume." },
@@ -10306,7 +10307,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://ubersuggest.com",
     privacyPolicyUrl: "https://npdigital.com/privacy-notice/",
     termsUrl: "https://neilpatel.com/terms/",
-    skills: [],
   },
   upwork: {
     slug: "upwork",
@@ -10317,6 +10317,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "other",
     creatorName: "Upwork",
     iconUrl: "https://avatars.githubusercontent.com/u/11737042?s=256&v=4",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       {
@@ -10344,7 +10345,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.upwork.com",
     privacyPolicyUrl: "https://www.upwork.com/legal#privacy",
     termsUrl: "https://www.upwork.com/legal#terms",
-    skills: [],
   },
   videogen: {
     slug: "videogen",
@@ -10355,6 +10355,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "design",
     creatorName: "VideoGen",
     iconUrl: "https://videogen.io/favicon.ico",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-explainer", text: "Make a 60-second explainer video from this product description." },
@@ -10378,7 +10379,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://videogen.io",
     privacyPolicyUrl: "https://videogen.io/privacy-policy",
     termsUrl: "https://videogen.io/terms-of-service",
-    skills: [],
   },
   vidiq: {
     slug: "vidiq",
@@ -10389,6 +10389,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "vidIQ",
     iconUrl: "https://vidiq.com/favicons/apple-icon-180x180.png",
+    composioSlug: "vidiq_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-top-videos", text: "Which of my videos got the most views in the last 90 days?" },
@@ -10412,7 +10413,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://vidiq.com",
     privacyPolicyUrl: "https://vidiq.com/privacy/",
     termsUrl: "https://vidiq.com/terms/",
-    skills: [],
   },
   webflow: {
     slug: "webflow",
@@ -10423,6 +10423,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "design",
     creatorName: "Webflow",
     iconUrl: "https://cdn.prod.website-files.com/686294e263eb7e215bd232f7/686d53d0446d4237b2f38c5f_webclip.png",
+    composioSlug: "webflow",
     version: "1.0.0",
     prompts: [
       { id: "prompt-cms-items", text: "List the draft items in the blog collection and when they were last edited." },
@@ -10446,7 +10447,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://webflow.com",
     privacyPolicyUrl: "https://webflow.com/legal/privacy",
     termsUrl: "https://webflow.com/legal/terms",
-    skills: [],
   },
   wellnessproject: {
     slug: "wellnessproject",
@@ -10457,6 +10457,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "other",
     creatorName: "Wellness Project",
     iconUrl: "https://wellnessproject.ai/apple-icon.png",
+    composioSlug: "wellness_project_mcp",
     version: "1.0.0",
     prompts: [
       { id: "prompt-training-week", text: "Summarize my training volume this week compared with last week." },
@@ -10481,7 +10482,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://wellnessproject.ai",
     privacyPolicyUrl: "https://wellnessproject.ai/privacy",
     termsUrl: "https://wellnessproject.ai/terms",
-    skills: [],
   },
   whop: {
     slug: "whop",
@@ -10492,6 +10492,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "other",
     creatorName: "Whop",
     iconUrl: "https://whop.com/apple-icon.png",
+    composioSlug: "whop",
     version: "1.0.0",
     prompts: [
       { id: "prompt-members", text: "How many active memberships does each of my products have?" },
@@ -10515,7 +10516,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://whop.com",
     privacyPolicyUrl: "https://whop.com/privacy/",
     termsUrl: "https://whop.com/tos/",
-    skills: [],
   },
   windsor: {
     slug: "windsor",
@@ -10526,6 +10526,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "data-analytics",
     creatorName: "Windsor.ai",
     iconUrl: "https://windsor.ai/wp-content/uploads/2020/02/favicon-310-300x300.png",
+    composioSlug: "windsor_ai",
     version: "1.0.0",
     prompts: [
       { id: "prompt-ad-spend", text: "Compare ad spend and conversions across Google Ads and Meta Ads last month." },
@@ -10549,7 +10550,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://windsor.ai",
     privacyPolicyUrl: "https://windsor.ai/privacy-statement/",
     termsUrl: "https://windsor.ai/terms-of-service/",
-    skills: [],
   },
   withings: {
     slug: "withings",
@@ -10561,6 +10561,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     creatorName: "Withings",
     iconUrl:
       "https://www.withings.com/cdn/shop/files/favicon_www_withings_com_64x64_213c642c-0ccc-4d46-ab87-f3e7cf7ec36d.png",
+    composioSlug: "withings",
     version: "1.0.0",
     prompts: [
       { id: "prompt-weight-trend", text: "How has my weight changed over the last three months?" },
@@ -10586,7 +10587,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.withings.com",
     privacyPolicyUrl: "https://www.withings.com/en-us/policies/privacy-policy",
     termsUrl: "https://www.withings.com/en-us/policies/terms-of-service",
-    skills: [],
   },
   wix: {
     slug: "wix",
@@ -10597,6 +10597,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "Wix",
     iconUrl: "https://www.wix.com/favicon.ico",
+    composioSlug: "wix",
     version: "1.0.0",
     prompts: [
       { id: "prompt-list-sites", text: "List the sites in my Wix account and when each one was last published." },
@@ -10621,7 +10622,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.wix.com",
     privacyPolicyUrl: "https://www.wix.com/about/privacy",
     termsUrl: "https://www.wix.com/about/terms-of-use",
-    skills: [],
   },
   wordpress: {
     slug: "wordpress",
@@ -10632,6 +10632,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Automattic",
     iconUrl: "https://wordpress.com/favicon.ico",
+    composioSlug: "wordpress_com",
     version: "1.0.0",
     prompts: [
       { id: "prompt-recent-posts", text: "List my ten most recent posts and their publish status." },
@@ -10655,7 +10656,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://wordpress.com",
     privacyPolicyUrl: "https://automattic.com/privacy/",
     termsUrl: "https://wordpress.com/tos/",
-    skills: [],
   },
   workable: {
     slug: "workable",
@@ -10666,6 +10666,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "Workable",
     iconUrl: "https://www.workable.com/static/apple-touch-icon.png",
+    composioSlug: "workable",
     version: "1.0.0",
     prompts: [
       { id: "prompt-open-jobs", text: "List our open jobs and how many candidates are in each stage." },
@@ -10692,7 +10693,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.workable.com",
     privacyPolicyUrl: "https://www.workable.com/privacy",
     termsUrl: "https://www.workable.com/terms",
-    skills: [],
   },
   workos: {
     slug: "workos",
@@ -10703,6 +10703,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "coding",
     creatorName: "WorkOS",
     iconUrl: "https://workos.com/favicon.ico",
+    composioSlug: "workos",
     version: "1.0.0",
     prompts: [
       { id: "prompt-draft-sso", text: "Which SSO connections are still in draft, and for which organizations?" },
@@ -10727,7 +10728,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://workos.com",
     privacyPolicyUrl: "https://workos.com/legal/privacy",
     termsUrl: "https://workos.com/legal/terms-of-service",
-    skills: [],
   },
   wpvibe: {
     slug: "wpvibe",
@@ -10738,6 +10738,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "SeedProd",
     iconUrl: "https://wpvibe.ai/wp-content/uploads/2026/06/cropped-favicon-transparent-192x192.png",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-seo-audit", text: "Which published posts have no meta description?" },
@@ -10761,7 +10762,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://wpvibe.ai",
     privacyPolicyUrl: "https://wpvibe.ai/privacy/",
     termsUrl: "https://wpvibe.ai/terms/",
-    skills: [],
   },
   ynab: {
     slug: "ynab",
@@ -10772,6 +10772,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "productivity",
     creatorName: "YNAB",
     iconUrl: "https://cdn.prod.website-files.com/640f69143ec11b21d42015c6/6732b255e4999d561f33e7bb_Frame%202%20(1).png",
+    composioSlug: "ynab",
     version: "1.0.0",
     prompts: [
       { id: "prompt-overspent", text: "Which categories are overspent this month?" },
@@ -10796,7 +10797,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.ynab.com",
     privacyPolicyUrl: "https://www.ynab.com/privacy-policy",
     termsUrl: "https://www.ynab.com/terms",
-    skills: [],
   },
   you: {
     slug: "you",
@@ -10807,6 +10807,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "research",
     creatorName: "You.com",
     iconUrl: "https://you.com/apple-icon.png?apple-icon.04pft1wem7rx8.png",
+    composioSlug: "yousearch",
     version: "1.0.0",
     prompts: [
       { id: "prompt-news", text: "What changed in EU AI regulation this month? Cite the sources." },
@@ -10830,7 +10831,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://you.com",
     privacyPolicyUrl: "https://you.com/privacy",
     termsUrl: "https://you.com/terms",
-    skills: [],
   },
   zapier: {
     slug: "zapier",
@@ -10841,6 +10841,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "automation",
     creatorName: "Zapier",
     iconUrl: "https://zapier.com/favicon.ico",
+    composioSlug: null,
     version: "1.0.0",
     prompts: [
       { id: "prompt-list-actions", text: "Which Zapier actions can you use for me right now?" },
@@ -10867,7 +10868,6 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://zapier.com",
     privacyPolicyUrl: "https://zapier.com/privacy",
     termsUrl: "https://zapier.com/legal/terms-of-service",
-    skills: [],
   },
   zoominfo: {
     slug: "zoominfo",
@@ -10878,6 +10878,7 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     category: "research",
     creatorName: "ZoomInfo",
     iconUrl: "https://www.zoominfo.com/favicon.ico",
+    composioSlug: "zoominfo",
     version: "1.0.0",
     prompts: [
       { id: "prompt-company-profile", text: "Give me a profile of Acme Robotics: size, industry, and recent funding." },
@@ -10904,6 +10905,5 @@ export const PLUGIN_CATALOG_DETAILS: Record<string, PluginCatalogDetail> = {
     websiteUrl: "https://www.zoominfo.com",
     privacyPolicyUrl: "https://www.zoominfo.com/legal/privacy-policy",
     termsUrl: "https://www.zoominfo.com/legal/terms-of-use",
-    skills: [],
   },
 };

@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Buildkite",
   "iconUrl": "https://buildkite.com/apple-touch-icon.png",
+  "composioSlug": "buildkite",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-failed-build", "text": "Why did the latest build on main fail?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://buildkite.com",
   "privacyPolicyUrl": "https://buildkite.com/about/legal/privacy-policy/",
-  "termsUrl": "https://buildkite.com/about/legal/terms-of-service/",
-  "skills": []
+  "termsUrl": "https://buildkite.com/about/legal/terms-of-service/"
 }

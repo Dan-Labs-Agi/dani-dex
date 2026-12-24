@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "beehiiv",
   "iconUrl": "https://avatars.githubusercontent.com/u/73256842?s=256&v=4",
+  "composioSlug": "beehiiv",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-top-posts", "text": "Which of my last ten posts had the best open and click rates?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.beehiiv.com",
   "privacyPolicyUrl": "https://www.beehiiv.com/privacy",
-  "termsUrl": "https://www.beehiiv.com/tou",
-  "skills": []
+  "termsUrl": "https://www.beehiiv.com/tou"
 }

@@ -6,6 +6,7 @@
   "category": "data-analytics",
   "creatorName": "Tableau",
   "iconUrl": "https://avatars.githubusercontent.com/u/828667?s=128&v=4",
+  "composioSlug": "tableau",
   "version": "1.0.0",
   "prompts": [
     {
@@ -31,6 +32,5 @@
   ],
   "websiteUrl": "https://www.tableau.com",
   "privacyPolicyUrl": "https://www.salesforce.com/company/privacy/",
-  "termsUrl": "https://www.tableau.com/legal",
-  "skills": []
+  "termsUrl": "https://www.tableau.com/legal"
 }

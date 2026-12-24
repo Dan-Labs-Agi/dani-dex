@@ -6,6 +6,7 @@
   "category": "other",
   "creatorName": "DeepLedger",
   "iconUrl": "https://deepledger.ai/favicon.ico",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-pnl", "text": "Show the profit and loss report for last month." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://deepledger.ai",
   "privacyPolicyUrl": "https://deepledger.ai/privacy",
-  "termsUrl": "https://deepledger.ai/terms",
-  "skills": []
+  "termsUrl": "https://deepledger.ai/terms"
 }

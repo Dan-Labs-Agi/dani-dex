@@ -6,6 +6,7 @@
   "category": "other",
   "creatorName": "Mercury",
   "iconUrl": "https://mercury.com/apple-icon.png",
+  "composioSlug": "mercury_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-balances", "text": "What are the current balances of my Mercury accounts?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://mercury.com",
   "privacyPolicyUrl": "https://mercury.com/legal/privacy",
-  "termsUrl": "https://mercury.com/legal/terms",
-  "skills": []
+  "termsUrl": "https://mercury.com/legal/terms"
 }

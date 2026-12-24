@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isComposioLogoSlug } from "@dani-dex/contracts/composio-apps";
 import {
   isSkillCategory,
   MAC_AUTOMATION_TARGETS,
@@ -20,7 +21,6 @@ const scriptRoot = dirname(fileURLToPath(import.meta.url));
 const projectRoot = resolve(scriptRoot, "../..");
 
 const slugPattern = /^[a-z0-9][a-z0-9-]{0,62}$/u;
-const composioSlugPattern = /^[a-z0-9_][a-z0-9_-]{0,99}$/u;
 const secretPattern =
   /(ghp_[A-Za-z0-9]{8,}|github_pat_[A-Za-z0-9_]{8,}|sk-(?:live|test|proj)-[A-Za-z0-9]{8,}|xox[bpas]-[A-Za-z0-9-]{8,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|phx_[A-Za-z0-9]{8,}|re_[A-Za-z0-9]{8,})/u;
 
@@ -264,8 +264,7 @@ export function validatePlugin(slug: string, value: unknown, featured: boolean, 
 
 function parseComposioSlug(slug: string, value: unknown): string | null {
   if (value === undefined) return null;
-  if (!isString(value) || !composioSlugPattern.test(value))
-    throw new Error(`Plugin ${slug} has an invalid composioSlug.`);
+  if (!isComposioLogoSlug(value)) throw new Error(`Plugin ${slug} has an invalid composioSlug.`);
   return value;
 }
 
@@ -772,11 +771,11 @@ export const MOBILE_PLUGINS: readonly MobilePlugin[] = ${tsLiteral(listings)};
 `;
 }
 
-type ServedPluginDetail = Omit<PluginDetail, "composioSlug" | "featured" | "updatedAt"> & { skills: never[] };
+type ServedPluginDetail = Omit<PluginDetail, "featured" | "updatedAt">;
 
 function servedDetail(plugin: PluginDetail): ServedPluginDetail {
-  const { composioSlug: _composioSlug, featured: _featured, updatedAt: _updatedAt, ...detail } = plugin;
-  return { ...detail, skills: [] };
+  const { featured: _featured, updatedAt: _updatedAt, ...detail } = plugin;
+  return detail;
 }
 
 function renderWorkerModule(spec: PluginCatalogSpec, plugins: PluginDetail[]): string {
@@ -848,10 +847,10 @@ export interface PluginCatalogDetail {
   category: string;
   creatorName: string;
   iconUrl: string | null;
+  composioSlug: string | null;
   version: string;
   prompts: PluginCatalogPrompt[];
   apps: PluginCatalogApp[];
-  skills: unknown[];
   websiteUrl: string | null;
   privacyPolicyUrl: string | null;
   termsUrl: string | null;

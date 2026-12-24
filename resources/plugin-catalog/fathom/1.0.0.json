@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Fathom",
   "iconUrl": "https://cdn.prod.website-files.com/6899da9beccbdbe92be49b5d/6a4282cf5eaacfd4a9c45526_fathom_favicon.png",
+  "composioSlug": "fathom",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-last-call", "text": "Summarize my last customer call and list the action items." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.fathom.ai",
   "privacyPolicyUrl": "https://www.fathom.ai/privacy",
-  "termsUrl": "https://www.fathom.ai/terms",
-  "skills": []
+  "termsUrl": "https://www.fathom.ai/terms"
 }

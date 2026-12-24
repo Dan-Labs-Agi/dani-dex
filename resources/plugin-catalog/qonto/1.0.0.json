@@ -6,6 +6,7 @@
   "category": "other",
   "creatorName": "Qonto",
   "iconUrl": "https://qonto.com/blog/assets/apple-touch-icon-4d8a168a3ba8d53fa08beaf4d665da32d9a43f49b88fa9f08d3017e23663ef53.png",
+  "composioSlug": "qonto",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-balances", "text": "What is the balance of each of my Qonto accounts?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://qonto.com",
   "privacyPolicyUrl": "https://legal.qonto.com/en#template-6uiwuhdde",
-  "termsUrl": "https://legal.qonto.com/en",
-  "skills": []
+  "termsUrl": "https://legal.qonto.com/en"
 }

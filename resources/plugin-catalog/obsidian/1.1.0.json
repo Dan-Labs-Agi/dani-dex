@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "Obsidian",
   "iconUrl": "https://obsidian.md/apple-touch-icon.png",
+  "composioSlug": null,
   "version": "1.1.0",
   "prompts": [
     { "id": "prompt-recall", "text": "What do my notes say about the decisions on this project?" },
@@ -46,6 +47,5 @@
   ],
   "websiteUrl": "https://obsidian.md",
   "privacyPolicyUrl": "https://obsidian.md/privacy",
-  "termsUrl": "https://obsidian.md/terms",
-  "skills": []
+  "termsUrl": "https://obsidian.md/terms"
 }

@@ -6,6 +6,7 @@
   "category": "automation",
   "creatorName": "Postiz",
   "iconUrl": "https://postiz.com/favicon.ico",
+  "composioSlug": "postiz_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-channels", "text": "Which social media channels are connected to Postiz?" },
@@ -46,6 +47,5 @@
   ],
   "websiteUrl": "https://postiz.com",
   "privacyPolicyUrl": "https://postiz.com/privacy",
-  "termsUrl": "https://postiz.com/terms",
-  "skills": []
+  "termsUrl": "https://postiz.com/terms"
 }

@@ -6,6 +6,7 @@
   "category": "automation",
   "creatorName": "TryPost",
   "iconUrl": "https://app.trypost.it/images/integrations/openbot.png",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-week", "text": "Which posts are scheduled for this week?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://trypost.it",
   "privacyPolicyUrl": "https://trypost.it/en/privacy",
-  "termsUrl": "https://trypost.it/en/terms",
-  "skills": []
+  "termsUrl": "https://trypost.it/en/terms"
 }

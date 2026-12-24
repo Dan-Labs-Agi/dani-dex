@@ -6,6 +6,7 @@
   "category": "productivity",
   "creatorName": "YNAB",
   "iconUrl": "https://cdn.prod.website-files.com/640f69143ec11b21d42015c6/6732b255e4999d561f33e7bb_Frame%202%20(1).png",
+  "composioSlug": "ynab",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-overspent", "text": "Which categories are overspent this month?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.ynab.com",
   "privacyPolicyUrl": "https://www.ynab.com/privacy-policy",
-  "termsUrl": "https://www.ynab.com/terms",
-  "skills": []
+  "termsUrl": "https://www.ynab.com/terms"
 }

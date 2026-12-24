@@ -6,6 +6,7 @@
   "category": "design",
   "creatorName": "fal",
   "iconUrl": "https://cdn.prod.website-files.com/6a72ef21c470312422dea9b3/6adae13a70a66b6d479f659e_fal-icon-favicon.png",
+  "composioSlug": "fal_ai",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-find-model", "text": "Which fal models can turn a product photo into a short video?" },
@@ -31,6 +32,5 @@
   ],
   "websiteUrl": "https://fal.ai",
   "privacyPolicyUrl": "https://fal.ai/legal/privacy-policy",
-  "termsUrl": "https://fal.ai/legal/terms-of-service",
-  "skills": []
+  "termsUrl": "https://fal.ai/legal/terms-of-service"
 }

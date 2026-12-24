@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "WorkOS",
   "iconUrl": "https://workos.com/favicon.ico",
+  "composioSlug": "workos",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-draft-sso", "text": "Which SSO connections are still in draft, and for which organizations?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://workos.com",
   "privacyPolicyUrl": "https://workos.com/legal/privacy",
-  "termsUrl": "https://workos.com/legal/terms-of-service",
-  "skills": []
+  "termsUrl": "https://workos.com/legal/terms-of-service"
 }

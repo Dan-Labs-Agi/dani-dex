@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Linear",
   "iconUrl": "https://linear.app/favicon.ico",
+  "composioSlug": "linear",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-my-week", "text": "What is assigned to me this week?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://linear.app",
   "privacyPolicyUrl": "https://linear.app/privacy",
-  "termsUrl": "https://linear.app/terms",
-  "skills": []
+  "termsUrl": "https://linear.app/terms"
 }

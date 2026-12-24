@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Floot",
   "iconUrl": "https://floot.com/favicon.ico",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-new-app", "text": "Build a Floot app that tracks my team's weekly goals." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://floot.com",
   "privacyPolicyUrl": "https://floot.com/privacy",
-  "termsUrl": "https://floot.com/terms",
-  "skills": []
+  "termsUrl": "https://floot.com/terms"
 }

@@ -6,6 +6,7 @@
   "category": "design",
   "creatorName": "Picsart",
   "iconUrl": "https://avatars.githubusercontent.com/u/5361798?s=256&v=4",
+  "composioSlug": "picsart_mcp",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-remove-bg", "text": "Remove the background from this product photo." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://picsart.com",
   "privacyPolicyUrl": "https://picsart.com/privacy-policy/",
-  "termsUrl": "https://picsart.com/terms-of-use/",
-  "skills": []
+  "termsUrl": "https://picsart.com/terms-of-use/"
 }

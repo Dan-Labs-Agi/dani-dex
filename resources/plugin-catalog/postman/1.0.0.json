@@ -6,6 +6,7 @@
   "category": "coding",
   "creatorName": "Postman",
   "iconUrl": "https://www.postman.com/_mk-www-next/icons/apple-touch-icon.png",
+  "composioSlug": "postman",
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-collections", "text": "List the collections in my team workspace." },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://www.postman.com",
   "privacyPolicyUrl": "https://www.postman.com/legal/privacy-policy/",
-  "termsUrl": "https://www.postman.com/legal/terms/",
-  "skills": []
+  "termsUrl": "https://www.postman.com/legal/terms/"
 }

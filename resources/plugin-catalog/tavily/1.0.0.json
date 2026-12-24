@@ -6,6 +6,7 @@
   "category": "research",
   "creatorName": "Tavily",
   "iconUrl": "https://www.tavily.com/apple-icon.png",
+  "composioSlug": "tavily",
   "version": "1.0.0",
   "prompts": [
     {
@@ -31,6 +32,5 @@
   ],
   "websiteUrl": "https://www.tavily.com",
   "privacyPolicyUrl": "https://www.tavily.com/privacy",
-  "termsUrl": "https://www.tavily.com/terms",
-  "skills": []
+  "termsUrl": "https://www.tavily.com/terms"
 }

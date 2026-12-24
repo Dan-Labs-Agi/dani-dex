@@ -6,6 +6,7 @@
   "category": "research",
   "creatorName": "Dealroom.co",
   "iconUrl": "https://dealroom.co/favicon.ico",
+  "composioSlug": null,
   "version": "1.0.0",
   "prompts": [
     { "id": "prompt-rounds", "text": "Which climate tech startups in Europe raised a Series A this quarter?" },
@@ -28,6 +29,5 @@
   ],
   "websiteUrl": "https://dealroom.co",
   "privacyPolicyUrl": "https://dealroom.co/privacy-policy",
-  "termsUrl": "https://dealroom.co/terms-and-conditions",
-  "skills": []
+  "termsUrl": "https://dealroom.co/terms-and-conditions"
 }
