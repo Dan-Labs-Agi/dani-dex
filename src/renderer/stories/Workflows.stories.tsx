@@ -797,6 +797,7 @@ export const Trigger: Story = {
       <TriggerNode id="github" trigger="github" />
       <TriggerNode id="github-empty" trigger="github" />
       <TriggerNode id="github-many" trigger="github" />
+      <TriggerNode id="telegram" trigger="telegram" />
     </NodeGallery>
   ),
 };
@@ -854,6 +855,7 @@ export const Output: Story = {
       <OutputNode id="label" target="github" />
       <TriggerNode id="docs" trigger="github" />
       <OutputNode id="review" target="github" />
+      <OutputNode id="telegram" target="telegram" />
     </NodeGallery>
   ),
 };
