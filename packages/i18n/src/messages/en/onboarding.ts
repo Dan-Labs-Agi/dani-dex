@@ -102,6 +102,7 @@ export const messages = defineMessages("onboarding", {
   "onboarding.choice.subscription": "Use my AI subscription",
   "onboarding.choice.subscriptionDetail": "ChatGPT, Claude, or Grok",
   "onboarding.choice.startFreeInstead": "Use free models instead",
+  "onboarding.choice.startConnected": "Start on your {provider} account",
   "onboarding.existing.title": "Welcome back.",
   "onboarding.existing.description": "Your account already has Dani Dex. Open a server to continue here.",
   "onboarding.existing.open": "Open {name}",

@@ -7084,6 +7084,22 @@
     "tr",
     "zh"
   ],
+  "onboarding.choice.startConnected": [
+    "ar",
+    "de",
+    "es",
+    "fr",
+    "he",
+    "it",
+    "ja",
+    "ko",
+    "nl",
+    "pl",
+    "pt",
+    "ru",
+    "tr",
+    "zh"
+  ],
   "onboarding.import.detail": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "onboarding.import.dialogDetail": [
     "ar",

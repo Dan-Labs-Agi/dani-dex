@@ -2,6 +2,7 @@ import type { AgentProviderId, AgentStatus, AppSetupState } from "@dani-dex/cont
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { FirstRunFlow, type FirstRunFlowProps } from "../src/features/onboarding/FirstRunFlow";
+import { STORY_MODELS } from "./fixtures";
 import { FakeProviderDownloads, lazyProviderAgentStatus, MockedOnboardingApi } from "./onboarding-fixture";
 
 const setupState: AppSetupState = { completed: false, preferredProvider: null, preferredModel: null };
@@ -36,6 +37,7 @@ function NewComputerFirstRun(props: {
 const args: FirstRunFlowProps = {
   state: setupState,
   agentStatus: lazyProviderAgentStatus,
+  modelOptions: STORY_MODELS,
   platform: "darwin",
   onSave: fn(async (_provider: AgentProviderId) => undefined),
   onAnalyticsChoice: fn(),
