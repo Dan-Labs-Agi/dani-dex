@@ -385,6 +385,7 @@ import { createWebAgentImportCalls } from "./web-agent-import";
 import { createWebAgentThreads } from "./web-agent-threads";
 import { createWebAttachmentMedia } from "./web-attachment-media";
 import { openWebLink } from "./web-attachments";
+import { createWebAway } from "./web-away";
 import {
   createWebBillingCalls,
   createWebCreditsCalls,
@@ -2756,6 +2757,12 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
       if (id) void openHostPage(id, "tasks", null);
     },
   });
+  const away = createWebAway({
+    workspace,
+    threads: agentThreads,
+    pausedAgentIds,
+    running: runningNow,
+  });
   const threads = createMemo((): ConversationThreads | undefined => {
     const agent = workspace.selected();
     const current = agentThreads();
@@ -3524,6 +3531,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                       agentStates={sidebarAgentStates()}
                       channelWaits={sidebarChannelWaitStates()}
                       runningNow={runningNow()}
+                      away={away()}
                       channelPreviewsPending={!channels.state.listed}
                       agentMoods={sidebarAgentMoods()}
                       layout={workspace.state.sidebarLayout}

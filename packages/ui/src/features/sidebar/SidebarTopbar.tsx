@@ -6,7 +6,7 @@ import { RunningNow } from "./RunningNow";
 import { useSidebarScope } from "./sidebar-scope";
 
 export function SidebarTopbar() {
-  const { props } = useSidebarScope();
+  const { props, runningNowOpen, setRunningNowOpen } = useSidebarScope();
   const { t } = useText();
   const toggleLabel = () => (props.compact ? t("sidebar.topbar.expand") : t("sidebar.topbar.collapse"));
   const toggleSidebar = () => (props.compact ? props.onExpand() : props.onCollapse?.());
@@ -99,7 +99,16 @@ export function SidebarTopbar() {
             );
           }}
         </Show>
-        <Show when={props.runningNow}>{(running) => <RunningNow running={running()} agents={props.agents} />}</Show>
+        <Show when={props.runningNow}>
+          {(running) => (
+            <RunningNow
+              running={running()}
+              agents={props.agents}
+              open={runningNowOpen()}
+              onOpenChange={setRunningNowOpen}
+            />
+          )}
+        </Show>
         <Show when={!props.compact}>{updateButton()}</Show>
         <Show when={props.compact || props.onCollapse}>
           <Button

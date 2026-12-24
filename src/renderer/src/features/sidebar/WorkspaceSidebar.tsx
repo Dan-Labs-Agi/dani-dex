@@ -24,6 +24,7 @@ import { agentTabToOpen, sidebarAgentThreads } from "../agent-threads/sidebar-ag
 import { useAgentActions } from "../agents/agent-actions";
 import { createAgentActivity } from "../agents/agent-activity";
 import { useAgents } from "../agents/agents-context";
+import { createWorkspaceAway } from "../away/workspace-away";
 import { useChannels } from "../channels/channels-context";
 import { useConversation } from "../conversation/conversation-context";
 import { useConversationController } from "../conversation/conversation-controller-context";
@@ -213,6 +214,7 @@ export function WorkspaceSidebar(props: { peopleEnabled: boolean }) {
   const { waits, autopilotRequests, activities, agentStates: sidebarAgentStates, agentMoods } = createAgentActivity();
   const channelWaits = createMemo(() => sidebarChannelWaits({ channels: visibleChannels(), ...waits() }));
   const runningNow = createRunningNow({ channels: visibleChannels, waits, autopilotRequests, activities });
+  const away = platform.landingPreview || platform.chatWindow ? () => undefined : createWorkspaceAway(runningNow);
   const activeAgentId = () => (activeDirectMember() || channels.state.selectedId ? "" : (activeAgent()?.id ?? ""));
   const agentChatShown = (agentId: string) => agentId === activeAgentId() && !windowPage.conversationCovered();
   const sideThreads = createMemo(() =>
@@ -297,6 +299,7 @@ export function WorkspaceSidebar(props: { peopleEnabled: boolean }) {
         agentStates={sidebarAgentStates()}
         channelWaits={channelWaits()}
         runningNow={runningNow()}
+        away={away()}
         channelPreviewsPending={!channels.state.listed}
         agentMoods={agentMoods()}
         layout={sidebarLayout()}

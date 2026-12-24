@@ -32,6 +32,7 @@
 @import "@dani-dex/ui/features/sidebar/sidebar-tooltips.css";
 @import "@dani-dex/ui/features/sidebar/sidebar-threads.css";
 @import "@dani-dex/ui/features/sidebar/sidebar-running-now.css";
+@import "@dani-dex/ui/features/sidebar/sidebar-away-card.css";
 @import "@dani-dex/ui/features/agent-dock/agent-dock.css";
 @import "./features/agent-dock/agent-dock.css";
 @import "./features/account/account-update-island.css";

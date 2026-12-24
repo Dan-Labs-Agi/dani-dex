@@ -17,6 +17,7 @@ export function createSidebarScope(props: SidebarProps) {
   const { announce, announceError, reorderAnnouncement } = createSidebarAnnouncementStore();
   let dragActive = () => false;
   const [pointerInList, setPointerInList] = createSignal(false);
+  const [runningNowOpen, setRunningNowOpen] = createSignal(false);
   const {
     assignedSectionId,
     chatIsUnread,
@@ -244,6 +245,7 @@ export function createSidebarScope(props: SidebarProps) {
     releaseSectionNameInput,
     reorderAnnouncement,
     resolvedPinnedItems,
+    runningNowOpen,
     saveSectionEditor,
     scrollFades,
     sectionDeleteTarget,
@@ -259,6 +261,7 @@ export function createSidebarScope(props: SidebarProps) {
     sectionUnreadCount,
     setAgentListElement,
     setListFilter,
+    setRunningNowOpen,
     setSectionNameInput,
     shownPeople,
     sidebarClickIsSuppressed,

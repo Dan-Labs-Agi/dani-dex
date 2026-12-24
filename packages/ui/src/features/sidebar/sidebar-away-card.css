@@ -1,0 +1,95 @@
+.sidebar-away {
+  display: flex;
+  max-height: 50%;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: var(--dani-space-1);
+  margin: var(--dani-space-1) var(--dani-space-2) var(--dani-space-2);
+  border: 1px solid var(--dani-border);
+  border-radius: var(--dani-radius-lg);
+  background: var(--dani-bg-surface);
+  padding: var(--dani-space-3) var(--dani-space-3) var(--dani-space-2);
+  color: var(--dani-text-primary);
+  font-size: var(--dani-text-sm);
+  line-height: var(--dani-leading-sm);
+  container: sidebar-away / inline-size;
+  animation: sidebar-away-enter var(--dani-duration-normal) var(--dani-ease-out) both;
+}
+
+.sidebar-away-title,
+.sidebar-away-counts {
+  flex: none;
+  margin: 0;
+}
+
+.sidebar-away-title {
+  font-size: var(--dani-text-sm);
+  font-weight: var(--dani-weight-semibold);
+}
+
+.sidebar-away-counts {
+  display: flex;
+  flex-wrap: wrap;
+  color: var(--dani-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sidebar-away-counts > span + span::before {
+  color: var(--dani-text-muted);
+  content: "\00b7";
+  margin-inline: var(--dani-space-1);
+}
+
+.sidebar-away :is(.sidebar-away-counts > span, .sidebar-running-now-state)[data-waiting] {
+  color: var(--dani-warning-text);
+}
+
+.sidebar-away :is(.sidebar-away-counts > span, .sidebar-running-now-state)[data-failed] {
+  color: var(--dani-danger-text);
+}
+
+.sidebar-away-list {
+  min-height: 0;
+  margin: 0;
+  overflow-y: auto;
+  padding: 0;
+  list-style: none;
+}
+
+.sidebar-away-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dani-space-1);
+}
+
+.sidebar-away-actions > .ui-button:last-child {
+  margin-inline-start: auto;
+}
+
+@container sidebar-away (max-width: 180px) {
+  .sidebar-away .sidebar-running-now-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar-away .sidebar-running-now-face {
+    display: none;
+  }
+
+  .sidebar-away .sidebar-running-now-row > .ui-button {
+    justify-self: start;
+  }
+}
+
+@keyframes sidebar-away-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-away {
+    animation: none;
+  }
+}

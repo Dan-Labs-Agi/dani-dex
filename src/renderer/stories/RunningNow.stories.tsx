@@ -52,10 +52,13 @@ function storyFacts(job: RunningJob): RunningJobFacts {
 
 function StoryPill(props: { requests: WorkRequest[]; jobs: RunningJob[]; more?: boolean; width?: number }) {
   const [requests, setRequests] = createSignal(untrack(() => props.requests));
+  const [open, setOpen] = createSignal(false);
   return (
     <div style={{ width: "280px", padding: "12px", "--sidebar-running-now-width": `${props.width ?? 168}px` }}>
       <RunningNow
         agents={STORY_AGENTS}
+        open={open()}
+        onOpenChange={setOpen}
         running={{
           work: { requests: requests(), jobs: props.jobs, more: props.more ?? false },
           facts: storyFacts,
