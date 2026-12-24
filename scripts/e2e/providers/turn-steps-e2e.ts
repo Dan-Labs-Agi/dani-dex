@@ -24,6 +24,8 @@ import {
 } from "@dani-dex/contracts/team-protocol/v8-base-adapter";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
+import { decodeScopedAgentEvent } from "../../../src/preload/agent-event-decoding";
+import { decodeConversationPageFromMain } from "../../../src/preload/conversation-decoding";
 import type { HermesStep } from "../../provider-fakes/agents/hermes-script";
 import { installFakeAgent } from "../../provider-fakes/host";
 
@@ -203,6 +205,12 @@ const progress: Progress[] = [];
 const works: AgentTaskWork[] = [];
 agents.on("event", (event) => {
   if (event.type === "turn-progress") progress.push(event);
+  if (event.type === "turn-progress" || event.type === "agent-tasks-changed")
+    assert.deepEqual(
+      decodeScopedAgentEvent(structuredClone({ serverId: "local", event })).event,
+      event,
+      "The window gets the whole event.",
+    );
   if (event.type === "agent-tasks-changed")
     for (const task of event.snapshot.tasks) {
       if (task.work) works.push(task.work);
@@ -256,6 +264,13 @@ function savedTrace(agentId: string, turnId: string): ConversationTurnTrace {
   const { messages } = database.readConversation(agentId, threadId);
   const trace = messages.find((message) => message.turnId === turnId && message.trace)?.trace;
   assert.ok(isConversationTurnTrace(trace), "The chat keeps the steps of the turn.");
+  const page = database.readConversationPage(agentId, threadId, { type: "latest" }, 50);
+  const shown = decodeConversationPageFromMain(structuredClone(page)).messages;
+  assert.deepEqual(
+    shown.find((message) => message.turnId === turnId && message.trace)?.trace,
+    trace,
+    "The window gets the whole saved trace.",
+  );
   return trace;
 }
 

@@ -133,7 +133,7 @@ const turnOf = (prompt) => {
     confirmText(text);
     result({ subtype: "success", is_error: false, result: text, terminal_reason: "completed" });
   };
-  return { open, words, say: (text) => write(words(text)), confirmText, tool, askedTool, think, result, done };
+  return { open, words, say: (text) => write(words(text)), confirmText, tool, callTool, endTool, askedTool, think, result, done };
 };
 const scenarios = {
   async tool({ open, say, confirmText, tool, done }) {
@@ -224,7 +224,7 @@ const scenarios = {
     think("There is nothing to add.");
     result({ subtype: "success", is_error: false, result: "", terminal_reason: "completed" });
   },
-  async steps({ open, tool, askedTool, done }) {
+  async steps({ open, tool, callTool, endTool, askedTool, done }) {
     open();
     const options = [{ label: "Blue", description: "The sky" }, { label: "Red", description: "The rose" }];
     await askedTool("AskUserQuestion", { questions: [{ header: "Color", question: "Which color?", options }] }, "Blue");
@@ -240,6 +240,13 @@ const scenarios = {
     tool("Skill", { skill: "weekly-report" }, "Read.");
     open();
     tool("mcp__linear__create_issue", {}, "Made.");
+    open();
+    const helper = callTool("Agent", { description: "Look around", prompt: "Look." });
+    const inner = { role: "assistant", content: [{ type: "tool_use", id: "toolu_inner", name: "Read", input: { file_path: "/tmp/a.txt" } }] };
+    const innerEnd = { role: "user", content: [{ type: "tool_result", tool_use_id: "toolu_inner", content: "Read." }] };
+    write(frame({ type: "assistant", parent_tool_use_id: helper, message: inner }));
+    write(frame({ type: "user", parent_tool_use_id: helper, message: innerEnd }));
+    endTool(helper, "I looked.");
     open();
     done("The steps are done.");
   },
@@ -697,10 +704,16 @@ try {
     "editing",
     "skill",
     "app:linear",
+    "delegating",
   ]);
-  assert.deepEqual(marks, ["worked", "declined", "worked", "failed", "worked", "worked", "worked"]);
-  assert.equal(lastCount, 7, "An answered question that is a tool call counts one time.");
-  assert.equal(trace.stepCount, 7);
+  assert.deepEqual(marks, ["worked", "declined", "worked", "failed", "worked", "worked", "worked", "worked"]);
+  const helpers = database.readConversation(agent.id, threadId).messages.flatMap((message) => message.subagents ?? []);
+  assert.ok(
+    helpers.some((helper) => helper.title === "Look around" && helper.steps.some((step) => step.kind === "read")),
+    "The helper shows its own tool call.",
+  );
+  assert.equal(lastCount, 8, "A question that is a tool call, and a helper with its own tool call, count one time.");
+  assert.equal(trace.stepCount, 8);
   assert.equal(trace.result, "completed");
   report.passed = true;
 } catch (error) {
