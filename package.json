@@ -300,6 +300,7 @@
     "test:agent-update-agents": "bun scripts/e2e/agents/agent-update-agents-e2e.ts",
     "test:ui-blocks": "bun scripts/e2e/interface/ui-blocks-e2e.ts",
     "test:composer-attachments": "bun scripts/e2e/integration/composer-attachments-e2e.ts",
+    "test:composer-folder-strip": "bun scripts/e2e/interface/composer-folder-strip-e2e.ts",
     "test:agent-api-keys": "bun scripts/e2e/agents/agent-api-keys-e2e.ts",
     "test:antigravity-start": "bun scripts/e2e/providers/antigravity-start-e2e.ts",
     "test:pi-sign-in-watch": "bun scripts/e2e/providers/pi-sign-in-watch-e2e.ts",
