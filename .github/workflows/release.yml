@@ -182,7 +182,7 @@ jobs:
             --sign "$HOST_INSTALLER_IDENTITY" --keychain "$HOST_SIGNING_KEYCHAIN" "$probe/probe.pkg"
           HOST_PROBE_PKG="$probe/probe.pkg" bun -e '
             import { execFileSync } from "node:child_process";
-            import { verifyHostSignature } from "./scripts/verify-host-installer";
+            import { verifyHostSignature } from "./scripts/checks/verify-host-installer";
             const pkg = process.env.HOST_PROBE_PKG;
             if (!pkg) throw new Error("Missing HOST_PROBE_PKG.");
             const status = execFileSync("/usr/sbin/pkgutil", ["--check-signature", pkg]).toString();
