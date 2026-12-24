@@ -134,7 +134,7 @@
   --digit-dir-x: 0;
   --digit-dir-y: 1;
   --stream-gap: 40ms;
-  --stream-fade: 300ms;
+  --stream-fade: 150ms;
   --stream-catch-up: 400ms;
   --stream-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --text-swap-dur: 150ms;

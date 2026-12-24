@@ -120,7 +120,7 @@ function streamingTimings() {
   const style = getComputedStyle(document.documentElement);
   return {
     stepMs: Math.max(16, cssDurationMs(style, "--stream-gap", 40)),
-    fadeMs: cssDurationMs(style, "--stream-fade", 300),
+    fadeMs: cssDurationMs(style, "--stream-fade", 150),
     catchUpMs: cssDurationMs(style, "--stream-catch-up", 400),
   };
 }
