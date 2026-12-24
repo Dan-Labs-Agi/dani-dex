@@ -50,12 +50,16 @@
   padding-block-start: 0;
 }
 
+.app-window > .app-frame-page-card > .window-page-card > .settings-page > .settings-page-path-row > .page-header {
+  padding-inline: var(--dani-space-6) 0;
+}
+
 .app-window > .app-frame-page-card > .window-page-card :is(.page-header, .skills-marketplace-topbar) {
-  max-width: 100%;
   -webkit-app-region: no-drag;
 }
 
-.app-window > .app-frame-page-card > .window-page-card .page-header {
+.app-window > .app-frame-page-card > .window-page-card :is(.agent-usage, .skills-marketplace-topbar) > .page-header {
+  max-width: 100%;
   padding-inline: var(--dani-space-4) calc(var(--dani-control-sm) + 2 * var(--dani-space-3));
 }
 
