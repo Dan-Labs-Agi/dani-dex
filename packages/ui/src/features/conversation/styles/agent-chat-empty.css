@@ -12,7 +12,6 @@
 
 .agent-chat-empty-pitch {
   --agent-chat-empty-title-size: var(--dani-text-display);
-  --agent-chat-empty-hand-size: calc(var(--agent-chat-empty-title-size) * 1.2);
   display: grid;
   justify-items: center;
   gap: var(--dani-space-2);
@@ -50,28 +49,6 @@
   text-wrap: balance;
 }
 
-.agent-chat-empty-hand {
-  display: inline-block;
-  color: var(--dani-accent-text);
-  font-family: "Bradley Hand", "Noteworthy", "Segoe Print", cursive;
-  font-size: var(--agent-chat-empty-hand-size);
-  line-height: 1;
-  transform: rotate(-2deg);
-  clip-path: inset(-0.4em 100% -0.4em -0.2em);
-  animation: agent-chat-empty-write calc(var(--dani-duration-slow) * 2.8) linear calc(var(--dani-duration-slow) * 2.5)
-    forwards;
-}
-
-@keyframes agent-chat-empty-write {
-  to {
-    clip-path: inset(-0.4em -0.2em -0.4em -0.2em);
-  }
-}
-
-:dir(rtl) .agent-chat-empty-hand {
-  clip-path: inset(-0.4em -0.2em -0.4em 100%);
-}
-
 .agent-chat-empty-turn {
   width: min(100%, 40rem);
   min-height: 0;
@@ -107,9 +84,4 @@
   .agent-chat-empty-description {
     font-size: var(--dani-text-lg);
   }
-}
-
-.agent-chat-empty[data-still] .agent-chat-empty-hand {
-  animation: none;
-  clip-path: none;
 }

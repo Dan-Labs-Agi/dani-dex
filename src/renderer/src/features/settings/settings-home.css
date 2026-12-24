@@ -1,18 +1,22 @@
-.settings-page[data-settings-view] {
+.settings-page-groups {
+  display: contents;
+}
+
+.conversation-panel > .settings-page[data-settings-view] {
   --settings-page-side: max(
     var(--dani-space-6),
     calc((100% - var(--settings-page-column-width)) / 2 + var(--dani-space-6))
   );
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr);
 }
 
-.settings-page[data-settings-view] > :is(.settings-page-path-row, .settings-page-close) {
+.conversation-panel > .settings-page[data-settings-view] > :is(.settings-page-path-row, .settings-page-close) {
   grid-column: 1;
   grid-row: 1;
 }
 
-.settings-page[data-settings-view] > .settings-page-nav {
+.conversation-panel > .settings-page[data-settings-view] > .settings-page-nav {
   grid-column: 1;
   grid-row: 2;
   overflow: visible;
@@ -20,26 +24,46 @@
   padding: var(--dani-space-3) var(--settings-page-side) var(--dani-space-3);
 }
 
-.settings-page[data-settings-view] > .settings-page-content {
+.conversation-panel > .settings-page[data-settings-view] > .settings-page-main {
   grid-column: 1;
   grid-row: 3;
+  padding-inline: var(--settings-page-side);
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
 }
 
-.settings-page:is([data-settings-view="home"], [data-settings-view="all"]) > .settings-page-nav {
+.conversation-panel > .settings-page[data-settings-view] > .settings-page-content {
+  grid-column: 1;
+  grid-row: 4;
+}
+
+.conversation-panel > .settings-page[data-settings-view="home"] > .settings-page-main {
+  grid-row: 3 / -1;
+  overflow-y: auto;
+  scrollbar-gutter: stable both-edges;
+  padding-bottom: var(--dani-space-8);
+}
+
+.conversation-panel > .settings-page[data-settings-view="all"] > .settings-page-nav {
   grid-row: 2 / -1;
   overflow-y: auto;
   scrollbar-gutter: stable both-edges;
   padding-bottom: var(--dani-space-8);
 }
 
-.settings-page:is([data-settings-view="home"], [data-settings-view="all"]) > .settings-page-content,
-.settings-page[data-settings-view]:not([data-settings-view="all"])
+.settings-page[data-settings-view="home"] > .settings-page-content,
+.conversation-panel > .settings-page[data-settings-view="all"] > :is(.settings-page-main, .settings-page-content),
+.conversation-panel
+  > .settings-page[data-settings-view]:not([data-settings-view="all"])
   > .settings-page-nav
-  > :is(.settings-page-sections, .settings-page-footer) {
+  > .settings-page-groups {
   display: none;
 }
 
-.settings-page[data-settings-view] > .settings-page-nav > .settings-page-title:not(.settings-page-server) {
+.conversation-panel
+  > .settings-page[data-settings-view]
+  > .settings-page-nav
+  > .settings-page-title:not(.settings-page-server) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -49,15 +73,17 @@
   white-space: nowrap;
 }
 
-.settings-page[data-settings-view="all"] > .settings-page-nav > .settings-page-server {
-  order: 1;
+.conversation-panel > .settings-page[data-settings-view="all"] > .settings-page-nav > .settings-page-server {
   margin: var(--dani-space-4) 0 0;
   padding: 0;
   font-size: var(--dani-text-3xl);
   line-height: var(--dani-leading-3xl);
 }
 
-.settings-page[data-settings-view]:not([data-settings-view="all"]) > .settings-page-nav > .settings-page-server {
+.conversation-panel
+  > .settings-page[data-settings-view]:not([data-settings-view="all"])
+  > .settings-page-nav
+  > .settings-page-server {
   order: 1;
   margin: 0;
   padding: 0;
@@ -67,7 +93,7 @@
   line-height: var(--dani-leading-sm);
 }
 
-.settings-page[data-settings-view="all"] > .settings-page-nav > .settings-page-heading {
+.conversation-panel > .settings-page[data-settings-view="all"] > .settings-page-nav > .settings-page-heading {
   margin-top: var(--dani-space-4);
 }
 
@@ -83,19 +109,18 @@
   transform: scaleX(-1);
 }
 
-.settings-page-bar > .settings-page-search {
+.conversation-panel > .settings-page .settings-page-bar > .settings-page-search {
   height: calc(var(--dani-control-xl) + var(--dani-space-2));
   flex: 1 1 auto;
   margin: 0;
   padding-inline: var(--dani-space-4);
 }
 
-.settings-page-bar > .settings-page-search input {
+.conversation-panel > .settings-page .settings-page-bar > .settings-page-search input {
   font-size: var(--dani-text-xl);
 }
 
-.settings-page-nav > .ui-alert {
-  flex: none;
+.settings-page-main > :is(.ui-alert, .settings-page-offer) {
   margin-top: var(--dani-space-2);
 }
 
@@ -241,7 +266,8 @@
   font-size: var(--dani-text-md);
 }
 
-.settings-page[data-settings-view="all"] .settings-page-sections {
+.settings-page[data-settings-view] .settings-page-sections {
+  max-height: none;
   flex: none;
   overflow: visible;
   mask: none;
@@ -249,36 +275,40 @@
   padding: 0;
 }
 
-.settings-page[data-settings-view="all"] .settings-page-footer {
+.settings-page[data-settings-view] .settings-page-footer {
   margin: 0;
   border: 0;
   padding: 0;
 }
 
-.settings-page[data-settings-view="all"] .settings-modal-nav {
+.conversation-panel > .settings-page[data-settings-view="all"] .settings-modal-nav {
   display: block;
   columns: 3 220px;
   column-gap: var(--dani-space-6);
 }
 
-.settings-page[data-settings-view="all"] .settings-modal-nav > * {
+.conversation-panel > .settings-page[data-settings-view="all"] .settings-modal-nav > * {
   width: 100%;
   break-inside: avoid;
 }
 
-.settings-page[data-settings-view="all"] .settings-modal-nav > .settings-modal-nav-heading {
+.conversation-panel > .settings-page[data-settings-view="all"] .settings-modal-nav > .settings-modal-nav-heading {
+  display: block;
   break-after: avoid;
 }
 
-.settings-page[data-settings-view="all"] .settings-modal-nav > .settings-modal-nav-item,
-.settings-page[data-settings-view="all"] .settings-modal-nav > .settings-modal-nav-item[data-selected] {
+.conversation-panel > .settings-page[data-settings-view="all"] .settings-modal-nav > .settings-modal-nav-item,
+.conversation-panel
+  > .settings-page[data-settings-view="all"]
+  .settings-modal-nav
+  > .settings-modal-nav-item[data-selected] {
   min-height: var(--dani-control-md);
   background: transparent;
   color: var(--dani-text-secondary);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .settings-page[data-settings-view="all"] .settings-modal-nav > .settings-modal-nav-item:hover {
+  .conversation-panel > .settings-page[data-settings-view="all"] .settings-modal-nav > .settings-modal-nav-item:hover {
     background: var(--dani-bg-control-hover);
     color: var(--dani-text-primary);
   }
@@ -286,11 +316,6 @@
   .settings-home-task:hover {
     background: var(--dani-bg-control-hover);
   }
-}
-
-.settings-page[data-settings-view="all"] .settings-page-footer > .settings-page-switch {
-  width: auto;
-  margin-top: var(--dani-space-4);
 }
 
 .settings-page-links {
@@ -342,7 +367,7 @@
 
 @media (min-width: 721px) {
   .app-window > .app-frame-edge[data-window-page-kind="settings"] > .window-page > .settings-page[data-settings-view] {
-    grid-template-rows: var(--left-header-height) auto minmax(0, 1fr);
+    grid-template-rows: var(--left-header-height) auto auto minmax(0, 1fr);
   }
 
   .app-window
@@ -356,18 +381,14 @@
   .app-window
     > .app-frame-edge[data-window-page-kind="settings"]
     > .window-page
-    > .settings-page:is([data-settings-view="home"], [data-settings-view="all"])
+    > .settings-page[data-settings-view="all"]
     > .settings-page-nav {
     grid-row: 2 / -1;
   }
 }
 
 @media (max-width: 720px) {
-  .settings-page[data-settings-view] {
+  .conversation-panel > .settings-page[data-settings-view] {
     --settings-page-side: var(--dani-space-4);
-  }
-
-  .settings-page[data-settings-view="all"] .settings-page-sections {
-    max-height: none;
   }
 }

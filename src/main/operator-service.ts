@@ -49,7 +49,7 @@ import {
   RUN_LIMIT_REACHED,
   runOperatorOnce,
 } from "../backend/operator/operator-run";
-import { OperatorApps, type OperatorAppsOptions } from "./operator-apps";
+import { OperatorApps, type OperatorAppsOptions, operatorMode } from "./operator-apps";
 import { PreferenceStore } from "./preference-file";
 
 const logger = createDaniDexLogger("operator");
@@ -822,7 +822,7 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
     call: options.apps.call,
     mode: (goalId) => {
       const origin = chatState.get().origins[String(goalId)];
-      return origin ? options.mode(origin.agentId) : "ask";
+      return origin ? operatorMode(options.mode(origin.agentId)) : "ask";
     },
   });
   await apps.listen(appsLink).catch((error: unknown) => {

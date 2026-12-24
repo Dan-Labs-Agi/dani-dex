@@ -97,6 +97,7 @@ import { CODEX_API_KEY_CAPABILITY } from "@dani-dex/contracts/team-protocol/code
 import { CRM_CAPABILITY } from "@dani-dex/contracts/team-protocol/crm-v1";
 import {
   AGENT_ADMIN_CAPABILITY,
+  AGENT_ADMIN_MODE_CAPABILITY,
   AGENT_ERROR_LINK_CAPABILITY,
   AGENT_HIDDEN_WORK_CAPABILITY,
   AGENT_HOST_SETTINGS_CAPABILITY,
@@ -3227,7 +3228,8 @@ export class TeamApiServer {
         if (capability === BACKGROUND_PROCESSES_CAPABILITY) return this.#options.backgroundProcesses !== undefined;
         if (capability === ROUTINES_ONCE_CAPABILITY) return true;
         if (capability === HOSTED_SITES_CAPABILITY) return this.#options.hostedSites !== undefined;
-        if (capability === AGENT_ADMIN_CAPABILITY) return this.#options.admin?.agents !== undefined;
+        if (capability === AGENT_ADMIN_CAPABILITY || capability === AGENT_ADMIN_MODE_CAPABILITY)
+          return this.#options.admin?.agents !== undefined;
         if (capability === ACP_REGISTRY_CAPABILITY) return this.#options.admin?.acpRegistry !== undefined;
         if (capability === CUSTOM_AGENTS_CAPABILITY) return this.#options.admin?.customAgents !== undefined;
         if (capability === AGENT_SESSION_SETTINGS_CAPABILITY) return this.#options.admin?.sessionSettings !== undefined;

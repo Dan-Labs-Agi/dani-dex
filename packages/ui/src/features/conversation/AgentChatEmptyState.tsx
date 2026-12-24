@@ -17,25 +17,18 @@ export interface AgentChatEmptyStateProps {
 const STEP_MS = 900;
 const HOLD_STEPS = 3;
 
-const WORD_MARK = "\u0000";
-
 const noop = () => undefined;
 
 export function AgentChatEmptyState(props: AgentChatEmptyStateProps) {
   const { t } = useText();
   const still = prefersReducedMotion();
-  const watchParts = createMemo(() => t("chat.empty.agent.watch", { word: WORD_MARK }).split(WORD_MARK));
   return (
-    <div class="agent-chat-empty" data-still={still ? "" : undefined}>
+    <div class="agent-chat-empty">
       <div class="agent-chat-empty-pitch">
         <AgentAvatar agent={props.agent} mood="idle" motion="always" class="agent-chat-empty-avatar" />
         <h2 class="agent-chat-empty-title">
           <span class="agent-chat-empty-ready">{t("chat.empty.agent.ready", { name: props.agent.name })}</span>
-          <span>
-            {watchParts()[0]}
-            <span class="agent-chat-empty-hand">{t("chat.empty.agent.watchWord")}</span>
-            {watchParts()[1]}
-          </span>
+          <span>{t("chat.empty.agent.watch")}</span>
         </h2>
         <Show when={props.agent.description.trim()}>
           {(description) => <p class="agent-chat-empty-description">{description()}</p>}

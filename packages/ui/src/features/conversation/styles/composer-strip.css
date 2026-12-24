@@ -54,7 +54,8 @@
   flex: none;
 }
 
-.composer-strip-apps {
+.composer-strip .composer-strip-apps {
+  flex: none;
   margin-inline-start: auto;
 }
 

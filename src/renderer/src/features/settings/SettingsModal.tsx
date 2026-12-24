@@ -266,7 +266,7 @@ export function SettingsModal(props: SettingsModalProps) {
                   <Tabs.Trigger
                     class="settings-modal-nav-item"
                     value={item.value}
-                    aria-current={activeTab() === item.value ? "page" : undefined}
+                    aria-current={activeTab() === item.value && !view()?.parts() ? "page" : undefined}
                     onClick={() => view()?.onOpen(item.value)}
                   >
                     <NavIcon aria-hidden="true" />

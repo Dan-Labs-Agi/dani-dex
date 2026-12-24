@@ -27,8 +27,10 @@ export const messages = {
   "prompt.approval.deny": "Ablehnen",
   "prompt.approval.cut":
     "Diese Karte zeigt nur den Anfang der Anfrage und bietet daher nur Ablehnen an. Wenn Erlauben nicht bald erscheint, aktualisiere Dani Dex auf dem Server.",
-  "prompt.approval.report.bugHeadline": "Einen Fehler gefunden? Lass ihn uns beheben.",
-  "prompt.approval.report.ideaHeadline": "Eine Idee? Lass sie uns umsetzen.",
+  "prompt.approval.report.bugHeadline": "Diesen Fehlerbericht senden?",
+  "prompt.approval.report.ideaHeadline": "Diese Idee senden?",
+  "prompt.approval.report.bugTitle": "Fehlerbericht",
+  "prompt.approval.report.ideaTitle": "Idee",
   "prompt.approval.report.dontSend": "Nicht jetzt",
   "prompt.approval.report.send": "An das dani-dex-Team senden",
   "prompt.approval.report.phoneOnly":

@@ -27,6 +27,7 @@ import type {
 import {
   AGENT_PROVIDERS,
   accountUsageCoversModel,
+  agentAsksWhenTold,
   agentProviderDescriptor,
   COMPUTER_USE_MCP_SERVER_ID,
   CUSTOM_AGENT_DEFAULT_MODEL,
@@ -88,6 +89,7 @@ import {
 } from "../../providers/agent-client";
 import { AppServerError, CodexAppServerClient } from "../../providers/app-server-client";
 import { readCursorUsage } from "../../providers/cursor/cursor-usage";
+import { toolCallsAreGated } from "../../providers/hermes/hermes-settings";
 import { isPythonKimiCli, type SignInRegion } from "../../providers/kimi/kimi-region";
 import { readKimiUsage } from "../../providers/kimi/kimi-usage";
 import { customProvidersOn, openCodeSignInMessage } from "../../providers/opencode/opencode-config";
@@ -656,6 +658,10 @@ export class ProviderRuntime implements ProviderPort {
           ...(row.id === "codex" && this.#accounts.get("codex")?.type === "apiKey" ? { apiKeyInUse: true } : {}),
           ...(row.id === "muse" && this.#credentials.apiKey("muse") ? { apiKeyInUse: true } : {}),
           ...(modelSource ? { modelSource } : {}),
+          ...(agentAsksWhenTold(row.id) &&
+          !toolCallsAreGated(row.id, process.env, this.#credentials.providerStateDirectory)
+            ? { toolsUngated: true }
+            : {}),
         };
         const accounts =
           row.state === "available" && row.id !== "acp"

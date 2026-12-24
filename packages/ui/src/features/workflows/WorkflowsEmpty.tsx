@@ -81,23 +81,13 @@ export function WorkflowsEmpty(props: {
   });
   const step = () => tick() % LENGTH;
 
-  const title = () => {
-    const marker = "\u0000";
-    const [before = "", after = ""] = t("workflow.canvas.none.title", { run: marker }).split(marker);
-    return { before, after };
-  };
-
   return (
     <div class="wfn-none" data-still={still() ? "" : undefined}>
       <WorkflowsEmptyBackdrop step={step()} loop={Math.floor(tick() / LENGTH)} />
       <div class="wfn-none-pitch">
         <h2 class="wfn-none-title">
           <span class="wfn-none-lead">{t("workflow.canvas.none.lead")}</span>
-          <span>
-            {title().before}
-            <span class="wfn-none-hand">{t("workflow.canvas.none.run")}</span>
-            {title().after}
-          </span>
+          <span>{t("workflow.canvas.none.title")}</span>
         </h2>
         <p class="wfn-none-lines">
           <span>{t("workflow.canvas.none.trigger")}</span>

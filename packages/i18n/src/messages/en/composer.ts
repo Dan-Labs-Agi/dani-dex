@@ -130,7 +130,7 @@ export const messages = defineMessages("composer", {
   "composer.folders.title": "Work in a folder",
   "composer.folders.label": "Work in a folder: {value}",
   "composer.folders.count": { one: "{count} folder", other: "{count} folders" },
-  "composer.folders.scope": "For {agent} in all its chats",
+  "composer.folders.scope": "For {agent} in all its chats and threads",
   "composer.folders.none": "No folder",
   "composer.folders.new": "New folder…",
   "composer.folders.search": "Search folders",

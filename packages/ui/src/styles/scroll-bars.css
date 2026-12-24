@@ -1,0 +1,41 @@
+::-webkit-scrollbar {
+  width: var(--dani-scrollbar-size);
+  height: var(--dani-scrollbar-size);
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: var(--dani-space-0-5) solid transparent;
+  border-radius: var(--dani-radius-pill);
+  background: var(--dani-scrollbar-thumb) padding-box;
+}
+
+::-webkit-scrollbar-thumb:vertical {
+  min-height: var(--dani-space-8);
+}
+
+::-webkit-scrollbar-thumb:horizontal {
+  min-width: var(--dani-space-8);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-color: var(--dani-scrollbar-thumb) transparent;
+    scrollbar-width: thin;
+  }
+}
+
+@media (forced-colors: active) {
+  * {
+    scrollbar-color: auto;
+    scrollbar-width: thin;
+  }
+}

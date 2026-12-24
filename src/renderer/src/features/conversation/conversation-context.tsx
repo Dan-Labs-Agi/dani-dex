@@ -65,7 +65,6 @@ import {
 import type { AgentSendMessageResult, ConversationMessagePins } from "./conversation-types";
 import { useDirectMessages } from "./direct-messages-context";
 import { noteAgentMessageSent } from "./github-star-prompt";
-import { noteSocialFollowMessageSent } from "./social-follow-prompt";
 
 type ConversationDeltaEvent = Extract<AgentEvent, { type: "conversation-delta" }>;
 
@@ -1123,7 +1122,6 @@ const Conversation = createSimpleContext({
           delivery_count: receipt.deliveries.length,
         });
         noteAgentMessageSent();
-        noteSocialFollowMessageSent();
         const messageId = receipt.deliveries[0]?.id ?? receipt.messageId;
         markAgentMessagesRead(agentId, messageId, serverId).catch((error: unknown) => {
           reportAutomaticReadFailure(agentId, error, serverId);

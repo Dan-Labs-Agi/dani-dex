@@ -1475,6 +1475,24 @@ Network traffic can also occur when:
   that server can see which apps are shown: at the start of a chat, up to three of the connected apps, or
   the first three apps of the list when no app is connected. The request for
   the list carries no sign-in. None of these requests carries conversation text;
+- the user signed in to Composio on the Marketplace, with a sign-in page or with an API key. dani-dex,
+  its agents and Autopilot then reach the MCP server of Composio at `connect.composio.dev` with that
+  sign-in, as for the other MCP servers above. To show, connect or check an app, dani-dex sends the
+  name of the app. To find a tool, an agent or Autopilot sends a description of what it needs. To use
+  a tool, it sends the name of the tool and the values for it, such as the recipient and the text of
+  a message. Composio does the action in the user's app and sends the result back;
+- the user gave Autopilot a goal. Autopilot runs only with an Anthropic API key that the user saved in
+  dani-dex for Claude, and with the sign-in to Composio. dani-dex looks for a goal that can continue
+  every 5 minutes by default, at the start of the app, and after a new goal or answer of the user. When
+  there is one, dani-dex first opens a connection to `api.anthropic.com` and to
+  `connect.composio.dev` to see that they can be reached, and sends nothing on it. Before the first
+  work, and again when the installed Hermes Agent changes, dani-dex tells Hermes to prepare its own
+  packages. Hermes can then download packages from the addresses that Hermes sets. dani-dex gives this
+  step no API key and no goal. Then Hermes works on the goal and sends to `api.anthropic.com`, with that
+  API key: the instructions and tools of Hermes and Autopilot, the time on this computer, the text of
+  the goals that can continue, the user's answers, the actions already done, the saved progress, and
+  what the apps give back during the work. The searches and actions in the apps go to Composio, as the
+  line above says;
 - a user opens an explicitly labeled external support or setup link;
 - a Slack workspace is connected. See [Slack connections](#slack-connections);
 - a Discord server is connected. See [Discord connections](#discord-connections);

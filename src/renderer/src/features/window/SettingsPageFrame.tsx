@@ -10,8 +10,10 @@ import type { SettingsView } from "./window-page-context";
 export function SettingsPageFrame(props: {
   heading: JSX.Element;
   children?: JSX.Element;
+  before?: JSX.Element;
   sectionsHidden?: boolean;
   footer?: JSX.Element;
+  main?: JSX.Element;
   view?: SettingsView["kind"] | "search" | undefined;
   onMounts: (mounts: SettingsPagePlacement | undefined) => void;
   onEscape: () => void;
@@ -29,8 +31,10 @@ export function SettingsPageFrame(props: {
       root.querySelector<HTMLElement>(".settings-page-title")?.focus({ preventScroll: true });
     }
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (event.key !== "Escape") return;
       const target = event.target instanceof Element ? event.target : null;
+      const listOnly = nav.contains(target) && !root.querySelector("[data-holds-page]");
+      if (event.defaultPrevented && !listOnly) return;
       if (target?.closest("[role=dialog], [role=alertdialog], [role=menu], [role=listbox]")) return;
       if (target && !root.contains(target) && target.closest("input, textarea, select, [contenteditable]")) return;
       event.preventDefault();
@@ -48,8 +52,11 @@ export function SettingsPageFrame(props: {
       <div class="settings-page-nav">
         {props.heading}
         {props.children}
-        <div class="settings-page-sections" ref={nav} hidden={props.sectionsHidden} />
-        <div class="settings-page-footer">{props.footer}</div>
+        <div class="settings-page-groups">
+          {props.before}
+          <div class="settings-page-sections" ref={nav} hidden={props.sectionsHidden} />
+          <div class="settings-page-footer">{props.footer}</div>
+        </div>
       </div>
       <div class="settings-page-path-row" ref={path} />
       <Button
@@ -62,6 +69,9 @@ export function SettingsPageFrame(props: {
       >
         <X aria-hidden="true" />
       </Button>
+      <Show when={props.view}>
+        <div class="settings-page-main">{props.main}</div>
+      </Show>
       <div class="settings-page-content" ref={content} />
     </div>
   );

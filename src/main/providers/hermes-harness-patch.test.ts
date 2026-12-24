@@ -11,6 +11,7 @@ import {
   digestOf,
   HarnessPatchError,
   needsRebuild,
+  patchInstalledHarness,
   readRecord,
 } from "./hermes-harness-patch";
 
@@ -124,6 +125,26 @@ describe("applyHarnessPatch", () => {
     expect(second.rebuiltGenerations).toBe(false);
   });
 
+  it("does not take a changed checkout for a patched one", async () => {
+    const f = await fixture();
+    roots.push(f.root);
+    await writeFile(join(f.checkout, "agent.txt"), "mine\n");
+    await expect(
+      applyHarnessPatch({
+        checkout: f.checkout,
+        installRoot: f.installRoot,
+        patchDirectory: f.patchDirectory,
+        patch: f.spec,
+        run: (argv, options) =>
+          run(firstArgument(argv), argv.slice(1), { cwd: options.cwd }).then(
+            (r) => ({ code: 0, output: String(r.stdout) }),
+            (error: { code?: number; stderr?: string }) => ({ code: error.code ?? 1, output: error.stderr ?? "" }),
+          ),
+      }),
+    ).rejects.toThrow(/does not apply to this checkout/);
+    expect(await readRecord(join(f.installRoot, "hermes-harness-patch.json"))).toBeNull();
+  });
+
   it("fails loudly when the checkout is at another commit", async () => {
     const f = await fixture();
     roots.push(f.root);
@@ -143,5 +164,76 @@ describe("applyHarnessPatch", () => {
           ),
       }),
     ).rejects.toThrow(/built for b200f5bc60/);
+  });
+});
+
+describe("patchInstalledHarness", () => {
+  async function installed() {
+    const f = await fixture();
+    roots.push(f.root);
+    const written: string[][] = [];
+    const update = (patch = f.spec, idle = async () => true) =>
+      patchInstalledHarness({
+        checkout: f.checkout,
+        patchDirectory: f.patchDirectory,
+        patch,
+        idle,
+        run: async (argv, options) => {
+          if (argv[1] === "apply" && !argv.includes("--check")) written.push(argv.slice(2));
+          return run(firstArgument(argv), argv.slice(1), { cwd: options.cwd }).then(
+            (r) => ({ code: 0, output: String(r.stdout) }),
+            (error: { code?: number; stderr?: string }) => ({ code: error.code ?? 1, output: error.stderr ?? "" }),
+          );
+        },
+      });
+    return { ...f, update, written, text: () => readFile(join(f.checkout, "agent.txt"), "utf8") };
+  }
+
+  it("applies the patch one time and keeps the prepared environments", async () => {
+    const dani = await installed();
+    expect(await dani.update()).toEqual({ applied: true, reason: null });
+    expect(await dani.text()).toBe("new\n");
+    expect(await dani.update()).toEqual({ applied: false, reason: null });
+    expect(dani.written).toHaveLength(1);
+    const kept = join(dani.installRoot, "environments", "gen1", "workspace", "stale.txt");
+    expect(await readFile(kept, "utf8")).toBe("old code\n");
+  });
+
+  it("replaces an earlier form of the patch", async () => {
+    const dani = await installed();
+    await writeFile(join(dani.checkout, "agent.txt"), "first form\n");
+    const body = `${await git(dani.checkout, ["diff"])}\n`;
+    await writeFile(join(dani.patchDirectory, "earlier.patch"), body);
+    const spec = { ...dani.spec, earlier: [{ file: "earlier.patch", sha256: digestOf(body) }] };
+    expect(await dani.update(spec)).toEqual({ applied: true, reason: null });
+    expect(await dani.text()).toBe("new\n");
+    expect(await dani.update(spec)).toEqual({ applied: false, reason: null });
+  });
+
+  it("changes nothing in a checkout that the person changed", async () => {
+    const dani = await installed();
+    await writeFile(join(dani.checkout, "agent.txt"), "mine\n");
+    const result = await dani.update();
+    expect(result.applied).toBe(false);
+    expect(result.reason).toMatch(/does not apply to this checkout/);
+    expect(await dani.text()).toBe("mine\n");
+    expect(dani.written).toEqual([]);
+  });
+
+  it("changes nothing in a checkout at another commit", async () => {
+    const dani = await installed();
+    await git(dani.checkout, ["commit", "-q", "--allow-empty", "-m", "newer"]);
+    const result = await dani.update();
+    expect(result.reason).toContain(`is built for ${dani.spec.base}`);
+    expect(await dani.text()).toBe("old\n");
+    expect(dani.written).toEqual([]);
+  });
+
+  it("waits for the next start while Hermes runs from the checkout", async () => {
+    const dani = await installed();
+    const result = await dani.update(dani.spec, async () => false);
+    expect(result.reason).toMatch(/still runs/);
+    expect(await dani.text()).toBe("old\n");
+    expect(dani.written).toEqual([]);
   });
 });

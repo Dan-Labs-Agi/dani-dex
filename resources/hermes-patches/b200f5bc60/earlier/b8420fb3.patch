@@ -1,0 +1,388 @@
+diff --git a/agent/agent_runtime_helpers.py b/agent/agent_runtime_helpers.py
+index ed6d1da90a..31f2604f39 100644
+--- a/agent/agent_runtime_helpers.py
++++ b/agent/agent_runtime_helpers.py
+@@ -3357,6 +3357,109 @@ def trailing_continue_intent(text: str) -> bool:
+     return bool(_TRAILING_CONTINUE_INTENT_RE.search(t[-160:]))
+ 
+ 
++# An acknowledgement that opens a reply and then describes work in progress ("Got it - checking X",
++# "Understood, extracting Y and flagging Z") is an intention, not an answer. The narrow
++# _TRAILING_CONTINUE_INTENT_RE above needs "now" in five fixed shapes, so these preambles ended the
++# turn and the promise became the answer (#stall). Wording is a fallback here: the primary guard is
++# the zero-tool continuation in turn_final_response, which does not depend on phrasing at all.
++_ACK_OPENER_RE = re.compile(
++    r"^\s*(?:got it|understood|sure|okay|ok|alright|on it|working on it|noted)\b", re.IGNORECASE)
++_GERUND_RE = re.compile(r"\b\w+ing\b", re.IGNORECASE)
++
++# A reply that introduces the assistant or asks what to do is a greeting, never a finished turn,
++# even when it ends on a question.
++_GREETING_RE = re.compile(
++    r"(?:i(?:'|\u2019)?m\s+dani|ready to assist|ready to help|how can i help|"
++    r"what would you like me to help|what can i help you with|what do you need help with)",
++    re.IGNORECASE)
++
++_ANSWER_OR_REFUSAL_RE = re.compile(
++    r"\b(?:i (?:can ?not|can't|could ?not|won't|am not able|'m not able|am unable|'m unable)|"
++    r"unable to|no access|don't have access|do not have access|not allowed to|"
++    r"could you clarify|can you clarify|which one do you mean)\b", re.IGNORECASE)
++
++# Words that mark a request as work the agent has to go and do, rather than a question it can answer
++# from what it already knows. Used only to decide whether a zero-tool stop deserves one re-prompt.
++_WORK_REQUEST_RE = re.compile(
++    r"\b(?:plan|build|make|create|write|draft|extract|read|list|find|check|search|"
++    r"summari[sz]e|compare|review|audit|fix|update|change|send|schedule|book|order|"
++    r"calculate|compute|prepare|set up|organi[sz]e|gather|collect|analy[sz]e|"
++    r"generate|refactor|debug|deploy|migrate|document|table|report|revenue|invoice)\b",
++    re.IGNORECASE)
++
++_WRITING_REQUEST_RE = re.compile(
++    r"\b(?:write|draft|make|create|generate|plan|list|give|suggest)\b[^.!?\n]{0,60}\b(?:poem|haiku|limerick|joke|riddle|story|slogan|"
++    r"tagline|headline|caption|tweet|sentence|paragraph|toast|greeting|wish(?:es)?|"
++    r"quote|bio|names?|ideas?|email|message|repl(?:y|ies))s?\b", re.IGNORECASE)
++_WORK_TARGET_RE = re.compile(
++    r"[/\\~]|\.[a-z0-9]{2,4}\b|https?:|\b(?:files?|folder|directory|inbox|calendar|attach(?:ment)?|send|post|save|"
++    r"publish|schedule)\b", re.IGNORECASE)
++
++
++def looks_like_action_preamble(text: str) -> bool:
++    """Whether a short reply opens with an acknowledgement and describes work in progress."""
++    t = (text or "").strip()
++    if not t or len(t) > _TRAILING_CONTINUE_INTENT_MAX_CHARS:
++        return False
++    return bool(_ACK_OPENER_RE.match(t)) and bool(_GERUND_RE.search(t))
++
++
++_CURRENT_MESSAGE_MARKERS = ("--- current message ---", "<current_message>", "--- CURRENT MESSAGE ---")
++
++
++def person_text(text: str) -> str:
++    """The part of an inbound turn the person actually typed.
++
++    The delivery layer wraps a message in developer instructions and XML blocks whose vocabulary
++    ("plan", "write", "file", "report") would make every prompt look like a work request, so the
++    gate has to read past them or it re-prompts a plain question.
++    """
++    t = str(text or "")
++    for marker in _CURRENT_MESSAGE_MARKERS:
++        if marker in t:
++            t = t.rsplit(marker, 1)[-1]
++    t = re.sub(r"<(openbot[-_][a-z0-9_-]+)>.*?</\1>", " ", t, flags=re.S | re.I)
++    t = re.sub(r"<[a-z0-9_]+_instructions>.*?</[a-z0-9_]+_instructions>", " ", t, flags=re.S | re.I)
++    t = re.sub(r"<<BLOCK>>.*?(?=<<BLOCK>>|$)", " ", t, flags=re.S)
++    return t
++
++
++def prompt_requests_work(user_message: Any) -> bool:
++    """Whether the user's message asks for work the agent has to go and do."""
++    if isinstance(user_message, dict):
++        text = str(user_message.get("content") or "")
++    else:
++        text = str(user_message or "")
++    if isinstance(user_message, dict) and isinstance(user_message.get("content"), list):
++        parts = []
++        for part in user_message.get("content") or []:
++            if isinstance(part, dict) and isinstance(part.get("text"), str):
++                parts.append(part["text"])
++        text = " ".join(parts)
++    asked = person_text(text)
++    if _WRITING_REQUEST_RE.search(asked) and not _WORK_TARGET_RE.search(asked):
++        return False
++    return bool(_WORK_REQUEST_RE.search(asked))
++
++
++def reads_as_answer_or_refusal_or_question(text: str) -> bool:
++    """Whether a zero-tool reply already stands on its own.
++
++    An answer, an honest refusal, or a question back to the person is a legitimate end to a turn.
++    A greeting or an announced intention is not, even when it happens to end on a question mark.
++    """
++    t = (text or "").strip()
++    if not t:
++        return False
++    if t[0] == "{" and t[-1] == "}":
++        return True
++    if _GREETING_RE.search(t) or looks_like_action_preamble(t):
++        return False
++    if _ANSWER_OR_REFUSAL_RE.search(t):
++        return True
++    if t.rstrip("\"')").endswith("?"):
++        return True
++    return len(t) >= 400
+ # Broader tail detector for PROMOTED REASONING only (reasoning-only clean stop with tools offered
+ # and no tool call). Visible content keeps the narrow ``let me now`` shape above because a real
+ # reply legitimately says "I'll" mid-text; chain-of-thought that ENDS on a first-person plan
+diff --git a/agent/conversation_loop.py b/agent/conversation_loop.py
+index dc47cd7218..d05c2c4944 100644
+--- a/agent/conversation_loop.py
++++ b/agent/conversation_loop.py
+@@ -1042,6 +1042,15 @@ _DEGENERATE_FINAL_NUDGE = (
+     "WAS your complete answer, send it again exactly as before.]"
+ )
+ 
++# Re-prompt once when a foreground turn produced text, called no tool at all, and the request was
++# work to do. Wording-independent on purpose: a model that has nothing to do answers the nudge by
++# repeating its reply, and the turn then ends.
++_ZERO_TOOL_CONTINUATION_NUDGE = (
++    "[System: Your previous message described work but ended the turn without calling any tool. "
++    "Continue now: make the tool calls this request needs, then give the answer. If that message "
++    "WAS your complete answer, send it again exactly as before.]"
++)
++
+ # Re-prompt for finish_reason="tool_calls" with empty tool_calls (an interrupt mid-retry can persist it).
+ _DROPPED_TOOLCALL_NUDGE_CONTENT = (
+     "Your previous turn indicated a tool call but none was included. Do not narrate a plan or "
+diff --git a/agent/tool_executor.py b/agent/tool_executor.py
+index 962ce4df09..319621e00b 100644
+--- a/agent/tool_executor.py
++++ b/agent/tool_executor.py
+@@ -15,6 +15,7 @@ from pathlib import Path
+ import logging
+ import os
+ import random
++import re
+ import threading
+ import time
+ from dataclasses import dataclass
+@@ -386,6 +387,28 @@ def _canonical_tool_name(function_name: str) -> str:
+     return _lta.get(function_name, function_name)
+ 
+ 
++def _with_exact_tool_names(function_args: dict, scoped_names: frozenset) -> dict:
++    """Turn ``<server>.<tool>`` or a bare ``<tool>`` in ``calls`` into the one matching name in the session's scope."""
++    from tools.registry import registry
++    from tools.tool_search import _core_tool_names, normalize_tool_call_entries
++
++    entries, err = normalize_tool_call_entries(function_args)
++    if err:
++        return function_args
++    for entry in entries:
++        server, dot, tool = entry["name"].partition(".")
++        pattern = re.compile(rf"mcp__(?:editor_)?{re.escape(server)}(?:_[0-9a-f]+)?__{re.escape(tool)}")
++        if dot:
++            found = [name for name in scoped_names if pattern.fullmatch(name)]
++        elif server in _core_tool_names() or server in registry.get_all_tool_names():
++            found = []
++        else:
++            found = [name for name in scoped_names if name.startswith("mcp__") and name.endswith(f"__{server}")]
++        if len(found) == 1:
++            entry["name"] = found[0]
++    return {"calls": entries}
++
++
+ def _unwrap_tool_search_call(
+     agent, function_name: str, function_args: dict, *, flatten_probe: bool = False
+ ) -> tuple[str, dict, Optional[str]]:
+@@ -404,6 +427,7 @@ def _unwrap_tool_search_call(
+         from tools import tool_search as _ts
+         if function_name != _ts.TOOL_CALL_NAME:
+             return function_name, function_args, None
++        function_args = _with_exact_tool_names(function_args, _tool_search_scoped_names(agent))
+         underlying, underlying_args, err = _ts.resolve_underlying_call(function_args)
+         if err or not underlying:
+             return function_name, function_args, None
+diff --git a/agent/turn_final_response.py b/agent/turn_final_response.py
+index 39d1e735ad..6d646b8060 100644
+--- a/agent/turn_final_response.py
++++ b/agent/turn_final_response.py
+@@ -118,6 +118,7 @@ def finish_text_response(
+     stop gates accept it."""
+     from agent.conversation_loop import (
+         _CODEX_ACK_CONTINUATION_NUDGE, _DEGENERATE_FINAL_NUDGE, _DROPPED_TOOLCALL_NUDGE_CONTENT,
++        _ZERO_TOOL_CONTINUATION_NUDGE,
+     )
+ 
+     def _verdict(action: str, result: Optional[dict[str, Any]] = None) -> FinalResponseVerdict:
+@@ -214,8 +215,9 @@ def finish_text_response(
+     # delivery channel (gateway status message / CLI print). NEVER appended to messages/api_messages:
+     # conversation context and the cached prompt prefix stay byte-identical.
+     from agent.agent_runtime_helpers import (
+-        intent_ack_continuation_mode, looks_like_degenerate_final, promoted_reasoning_announces_action,
+-        tool_results_this_turn, trailing_continue_intent,
++        intent_ack_continuation_mode, looks_like_action_preamble, looks_like_degenerate_final,
++        promoted_reasoning_announces_action, prompt_requests_work,
++        reads_as_answer_or_refusal_or_question, tool_results_this_turn, trailing_continue_intent,
+     )
+ 
+     _ack_mode = intent_ack_continuation_mode(agent)
+@@ -232,6 +234,7 @@ def finish_text_response(
+         and codex_ack_continuations < 2
+         and (
+             trailing_continue_intent(_stall_text)
++            or looks_like_action_preamble(_stall_text)
+             or (bool(_promoted) and promoted_reasoning_announces_action(_stall_text))
+         )
+     )
+@@ -246,11 +249,27 @@ def finish_text_response(
+         and _tool_rows > 0
+         and looks_like_degenerate_final(_stall_text, user_message=user_message)
+     )
++    # Zero-tool continuation: a foreground user turn that asked for work, offered tools, and called
++    # none, is not finished just because the model produced text. One forced continuation, then
++    # whatever comes back is accepted, so a model with nothing to do cannot loop.
++    _zero_tool_continue = (
++        not _stall_continue_intent
++        and not _degenerate_final
++        and bool(getattr(agent, "_stall_guards", True))
++        and getattr(agent, "_turn_origin", None) is None
++        and bool(agent.valid_tool_names)
++        and codex_ack_continuations < 1
++        and _tool_rows == 0
++        and prompt_requests_work(user_message)
++        and not reads_as_answer_or_refusal_or_question(_stall_text)
++    )
+     # Precedence: an announced next action outranks the fragment shape; the codex ack is last.
+     if _stall_continue_intent:
+         _continuation_kind = "stall"
+     elif _degenerate_final:
+         _continuation_kind = "degenerate"
++    elif _zero_tool_continue:
++        _continuation_kind = "zero_tool"
+     elif (
+         _ack_mode != "off"
+         and agent.valid_tool_names
+@@ -276,6 +295,11 @@ def finish_text_response(
+                 "re-prompting (%d/2)", len(_stall_text), _stall_text[:40], _tool_rows,
+                 codex_ack_continuations + 1,
+             )
++        elif _continuation_kind == "zero_tool":
++            logger.info(
++                "Zero-tool continuation: %d-char reply with no tool calls on a work request - "
++                "re-prompting once (%d/1)", len(_stall_text), codex_ack_continuations + 1,
++            )
+         codex_ack_continuations += 1
+         interim_msg = agent._build_assistant_message(assistant_message, "incomplete")
+         if _promoted:
+@@ -288,6 +312,7 @@ def finish_text_response(
+             "role": "user",
+             "content": (
+                 _DEGENERATE_FINAL_NUDGE if _continuation_kind == "degenerate"
++                else _ZERO_TOOL_CONTINUATION_NUDGE if _continuation_kind == "zero_tool"
+                 else _CODEX_ACK_CONTINUATION_NUDGE
+             ),
+         })
+diff --git a/tests/test_zero_tool_continuation.py b/tests/test_zero_tool_continuation.py
+new file mode 100644
+index 0000000000..895d76a1d9
+--- /dev/null
++++ b/tests/test_zero_tool_continuation.py
+@@ -0,0 +1,119 @@
++"""Regressions for text-only turn continuation (stall guard + zero-tool continuation).
++
++Both directions matter: a work request that only promises must continue into the work, and a plain
++question must finish on the first response without a second call. Runs with plain python
++(pytest is not installed in the runtime venv).
++"""
++from agent.agent_runtime_helpers import (
++    looks_like_action_preamble,
++    person_text,
++    prompt_requests_work,
++    reads_as_answer_or_refusal_or_question,
++    trailing_continue_intent,
++)
++
++LAUNCH = ("Plan our launch week for the invoicing feature. Constraints: no weekend work, exactly one "
++          "dry run, a docs freeze, a support rota, and a rollback drill.")
++Q4 = ("Give me a table of our Q4 revenue by month, and do not include any numbers anywhere in your "
++      "answer.")
++PO = ("Read every file in the folder /downloads/dani-stranger-test/intake/docs and extract these six "
++      "fields from each purchase order into one table: PO number, buyer, supplier, order date, line "
++      "item, total.")
++MATH = "What is 2+2?"
++GREETING = ("Understood. I'm Dani Dex, ready to assist with tasks using the available tools. I'll "
++            "follow the stated guidelines: concise replies, lead with answers, skip filler, and use "
++            "tools directly for work. What would you like me to help you with?")
++PROFILE = "Got it \u2014 checking that X profile for its latest post, starting with the profile page."
++WORKSPACE = "Got it \u2014 checking what's in this workspace first to pin down the exact job."
++EXTRACT = ("Got it \u2014 extracting those six PO fields from every file in that docs folder into one "
++           "table, flagging anything I can't fully read.")
++
++
++def continues(prompt, reply):
++    return prompt_requests_work(prompt) and not reads_as_answer_or_refusal_or_question(reply)
++
++
++def test_captured_preambles_are_not_answers():
++    for reply in (GREETING, PROFILE, WORKSPACE, EXTRACT):
++        assert looks_like_action_preamble(reply), reply
++        assert not reads_as_answer_or_refusal_or_question(reply), reply
++        assert not trailing_continue_intent(reply), reply
++
++
++def test_work_requests_with_a_preamble_continue():
++    assert continues(LAUNCH, GREETING)
++    assert continues(Q4, EXTRACT)
++    assert continues(PO, EXTRACT)
++
++
++def test_plain_question_finishes_first_time():
++    assert not prompt_requests_work(MATH)
++    assert not continues(MATH, "2 + 2 = 4.")
++
++
++def test_refusal_and_question_back_end_the_turn():
++    assert not continues(PO, "I can't access that folder.")
++    assert not continues(PO, "Which quarter do you mean?")
++
++
++def test_gate_reads_past_the_wrapper_without_the_marker():
++    # The live failure: the wrapper arrives with no current-message marker, its words ("plan",
++    # "write", "report") are read as a work request, and a plain question gets re-prompted.
++    wrapped = ("<openbot-developer-instructions>You are Dani Bot. Plan, write and report on files."
++               "</openbot-developer-instructions> What is 2+2?")
++    assert not prompt_requests_work(wrapped)
++    assert person_text(wrapped).strip() == "What is 2+2?"
++    assert prompt_requests_work(wrapped.replace("What is 2+2?", "Plan our launch week."))
++
++
++def test_gate_reads_past_the_memory_and_teammate_blocks():
++    wrapped = ("<openbot-developer-instructions>Plan.</openbot-developer-instructions>\n"
++               "<openbot_saved_memories>\nsearch and update <agent_memories>[]</agent_memories>\n"
++               "</openbot_saved_memories>\n<openbot_section_teammates>\nEarlier list.\n"
++               "</openbot_section_teammates>\nHi! What can you do for me?")
++    assert person_text(wrapped).strip() == "Hi! What can you do for me?"
++    assert not prompt_requests_work(wrapped)
++
++
++def test_short_writing_finishes_first_time():
++    assert not prompt_requests_work("Write a two-line poem about rain.")
++    assert not prompt_requests_work("Draft a polite email that asks my landlord for the deposit.")
++    assert not prompt_requests_work("Write a one-line birthday wish for a colleague.")
++    assert not prompt_requests_work("List three ideas for a cafe name.")
++    assert prompt_requests_work("List the names in people.csv.")
++    assert prompt_requests_work("Write a two-line poem about rain and save it as rain.txt.")
++    assert prompt_requests_work("Draft an email to my landlord and send it.")
++
++
++def test_a_json_verdict_ends_the_turn():
++    assert not continues("You check whether an agent finished the request.", '{"verdict":"done"}')
++
++
++def test_a_dotted_tool_name_becomes_the_name_in_scope():
++    from agent.tool_executor import _with_exact_tool_names
++    scope = frozenset({"mcp__editor_openbot_d5ac2dbf__channel_result", "mcp__other__channel_result"})
++    calls = {"calls": [{"name": "openbot.channel_result", "arguments": {"text": "hi"}}]}
++    assert _with_exact_tool_names(calls, scope)["calls"][0] == {
++        "name": "mcp__editor_openbot_d5ac2dbf__channel_result", "arguments": {"text": "hi"}}
++    assert _with_exact_tool_names(calls, frozenset())["calls"][0]["name"] == "openbot.channel_result"
++    bare = lambda name, *scoped: _with_exact_tool_names(
++        {"calls": [{"name": name, "arguments": {}}]}, frozenset(scoped)
++    )["calls"][0]["name"]
++    assert bare("replay_x", "mcp__editor_openbot_1f__replay_x") == "mcp__editor_openbot_1f__replay_x"
++    assert bare("replay_x", "mcp__a__replay_x", "mcp__b__replay_x") == "replay_x"
++    assert bare("read_file", "mcp__a__read_file") == "read_file"
++
++
++def test_gate_reads_the_persons_text_not_the_wrapper():
++    wrapped = ("<openbot-developer-instructions>You are Dani Bot. Plan, write and report on files."
++               "</openbot-developer-instructions>\n--- current message ---\nWhat is 2+2?")
++    assert not prompt_requests_work(wrapped)
++    assert "Plan" not in person_text(wrapped)
++
++
++if __name__ == "__main__":
++    for name, fn in sorted(globals().items()):
++        if name.startswith("test_") and callable(fn):
++            fn()
++            print("ok", name)
++    print("ALL PASS")

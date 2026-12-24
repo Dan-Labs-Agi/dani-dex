@@ -65,8 +65,9 @@ mock. The separate web preview implements the browser runtime with that same moc
   each row has a pin that adds the page to the rail. Usage starts pinned. This browser keeps the
   pins (`openbot:rail-pins`). Each icon has the name of its page below it. A window that is narrower
   than 1060 px, or too low for all the names, shows only the icons. The names can also be turned off
-  in Preferences, and on the desktop in Settings > Appearance (`openbot:rail-names`). The usage rings
-  have no name. Settings opens a page with the desktop Profile tab
+  in Preferences, and on the desktop in Settings > Appearance. This browser keeps that choice too
+  (`RAIL_NAMES_STORAGE_KEY`). The usage rings have no name. Settings opens a page with the desktop
+  Profile tab
   (with Sign out), Preferences (the interface language and the completion sound), and a Billing
   button below the tabs. The server menu opens the Server settings page of the connected host.
   This browser keeps both preferences, also before sign-in (`web-language-preference.ts`,

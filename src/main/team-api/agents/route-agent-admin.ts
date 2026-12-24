@@ -1,4 +1,5 @@
 import {
+  type AgentAdminSettings,
   parseSetAgentDefaultChoiceInput,
   parseUpdateAgentAdminSettingsInput,
   parseUpdateAgentBackupModelsInput,
@@ -11,7 +12,11 @@ import {
   parseUpdateAgentSpeedInput,
   parseUpdateAgentTaskLimitInput,
 } from "@dani-dex/contracts/ipc";
-import { AGENT_ADMIN_CAPABILITY, AGENT_ADMIN_ROUTES } from "@dani-dex/contracts/team-protocol/agent-admin-v1";
+import {
+  AGENT_ADMIN_CAPABILITY,
+  AGENT_ADMIN_MODE_CAPABILITY,
+  AGENT_ADMIN_ROUTES,
+} from "@dani-dex/contracts/team-protocol/agent-admin-v1";
 import {
   AGENT_BACKUP_MODELS_CAPABILITY,
   AGENT_BACKUP_MODELS_ROUTES,
@@ -48,6 +53,13 @@ import { HttpError } from "../http-error";
 import type { RouteOutcome, TeamApiRequestContext } from "../request-context";
 import { readJson, requireAdmin, requireAgentLevel, requireVisibleBodyAgent, stringField } from "../request-helpers";
 
+function adminSettingsWire(
+  { mode, ...settings }: AgentAdminSettings,
+  capabilities: ReadonlySet<string>,
+): AgentAdminSettings {
+  return mode !== undefined && capabilities.has(AGENT_ADMIN_MODE_CAPABILITY) ? { ...settings, mode } : settings;
+}
+
 export async function routeAgentAdmin(
   context: TeamApiRequestContext,
   admin: TeamApiAdmin | undefined,
@@ -64,14 +76,14 @@ export async function routeAgentAdmin(
   const body = await readJson(request);
   requireVisibleBodyAgent(body, hiddenAgentIds);
   try {
-    if (read) return json(200, settings.read(stringField(body, "agentId")));
+    if (read) return json(200, adminSettingsWire(settings.read(stringField(body, "agentId")), capabilities));
     let input: ReturnType<typeof parseUpdateAgentAdminSettingsInput>;
     try {
       input = parseUpdateAgentAdminSettingsInput(body);
     } catch (error) {
       throw new HttpError(400, error instanceof Error ? error.message : "Invalid agent settings update.");
     }
-    return json(200, await runCauseEffect(settings.update(input)));
+    return json(200, adminSettingsWire(await runCauseEffect(settings.update(input)), capabilities));
   } catch (error) {
     if (error instanceof AgentNotFoundError) throw new HttpError(404, error.message);
     throw error;

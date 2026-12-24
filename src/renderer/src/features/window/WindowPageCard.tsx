@@ -3,6 +3,29 @@ import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import { onCleanup, onSettled, Show } from "solid-js";
 
+const BEHIND = ".window-rail, .server-rail, .sidebar, .left-panel-resizer, .agent-dock, .agent-dock-strip";
+
+function holdBehind(card: HTMLElement): () => void {
+  const shell = card.closest(".app-window");
+  const frame = card.parentElement;
+  if (!shell || !frame) return () => undefined;
+  const held = new Set<HTMLElement>();
+  const hold = () => {
+    for (const element of shell.querySelectorAll<HTMLElement>(BEHIND)) {
+      if (element.inert || card.contains(element)) continue;
+      element.inert = true;
+      held.add(element);
+    }
+  };
+  hold();
+  const observer = new MutationObserver(hold);
+  observer.observe(frame, { childList: true });
+  return () => {
+    observer.disconnect();
+    for (const element of held) element.inert = false;
+  };
+}
+
 function focusedOpener(): Element | null {
   const active = document.activeElement;
   const menu = active?.closest("[role=menu]");
@@ -24,6 +47,7 @@ export function WindowPageCard(props: { closeButton: boolean; onClose: () => voi
   const opener = focusedOpener();
   let card!: HTMLDivElement;
   let pressClosesPopup = false;
+  onSettled(() => holdBehind(card));
   onSettled(() => {
     const readPopup = () => {
       pressClosesPopup = card.querySelector('[aria-haspopup][aria-expanded="true"]') !== null;

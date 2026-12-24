@@ -619,8 +619,9 @@ Before a tag, run the release path without publishing:
 gh workflow run release.yml --ref <branch> -f mode=dry-run
 ```
 
-The dry run runs the tag validation (without the tag and `main` checks), the Windows, Linux and
-Docker builds, and all their verification steps. It does not run the macOS job or the publish jobs,
+The dry run runs the tag validation (without the tag and `main` checks, the check of the released
+schema table, the check of the Discord announcement and the check of the deployed Universal Links
+support), the Windows, Linux and Docker builds, and all their verification steps. It does not run the macOS job or the publish jobs,
 and it makes no attestation: the macOS job needs the `release` secrets, which only tag runs receive,
 and an attestation of this public repository is a public Sigstore record. Use `-f mode=host-signing` on a
 tag ref to check the macOS Host signing keychain. `--ref` selects the workflow and the overlay, so the tag must point to the commit

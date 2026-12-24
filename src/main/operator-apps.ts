@@ -22,14 +22,20 @@ const MAYBE_DONE = /time[d-]?\s*out|temporar|unavailable|fatal|internal|connecti
 const NOT_SIGNED_IN =
   "The owner is not signed in to Composio. Use notify to ask them to connect an app on the Apps page of Dani Dex.";
 
+export type OperatorMode = Exclude<AgentMode, "yolo">;
+
+export function operatorMode(mode: AgentMode): OperatorMode {
+  return mode === "yolo" ? "auto" : mode;
+}
+
 export type OperatorAppAnswer =
   | { status: "ok"; data: unknown }
-  | { status: "write"; mode: AgentMode; me: string[] }
+  | { status: "write"; mode: OperatorMode; me: string[] }
   | { status: "refused" | "unreachable" | "unknown"; error: string };
 
 export interface OperatorAppsOptions {
   call: (name: string, args: McpToolArguments) => Promise<AppToolOutcome | null>;
-  mode: (goalId: number) => AgentMode;
+  mode: (goalId: number) => OperatorMode;
 }
 
 export class OperatorApps {

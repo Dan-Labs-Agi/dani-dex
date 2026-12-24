@@ -475,50 +475,13 @@
   }
 }
 
-.routine-planner-hand {
-  color: var(--dani-accent-text);
-  font-family: "Bradley Hand", "Noteworthy", "Segoe Print", cursive;
-  font-weight: var(--dani-weight-semibold);
-}
-
 .routine-planner-empty-note {
-  display: grid;
-  width: fit-content;
   padding-inline: var(--dani-space-1);
-  font-size: var(--dani-text-xl);
+  color: var(--dani-text-muted);
+  font-size: var(--dani-text-sm);
+  font-weight: var(--dani-weight-regular);
   line-height: 1.3;
-  transform: rotate(-1.5deg);
-  transform-origin: left top;
-}
-
-.routine-planner-empty-line {
-  clip-path: inset(-0.4em 100% -0.4em -0.2em);
-  animation: routine-planner-empty-write var(--routine-planner-empty-length) linear var(--routine-planner-empty-delay)
-    forwards;
-}
-
-@keyframes routine-planner-empty-write {
-  to {
-    clip-path: inset(-0.4em -0.2em -0.4em -0.2em);
-  }
-}
-
-.routine-planner-empty-underline {
-  width: 100%;
-  height: var(--dani-space-2);
-  overflow: visible;
-}
-
-.routine-planner-empty-underline path {
-  fill: none;
-  stroke: currentColor;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  stroke-linecap: round;
-  opacity: 0;
-  stroke-width: 1.5;
-  vector-effect: non-scaling-stroke;
-  animation: routine-planner-empty-draw 520ms var(--dani-ease-out) var(--routine-planner-empty-delay) forwards;
+  white-space: pre-line;
 }
 
 .routine-planner-empty-pitch {
@@ -538,15 +501,11 @@
   font-weight: var(--dani-weight-semibold);
   letter-spacing: -0.01em;
   line-height: 1.2;
+  text-wrap: balance;
 }
 
 .routine-planner-empty-title > .routine-planner-empty-lead {
   color: var(--dani-text-muted);
-}
-
-.routine-planner-empty-done {
-  clip-path: inset(-0.4em 100% -0.4em -0.2em);
-  animation: routine-planner-empty-write 520ms linear 500ms forwards;
 }
 
 .routine-planner-empty-lines {
@@ -569,16 +528,8 @@
   overflow-y: auto;
 }
 
-.routine-planner-empty[data-still]
-  :is(
-    .routine-planner-empty-run,
-    .routine-planner-empty-check,
-    .routine-planner-empty-line,
-    .routine-planner-empty-underline path,
-    .routine-planner-empty-done
-  ) {
+.routine-planner-empty[data-still] :is(.routine-planner-empty-run, .routine-planner-empty-check) {
   animation: none;
-  clip-path: none;
   stroke-dashoffset: 0;
   opacity: 1;
 }
@@ -672,18 +623,6 @@
     color: var(--dani-text-dim);
     font-size: var(--dani-text-sm);
   }
-
-  .routine-planner-empty-note {
-    font-size: var(--dani-text-lg);
-  }
-}
-
-:dir(rtl) .routine-planner-empty-note {
-  transform-origin: right top;
-}
-
-:dir(rtl) .routine-planner-empty-line {
-  clip-path: inset(-0.4em -0.2em -0.4em 100%);
 }
 
 :dir(rtl) .routine-planner-nav :is(svg[class~="lucide-chevron-left"], svg[class~="lucide-chevron-right"]) {
