@@ -61,13 +61,13 @@ export interface SettingsHit {
   icon: typeof Settings;
 }
 
-export function useSettingsPlaces() {
+export function useSettingsPlaces(shownServer?: () => ServerSummary | undefined) {
   const platform = usePlatform();
   const { activeServer, hostStatus } = useServers();
   const tabShown = (tab: SettingsTab) =>
     settingsTabShown(tab, { platform: platform.appInfo()?.platform, chatWindow: platform.chatWindow !== null });
   const sectionShown = (section: ServerSettingsSection): boolean => {
-    const server = activeServer();
+    const server = (shownServer ?? activeServer)();
     return (
       server !== undefined &&
       serverSectionOffered(section, server, {
@@ -83,12 +83,16 @@ export function useSettingsPlaces() {
   };
 }
 
-export function useSettingsSearch(choices: () => readonly SettingChoice[]) {
+export function useSettingsSearch(
+  choices: () => readonly SettingChoice[],
+  shownServer?: () => ServerSummary | undefined,
+) {
   const { t } = useText();
   const platform = usePlatform();
   const connectors = useConnectors();
   const { activeServer } = useServers();
-  const { tabShown, sectionShown, taskShown } = useSettingsPlaces();
+  const settingsServer = shownServer ?? activeServer;
+  const { tabShown, sectionShown, taskShown } = useSettingsPlaces(settingsServer);
 
   function personalEntries(): SettingsSearchEntry<SettingsHit>[] {
     const optionLabels = new Map<string, string>();
@@ -144,7 +148,7 @@ export function useSettingsSearch(choices: () => readonly SettingChoice[]) {
   }
 
   function serverEntries(): SettingsSearchEntry<SettingsHit>[] {
-    const server = activeServer();
+    const server = settingsServer();
     if (!server) return [];
     return SERVER_NAV_SECTIONS.filter((item) => sectionShown(item.value)).flatMap((item) => {
       const section = SERVER_SECTIONS[item.value];
@@ -208,7 +212,7 @@ export function useSettingsSearch(choices: () => readonly SettingChoice[]) {
         id: `task:${task.id}`,
         target: { kind: "task", task },
         title: t(task.titleKey),
-        place: task.rows.length > 0 ? t("app.settingsPage.title") : (activeServer()?.name ?? ""),
+        place: task.rows.length > 0 ? t("app.settingsPage.title") : (settingsServer()?.name ?? ""),
         icon: task.icon,
       },
       title: t(task.titleKey),

@@ -1,15 +1,11 @@
-import { agentProviderDescriptor } from "@dani-dex/contracts/ipc";
+import { agentProviderDescriptor, type ServerSummary } from "@dani-dex/contracts/ipc";
 import { ArrowLeft, Button, CornerDownLeft } from "@dani-dex/ui";
 import { waitForSettingRow } from "@dani-dex/ui/features/conversation/agent-setting-links";
-import {
-  SettingsNavGroupLabel,
-  type SettingsPagePlacement,
-  type SettingsPageView,
-} from "@dani-dex/ui/features/settings/SettingsDialogShell";
+import type { SettingsPagePlacement, SettingsPageView } from "@dani-dex/ui/features/settings/SettingsDialogShell";
 import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
-import { createEffect, createMemo, createSignal, For, flush, onCleanup, Show, untrack } from "solid-js";
-import { useAuth } from "../account/account-context";
+import { createEffect, createMemo, createSignal, For, flush, onCleanup, onSettled, Show, untrack } from "solid-js";
+import { ServerSettingsModal, SettingsModal } from "../../lazy-views";
 import { useAgents } from "../agents/agents-context";
 import { useServerSettings } from "../servers/server-settings";
 import { SERVER_NAV_SECTIONS, SERVER_SECTIONS, type ServerSettingsSection } from "../servers/server-settings-sections";
@@ -22,21 +18,15 @@ import { type SettingsHit, useSettingsPlaces, useSettingsSearch } from "../setti
 import { navItem, navItems, type SettingsTab } from "../settings/settings-tabs";
 import { SETTINGS_TASKS, type SettingsTask, settingsTask } from "../settings/settings-tasks";
 import { usePresence } from "../team/team-context";
-import {
-  openFirstSettingsSection,
-  PersonalSettingsLink,
-  ServerSettingsLink,
-  ServerSettingsPageTitle,
-  SettingsPageFrame,
-  SettingsSearchField,
-} from "./SettingsPageFrame";
+import { PersonalSettingsList, ServerSettingsLabel, ServerSettingsList } from "./SettingsColumnLists";
+import { ServerSettingsPageTitle, SettingsPageFrame, SettingsSearchField } from "./SettingsPageFrame";
 import { type SettingsKind, type SettingsView, useWindowPage } from "./window-page-context";
 
 const ROW_LIMIT = 14;
 const LINK_LIMIT = 6;
 const SEARCH_PAUSE_MS = 120;
 
-type NextView = Omit<SettingsView, "from">;
+type NextView = Omit<SettingsView, "from" | "listTop">;
 
 function clearMarks(root: HTMLElement): void {
   for (const marked of root.querySelectorAll("[data-search-match]")) marked.removeAttribute("data-search-match");
@@ -56,6 +46,7 @@ function markRow(root: HTMLElement, panel: string, anchor: string): boolean {
 
 function useSettingsNavigation(kind: SettingsKind, query: () => string) {
   const windowPage = useWindowPage();
+  const { serverSettingsTargetId } = useServerSettings();
   const [content, setContent] = createSignal<HTMLElement | undefined>();
   const first: SettingsView = { place: kind, kind: kind === "personal" ? "home" : "all" };
   const view = createMemo(() => {
@@ -64,26 +55,62 @@ function useSettingsNavigation(kind: SettingsKind, query: () => string) {
   });
   let backButton: HTMLButtonElement | undefined;
   let searchField: HTMLDivElement | undefined;
+  const list = () => searchField?.parentElement?.querySelector<HTMLElement>(".settings-page-groups") ?? null;
 
-  const go = (next: NextView) =>
-    windowPage.showSettingsView({ ...next, from: { ...untrack(view), query: untrack(query) } });
+  const go = (next: NextView) => {
+    const current = untrack(view);
+    const words = untrack(query);
+    const sideways = current.kind === "page" && next.kind === "page" && !words.trim();
+    const serverId = kind === "server" ? untrack(serverSettingsTargetId) : null;
+    windowPage.showSettingsView({
+      ...next,
+      listTop: list()?.scrollTop,
+      from: sideways ? current.from : { ...current, query: words, serverId },
+    });
+  };
   const back = () => windowPage.showSettingsView(untrack(view).from ?? { place: "personal", kind: "home" });
   const focusSearch = () => searchField?.querySelector("input")?.focus();
+
+  function showChosenGroup(root: HTMLElement, shown: SettingsView, focus: boolean): boolean {
+    const groups = root.querySelector<HTMLElement>(".settings-page-sections");
+    const panel = shown.tab ?? shown.section;
+    const chosen =
+      groups?.querySelector<HTMLElement>(`[data-key="${panel}"]`) ??
+      groups?.querySelector<HTMLElement>("[data-selected]");
+    if (!chosen) return false;
+    if (shown.listTop !== undefined) root.scrollTop = shown.listTop;
+    chosen.scrollIntoView({ block: "nearest" });
+    const active = document.activeElement;
+    if (focus && (active === document.body || active === backButton)) chosen.focus({ preventScroll: true });
+    return true;
+  }
 
   createEffect(
     () => ({ shown: view(), root: content() }),
     ({ shown, root }) => {
       if (!root) return;
       clearMarks(root);
+      const groups = list();
       const panel = shown.tab ?? shown.section;
       const row = shown.row;
       if (panel && row) {
-        if (markRow(root, panel, row)) return;
+        const reveal = () => {
+          if (!markRow(root, panel, row)) return false;
+          if (groups) showChosenGroup(groups, shown, false);
+          return true;
+        };
+        if (reveal()) return;
         backButton?.focus();
-        return waitForSettingRow(root, () => markRow(root, panel, row));
+        return waitForSettingRow(root, reveal);
       }
-      if (shown.kind === "home" || shown.query) focusSearch();
-      else backButton?.focus();
+      if (shown.kind === "home" || shown.query) {
+        focusSearch();
+        return;
+      }
+      if (groups?.contains(document.activeElement)) return;
+      backButton?.focus();
+      if (!groups || shown.kind === "task" || showChosenGroup(groups, shown, true)) return;
+      return waitForSettingRow(groups, () => showChosenGroup(groups, shown, true));
     },
   );
 
@@ -171,6 +198,28 @@ function SettingsLinks(props: {
   );
 }
 
+function usePausedText(query: () => string) {
+  const [paused, setPaused] = createSignal(untrack(query).trim());
+  createEffect(query, (text) => {
+    const next = text.trim();
+    const timer = window.setTimeout(() => setPaused(next), next ? SEARCH_PAUSE_MS : 0);
+    return () => window.clearTimeout(timer);
+  });
+  return [paused, setPaused] as const;
+}
+
+function NothingFound(props: { query: string; onOpenAll: () => void }) {
+  const { t } = useText();
+  return (
+    <div class="settings-page-nothing">
+      <p>{t("settings.home.nothing", { query: props.query })}</p>
+      <Button variant="outline" type="button" onClick={() => props.onOpenAll()}>
+        {t("settings.home.all")}
+      </Button>
+    </div>
+  );
+}
+
 function useTaskCards(choices: ReturnType<typeof useSettingChoices>["choices"]) {
   const { t, format } = useText();
   const settings = useSettings();
@@ -251,10 +300,9 @@ function useOpenHit(go: (view: NextView) => void) {
   };
 }
 
-function useMoreHits() {
+function useMoreHits(server: () => ServerSummary | undefined) {
   const { t } = useText();
-  const { activeServer } = useServers();
-  const { tabShown, sectionShown } = useSettingsPlaces();
+  const { tabShown, sectionShown } = useSettingsPlaces(server);
   const tabHit = (tab: SettingsTab): SettingsHit => {
     const item = navItem(tab);
     return {
@@ -270,7 +318,7 @@ function useMoreHits() {
       id: `section:${item.value}`,
       target: { kind: "section", section: item.value, anchor: undefined },
       title: t(SERVER_SECTIONS[item.value].title),
-      place: activeServer()?.name ?? "",
+      place: server()?.name ?? "",
       icon: item.icon,
     }));
   return {
@@ -283,6 +331,10 @@ function useMoreHits() {
 }
 
 export function SettingsPage(props: { kind: SettingsKind }) {
+  onSettled(() => {
+    void SettingsModal.preload();
+    void ServerSettingsModal.preload();
+  });
   return (
     <Show when={props.kind === "personal"} fallback={<ServerPage />}>
       <PersonalPage />
@@ -295,9 +347,9 @@ function PersonalPage() {
   const windowPage = useWindowPage();
   const settings = useSettings();
   const { activeServer } = useServers();
-  const { tabShown, sectionShown } = useSettingsPlaces();
+  const { tabShown } = useSettingsPlaces();
   const [query, setQuery] = createSignal(untrack(windowPage.settingsView).query ?? "");
-  const [searched, setSearched] = createSignal(untrack(query).trim());
+  const [searched, setSearched] = usePausedText(query);
   const [rowLimit, setRowLimit] = createSignal(ROW_LIMIT);
   const [rowCounts, setRowCounts] = createSignal<Readonly<Record<string, number>>>({});
   const [done, setDone] = createSignal<{ query: string; name: string; value: string; undo: () => void } | null>(null);
@@ -307,16 +359,11 @@ function PersonalPage() {
   const finder = useSettingsSearch(choices);
   const cards = useTaskCards(choices);
   const openHit = useOpenHit(go);
-  const { moreHits, tabHit } = useMoreHits();
+  const { moreHits, tabHit } = useMoreHits(activeServer);
 
   createEffect(windowPage.settingsView, (shown) => {
     setQuery(shown.query ?? "");
     setDone(null);
-  });
-  createEffect(query, (text) => {
-    const next = text.trim();
-    const timer = window.setTimeout(() => setSearched(next), next ? SEARCH_PAUSE_MS : 0);
-    return () => window.clearTimeout(timer);
   });
   createEffect(searched, () => {
     setRowLimit(ROW_LIMIT);
@@ -347,6 +394,7 @@ function PersonalPage() {
         panels.set(target.tab, [...(panels.get(target.tab) ?? []), target.anchor]);
       return [...panels].map(([panel, rows]) => ({ panel, rows }));
     }
+    if (view().kind === "home") return [];
     const shown = task();
     return shown
       ? shown.rows.filter(({ tab }) => tabShown(tab)).map(({ tab, anchors }) => ({ panel: tab, rows: anchors }))
@@ -446,18 +494,11 @@ function PersonalPage() {
           </Button>
         </Show>
         <Show when={nothing()}>
-          <div class="settings-page-nothing">
-            <p>{t("settings.home.nothing", { query: searched() })}</p>
-            <Button variant="outline" type="button" onClick={() => go({ place: "personal", kind: "all" })}>
-              {t("settings.home.all")}
-            </Button>
-          </div>
+          <NothingFound query={searched()} onOpenAll={() => go({ place: "personal", kind: "all" })} />
         </Show>
       </Show>
     ),
   };
-
-  const serverSections = () => SERVER_NAV_SECTIONS.filter((item) => sectionShown(item.value));
 
   return (
     <SettingsPageFrame
@@ -468,32 +509,70 @@ function PersonalPage() {
         </h1>
       }
       footer={
-        <Show when={mode() === "all" ? activeServer() : undefined}>
+        <Show when={activeServer()}>
           {(server) => (
             <>
-              <SettingsNavGroupLabel label={t("settings.home.onServer", { server: server().name })} />
-              <div class="settings-modal-nav">
-                <For each={serverSections()} keyed={(item) => item.value}>
-                  {(item) => {
-                    const Icon = untrack(item).icon;
-                    return (
-                      <Button
-                        variant="ghost"
-                        type="button"
-                        class="settings-modal-nav-item"
-                        onClick={() => go({ place: "server", kind: "page", section: item().value })}
-                      >
-                        <Icon aria-hidden="true" />
-                        <span>{t(SERVER_SECTIONS[item().value].title)}</span>
-                      </Button>
-                    );
-                  }}
-                </For>
-              </div>
-              <ServerSettingsLink server={server()} onOpen={() => go({ place: "server", kind: "all" })} />
+              <ServerSettingsLabel server={server()} />
+              <ServerSettingsList onOpen={(section) => go({ place: "server", kind: "page", section })} />
             </>
           )}
         </Show>
+      }
+      main={
+        <>
+          <Show when={mode() !== "page" && mode() !== "all"}>
+            <PreferencesLoadAlert failed={settings.preferencesLoadFailed()} onRetry={settings.reloadPreferences} />
+          </Show>
+          <Show when={searching()}>
+            <Show
+              when={offer()}
+              fallback={
+                <Show when={lastDone()}>
+                  {(change) => (
+                    <div class="settings-page-offer" role="status">
+                      <span>{t("settings.home.done", { name: change().name, value: change().value })}</span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        type="button"
+                        onClick={() => {
+                          change().undo();
+                          setDone(null);
+                          navigation.focusSearch();
+                        }}
+                      >
+                        {t("settings.home.undo")}
+                      </Button>
+                    </div>
+                  )}
+                </Show>
+              }
+            >
+              {(found) => (
+                <Button variant="ghost" type="button" class="settings-page-offer" onClick={acceptOffer}>
+                  <CornerDownLeft aria-hidden="true" />
+                  <span>{t("settings.home.offer", { name: found().choice.title, value: found().option.label })}</span>
+                  <kbd>{t("settings.home.offerKey")}</kbd>
+                </Button>
+              )}
+            </Show>
+          </Show>
+          <Show when={mode() === "home"}>
+            <SettingsHome
+              cards={cards()}
+              changed={changed().map((choice) => ({ ...choice, page: t(navItem(choice.tab).titleKey) }))}
+              onOpenTask={(shown) =>
+                go({ place: shown.rows.length > 0 ? "personal" : "server", kind: "task", task: shown.id })
+              }
+              onOpenSetting={(id) => {
+                const choice = choices().find((item) => item.id === id);
+                if (choice) go({ place: "personal", kind: "page", tab: choice.tab, row: choice.anchor });
+              }}
+              onResetAll={() => resetAll(untrack(changed))}
+              onOpenAll={() => go({ place: "personal", kind: "all" })}
+            />
+          </Show>
+        </>
       }
       onMounts={(mounts) => {
         navigation.setContent(mounts?.content);
@@ -515,58 +594,6 @@ function PersonalPage() {
       <span class="sr-only" role="status">
         {resultStatus()}
       </span>
-      <Show when={mode() !== "page" && mode() !== "all"}>
-        <PreferencesLoadAlert failed={settings.preferencesLoadFailed()} onRetry={settings.reloadPreferences} />
-      </Show>
-      <Show when={searching()}>
-        <Show
-          when={offer()}
-          fallback={
-            <Show when={lastDone()}>
-              {(change) => (
-                <div class="settings-page-offer" role="status">
-                  <span>{t("settings.home.done", { name: change().name, value: change().value })}</span>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    type="button"
-                    onClick={() => {
-                      change().undo();
-                      setDone(null);
-                      navigation.focusSearch();
-                    }}
-                  >
-                    {t("settings.home.undo")}
-                  </Button>
-                </div>
-              )}
-            </Show>
-          }
-        >
-          {(found) => (
-            <Button variant="ghost" type="button" class="settings-page-offer" onClick={acceptOffer}>
-              <CornerDownLeft aria-hidden="true" />
-              <span>{t("settings.home.offer", { name: found().choice.title, value: found().option.label })}</span>
-              <kbd>{t("settings.home.offerKey")}</kbd>
-            </Button>
-          )}
-        </Show>
-      </Show>
-      <Show when={mode() === "home"}>
-        <SettingsHome
-          cards={cards()}
-          changed={changed().map((choice) => ({ ...choice, page: t(navItem(choice.tab).titleKey) }))}
-          onOpenTask={(shown) =>
-            go({ place: shown.rows.length > 0 ? "personal" : "server", kind: "task", task: shown.id })
-          }
-          onOpenSetting={(id) => {
-            const choice = choices().find((item) => item.id === id);
-            if (choice) go({ place: "personal", kind: "page", tab: choice.tab, row: choice.anchor });
-          }}
-          onResetAll={() => resetAll(untrack(changed))}
-          onOpenAll={() => go({ place: "personal", kind: "all" })}
-        />
-      </Show>
       <Show when={mode() === "all"}>
         <h2 class="settings-page-heading">{t("settings.home.all")}</h2>
       </Show>
@@ -581,40 +608,53 @@ function withView(mounts: SettingsPagePlacement | undefined, view: SettingsPageV
 function ServerPage() {
   const { t } = useText();
   const windowPage = useWindowPage();
-  const settings = useSettings();
   const serverSettings = useServerSettings();
-  const { signedInAccount } = useAuth();
-  const { sectionShown } = useSettingsPlaces();
-  const query = windowPage.serverSettingsQuery;
-  const setQuery = windowPage.setServerSettingsQuery;
+  const { sectionShown } = useSettingsPlaces(serverSettings.serverSettingsTarget);
+  const [query, setQuery] = createSignal(untrack(windowPage.settingsView).query ?? "");
+  const [searched, setSearched] = usePausedText(query);
   const navigation = useSettingsNavigation("server", query);
   const { view, go, back } = navigation;
+  const { choices } = useSettingChoices();
+  const finder = useSettingsSearch(choices, serverSettings.serverSettingsTarget);
   const openHit = useOpenHit(go);
-  const { moreHits } = useMoreHits();
-  let nav: HTMLElement | undefined;
-  onCleanup(() => setQuery(""));
+  const { moreHits } = useMoreHits(serverSettings.serverSettingsTarget);
   createEffect(windowPage.settingsView, (shown) => {
     setQuery(shown.query ?? "");
   });
 
-  const mode = () => (query().trim() ? "all" : view().kind);
+  const searching = () => query().trim() !== "";
+  const mode = () => (searching() ? "search" : view().kind);
   const task = () => {
     const id = view().task;
     return mode() === "task" && id ? settingsTask(id) : null;
   };
-  const parts = createMemo(
-    () =>
+  const found = createMemo(() => finder.search(searched()));
+  const hits = () => found().items.slice(0, ROW_LIMIT);
+  const resultStatus = () => {
+    if (!searching() || searched() === "") return "";
+    const count = hits().length;
+    return count > 0 ? t("app.settingsPage.resultCount", { count }) : t("app.settingsPage.noResults");
+  };
+  const parts = createMemo(() => {
+    if (searching()) return [];
+    return (
       task()
         ?.sections.filter(sectionShown)
-        .map((panel) => ({ panel, rows: null })) ?? null,
-  );
+        .map((panel) => ({ panel, rows: null })) ?? null
+    );
+  });
   const pageView: SettingsPageView = {
-    key: () => `${mode()}:${view().section ?? ""}:${view().task ?? ""}`,
+    key: () => `${mode()}:${view().section ?? ""}:${view().task ?? ""}:${searching() ? searched() : ""}`,
     title: () => {
+      if (searching()) {
+        const words = found().corrected;
+        return words ? t("settings.home.resultsFor", { words }) : t("settings.home.results");
+      }
       const shown = task();
       return shown ? t(shown.titleKey) : null;
     },
     description: () => {
+      if (searching()) return resultStatus();
       const shown = task();
       return shown ? t(shown.descriptionKey) : null;
     },
@@ -625,11 +665,35 @@ function ServerPage() {
     },
     onRows: () => undefined,
     more: () => (
-      <Show when={task()}>
-        {(shown) => <SettingsLinks title={t("settings.home.more")} hits={moreHits(shown())} onOpen={openHit} />}
+      <Show
+        when={searching()}
+        fallback={
+          <Show when={task()}>
+            {(shown) => <SettingsLinks title={t("settings.home.more")} hits={moreHits(shown())} onOpen={openHit} />}
+          </Show>
+        }
+      >
+        <Show when={hits().length > 0}>
+          <SettingsLinks first hits={hits()} onOpen={openHit} />
+        </Show>
+        <Show when={searched() !== "" && hits().length === 0}>
+          <NothingFound query={searched()} onOpenAll={() => go({ place: "personal", kind: "all" })} />
+        </Show>
       </Show>
     ),
   };
+
+  function clearSearch(): void {
+    setQuery("");
+    navigation.focusSearch();
+  }
+
+  function openFirst(): void {
+    setSearched(query().trim());
+    flush();
+    const first = hits()[0];
+    if (first) openHit(first);
+  }
 
   return (
     <SettingsPageFrame
@@ -639,14 +703,15 @@ function ServerPage() {
           {(server) => <ServerSettingsPageTitle server={server()} />}
         </Show>
       }
-      footer={
-        <PersonalSettingsLink
-          account={signedInAccount()}
-          onOpen={() => settings.openAppSettings(serverSettings.serverSettingsRestoreTarget())}
-        />
+      before={
+        <>
+          <PersonalSettingsList onOpen={(tab) => go({ place: "personal", kind: "page", tab })} />
+          <Show when={serverSettings.serverSettingsTarget()}>
+            {(server) => <ServerSettingsLabel server={server()} />}
+          </Show>
+        </>
       }
       onMounts={(mounts) => {
-        nav = mounts?.nav;
         navigation.setContent(mounts?.content);
         windowPage.setSettingsMounts(withView(mounts, pageView));
       }}
@@ -656,13 +721,16 @@ function ServerPage() {
       }}
       onClose={windowPage.showAgents}
     >
-      <SettingsBar back={back} onBackButton={navigation.setBackButton} onField={navigation.setSearchField}>
-        <SettingsSearchField
-          value={query()}
-          onInput={setQuery}
-          onEnter={() => openFirstSettingsSection(nav, windowPage.openFirstServerSection, query)}
-        />
+      <SettingsBar
+        back={searching() ? clearSearch : back}
+        onBackButton={navigation.setBackButton}
+        onField={navigation.setSearchField}
+      >
+        <SettingsSearchField value={query()} onInput={setQuery} onEnter={openFirst} />
       </SettingsBar>
+      <span class="sr-only" role="status">
+        {resultStatus()}
+      </span>
     </SettingsPageFrame>
   );
 }

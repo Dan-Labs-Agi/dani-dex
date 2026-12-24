@@ -57,9 +57,11 @@ export interface SettingsView {
   kind: "home" | "all" | "page" | "task";
   tab?: SettingsTab | undefined;
   section?: ServerSettingsSection | undefined;
+  serverId?: string | null | undefined;
   task?: SettingsTaskId | undefined;
   row?: string | undefined;
   query?: string | undefined;
+  listTop?: number | undefined;
   from?: SettingsView | undefined;
 }
 
@@ -69,7 +71,7 @@ const context = createSimpleContext({
     const settings = useSettings();
     const serverSettings = useServerSettings();
     const usage = useUsage();
-    const { activeServerId, hostStatus } = useServers();
+    const { servers, activeServerId, hostStatus } = useServers();
     const { signedInAccount } = useAuth();
     const credits = createCreditsSummary(
       () => appPort().credits,
@@ -82,8 +84,6 @@ const context = createSimpleContext({
     );
     const [settingsMounts, setSettingsMounts] = createSignal<SettingsPagePlacement | undefined>();
     const [settingsView, setSettingsView] = createSignal<SettingsView>({ place: "personal", kind: "home" });
-    const [serverSettingsQuery, setServerSettingsQuery] = createSignal("");
-    const [openFirstServerSectionRequest, setOpenFirstServerSectionRequest] = createSignal(0);
 
     const [pricingLeave, setPricingLeave] = createSignal<(() => void) | null>(null);
     const [pricingMount, setPricingMount] = createSignal<HTMLElement | undefined>();
@@ -208,14 +208,18 @@ const context = createSimpleContext({
           ? serverSettings.serverSettingsRestoreTarget()
           : settings.appSettingsRestoreTarget();
         settings.openAppSettings(restore, view.tab);
-      } else if (untrack(serverSettings.serverSettingsOpen)) {
-        wantedView = view;
-        serverSettings.showServerSection(view.section ?? null);
       } else {
-        const serverId = untrack(activeServerId);
+        const open = untrack(serverSettings.serverSettingsOpen);
+        const shownId = open ? untrack(serverSettings.serverSettingsTargetId) : null;
+        const wantedId = untrack(servers).find(({ id }) => id === view.serverId)?.id;
+        const serverId = wantedId ?? shownId ?? untrack(activeServerId);
         if (!serverId) return;
         wantedView = view;
-        serverSettings.openServerSettings(serverId, settings.appSettingsRestoreTarget(), view.section ?? null);
+        if (serverId === shownId) serverSettings.showServerSection(view.section ?? null);
+        else {
+          const restore = open ? serverSettings.serverSettingsRestoreTarget() : settings.appSettingsRestoreTarget();
+          serverSettings.openServerSettings(serverId, restore, view.section ?? null);
+        }
       }
     }
 
@@ -235,10 +239,6 @@ const context = createSimpleContext({
       settingsPlacement,
       settingsView,
       showSettingsView,
-      serverSettingsQuery,
-      setServerSettingsQuery: (query: string) => setServerSettingsQuery(query),
-      openFirstServerSectionRequest,
-      openFirstServerSection: () => setOpenFirstServerSectionRequest((request) => request + 1),
       pageBack,
       pricing,
       setPricingMount: (element: HTMLElement | undefined) => setPricingMount(element),
