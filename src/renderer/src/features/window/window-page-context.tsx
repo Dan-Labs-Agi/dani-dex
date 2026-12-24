@@ -60,6 +60,7 @@ export interface SettingsView {
   task?: SettingsTaskId | undefined;
   row?: string | undefined;
   query?: string | undefined;
+  listTop?: number | undefined;
   from?: SettingsView | undefined;
 }
 
@@ -82,8 +83,6 @@ const context = createSimpleContext({
     );
     const [settingsMounts, setSettingsMounts] = createSignal<SettingsPagePlacement | undefined>();
     const [settingsView, setSettingsView] = createSignal<SettingsView>({ place: "personal", kind: "home" });
-    const [serverSettingsQuery, setServerSettingsQuery] = createSignal("");
-    const [openFirstServerSectionRequest, setOpenFirstServerSectionRequest] = createSignal(0);
 
     const [pricingLeave, setPricingLeave] = createSignal<(() => void) | null>(null);
     const [pricingMount, setPricingMount] = createSignal<HTMLElement | undefined>();
@@ -235,10 +234,6 @@ const context = createSimpleContext({
       settingsPlacement,
       settingsView,
       showSettingsView,
-      serverSettingsQuery,
-      setServerSettingsQuery: (query: string) => setServerSettingsQuery(query),
-      openFirstServerSectionRequest,
-      openFirstServerSection: () => setOpenFirstServerSectionRequest((request) => request + 1),
       pageBack,
       pricing,
       setPricingMount: (element: HTMLElement | undefined) => setPricingMount(element),

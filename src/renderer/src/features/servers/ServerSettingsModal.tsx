@@ -667,6 +667,7 @@ export function ServerSettingsModal(props: ServerSettingsModalProps) {
                       <Tabs.Trigger
                         class="settings-modal-nav-item"
                         value={item.value}
+                        aria-current={section() === item.value && !view()?.parts() ? "page" : undefined}
                         onClick={() => view()?.onOpen(item.value)}
                       >
                         <Icon aria-hidden="true" />
