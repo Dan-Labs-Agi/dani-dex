@@ -21,7 +21,6 @@ import {
   ItemTitle,
   ServerPlushLogo,
   SettingsSection,
-  Text,
 } from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
 import { createSignal, For, Show } from "solid-js";
@@ -160,52 +159,53 @@ export function CreditsSection(props: CreditsSectionProps): JSX.Element {
   return (
     <Show when={credits()}>
       {(state) => (
-        <SettingsSection title={t("billing.credits.title")}>
-          <ItemGroup class="settings-modal-card">
-            <Item class="credits-section-row">
-              <ItemMedia>
-                <CreditIcon class="credits-section-icon" tile />
-              </ItemMedia>
-              <ItemContent>
-                <ItemTitle class="credits-section-balance">
-                  {t("billing.credits.amount", {
-                    count: state().balance,
-                    amount: format.number(state().balance),
-                  })}
-                </ItemTitle>
-                <ItemDescription>{t("billing.credits.yours")}</ItemDescription>
-                <Show when={state().welcome}>
-                  {(welcome) => (
-                    <ItemDescription>
-                      {t("billing.credits.welcomeIncluded", { amount: format.number(welcome()) })}
-                    </ItemDescription>
-                  )}
-                </Show>
-                <ExpiringCredits expiring={state().expiring} />
-              </ItemContent>
-              <ItemActions>
-                <Button size="sm" onClick={() => props.onBuy(null)}>
-                  {t("billing.credits.buy")}
-                </Button>
-              </ItemActions>
-            </Item>
-          </ItemGroup>
-          <Show when={state().servers.length > 0}>
-            <Text variant="caption" tone="muted">
-              {t("billing.credits.serversTitle")}
-            </Text>
-            <ItemGroup class="settings-modal-card" role="list">
-              <For each={state().servers} keyed={(server) => server.serverId}>
-                {(server) => (
-                  <ServerCreditsRow
-                    server={server()}
-                    store={props.store}
-                    onBuy={(serverId) => props.onBuy(serverId)}
-                    onMove={setMoving}
-                  />
-                )}
-              </For>
+        <>
+          <SettingsSection title={t("billing.credits.title")}>
+            <ItemGroup class="settings-modal-card">
+              <Item class="credits-section-row">
+                <ItemMedia>
+                  <CreditIcon class="credits-section-icon" tile />
+                </ItemMedia>
+                <ItemContent>
+                  <ItemTitle class="credits-section-balance">
+                    {t("billing.credits.amount", {
+                      count: state().balance,
+                      amount: format.number(state().balance),
+                    })}
+                  </ItemTitle>
+                  <ItemDescription>{t("billing.credits.yours")}</ItemDescription>
+                  <Show when={state().welcome}>
+                    {(welcome) => (
+                      <ItemDescription>
+                        {t("billing.credits.welcomeIncluded", { amount: format.number(welcome()) })}
+                      </ItemDescription>
+                    )}
+                  </Show>
+                  <ExpiringCredits expiring={state().expiring} />
+                </ItemContent>
+                <ItemActions>
+                  <Button size="sm" onClick={() => props.onBuy(null)}>
+                    {t("billing.credits.buy")}
+                  </Button>
+                </ItemActions>
+              </Item>
             </ItemGroup>
+          </SettingsSection>
+          <Show when={state().servers.length > 0}>
+            <SettingsSection title={t("billing.credits.serversTitle")}>
+              <ItemGroup class="settings-modal-card" role="list">
+                <For each={state().servers} keyed={(server) => server.serverId}>
+                  {(server) => (
+                    <ServerCreditsRow
+                      server={server()}
+                      store={props.store}
+                      onBuy={(serverId) => props.onBuy(serverId)}
+                      onMove={setMoving}
+                    />
+                  )}
+                </For>
+              </ItemGroup>
+            </SettingsSection>
           </Show>
           <Show when={movingServer()}>
             {(request) => (
@@ -217,7 +217,7 @@ export function CreditsSection(props: CreditsSectionProps): JSX.Element {
               />
             )}
           </Show>
-        </SettingsSection>
+        </>
       )}
     </Show>
   );

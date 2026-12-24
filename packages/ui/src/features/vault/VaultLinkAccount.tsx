@@ -13,6 +13,7 @@ import {
   ItemMedia,
   ItemTitle,
   Link2Off,
+  SettingsSection,
   Text,
 } from "@dani-dex/ui";
 import { createStore, Show } from "solid-js";
@@ -68,10 +69,7 @@ export function VaultLinkAccount(props: VaultLinkAccountProps) {
   const detailClass = () => (failed() ? "vault-truncate vault-link-error" : "vault-truncate");
 
   return (
-    <div class="vault-link-accounts">
-      <Text as="div" variant="caption" tone="muted" class="vault-group-label">
-        {t("vault.link.group")}
-      </Text>
+    <SettingsSection class="vault-link-accounts" title={t("vault.link.group")}>
       <ItemGroup class="settings-modal-card" surface="subtle" aria-label={t("vault.link.group")}>
         <Item class="settings-modal-row">
           <ItemMedia>
@@ -164,7 +162,7 @@ export function VaultLinkAccount(props: VaultLinkAccountProps) {
             });
         }}
       />
-    </div>
+    </SettingsSection>
   );
 }
 
