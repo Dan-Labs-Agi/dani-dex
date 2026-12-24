@@ -98,7 +98,7 @@ export function ComposioLogo(props: { app: AppLogoSource | null | undefined; cla
         )}
       </For>
       <Show when={shown() === undefined}>
-        <Show when={bundledMark()} fallback={<Puzzle class={props.class} aria-hidden="true" />} keyed>
+        <Show when={bundledMark()} fallback={<Puzzle class={cx(props.class)} aria-hidden="true" />} keyed>
           {(Mark) => <Mark class={cx("composio-logo composio-logo-full", props.class)} />}
         </Show>
       </Show>
