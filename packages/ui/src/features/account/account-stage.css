@@ -141,7 +141,7 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 880px) {
   .account-stage {
     --account-stage-width: min(calc(100% - 2 * var(--dani-space-4)), 440px);
   }
