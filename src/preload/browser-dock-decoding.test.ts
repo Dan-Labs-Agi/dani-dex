@@ -71,7 +71,10 @@ describe("browser dock decoding", () => {
       ...PRESENTATION,
       island: { kind: "prompt", requestId: "req-1", questions: [QUESTION], attempt: 0 },
     };
-    const approval = { ...PRESENTATION, island: { kind: "approval", approval: APPROVAL, attempt: 1 } };
+    const approval = {
+      ...PRESENTATION,
+      island: { kind: "approval", approval: APPROVAL, attempt: 1, waiting: 2, alwaysAllow: true },
+    };
     expect(decodeBrowserDockPresentation(prompt)).toEqual(prompt);
     expect(decodeBrowserDockPresentation(approval)).toEqual(approval);
   });
@@ -81,8 +84,11 @@ describe("browser dock decoding", () => {
       { kind: "prompt", requestId: "req-1", questions: [], attempt: 0 },
       { kind: "prompt", requestId: "req-1", questions: [{ ...QUESTION, isSecret: "no" }], attempt: 0 },
       { kind: "prompt", requestId: "req-1", questions: [QUESTION] },
-      { kind: "approval", approval: { ...APPROVAL, kind: "shell" }, attempt: 0 },
-      { kind: "approval", approval: APPROVAL, attempt: -1 },
+      { kind: "approval", approval: { ...APPROVAL, kind: "shell" }, attempt: 0, waiting: 1, alwaysAllow: false },
+      { kind: "approval", approval: APPROVAL, attempt: -1, waiting: 1, alwaysAllow: false },
+      { kind: "approval", approval: APPROVAL, attempt: 0, waiting: -1, alwaysAllow: false },
+      { kind: "approval", approval: APPROVAL, attempt: 0, waiting: 1 },
+      { kind: "approval", approval: APPROVAL, attempt: 0, waiting: 1, alwaysAllow: "yes" },
     ];
     for (const island of invalid) {
       expect(() => decodeBrowserDockPresentation({ ...PRESENTATION, island })).toThrow(
@@ -128,6 +134,8 @@ describe("browser dock decoding", () => {
       requestId: 7,
       decision: "decline",
     });
+    const alwaysAllow = { type: "always-allow-approval", requestId: 7 };
+    expect(decodeBrowserDockAction(alwaysAllow)).toEqual(alwaysAllow);
     const tooLong = "x".repeat(INPUT_LIMITS.promptAnswerText + 1);
     const invalid = [
       { type: "answer-prompt", requestId: "req-1" },
@@ -136,6 +144,8 @@ describe("browser dock decoding", () => {
       { type: "answer-prompt", requestId: "req-1", answers: { slot: [1] } },
       { type: "answer-prompt", requestId: "req-1", answers: { slot: [tooLong] } },
       { type: "respond-approval", requestId: 7, decision: "always" },
+      { type: "always-allow-approval" },
+      { type: "always-allow-approval", requestId: "" },
     ];
     for (const action of invalid) {
       expect(() => decodeBrowserDockAction(action)).toThrow("Invalid browser dock action.");

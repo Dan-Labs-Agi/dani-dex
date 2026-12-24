@@ -85,6 +85,7 @@ export interface BrowserDockProps {
   onRespondSecret: (input: LocalBrowserSecretResponse) => Promise<void>;
   onAnswerPrompt: (requestId: string | number, answers: Record<string, string[]>) => Promise<boolean>;
   onRespondApproval: (requestId: string | number, decision: "accept" | "decline") => Promise<boolean>;
+  onAlwaysAllowApproval: (requestId: string | number) => Promise<boolean>;
   media?: MediaApprovalControls | undefined;
   onDismissReply: (id: string) => void;
   onOpenChat?: (() => void) | undefined;
@@ -589,6 +590,7 @@ export function BrowserDock(props: BrowserDockProps) {
               onRespondSecret={props.onRespondSecret}
               onAnswerPrompt={props.onAnswerPrompt}
               onRespondApproval={props.onRespondApproval}
+              onAlwaysAllowApproval={props.onAlwaysAllowApproval}
               media={props.media}
               onDismissReply={props.onDismissReply}
               onOpenChat={props.onOpenChat}

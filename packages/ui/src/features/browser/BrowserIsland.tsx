@@ -40,6 +40,7 @@ export interface BrowserIslandFaceProps {
   onRespondSecret: (input: LocalBrowserSecretResponse) => Promise<void>;
   onAnswerPrompt: (requestId: string | number, answers: Record<string, string[]>) => Promise<boolean>;
   onRespondApproval: (requestId: string | number, decision: "accept" | "decline") => Promise<boolean>;
+  onAlwaysAllowApproval: (requestId: string | number) => Promise<boolean>;
   media?: MediaApprovalControls | undefined;
   onDismissReply: (id: string) => void;
   onOpenChat?: (() => void) | undefined;
@@ -143,6 +144,12 @@ export function BrowserIslandFace(props: BrowserIslandFaceProps) {
                   onApprove={() => props.onRespondApproval(current().approval.requestId, "accept")}
                   onReject={() => props.onRespondApproval(current().approval.requestId, "decline")}
                   media={props.media}
+                  approvals={{
+                    waiting: () => current().waiting,
+                    alwaysAllow: ({ requestId }) =>
+                      current().alwaysAllow ? () => props.onAlwaysAllowApproval(requestId) : undefined,
+                    results: () => [],
+                  }}
                 />
               )}
             </Show>
