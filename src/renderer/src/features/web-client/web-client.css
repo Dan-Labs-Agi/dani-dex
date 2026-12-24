@@ -80,6 +80,7 @@
 .account-login-legal .first-run-consent-notice {
   width: auto;
   margin: 0;
+  text-align: start;
 }
 
 .web-consent-row .first-run-choice-improve-pop {
