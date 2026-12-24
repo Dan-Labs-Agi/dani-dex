@@ -59,7 +59,7 @@
 }
 
 .usage-summary-tooltip-limit,
-.usage-summary-tooltip-reset {
+.usage-summary-tooltip-detail {
   display: block;
   font-variant-numeric: tabular-nums;
 }
@@ -68,7 +68,7 @@
   max-width: min(320px, calc(100vw - var(--dani-space-4)));
 }
 
-.usage-summary-tooltip-reset {
+.usage-summary-tooltip-detail {
   color: var(--dani-text-grouped-secondary);
   font-weight: var(--dani-weight-regular);
 }

@@ -43,6 +43,7 @@ export const messages = defineMessages("account", {
   "account.usage.window.remaining": "{percent} left",
   "account.usage.card.label": "Usage. {limit}",
   "account.usage.card.labelReset": "Usage. {limit}. {reset}",
+  "account.usage.card.labelCredits": "{usage}. {credits}",
   "account.usage.card.limit": "{limit}: {used}",
   "account.usage.card.used": "{percent} used",
   "account.usage.card.resetIn": "Resets in {time}",

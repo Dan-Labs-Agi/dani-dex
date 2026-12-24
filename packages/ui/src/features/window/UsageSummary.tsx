@@ -454,12 +454,26 @@ export function UsageSummary(props: UsageSummaryProps) {
     const time = top()?.resetsAtLabel;
     return time ? t("account.usage.resetsAt", { time }) : undefined;
   };
-  const label = () => {
+  const creditsText = () => {
+    if (!props.onCredits) return undefined;
+    const balance = props.creditBalance;
+    if (balance === undefined) return t("app.rail.credits");
+    const values = { count: balance, amount: format.number(balance, { maximumFractionDigits: 2 }) };
+    return props.creditAgents === false
+      ? t("app.rail.creditsBalanceAgentsOff", values)
+      : t("app.rail.creditsBalance", values);
+  };
+  const usageText = () => {
     const limit = limitText();
     const reset = resetText();
     if (!limit) return t("account.usage.title");
     return reset ? t("account.usage.card.labelReset", { limit, reset }) : t("account.usage.card.label", { limit });
   };
+  const label = () => {
+    const credits = creditsText();
+    return credits ? t("account.usage.card.labelCredits", { usage: usageText(), credits }) : usageText();
+  };
+  const tooltipDetail = () => (top() ? resetText() : creditsText());
   const leave = (action: () => void) => {
     ring?.focus({ preventScroll: true });
     setOpen(false);
@@ -483,7 +497,9 @@ export function UsageSummary(props: UsageSummaryProps) {
           content={
             <>
               <span class="usage-summary-tooltip-limit">{limitText() ?? t("account.usage.title")}</span>
-              <Show when={resetText()}>{(reset) => <span class="usage-summary-tooltip-reset">{reset()}</span>}</Show>
+              <Show when={tooltipDetail()}>
+                {(detail) => <span class="usage-summary-tooltip-detail">{detail()}</span>}
+              </Show>
             </>
           }
         >
