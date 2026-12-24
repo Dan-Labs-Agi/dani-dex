@@ -1,6 +1,6 @@
 import type { AppTextKey } from "@dani-dex/i18n";
 import type { JSX } from "@solidjs/web";
-import { createEffect, createSignal, For, untrack } from "solid-js";
+import { createEffect, createMemo, createSignal, For, untrack } from "solid-js";
 import { useAmbientMotion } from "./ambient-motion";
 import { rendererDuration } from "./features/conversation/activity-timing";
 import { observeOnScreen } from "./on-screen";
@@ -218,6 +218,7 @@ export function ActivityIcon(props: {
   const [faces, setFaces] = createSignal<readonly { kind: ActivityIconKind; enters: boolean }[]>([
     { kind: untrack(() => props.kind), enters: false },
   ]);
+  const wantedState = createMemo(() => props.state ?? "run");
   let icon: HTMLSpanElement | undefined;
   createEffect(
     () => props.kind,
@@ -228,24 +229,21 @@ export function ActivityIcon(props: {
       });
     },
   );
-  createEffect(
-    () => props.state ?? "run",
-    (state) => {
-      if (!icon) return;
-      if (state === "rest") {
-        settle(icon);
-        return;
-      }
-      icon.dataset.state = state;
-      return observeOnScreen(icon, setOnScreen);
-    },
-  );
+  createEffect(wantedState, (state) => {
+    if (!icon) return;
+    if (state === "rest") {
+      settle(icon);
+      return;
+    }
+    icon.dataset.state = state;
+    return observeOnScreen(icon, setOnScreen);
+  });
   return (
     <span
       ref={icon}
       class={cx("activity-icon", props.class)}
       data-size={props.size ?? 16}
-      data-state={untrack(() => props.state ?? "run")}
+      data-state={untrack(wantedState)}
       data-still={ambientMotion() && onScreen() ? undefined : ""}
       aria-hidden="true"
     >
