@@ -4,6 +4,7 @@
   overflow-anchor: none;
   overflow-x: hidden;
   overflow-y: auto;
+  scrollbar-gutter: stable both-edges;
   padding: 8px 12px var(--dani-space-6);
 }
 
