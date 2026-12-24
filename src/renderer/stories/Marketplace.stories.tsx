@@ -52,6 +52,7 @@ export const AppsWithOwnIcon: Story = {
       "public",
       "svelte",
       "blotato",
+      "floot",
       "guru",
       "sunsama",
       "stripe",

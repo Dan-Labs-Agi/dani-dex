@@ -500,7 +500,7 @@ A logo that is a full square with its own background fills the box. All other lo
 no CORS header, so the window cannot read the pixels.
 [`full-square-logos.json`](../../packages/ui/src/features/connectors/full-square-logos.json) lists the full squares: the
 Composio slug, or the `iconUrl` for an app's own icon. A picture is a full square when the middle of each of its four
-sides is opaque. A logo that is not in the list keeps the inner space, so add the slug of a new full square.
+sides is opaque, or when it is a rounded square with a clear edge of one pixel. A logo that is not in the list keeps the inner space, so add the slug of a new full square.
 
 - The logo address answers an unknown slug with status 200 and a gray grid. So look at the picture of a new
   slug (`https://logos.composio.dev/api/<slug>`, also with `?theme=dark`), and compare it with the brand.
