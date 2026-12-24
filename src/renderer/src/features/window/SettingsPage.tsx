@@ -102,6 +102,7 @@ function useSettingsNavigation(kind: SettingsKind, query: () => string) {
     back,
     content,
     setContent,
+    focusSearch,
     setBackButton: (element: HTMLButtonElement) => (backButton = element),
     setSearchField: (element: HTMLDivElement) => (searchField = element),
   };
@@ -270,10 +271,13 @@ function useMoreHits() {
       place: activeServer()?.name ?? "",
       icon: item.icon,
     }));
-  return (task: SettingsTask): SettingsHit[] => [
-    ...task.moreTabs.filter(tabShown).map(tabHit),
-    ...sectionHits(task.moreSections),
-  ];
+  return {
+    tabHit,
+    moreHits: (task: SettingsTask): SettingsHit[] => [
+      ...task.moreTabs.filter(tabShown).map(tabHit),
+      ...sectionHits(task.moreSections),
+    ],
+  };
 }
 
 export function SettingsPage(props: { kind: SettingsKind }) {
@@ -287,7 +291,6 @@ export function SettingsPage(props: { kind: SettingsKind }) {
 function PersonalPage() {
   const { t } = useText();
   const windowPage = useWindowPage();
-  const settings = useSettings();
   const { activeServer } = useServers();
   const { tabShown, sectionShown } = useSettingsPlaces();
   const [query, setQuery] = createSignal(untrack(windowPage.settingsView).query ?? "");
@@ -301,10 +304,11 @@ function PersonalPage() {
   const finder = useSettingsSearch(choices);
   const cards = useTaskCards(choices);
   const openHit = useOpenHit(go);
-  const moreHits = useMoreHits();
+  const { moreHits, tabHit } = useMoreHits();
 
   createEffect(windowPage.settingsView, (shown) => {
     setQuery(shown.query ?? "");
+    setDone(null);
   });
   createEffect(query, (text) => {
     const next = text.trim();
@@ -346,12 +350,27 @@ function PersonalPage() {
       : null;
   });
   const shownRows = () => (parts() ?? []).reduce((sum, part) => sum + (rowCounts()[part.panel] ?? 0), 0);
-  const nothing = () => searching() && searched() !== "" && linkHits().length === 0 && shownRows() === 0;
+  const nothing = () => searched() !== "" && hits().items.length === 0;
+  const links = createMemo(() => {
+    if (!searching()) return [];
+    const absent = navItems.filter(
+      ({ value }) =>
+        parts()?.some((part) => part.panel === value) &&
+        rowCounts()[value] === 0 &&
+        !linkHits().some((hit) => hit.target.kind === "page" && hit.target.tab === value),
+    );
+    return [...linkHits(), ...absent.map(({ value }) => tabHit(value))];
+  });
   const resultStatus = () => {
-    if (!searching()) return "";
-    const count = shownRows() + linkHits().length;
+    if (!searching() || searched() === "") return "";
+    const count = shownRows() + links().length;
     return count > 0 ? t("app.settingsPage.resultCount", { count }) : t("app.settingsPage.noResults");
   };
+
+  function clearSearch(): void {
+    setQuery("");
+    navigation.focusSearch();
+  }
 
   function openTab(tab: string): void {
     const item = navItems.find((entry) => entry.value === tab);
@@ -364,6 +383,7 @@ function PersonalPage() {
     const { choice } = found;
     found.option.set();
     setDone({ query: query().trim(), name: choice.title, value: found.option.label, undo: choice.restore });
+    navigation.focusSearch();
   }
 
   function openFirst(): void {
@@ -409,8 +429,8 @@ function PersonalPage() {
           </Show>
         }
       >
-        <Show when={linkHits().length > 0}>
-          <SettingsLinks first={hits().items[0]?.target.kind !== "row"} hits={linkHits()} onOpen={openHit} />
+        <Show when={links().length > 0}>
+          <SettingsLinks first={hits().items[0]?.target.kind !== "row"} hits={links()} onOpen={openHit} />
         </Show>
         <Show when={rowHits().length > rowLimit()}>
           <Button
@@ -483,7 +503,7 @@ function PersonalPage() {
       onClose={windowPage.showAgents}
     >
       <SettingsBar
-        back={searching() ? () => setQuery("") : view().kind === "home" ? null : back}
+        back={searching() ? clearSearch : view().kind === "home" ? null : back}
         onBackButton={navigation.setBackButton}
         onField={navigation.setSearchField}
       >
@@ -507,6 +527,7 @@ function PersonalPage() {
                     onClick={() => {
                       change().undo();
                       setDone(null);
+                      navigation.focusSearch();
                     }}
                   >
                     {t("settings.home.undo")}
@@ -543,27 +564,12 @@ function PersonalPage() {
       <Show when={mode() === "all"}>
         <h2 class="settings-page-heading">{t("settings.home.all")}</h2>
       </Show>
-      <SettingsRowRequests root={navigation.content} settings={settings} />
     </SettingsPageFrame>
   );
 }
 
 function withView(mounts: SettingsPagePlacement | undefined, view: SettingsPageView) {
   return mounts ? { ...mounts, view } : undefined;
-}
-
-function SettingsRowRequests(props: { root: () => HTMLElement | undefined; settings: ReturnType<typeof useSettings> }) {
-  let handledRowNonce = 0;
-  createEffect(
-    () => ({ request: props.settings.appSettingRowRequest(), root: props.root() }),
-    ({ request, root }) => {
-      if (!request || !root || request.nonce === handledRowNonce) return;
-      handledRowNonce = request.nonce;
-      if (markRow(root, request.tab, request.anchor)) return;
-      return waitForSettingRow(root, () => markRow(root, request.tab, request.anchor));
-    },
-  );
-  return null;
 }
 
 function ServerPage() {
@@ -578,7 +584,7 @@ function ServerPage() {
   const navigation = useSettingsNavigation("server", query);
   const { view, go, back } = navigation;
   const openHit = useOpenHit(go);
-  const moreHits = useMoreHits();
+  const { moreHits } = useMoreHits();
   let nav: HTMLElement | undefined;
   onCleanup(() => setQuery(""));
   createEffect(windowPage.settingsView, (shown) => {

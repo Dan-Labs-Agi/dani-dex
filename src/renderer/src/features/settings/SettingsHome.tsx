@@ -18,7 +18,7 @@ export interface SettingsTaskCard {
   state: string | null;
 }
 
-export interface ChangedSetting extends Pick<SettingChoice, "id" | "title" | "valueLabel" | "defaultLabel" | "reset"> {
+interface ChangedSetting extends Pick<SettingChoice, "id" | "title" | "valueLabel" | "defaultLabel" | "reset"> {
   page: string;
 }
 

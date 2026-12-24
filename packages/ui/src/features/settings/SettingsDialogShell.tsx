@@ -3,7 +3,7 @@ import { cx, prefersReducedMotion } from "@dani-dex/ui/utils";
 import { type JSX, Portal } from "@solidjs/web";
 import { createEffect, createSignal, createUniqueId, onCleanup, Show, untrack } from "solid-js";
 
-export interface SettingsPagePart {
+interface SettingsPagePart {
   panel: string;
   rows: readonly string[] | null;
 }

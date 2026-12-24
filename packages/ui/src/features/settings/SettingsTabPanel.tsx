@@ -6,7 +6,7 @@ import type { SettingsPageView } from "./SettingsDialogShell";
 
 const SHOWN_ROW = "data-part-row";
 
-export interface SettingsTabPanelProps {
+interface SettingsTabPanelProps {
   value: string;
   title: string;
   view: SettingsPageView | undefined;

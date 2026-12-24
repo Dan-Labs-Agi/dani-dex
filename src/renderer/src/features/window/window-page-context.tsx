@@ -114,10 +114,14 @@ const context = createSimpleContext({
       if (previous !== undefined) leavePricing();
     });
 
+    let openedRowNonce = 0;
     createEffect(settings.appSettingsOpenRequest, (request, previous) => {
       if (previous === undefined || request === previous) return;
       const tab = untrack(settings.appSettingsTab);
-      setSettingsView(tab ? { place: "personal", kind: "page", tab } : { place: "personal", kind: "home" });
+      const asked = untrack(settings.appSettingRowRequest);
+      const row = asked && asked.tab === tab && asked.nonce !== openedRowNonce ? asked.anchor : undefined;
+      if (asked) openedRowNonce = asked.nonce;
+      setSettingsView(tab ? { place: "personal", kind: "page", tab, row } : { place: "personal", kind: "home" });
       leavePricing();
       closeCredits();
       usage.dismissUsage();

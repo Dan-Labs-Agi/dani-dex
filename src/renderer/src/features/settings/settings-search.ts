@@ -15,12 +15,12 @@ interface IndexedEntry<Item> {
   fields: readonly { tokens: readonly string[]; exact: number; start: number }[];
 }
 
-export interface SettingsSearchIndex<Item> {
+interface SettingsSearchIndex<Item> {
   entries: readonly IndexedEntry<Item>[];
   vocabulary: ReadonlySet<string>;
 }
 
-export interface SettingsSearchHits<Item> {
+interface SettingsSearchHits<Item> {
   items: Item[];
   corrected: string | null;
 }
@@ -32,7 +32,7 @@ export interface OfferedOption {
   active: boolean;
 }
 
-export interface OfferedRow {
+interface OfferedRow {
   title: string;
   words: string;
   options: readonly OfferedOption[];
@@ -115,7 +115,7 @@ function nearestWord(token: string, vocabulary: ReadonlySet<string>): string | n
   return nearest;
 }
 
-export function correctedTokens(tokens: readonly string[], vocabulary: ReadonlySet<string>): string[] {
+function correctedTokens(tokens: readonly string[], vocabulary: ReadonlySet<string>): string[] {
   return tokens.map((token) => nearestWord(token, vocabulary) ?? token);
 }
 

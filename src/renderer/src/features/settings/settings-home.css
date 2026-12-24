@@ -347,6 +347,14 @@
     > .settings-page-path-row {
     margin-inline-start: var(--top-row-tabs-start, var(--left-panel-width));
   }
+
+  .app-window
+    > .app-frame-edge[data-window-page-kind="settings"]
+    > .window-page
+    > .settings-page:is([data-settings-view="home"], [data-settings-view="all"])
+    > .settings-page-nav {
+    grid-row: 2 / -1;
+  }
 }
 
 @media (max-width: 720px) {

@@ -80,7 +80,7 @@ export function SettingsSearchField(props: { value: string; onInput: (value: str
         value={props.value}
         onInput={(event) => props.onInput(event.currentTarget.value)}
         onKeyDown={(event) => {
-          if (event.key !== "Enter" || !props.value.trim()) return;
+          if (event.key !== "Enter" || event.isComposing || !props.value.trim()) return;
           event.preventDefault();
           props.onEnter();
         }}
