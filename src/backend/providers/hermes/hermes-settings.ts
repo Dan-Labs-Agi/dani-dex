@@ -111,7 +111,7 @@ export function ensureUserExternalSkillsDir(path: string, root: string): boolean
   }
 }
 
-export function ensureToolGateHook(path: string, curlConfig: string): boolean {
+function ensureToolGateHook(path: string, curlConfig: string): boolean {
   const command = `curl -q -sS --fail --max-time 10 -K "${curlConfig}" --data-binary @-`;
   const doc = parseDocument(existsSync(path) ? readFileSync(path, "utf8") : "");
   if (doc.errors.length > 0 || (doc.contents !== null && !isMap(doc.contents))) return false;
