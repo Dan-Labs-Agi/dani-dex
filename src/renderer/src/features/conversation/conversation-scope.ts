@@ -528,14 +528,12 @@ export function createConversationViewScope(props: ConversationProps) {
   const activity = createActivityStore({
     props,
     activeDeliveries,
-    shownMessages: () => scroll.shownMessages(),
-    agentActivityLabels: resources.agentActivityLabels,
     turnRuntimes: resources.turnRuntimes,
   });
   const {
     renderedAgentActivity,
-    activeStepActivity,
-    activeTurnOutputShown,
+    activityClock,
+    writingAnswer,
     agentActivitySpaceReserved,
     setAgentActivitySpaceReserved,
     agentActivity,
@@ -2957,8 +2955,8 @@ export function createConversationViewScope(props: ConversationProps) {
     answerBrowserHttpSignIn,
     removeAttachment,
     renderedAgentActivity,
-    activeStepActivity,
-    activeTurnOutputShown,
+    activityClock,
+    writingAnswer,
     providerSilentMinutes,
     providerOffline,
     agentProviderName,

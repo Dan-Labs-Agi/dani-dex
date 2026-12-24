@@ -4,7 +4,7 @@ import { documentFocused } from "../../document-focus";
 import { useText } from "../../text";
 import { prefersReducedMotion } from "../../utils";
 import { AgentAvatar } from "../agents/AgentAvatar";
-import { AGENT_ACTIVITY_LABELS, AgentActivityIndicator } from "./AgentActivity";
+import { AgentActivityIndicator } from "./AgentActivity";
 import type { AgentStep } from "./AgentSteps";
 import { ChatMessageRow } from "./ChatMessageRow";
 
@@ -114,7 +114,6 @@ function SampleTurnLoop(props: { agent: AgentProfile; prompt: string; skillName:
                 <div class="agent-chat-empty-row">
                   <AgentActivityIndicator
                     agent={props.agent}
-                    label={AGENT_ACTIVITY_LABELS[0]}
                     detail={detail()}
                     steps={shownSteps()}
                     stepsOpenByDefault

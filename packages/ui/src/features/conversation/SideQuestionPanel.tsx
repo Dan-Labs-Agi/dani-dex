@@ -1,7 +1,7 @@
 import type { InstalledSkill } from "@dani-dex/contracts/ipc";
 import { ArrowUp, Button, MessageCircleQuestionMark, X } from "@dani-dex/ui";
 import type { AgentMessage, AgentProfile, ComposerMcpServer } from "@dani-dex/ui/data";
-import { AgentActivityIndicator, nextAgentActivityLabel } from "@dani-dex/ui/features/conversation/AgentActivity";
+import { AgentActivityIndicator } from "@dani-dex/ui/features/conversation/AgentActivity";
 import { ChatMessageRow } from "@dani-dex/ui/features/conversation/ChatMessageRow";
 import { ComposerEditor } from "@dani-dex/ui/features/conversation/ComposerEditor";
 import { ComposerNotice } from "@dani-dex/ui/features/conversation/ComposerNotice";
@@ -67,7 +67,6 @@ function exchangeMessages(exchange: SideQuestionExchange): AgentMessage[] {
 
 export function SideQuestionPanel(props: SideQuestionPanelProps) {
   const { t } = useText();
-  const activityLabel = nextAgentActivityLabel();
   const fades = createScrollFades();
   onSettled(() => fades.stop);
   const draftRows = createComposerRowsResize(() => props.agent.id);
@@ -143,7 +142,7 @@ export function SideQuestionPanel(props: SideQuestionPanelProps) {
             </For>
             <Show when={asking()}>
               <div class="virtual-chat-row">
-                <AgentActivityIndicator agent={props.agent} label={activityLabel} />
+                <AgentActivityIndicator agent={props.agent} />
               </div>
             </Show>
           </div>

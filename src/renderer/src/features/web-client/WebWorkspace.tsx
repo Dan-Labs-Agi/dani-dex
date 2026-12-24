@@ -4190,11 +4190,6 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                       ? workspace.state.progress[workspace.state.selectedId]?.running
                       : undefined
                   }
-                  activityKind={
-                    workspace.state.selectedId
-                      ? workspace.state.progress[workspace.state.selectedId]?.activity
-                      : undefined
-                  }
                   backgroundWorkSince={(taskId) => {
                     const agentId = workspace.state.selectedId;
                     return agentId ? workspace.state.backgroundWork[backgroundWorkKey(agentId, taskId)] : undefined;

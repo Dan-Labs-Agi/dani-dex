@@ -1,7 +1,8 @@
 import { analyticsTokens, type ConversationTurnTrace } from "@dani-dex/contracts/ipc";
 import type { ActivityIconKind } from "@dani-dex/ui/activity-icon";
 import type { AgentMessage } from "@dani-dex/ui/data";
-import type { AgentStep, AgentStepsFacts } from "@dani-dex/ui/features/conversation/AgentSteps";
+import type { AgentWork } from "@dani-dex/ui/features/conversation/AgentActivity";
+import { type AgentStep, type AgentStepsFacts, countToolSteps } from "@dani-dex/ui/features/conversation/AgentSteps";
 import { silentAgentAnswer } from "@dani-dex/ui/features/conversation/new-message-tally";
 import type { TraceSpan } from "@dani-dex/ui/features/conversation/TraceWaterfall";
 import { createMemo } from "solid-js";
@@ -167,6 +168,32 @@ function guessedSpans(timed: readonly TimedStep[], lastEnd: number, labels: Trac
   return spans;
 }
 
+interface TurnMoment {
+  waiting: boolean;
+  writing: boolean;
+  now: number;
+}
+
+const RESULT_SHOWN_MS = 1_500;
+
+export function turnWork(
+  steps: readonly AgentStep[],
+  startedAt: number | undefined,
+  { waiting, writing, now }: TurnMoment,
+): AgentWork {
+  const counted = { steps: countToolSteps(steps), ms: startedAt === undefined ? 0 : Math.max(0, now - startedAt) };
+  if (waiting) return { state: "waiting", kind: "wait", ...counted };
+  const last = steps.findLast((step) => step.kind === "thinking" || step.kind === "progress");
+  if (last?.kind === "progress" && last.activity !== "failed") {
+    const { activity, endedAt, text } = last;
+    if (activity && (endedAt === undefined || (!writing && now - endedAt < RESULT_SHOWN_MS)))
+      return { state: "working", kind: activity, ...counted };
+    if (!activity && endedAt === undefined && !writing)
+      return { state: "working", kind: "app", notice: text, ...counted };
+  }
+  return writing ? { state: "writing", kind: "edit", ...counted } : { state: "working", kind: "think", ...counted };
+}
+
 export function isTurnAnswer(message: AgentMessage): boolean {
   return message.author === "agent" && message.kind === "text" && !silentAgentAnswer(message);
 }
@@ -304,6 +331,10 @@ export function createTurnSteps(deps: {
       const turnId = deps.activeTurnId();
       return turnId && sources().answers.has(turnId) ? NO_STEPS : stepsOf(turnId);
     }),
+    work(turnId: string | null | undefined, moment: TurnMoment): AgentWork {
+      const startedAt = turnId ? (deps.lines()?.[turnId]?.startedAt ?? turnBounds(turnId)?.turnStart) : undefined;
+      return turnWork(stepsOf(turnId), startedAt, moment);
+    },
     workingSteps(turnIds: readonly string[]): AgentStep[] {
       const { answers } = sources();
       const turns = turnIds.filter((turnId) => !answers.has(turnId));
