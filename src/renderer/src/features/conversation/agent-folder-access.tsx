@@ -1,3 +1,6 @@
+import { agentProviderDescriptor, isKnownAgentProvider } from "@dani-dex/contracts/agent-providers";
+import { type AgentPermissionLevel, agentPermissionLevel, DEFAULT_AGENT_ACCESS } from "@dani-dex/contracts/ipc";
+import type { AgentProfile } from "@dani-dex/ui/data";
 import type { AgentFolderCalls } from "@dani-dex/ui/features/conversation/AgentFolders";
 import { type HostFolderPick, HostFolderPicker } from "@dani-dex/ui/features/conversation/HostFolderPicker";
 import { useText } from "@dani-dex/ui/text";
@@ -10,6 +13,15 @@ import {
   remoteAgentFolderCalls,
 } from "./agent-folders-port";
 import type { ConversationProps } from "./conversation-types";
+
+export function wideFolderAccess(
+  agent: Pick<AgentProfile, "access" | "provider">,
+  autoApprove = true,
+): Exclude<AgentPermissionLevel, "workspace"> | null {
+  if (isKnownAgentProvider(agent.provider) && agentProviderDescriptor(agent.provider).foldersInFullAccess) return null;
+  const level = agentPermissionLevel({ access: agent.access ?? DEFAULT_AGENT_ACCESS, autoApprove });
+  return level === "workspace" ? null : level;
+}
 
 export function createAgentFolderAccess(props: Pick<ConversationProps, "runtime" | "server" | "agent">) {
   const { t } = useText();

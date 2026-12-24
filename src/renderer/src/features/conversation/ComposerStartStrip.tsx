@@ -5,7 +5,7 @@ import { useText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, Show, untrack } from "solid-js";
 import { usePlatform } from "../../platform";
 import { serverCanManageMcp } from "../servers/server-capabilities";
-import { createAgentFolderAccess } from "./agent-folder-access";
+import { createAgentFolderAccess, wideFolderAccess } from "./agent-folder-access";
 import { chatAtStart, chatIsIdle } from "./chat-start";
 import { useConversationViewScope } from "./conversation-scope";
 
@@ -59,6 +59,15 @@ function StartStrip() {
   const otherFolders = createMemo(() =>
     props.agents.flatMap((agent) => (agent.id === props.agent?.id ? [] : (agent.additionalFolders ?? []))),
   );
+  const accessNote = () => {
+    const wide = props.agent && wideFolderAccess(props.agent, props.agentAutoApproves);
+    if (!props.agent || !wide) return undefined;
+    return t("agentSettings.folders.wideAccess", {
+      access: t(wide === "ask" ? "agentSettings.access.ask" : "agentSettings.access.full"),
+      agent: props.agent.name,
+      workspace: t("agentSettings.access.workspace"),
+    });
+  };
   const connectApps = () => (serverCanManageMcp(props.server) ? props.onOpenMarketplaceApp : undefined);
   return (
     <>
@@ -69,6 +78,7 @@ function StartStrip() {
             <ComposerFolderMenu
               folders={folders}
               agentName={props.agent?.name ?? ""}
+              accessNote={accessNote()}
               otherFolders={otherFolders()}
               onOpen={() => {
                 if (props.server?.kind === "remote" || folders.state.list === null) folders.load(folderSource());
