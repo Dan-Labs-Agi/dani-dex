@@ -130,7 +130,7 @@ async function run(): Promise<void> {
     const greeting = await page.evaluate((id) => window.daniDex.agent.readConversation(id), agentId);
     assert.ok(greeting.messages.every((row) => row.author !== "user" || row.itemType === AGENT_WELCOME_ITEM_TYPE));
     await trigger.waitFor();
-    results.push("The row shows in a chat that holds only the greeting of a new agent.");
+    results.push("The row shows in a chat that holds only a greeting without a question.");
 
     await buttonShows("Work in a folder");
     await buttonShows("Connect apps");
