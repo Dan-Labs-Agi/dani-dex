@@ -53,11 +53,12 @@ export function ComposerFolderMenu(props: ComposerFolderMenuProps) {
   });
   const searchable = () => choices().length > FOLDERS_WITHOUT_SEARCH;
   const needle = () => (searchable() ? query().trim().toLowerCase() : "");
-  const matches = createMemo(() => choices().filter((choice) => choice.path.toLowerCase().includes(needle())));
   const sharesName = (choice: FolderChoice) =>
     choices().some(
       (other) => other.path !== choice.path && agentFolderName(other.path) === agentFolderName(choice.path),
     );
+  const shownText = (choice: FolderChoice) => (sharesName(choice) ? choice.path : agentFolderName(choice.path));
+  const matches = createMemo(() => choices().filter((choice) => shownText(choice).toLowerCase().includes(needle())));
   const only = () => (added().length === 1 ? added()[0] : undefined);
   const value = () => {
     const folder = only();
