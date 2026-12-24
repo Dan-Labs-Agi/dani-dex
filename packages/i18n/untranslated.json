@@ -47,7 +47,7 @@
     "zh"
   ],
   "account.usage.card.pace": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
-  "account.usage.card.resetIn": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
+  "account.usage.card.resetIn": ["de", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "account.usage.card.teamCredits": [
     "ar",
     "de",
