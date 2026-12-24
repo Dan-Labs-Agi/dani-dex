@@ -506,7 +506,6 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   readonly #mcp: McpGateway;
   readonly #approvalAutomation: ApprovalAutomationPolicy | undefined;
   readonly #toolGate: AgentToolGate;
-  readonly #toolGateDirectory: string | undefined;
   readonly #mediaCatalog: WorkflowMediaCatalogCache;
   readonly #creditMedia: CreditMediaWorkflows | null;
   readonly #mcpAgentAccess: AgentServiceOptions["mcpAgentAccess"];
@@ -599,7 +598,6 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     this.#developmentDefaults = developmentDefaults;
     this.#busyMessageMode = busyMessageMode;
     this.#approvalAutomation = approvalAutomation;
-    this.#toolGateDirectory = credentials.providerStateDirectory;
     this.#defaultTaskLimit = () => hostTurnLimits?.agentTaskLimit() ?? AGENT_TASK_LIMIT_DEFAULT;
     this.#localSkillTools = localSkillTools;
     this.#routineFlowTools = routineFlowTools;
@@ -5606,7 +5604,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     } = {},
   ) {
     this.#stopping = false;
-    const gateDirectory = this.#toolGateDirectory;
+    const gateDirectory = this.#toolGate.stateDirectory;
     if (gateDirectory)
       yield* this.#mcp
         .writeToolGateConfig(gateDirectory)
