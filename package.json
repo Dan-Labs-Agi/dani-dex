@@ -2,7 +2,7 @@
   "name": "dani-dex",
   "productName": "dani-dex",
   "desktopName": "dani-dex.desktop",
-  "version": "0.81.11",
+  "version": "0.82.0",
   "description": "A local-first multi-agent desktop workspace for Codex, Claude, and Grok.",
   "author": {
     "name": "Dan Lab",

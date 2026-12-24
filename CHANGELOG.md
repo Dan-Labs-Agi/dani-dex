@@ -1,5 +1,137 @@
 # Changelog
 
+## [0.82.0] - 2026-12-25
+
+### Added
+
+- The Marketplace shows all Composio apps by category. Search finds an app, and Connect opens its
+  sign-in page.
+- Settings, Updates has a Beta track. Beta gives you new features before other users get them. The
+  default is Stable.
+- The first setup asks what you want help with and starts the crew for it. It can also open the
+  import of what ChatGPT, Claude, Grok Bot or Instinct knows about you.
+- Type `/` at the start of a message to an agent on this computer to choose `/goal`.
+- Type `/autopilot` and a job. Autopilot does the job in the background with any app that you
+  connected on the Apps page. It keeps its progress when the app or the computer stops. The mode of
+  the agent decides what waits for you.
+- The mode menu next to the message box has five modes: Plan, Request approval, Approve for me, YOLO
+  and Full access. Each has its own icon and one line that says what it does. An agent of a provider
+  other than Dani, Hermes or Claude has two modes: Request approval and Full access.
+- YOLO is a mode of its own, in yellow. The agent runs commands and changes files without asking,
+  and still asks before it acts in a connected app. Full access, in red, bypasses all permissions,
+  also in connected apps. Each of the two asks you to confirm.
+- Autopilot is part of every installer: Mac, Windows and Linux.
+- Each turn in an agent chat has one line above the answer. It shows the current step, the number of
+  steps and the time, with a small moving icon for the kind of work. Click the line to see the steps.
+- The plan card numbers its steps, shows a timer on the step that runs, and keeps the time of each
+  step. When a turn stops or fails, "Continue from here" asks the agent to go on from that step.
+- The approval card shows which agent asks, the full command, and how many more requests wait. Deny,
+  Always allow and Allow are on the card in the chat, threads, the agent dock and the browser island.
+- While an agent works, the message box says if your next message steers the agent or goes next. A
+  note that the agent got shows "Given to the agent", and the list of steps shows where it got it.
+- An empty chat and a new thread have a row under the message box: a folder menu (pick a folder, add
+  a new one, or choose No folder) and Connect apps with the logos of your apps.
+- Settings open on a search field and a few task cards that show your current choices. "Changed by
+  you" lists the settings that differ from their defaults.
+- A small pill in the sidebar shows how many jobs run and how many requests need you. When you come
+  back after 30 minutes or more, the card "While you were away" shows what finished, what failed and
+  what needs you.
+- The sidebar is one list. Its rows are New agent, Marketplace, Threads and More, then your agents.
+  The agent that you chose shows its threads below it. The older form with the icon rail is in
+  Settings, Appearance.
+- More holds Workflows, Schedule, Library, CRM and Providers. Pin a page there to keep it as a row.
+- Your name is at the foot of the sidebar. Click it for Settings, Usage, Help, Send feedback and
+  Sign out.
+- One ring next to your name shows the limit that is nearest to its end. Click the ring to see all
+  limits.
+
+### Changed
+
+- The dark theme is black, and its text is white. Your messages keep the color of the agent, with
+  white text.
+- Settings, Providers shows Claude and ChatGPT, so you can add an API key there before you connect
+  an account.
+- After you launch a starter crew, the app opens the channel of the crew.
+- A new agent starts in Request approval mode, so it asks before it changes files or runs commands. A copy of an agent keeps the mode of the agent that you copied.
+- The message box stays open while Dani starts. A message that you send then goes out when Dani is ready.
+- When Autopilot is not set up, its answer is a card with a Set up Autopilot button that opens the settings place you need.
+- A short request that an agent answers in a few steps no longer gets a second, hidden check. The answer ends sooner.
+- Agents have one way to connect apps: the connect card.
+- An answer shows while the agent writes it, for Claude and ChatGPT agents. Text that already stands
+  in an answer does not change.
+- Agent answers are plain text. Only your own messages have a bubble. Menus and dialogs stand out
+  from the page, and previews, times and descriptions are quieter.
+- Settings and the Marketplace open as a card in the centre of the window. Close the card with
+  Escape, its close button or a click outside.
+- Usage is an entry of Settings. It starts with all limits and your credits.
+- Workflows, Library and CRM are in More now, unless you changed their pins before.
+- Credits is hidden in the sidebar for now. Right-click the sidebar and choose Show Credits to bring
+  it back. If you are a member of a server and chose "Don't ask again" for credits, the switch that
+  turns the question on again is there too.
+- The model picker is in the message box, next to the send button.
+- App logos come from Composio in the Marketplace, on cards, in workflow steps and under the message
+  box. An app that Composio has no logo for shows its own icon.
+- The sign-in screens have a new look with the Dani Dex character.
+- When you send a message, it moves near the top of the chat and the answer grows under it.
+- Empty pages say in plain words what is there and what to do next. The card that asked you to share
+  or follow is gone, and the Help menu has no Discord item.
+- Scroll bars are thin and rounded on Windows, macOS and Linux.
+- A link in an answer shows the site that it opens. An answer with two or more links lists them
+  above its text.
+
+### Fixed
+
+- An app sign-in finishes on a slow network. Before, a slow address lookup could stop it after you
+  approved it.
+- The free model answers your question in the first message of a chat. Before, a long first message
+  lost its end, which is where your question is.
+- On a Mac, an update that is paused or goes to a part of the users first is no longer offered to
+  all users.
+- Settings, Providers shows the progress of the Dani download and lets you start it again when it
+  stops. The first download step also tries again by itself after a short network failure.
+- The sidebar shows the answers to `/goal` as the last message of an agent.
+- Some gaps, text sizes and colors that used an undefined design token are correct again, most of
+  all on the first screen after sign-in.
+- Search shows Ctrl and not the Mac command key on Windows and Linux.
+- The model picker shows the Claude and ChatGPT models again. An agent can use the Claude account of this computer.
+- The Apps page shows your connected apps at the top.
+- The message box shows a slash command in color.
+- An agent of Dani, Hermes or Claude also asks before it acts when your message tells it to ask
+  first.
+- An agent shows your app connections in one card. Connect one app or all of them there. Dani Dex
+  opens each sign-in, waits for it, and tells the agent to continue.
+- The first setup of Dani shows its real progress. Before, the number did not move during the longest download.
+- Autopilot continues a job at the time that it planned.
+- Autopilot stops a costly run early and continues in a new run. It waits longer between runs when a job does not move.
+- Plan, Request approval and Approve for me check each call when an agent sends many calls together.
+- Autopilot finds Dani immediately after the first setup.
+- The chat shows rows that have a | between the cells as a table, also when the agent did not write a full Markdown table.
+- The Allow and Deny buttons of an approval stay in view when the chat is long or you read older messages.
+- An approval no longer shows the text `mcp_unknown {}`. A call that names no tool, or that has text that is not valid JSON, goes back to the agent with the reason.
+- In an older chat, an agent that tries the connection tool of the engine is sent to the connect card.
+- The chat moves down to an approval when it appears.
+- A crew channel no longer asks who must answer when your message starts with the names, as in "Sales and Growth:".
+- Dani starts its agents without a wait for each picture in the window.
+- The window shows new messages and the state of Dani while a picture in the open chat still loads.
+- After an app update, Dani gets the same improvements as a new install. Repair also brings the Dani
+  runtime up to date.
+- When you stop a Claude agent, the text that you already saw stays in the chat.
+- A step that you deny, or a command that ends with an error code, no longer reads as a failed step
+  while the agent works.
+- Escape on a page no longer closes the new agent form below it.
+- The first-run page says when your crew starts on your connected Claude or ChatGPT account and not
+  on free models.
+- On Linux, Autopilot no longer needs OpenSSL on the computer.
+- Connect apps under the message box opens only the list of your apps. It does not start a sign-in.
+- A command in an answer is no longer shown as a link to a file.
+- The form for a new agent starts on an account that can run an agent.
+- The empty Threads page no longer shows sample rows.
+- The note that asks for a star no longer shows above a dialog.
+- "N connected" counts only the accounts that can run an agent.
+- Screen readers get the name of the card for Settings and for the Marketplace.
+- The small usage card shows the most used limit of each account, also for accounts with model
+  groups and for Cursor plans.
+
 ## [0.81.11] - 2026-12-15
 
 ### Added
