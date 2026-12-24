@@ -5,7 +5,7 @@ import { useWorkWords } from "@dani-dex/ui/features/conversation/WorkLine";
 import { createMemo, createSignal, untrack } from "solid-js";
 import { planContinueMessage, planItems, planTitle, replacedPlanIds } from "../../app-message-projection";
 import { useConversationViewScope } from "./conversation-scope";
-import { createPlanWatch, planRun, planStepKeys, planStepMs } from "./plan-times";
+import { createPlanWatch, planContinue, planRun, planStepKeys, planStepMs } from "./plan-times";
 import { useTurnWork } from "./TurnLine";
 import type { createTurnSteps } from "./turn-steps";
 
@@ -54,7 +54,13 @@ export function PlanCard(own: {
       };
     });
   });
-  const canSend = () => (agentReady() || agentStarting()) && !providerUpdateRequired();
+  const offer = () =>
+    planContinue({
+      channel: Boolean(channel),
+      turnRuns: Boolean(props.activeTurnId),
+      canSend: (agentReady() || agentStarting()) && !providerUpdateRequired(),
+      sent: sent(),
+    });
   const continueFrom = (step: number) => {
     const message = planContinueMessage(own.plan, step);
     if (message && !sent()) setSent(sendCardMessage(message));
@@ -66,8 +72,8 @@ export function PlanCard(own: {
       defaultOpen={untrack(running)}
       run={run()}
       ms={channel && running() ? undefined : line.work().ms}
-      onContinue={channel || props.activeTurnId ? undefined : continueFrom}
-      continueDisabled={sent() || !canSend()}
+      onContinue={offer() === "hidden" ? undefined : continueFrom}
+      continueDisabled={offer() === "off"}
     />
   );
 }

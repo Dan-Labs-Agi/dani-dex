@@ -56,6 +56,7 @@ interface PlanTimesModule {
     plan: Plan,
     turn: { streaming: boolean; waiting: boolean; replaced: boolean; end: TurnEnd | undefined },
   ) => string;
+  planContinue: (chat: { channel: boolean; turnRuns: boolean; canSend: boolean; sent: boolean }) => string;
   planStepKeys: (steps: readonly { text: string }[]) => string[];
   planStepMs: (time: StepTime | undefined, now: number) => number | undefined;
 }
@@ -195,7 +196,6 @@ function openWindow(agentId: string) {
     return {
       dispose,
       messages,
-      lines,
       steps,
       pass: (ms: number) => {
         passed += ms;
@@ -274,7 +274,7 @@ async function stoppedAtStepThree(status: "interrupted" | "failed"): Promise<voi
     await until(() => runs(2), "step 2 runs");
     const { row, plan } = planOf(window.messages());
     assert.equal(window.run(), "running");
-    assert.equal(planTitle(plan, false), "Plan · 5 steps");
+    assert.equal(planTitle(plan, window.run() === "stopped"), "Plan · 5 steps");
     assert.deepEqual(marksOf({ row, plan }, window.run()), ["done", "active", "pending", "pending", "pending"]);
     const whileStep2Runs = window.stepMs();
     const aSecondLater = window.stepMs(1_000);
@@ -293,7 +293,7 @@ async function stoppedAtStepThree(status: "interrupted" | "failed"): Promise<voi
     const turnId = stopped.row.turnId ?? "";
     const stoppedMarks = ["done", "done", "stopped here", "pending", "pending"];
     assert.equal(window.run(), "stopped");
-    assert.equal(planTitle(stopped.plan, true), "Plan · 5 steps · Stopped");
+    assert.equal(planTitle(stopped.plan, window.run() === "stopped"), "Plan · 5 steps · Stopped");
     assert.deepEqual(marksOf(stopped, window.run()), stoppedMarks);
     const afterTheStop = window.stepMs();
     assert.deepEqual(afterTheStop.slice(0, 2), [FIRST_MS, SECOND_MS], "Done steps keep their times.");
@@ -406,7 +406,7 @@ function endsOfThePlan(): void {
     ["B", "inProgress"],
   ];
   const cut = planOfSteps(steps, true);
-  const { planRun } = planTimes;
+  const { planContinue, planRun } = planTimes;
   assert.equal(planRun(cut, turn), "stopped");
   assert.equal(
     planRun(cut, { ...turn, end: "ended" }),
@@ -421,6 +421,12 @@ function endsOfThePlan(): void {
   );
   assert.equal(planRun(planOfSteps(steps), turn), "ended", "A turn that ended well is not stopped.");
   assert.equal(planRun(planOfSteps(steps), { ...turn, streaming: true, waiting: true }), "waiting");
+  const chat = { channel: false, turnRuns: false, canSend: true, sent: false };
+  assert.equal(planContinue(chat), "on");
+  assert.equal(planContinue({ ...chat, sent: true }), "off", "One card sends one message.");
+  assert.equal(planContinue({ ...chat, canSend: false }), "off");
+  assert.equal(planContinue({ ...chat, turnRuns: true }), "hidden");
+  assert.equal(planContinue({ ...chat, channel: true }), "hidden");
   report.cases["ends of the plan"] = "passed";
 }
 

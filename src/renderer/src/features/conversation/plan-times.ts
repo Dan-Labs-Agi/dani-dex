@@ -74,6 +74,16 @@ export function planRun(
   return plan.stopped && !turn.replaced && turn.end !== "ended" && open ? "stopped" : "ended";
 }
 
+export function planContinue(chat: {
+  channel: boolean;
+  turnRuns: boolean;
+  canSend: boolean;
+  sent: boolean;
+}): "hidden" | "off" | "on" {
+  if (chat.channel || chat.turnRuns) return "hidden";
+  return chat.canSend && !chat.sent ? "on" : "off";
+}
+
 export function planStepMs(time: PlanStepTime | undefined, now: number): number | undefined {
   if (time?.startedAt === undefined) return undefined;
   if (time.status === "inProgress") return Math.max(0, now - time.startedAt);
