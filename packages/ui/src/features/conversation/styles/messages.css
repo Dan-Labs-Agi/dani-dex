@@ -627,6 +627,10 @@
   animation: message-bubble-in 280ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
 }
 
+.agent-activity-slot {
+  container: agent-activity / inline-size;
+}
+
 .agent-activity-slot[data-reserved="true"] {
   min-height: 52px;
 }
@@ -865,6 +869,24 @@
   font-size: var(--dani-text-md);
   font-variant-numeric: tabular-nums;
   line-height: var(--dani-leading-md);
+}
+
+.agent-activity-count-short {
+  display: none;
+}
+
+@container agent-activity (max-width: 480px) {
+  .agent-activity-words {
+    -webkit-line-clamp: 3;
+  }
+
+  .agent-activity-count {
+    display: none;
+  }
+
+  .agent-activity-count-short {
+    display: inline;
+  }
 }
 
 .chat-action-marker {

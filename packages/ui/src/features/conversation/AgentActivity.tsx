@@ -8,6 +8,7 @@ import { ChevronDown } from "../../icons";
 import { useText } from "../../text";
 import { AgentAvatar } from "../agents/AgentAvatar";
 import { type AgentStep, AgentStepList } from "./AgentSteps";
+import { useDuration } from "./Subagents";
 
 const AGENT_ACTIVITY_LABELS = [
   "Working on it…",
@@ -71,6 +72,7 @@ export function AgentActivityIndicator(props: {
   plain?: boolean | undefined;
 }) {
   const { t, format } = useText();
+  const duration = useDuration();
   const kind = () => props.work?.kind ?? "think";
   const words = () => {
     const provider = props.waitingFor;
@@ -86,16 +88,17 @@ export function AgentActivityIndicator(props: {
       : t("chat.activity.status", { name, label: words() });
   };
   const elapsedMs = createElapsed(() => (props.work || props.phase === "exiting" ? undefined : props.since));
-  const time = createMemo(() => {
-    const total = Math.floor((props.work?.ms ?? elapsedMs()) / 1_000);
+  const total = createMemo(() => Math.floor((props.work?.ms ?? elapsedMs()) / 1_000));
+  const longTime = () => {
     const part = (value: number, unit: "minute" | "second") =>
       value > 0 ? format.number(value, { style: "unit", unit, unitDisplay: "long" }) : null;
-    return [part(Math.floor(total / 60), "minute"), part(total % 60, "second")].filter(Boolean).join(" ");
-  });
-  const count = () => {
+    return [part(Math.floor(total() / 60), "minute"), part(total() % 60, "second")].filter(Boolean).join(" ");
+  };
+  const shortTime = () => (total() > 0 ? duration(total() * 1_000) : "");
+  const count = (time: string) => {
     const work = props.work;
     const steps = work && work.steps > 0 ? t("chat.steps.count", { count: work.steps }) : "";
-    return steps && time() ? t("chat.work.count", { steps, time: time() }) : steps || time();
+    return steps && time ? t("chat.work.count", { steps, time }) : steps || time;
   };
   return (
     <div
@@ -124,7 +127,14 @@ export function AgentActivityIndicator(props: {
         <Show when={words()} keyed>
           {(text) => <span class="agent-activity-words">{text}</span>}
         </Show>
-        <Show when={count()}>{(text) => <span class="agent-activity-count">{text()}</span>}</Show>
+        <Show when={count(longTime())}>
+          {(text) => (
+            <>
+              <span class="agent-activity-count">{text()}</span>
+              <span class="agent-activity-count agent-activity-count-short">{count(shortTime())}</span>
+            </>
+          )}
+        </Show>
       </AgentActivityBody>
     </div>
   );

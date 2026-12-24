@@ -47,6 +47,15 @@ export const LongTurn: IndicatorStory = {
   args: { agent: STORY_AGENTS[0], work: { state: "working", kind: "app", steps: 48, ms: 754_000 } },
 };
 
+export const NarrowChatWindow: IndicatorStory = {
+  args: { agent: STORY_AGENTS[0], work: { state: "working", kind: "read", steps: 48, ms: 754_000 } },
+  render: (args) => (
+    <div class="agent-activity-slot" style={{ width: "348px" }}>
+      <AgentActivityIndicator {...args} />
+    </div>
+  ),
+};
+
 export const WaitingForAnswer: IndicatorStory = {
   args: {
     agent: STORY_AGENTS[0],
