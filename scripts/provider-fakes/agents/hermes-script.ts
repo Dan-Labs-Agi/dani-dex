@@ -17,6 +17,7 @@ interface HermesCall {
   kind: ToolKind;
   status: "completed" | "failed";
   result?: string;
+  input?: { name: string; arguments: Record<string, string> };
   asks?: boolean;
 }
 
@@ -79,8 +80,8 @@ async function runScript(request: AcpRequest, peer: AcpPeer, sessionId: string, 
       peer.update(sessionId, { sessionUpdate: "tool_call_update", toolCallId, status: "completed" });
     } else if ("call" in step) {
       const toolCallId = randomUUID();
-      const { call: title, kind } = step;
-      peer.update(sessionId, { sessionUpdate: "tool_call", toolCallId, title, kind, status: "pending" });
+      const { call: title, kind, input: rawInput } = step;
+      peer.update(sessionId, { sessionUpdate: "tool_call", toolCallId, title, kind, rawInput, status: "pending" });
       const allowed = !step.asks || (await isAllowed(peer, sessionId, { toolCallId, title, kind }));
       messageId = randomUUID();
       peer.update(sessionId, {

@@ -8,12 +8,12 @@ import {
   type AgentEvent,
   type AgentProviderId,
   type AgentTaskWork,
+  agentStepActivity,
   type ConversationTurnTrace,
   defaultProviderModel,
   isAgentEvent,
   isConversationTurnTrace,
 } from "@dani-dex/contracts/ipc";
-import { agentTasksEvent } from "@dani-dex/contracts/team-protocol/agent-tasks-v1";
 import {
   decodeTeamProtocolV1CurrentEvent,
   encodeTeamProtocolV1CurrentEvent,
@@ -22,12 +22,14 @@ import {
   decodeTeamProtocolV8BaseCurrentEvent,
   encodeTeamProtocolV8BaseCurrentEvent,
 } from "@dani-dex/contracts/team-protocol/v8-base-adapter";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
 import { decodeScopedAgentEvent } from "../../../src/preload/agent-event-decoding";
 import { decodeConversationPageFromMain } from "../../../src/preload/conversation-decoding";
 import type { HermesStep } from "../../provider-fakes/agents/hermes-script";
 import { installFakeAgent } from "../../provider-fakes/host";
+import { startJoinedServer } from "./turn-steps-joined-server";
 
 type Progress = Extract<AgentEvent, { type: "turn-progress" }>;
 
@@ -93,7 +95,13 @@ const CODEX_STEPS = [
     end: { status: "failed", failure: { message: "The picture service is busy." } },
   },
   { item: { type: "imageGeneration" }, end: { result: PICTURE } },
-  { item: ownTool("search_memories") },
+  {
+    item: ownTool("search_memories"),
+    ask: {
+      method: "item/tool/call",
+      params: { callId: "search", namespace: "dani", tool: "search_memories", arguments: { query: "tea" } },
+    },
+  },
   { item: ownTool("read_local_skill") },
   {
     ask: {
@@ -116,11 +124,23 @@ const THREAD_STEPS = [
   { item: appTool("linear", "create_issue"), ms: 400 },
   ANSWER,
 ];
+const ENGINE_HASH = "1a2b3c4d";
 const DANI_STEPS: HermesStep[] = [
   { call: "skill view (weekly-report)", kind: "read", status: "completed" },
   { call: "memory add: user", kind: "other", status: "completed" },
   { call: "delegate: Read the notes", kind: "execute", status: "completed" },
-  { call: "mcp__linear__create_issue", kind: "other", status: "completed" },
+  { call: `mcp__editor_linear_${ENGINE_HASH}__create_issue`, kind: "other", status: "completed" },
+  { call: `mcp__editor_computer_use_${ENGINE_HASH}__click`, kind: "other", status: "completed" },
+  { call: `mcp__editor_dani_${ENGINE_HASH}__remember`, kind: "other", status: "completed" },
+  { call: `mcp__editor_dani_${ENGINE_HASH}__read_local_skill`, kind: "other", status: "completed" },
+  { call: `mcp__editor_dani_${ENGINE_HASH}__generate_image`, kind: "other", status: "completed" },
+  { call: `mcp__editor_dani_browser_${ENGINE_HASH}__open`, kind: "other", status: "completed" },
+  {
+    call: "tool_call",
+    kind: "other",
+    status: "completed",
+    input: { name: `mcp__editor_notion_${ENGINE_HASH}__search`, arguments: { query: "tea" } },
+  },
   { call: "terminal: bun test", kind: "execute", status: "failed", result: "terminal result\n- **exit_code:** 1" },
   { call: "read: missing.md", kind: "read", status: "failed", result: "The file does not exist." },
   { call: "terminal: rm -rf build", kind: "execute", status: "completed", asks: true },
@@ -147,6 +167,7 @@ const report: {
   failedTurn?: ConversationTurnTrace;
   stoppedTurn?: ConversationTurnTrace;
   thread?: readonly AgentTaskWork[];
+  joinedThread?: readonly AgentTaskWork[];
   answerError?: string;
   error?: string;
 } = { passed: false };
@@ -201,6 +222,7 @@ const agents = new AgentService({
   offProviders: AGENT_PROVIDERS.filter((provider) => provider !== "codex" && provider !== "dani"),
 });
 
+let stopJoined = async () => {};
 const progress: Progress[] = [];
 const works: AgentTaskWork[] = [];
 agents.on("event", (event) => {
@@ -214,11 +236,6 @@ agents.on("event", (event) => {
   if (event.type === "agent-tasks-changed")
     for (const task of event.snapshot.tasks) {
       if (task.work) works.push(task.work);
-      const wire = agentTasksEvent(event);
-      assert.ok(
-        wire?.type === "agent-tasks-changed" && wire.snapshot.tasks.every((entry) => entry.work === undefined),
-        "The released thread codec drops the new thread field without an error.",
-      );
     }
   if (event.type === "approval")
     runCauseEffect(agents.respondToApproval({ requestId: event.approval.requestId, decision: "decline" })).catch(fail);
@@ -291,6 +308,14 @@ function checkCount(events: readonly Progress[], trace: ConversationTurnTrace): 
     if (event.stepId) seen.add(event.stepId);
     assert.equal(event.steps, seen.size, "Each event holds the number of steps so far.");
     assert.equal(event.startedAt, trace.startedAt, "Each event holds the start of the turn.");
+    assert.equal(
+      event.detail === sourceText("status.agent.toolStepFailed"),
+      event.failed === true,
+      `${event.detail}: only a step that failed has the text of a failure.`,
+    );
+    if (event.declined && event.ended) assert.equal(event.detail, sourceText("status.agent.toolResultReviewing"));
+    assert.ok(event.failed || !event.error, `${event.detail}: only a step that failed has an error.`);
+    assert.equal(event.activity === "reviewing", event.ended === true, `${event.detail}: a step that ended is closed.`);
   }
   const saved = trace.steps.filter((step) => step.kind === "tool");
   assert.equal(trace.stepCount, seen.size, "The saved number is the live number.");
@@ -300,12 +325,13 @@ function checkCount(events: readonly Progress[], trace: ConversationTurnTrace): 
     "The saved steps are the live steps.",
   );
   assert.equal(
-    events.filter((event) => event.activity !== "reviewing").length,
+    events.filter((event) => event.activity && event.activity !== "reviewing").length,
     seen.size,
     "A window that counts without step ids still gets the same number.",
   );
   for (const step of saved) {
     const own = events.filter((event) => event.stepId === step.id);
+    assert.ok(agentStepActivity(step.activity), `${step.activity}: a window of today has an icon for the saved step.`);
     assert.equal(own.filter((event) => event.ended).length, 1, `${step.text}: one event says that the step ended.`);
     assert.ok(
       own.every((event) => event.stepActivity === step.activity && event.app === step.app),
@@ -346,6 +372,15 @@ try {
   report.codex = turnReport(work);
   checkCount(work.events, work.trace);
   assert.equal(work.trace.result, "completed");
+  assert.ok(
+    work.events.some((event) => event.detail === sourceText("status.agent.memoriesSearched", { count: 0 })),
+    "The event of a memory search is one of the counted events.",
+  );
+  assert.equal(
+    work.events.findLast((event) => event.failed)?.error,
+    "Notion does not answer.",
+    "A step that failed keeps its error in the live event.",
+  );
   assert.deepEqual(facts(work.trace), [
     "running",
     "app:linear failed retried",
@@ -395,7 +430,15 @@ try {
   writeFileSync(stepsFile, JSON.stringify(THREAD_STEPS));
   progress.length = 0;
   works.length = 0;
+  const joined = await startJoinedServer(userData, agents, mailbox);
+  stopJoined = joined.stop;
   const task = await runCauseEffect(agents.startTask({ agentId: codex.id, text: "Do the work in a thread." }));
+  await waitFor("the second step of the thread", () => works.at(-1)?.steps === 2);
+  const listed = (await joined.current.list(codex.id)).find((entry) => entry.id === task.id);
+  const released = (await joined.released.list(codex.id)).find((entry) => entry.id === task.id);
+  assert.equal(listed?.state, "running");
+  assert.deepEqual(listed.work, works.at(-1), "A joined client lists the work of a thread.");
+  assert.ok(released && !("work" in released), "A released client gets the threads as before.");
   await waitFor("the thread to end", () =>
     agents.listTasks(codex.id).tasks.some((entry) => entry.id === task.id && entry.outcome === "completed"),
   );
@@ -410,6 +453,15 @@ try {
     agents.listTasks(codex.id).tasks.every((entry) => !entry.work),
     "A thread that ended has no work.",
   );
+  await waitFor("the end of the thread on both joined clients", () =>
+    [joined.current, joined.released].every(({ events }) => events.at(-1)?.outcome === "completed"),
+  );
+  report.joinedThread = joined.current.events.flatMap((entry) => entry.work ?? []);
+  assert.deepEqual(report.joinedThread, works, "A joined client gets each change of the work.");
+  assert.ok(
+    joined.released.events.every((entry) => !("work" in entry)),
+    "A released client gets the thread events as before.",
+  );
 
   const dani = await createAgent("Dani steps", "dani");
   const daniWork = await runTurn(dani.id, "Please run:work");
@@ -420,6 +472,12 @@ try {
     "memory",
     "delegating",
     "app:linear",
+    "computer",
+    "memory",
+    "skill",
+    "media",
+    "browsing",
+    "app:notion",
     "running failed",
     "reading failed failedForGood",
     "running failed declined",
@@ -439,6 +497,7 @@ try {
   report.error = error instanceof Error ? (error.stack ?? error.message) : String(error);
   process.exitCode = 1;
 } finally {
+  await stopJoined();
   await runCauseEffect(agents.stop()).catch(() => {});
   database.close();
   mkdirSync(OUT, { recursive: true });
