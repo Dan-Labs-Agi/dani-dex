@@ -74,7 +74,13 @@ function laneOverride(env: PoolEnv, kind: "URL" | "MODEL", account: number): str
   const relayUrls = [env.FREEA_URL_1, env.FREEA_URL_2, env.FREEA_URL_3, env.FREEA_URL_4, env.FREEA_URL_5];
   const poolUrls = [env.FREEAI_URL_1, env.FREEAI_URL_2, env.FREEAI_URL_3, env.FREEAI_URL_4, env.FREEAI_URL_5];
   const relayModels = [env.FREEA_MODEL_1, env.FREEA_MODEL_2, env.FREEA_MODEL_3, env.FREEA_MODEL_4, env.FREEA_MODEL_5];
-  const poolModels = [env.FREEAI_MODEL_1, env.FREEAI_MODEL_2, env.FREEAI_MODEL_3, env.FREEAI_MODEL_4, env.FREEAI_MODEL_5];
+  const poolModels = [
+    env.FREEAI_MODEL_1,
+    env.FREEAI_MODEL_2,
+    env.FREEAI_MODEL_3,
+    env.FREEAI_MODEL_4,
+    env.FREEAI_MODEL_5,
+  ];
   const relayNames = kind === "URL" ? relayUrls : relayModels;
   const poolNames = kind === "URL" ? poolUrls : poolModels;
   const trimmed = (relayNames[account - 1] ?? poolNames[account - 1])?.trim();
