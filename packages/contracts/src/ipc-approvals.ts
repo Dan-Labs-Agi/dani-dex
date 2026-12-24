@@ -76,16 +76,17 @@ export interface ApprovalAutomationPreference {
   modes?: Record<string, HeldAgentMode>;
 }
 
-export const AGENT_MODES = ["plan", "ask", "auto", "bypass"] as const;
+export const AGENT_MODES = ["plan", "ask", "auto", "yolo", "bypass"] as const;
 export type AgentMode = (typeof AGENT_MODES)[number];
-export type HeldAgentMode = Extract<AgentMode, "plan" | "auto">;
+const HELD_AGENT_MODES = ["plan", "auto", "yolo"] as const satisfies readonly AgentMode[];
+export type HeldAgentMode = (typeof HELD_AGENT_MODES)[number];
 
 export function isAgentMode(value: unknown): value is AgentMode {
   return isOneOf(AGENT_MODES, value);
 }
 
 export function heldAgentMode(mode: AgentMode | undefined): HeldAgentMode | null {
-  return mode === "plan" || mode === "auto" ? mode : null;
+  return isOneOf(HELD_AGENT_MODES, mode) ? mode : null;
 }
 
 export function agentMode(preference: ApprovalAutomationPreference, agentId: string): AgentMode {
@@ -106,7 +107,7 @@ export function isApprovalAutomationPreference(value: unknown): value is Approva
     !(
       isDynamicRecord(value.modes) &&
       Object.keys(value.modes).length <= INPUT_LIMITS.agents &&
-      Object.entries(value.modes).every(([id, mode]) => isIdentifier(id) && (mode === "plan" || mode === "auto"))
+      Object.entries(value.modes).every(([id, mode]) => isIdentifier(id) && isOneOf(HELD_AGENT_MODES, mode))
     )
   )
     return false;

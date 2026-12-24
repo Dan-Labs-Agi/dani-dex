@@ -70,7 +70,8 @@ export function agentModes(provider: AgentProviderId | undefined): readonly Agen
 }
 
 export function agentModeUpdate(agentId: string, mode: AgentMode): UpdateAgentAdminSettingsInput {
-  return { agentId, autoApprove: mode === "bypass", mode, ...(mode === "bypass" ? { access: "full" } : {}) };
+  const worksOutsideFolders = mode === "yolo" || mode === "bypass";
+  return { agentId, autoApprove: mode === "bypass", mode, ...(worksOutsideFolders ? { access: "full" } : {}) };
 }
 
 export function widensAgentPermission(from: AgentPermissionLevel, to: AgentPermissionLevel): boolean {
