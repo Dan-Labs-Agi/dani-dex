@@ -324,3 +324,12 @@
   align-self: flex-start;
   margin-inline: var(--dani-space-2);
 }
+
+.sidebar-waiting-workflow {
+  color: var(--dani-text-muted);
+}
+
+.sidebar-waiting-workflow > svg {
+  width: var(--dani-icon-lg);
+  height: var(--dani-icon-lg);
+}

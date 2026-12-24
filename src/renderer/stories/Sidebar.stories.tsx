@@ -881,6 +881,37 @@ export const ChannelsWaiting: Story = {
   decorators: [(Story) => <div style={{ width: "280px", height: "100vh" }}>{Story()}</div>],
 };
 
+export const WorkflowAndPinnedAgentWaiting: Story = {
+  args: {
+    pinnedItems: pinnedOne,
+    agentStates: { ...agentStates, chief: { kind: "waiting", reason: "approval", detail: "ls -la invoices" } },
+    runningNow: {
+      work: {
+        requests: [
+          {
+            key: "chief",
+            reason: "approval",
+            place: { kind: "chat", agentId: "chief" },
+            detail: "ls -la invoices",
+          },
+          {
+            key: "weekly",
+            reason: "approval",
+            place: { kind: "workflow", agentId: null, workflowId: "weekly", title: "Weekly report" },
+            detail: null,
+          },
+        ],
+        jobs: [],
+        more: false,
+      },
+      facts: () => ({ activity: "think" }),
+      onOpen: fn(),
+      onAnswer: fn(async () => true),
+    },
+  },
+  decorators: [(Story) => <div style={{ width: "280px", height: "100vh" }}>{Story()}</div>],
+};
+
 export const ChannelsCompact: Story = {
   args: { ...Channels.args, compact: true },
 };
