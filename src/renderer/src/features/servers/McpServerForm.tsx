@@ -228,6 +228,7 @@ export function McpServerForm(props: McpServerFormProps) {
   return (
     <SlidingTabs.Root
       class="server-mcp-form"
+      data-holds-page={changed() ? "" : undefined}
       value={state.draft.transport}
       onChange={(value) => {
         if (value !== "stdio" && value !== "http") return;

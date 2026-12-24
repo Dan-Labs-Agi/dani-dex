@@ -16,13 +16,20 @@ function returnFocus(target: HTMLElement): void {
 export function WindowPageCard(props: { closeButton: boolean; onClose: () => void; children?: JSX.Element }) {
   const { t } = useText();
   const opener = document.activeElement;
+  let card!: HTMLDivElement;
   onCleanup(() => {
     if (opener instanceof HTMLElement) returnFocus(opener);
   });
   return (
     <>
-      <div class="window-page-veil" aria-hidden="true" onClick={() => props.onClose()} />
-      <div class="window-page window-page-card">
+      <div
+        class="window-page-veil"
+        aria-hidden="true"
+        onClick={() => {
+          if (!card.querySelector("[data-holds-page]")) props.onClose();
+        }}
+      />
+      <div ref={card} class="window-page window-page-card">
         {props.children}
         <Show when={props.closeButton}>
           <Button
