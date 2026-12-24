@@ -2,6 +2,7 @@ import type { AppTextKey } from "@dani-dex/i18n";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createSignal, For, untrack } from "solid-js";
 import { useAmbientMotion } from "./ambient-motion";
+import { rendererDuration } from "./features/conversation/activity-timing";
 import { observeOnScreen } from "./on-screen";
 import { useText } from "./text";
 import { cx } from "./utils";
@@ -109,8 +110,6 @@ const DRAWINGS: Record<ActivityIconKind, () => JSX.Element> = {
   ),
 };
 
-const SETTLE_MS = 200;
-
 function pose(part: Element) {
   const { transform, opacity, strokeDashoffset } = getComputedStyle(part);
   return { transform, opacity, strokeDashoffset };
@@ -120,12 +119,13 @@ function settle(icon: HTMLElement): void {
   if (icon.dataset.state === "rest") return;
   const parts = [...icon.querySelectorAll("[data-part]")];
   const moving = parts.map(pose);
+  const duration = rendererDuration("--dani-duration-slow", 200);
   icon.dataset.state = "rest";
   for (const [index, part] of parts.entries()) {
     const from = moving[index];
     const to = pose(part);
     if (!from || JSON.stringify(from) === JSON.stringify(to)) continue;
-    part.animate([from, to], { duration: SETTLE_MS, easing: "ease-out" });
+    part.animate([from, to], { duration, easing: "ease-out" });
   }
 }
 

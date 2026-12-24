@@ -27,6 +27,8 @@ Most motion stays below 300 ms. Two kinds of motion are longer, because the eye 
 - `--dani-duration-fold` (320 ms): a height opens or closes.
 - `--dani-duration-glide` (420 ms): something moves to a new place, or a large card takes its height.
 
+A loop has its own time. The loops of `ActivityIcon`, its check and its shake use the `--dani-agent-activity-*` tokens.
+
 `ActivityIcon` shows the kind of work that an agent does. It has eleven drawings. They are our own, because the parts of a Lucide icon cannot move one by one. It moves only while the work runs, and it stands still with reduced motion, in a window without focus and off screen. Do not put a second loader beside it. Put the words beside the icon, because the icon is hidden from screen readers.
 
 `bun run check:ui` blocks native buttons and switches, hand-rolled dialogs/menus/tabs/listboxes, direct Kobalte/Lucide imports outside the UI layer, and colour literals along with untokenized text sizes, radii and transition durations. The check covers every renderer stylesheet as well as inline declarations in TSX; the only place a colour literal is allowed is the shared palette `packages/brand/src/tokens.css`. It also checks that the complex namespaces have not gone back to direct Kobalte aliases. Every migration budget is zero, including the `data-testid` budget.

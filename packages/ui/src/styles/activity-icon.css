@@ -59,65 +59,65 @@
 }
 
 .activity-icon-face [data-part="spark"] {
-  animation: activity-icon-spark 2.4s ease-in-out infinite;
+  animation: activity-icon-spark var(--dani-agent-activity-loop-slow) ease-in-out infinite;
 }
 
 .activity-icon-face [data-part="line-1"] {
-  animation: activity-icon-line-1 2.2s ease-in-out infinite;
+  animation: activity-icon-line-1 var(--dani-agent-activity-loop) ease-in-out infinite;
 }
 
 .activity-icon-face [data-part="line-2"] {
-  animation: activity-icon-line-2 2.2s ease-in-out infinite;
+  animation: activity-icon-line-2 var(--dani-agent-activity-loop) ease-in-out infinite;
 }
 
 .activity-icon-face [data-part="line-3"] {
-  animation: activity-icon-line-3 2.2s ease-in-out infinite;
+  animation: activity-icon-line-3 var(--dani-agent-activity-loop) ease-in-out infinite;
 }
 
 .activity-icon-face [data-part="glass"] {
-  animation: activity-icon-glass 2.2s ease-in-out infinite;
+  animation: activity-icon-glass var(--dani-agent-activity-loop) ease-in-out infinite;
 }
 
 .activity-icon-face [data-part="output"] {
-  animation: activity-icon-output 2.4s ease-in-out infinite;
+  animation: activity-icon-output var(--dani-agent-activity-loop-slow) ease-in-out infinite;
 }
 
 .activity-icon-face [data-part="cursor"] {
   stroke-width: 3;
   stroke-linecap: butt;
-  animation: activity-icon-cursor 2.4s ease-in-out infinite;
+  animation: activity-icon-cursor var(--dani-agent-activity-loop-slow) ease-in-out infinite;
 }
 
 .activity-icon-face [data-part="pen"] {
-  animation: activity-icon-pen 1.8s ease-in-out infinite;
+  animation: activity-icon-pen var(--dani-agent-activity-loop-quick) ease-in-out infinite;
 }
 
 .activity-icon-face [data-part="ink"] {
-  animation: activity-icon-ink 1.8s ease-in-out infinite;
+  animation: activity-icon-ink var(--dani-agent-activity-loop-quick) ease-in-out infinite;
 }
 
 .activity-icon-face :is([data-part="meridian-1"], [data-part="meridian-2"]) {
   vector-effect: non-scaling-stroke;
   stroke-width: calc(var(--activity-icon-size) / 16 * 1.5);
-  animation: activity-icon-meridian 2.4s linear infinite;
+  animation: activity-icon-meridian var(--dani-agent-activity-loop-slow) linear infinite;
 }
 
 .activity-icon-face [data-part="meridian-1"] {
   transform: scaleX(-0.5);
-  animation-delay: -0.6s;
+  animation-delay: calc(var(--dani-agent-activity-loop-slow) / -4);
 }
 
 .activity-icon-face [data-part="meridian-2"] {
   transform: scaleX(0.5);
-  animation-delay: -1.8s;
+  animation-delay: calc(var(--dani-agent-activity-loop-slow) * -0.75);
 }
 
 .activity-icon-face [data-part="plug"] {
-  animation: activity-icon-plug 2.2s ease-in-out infinite;
+  animation: activity-icon-plug var(--dani-agent-activity-loop) ease-in-out infinite;
 }
 
 .activity-icon-face [data-part="wall"] {
-  animation: activity-icon-wall 2.2s ease-in-out infinite;
+  animation: activity-icon-wall var(--dani-agent-activity-loop) ease-in-out infinite;
 }
 
 .activity-icon-face[data-kind="helper"] circle {
@@ -128,37 +128,38 @@
   stroke-width: 4.8;
   opacity: 0;
   transform-origin: 2.9px 12.4px;
-  animation: activity-icon-given 2s ease-in-out infinite;
+  animation: activity-icon-given var(--dani-agent-activity-loop-pass) ease-in-out infinite;
 }
 
 .activity-icon-face [data-part="taken"] {
   stroke-width: 4.8;
   transform-origin: 13.1px 12.4px;
-  animation: activity-icon-taken 2s ease-in-out infinite;
+  animation: activity-icon-taken var(--dani-agent-activity-loop-pass) ease-in-out infinite;
 }
 
 .activity-icon-face [data-part="throw"] {
   stroke-width: 1.5;
-  animation: activity-icon-throw 2s ease-in-out infinite;
+  animation: activity-icon-throw var(--dani-agent-activity-loop-pass) ease-in-out infinite;
 }
 
 .activity-icon-face [data-part="arrow"] {
   stroke-width: 1.5;
   transform-origin: 8px 7.8px;
-  animation: activity-icon-arrow 2s ease-in-out infinite;
+  animation: activity-icon-arrow var(--dani-agent-activity-loop-pass) ease-in-out infinite;
 }
 
 .activity-icon-face [data-part="bell"] {
   transform-origin: 8px 2px;
-  animation: activity-icon-bell 1.2s ease-in-out 2;
+  animation: activity-icon-bell var(--dani-agent-activity-nudge) ease-in-out 2;
 }
 
 .activity-icon-face [data-part="check"] {
-  animation: activity-icon-check 280ms ease-out 80ms backwards;
+  animation: activity-icon-check var(--dani-agent-activity-check) ease-out calc(var(--dani-duration-normal) / 2)
+    backwards;
 }
 
 .activity-icon-face [data-part="sign"] {
-  animation: activity-icon-sign 420ms ease-in-out 100ms;
+  animation: activity-icon-sign var(--dani-agent-activity-shake) ease-in-out calc(var(--dani-duration-slow) / 2);
 }
 
 .activity-icon-face [data-part="mark"] {
