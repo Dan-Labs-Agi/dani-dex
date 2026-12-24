@@ -728,8 +728,7 @@ export const messages = {
   "server.invite.pendingTitle": "الدعوات المعلّقة",
   "server.invite.pendingCount": "{total} معلّقة",
   "server.invite.noPending": "لا دعوات معلّقة.",
-  "server.invite.emptyTitle": "أرسل {word}.",
-  "server.invite.emptyWord": "الأولى",
+  "server.invite.emptyTitle": "أرسل الأولى.",
   "server.invite.neverExpires": {
     zero: "لا تنتهي صلاحيته · لا انضمامات",
     one: "لا تنتهي صلاحيته · انضمام واحد",

@@ -18,11 +18,6 @@ const SAMPLE_MEMORIES: SampleMemory[] = [
 
 const STEP_MS = 3000;
 const CYCLE = SAMPLE_MEMORIES.length + 1;
-const WRITE_START_MS = 500;
-const MS_PER_CHAR = 30;
-const LINE_GAP_MS = 140;
-const WRITE_END_MS = 2600;
-const LINE_WIDTH = 46;
 const DAY_MS = 86_400_000;
 
 const LEARNS_TEXT = {
@@ -59,12 +54,6 @@ export function AgentMemoriesEmpty(props: AgentMemoriesEmptyProps) {
       .reverse();
   });
 
-  const title = () => {
-    const marker = "\u0000";
-    const [before = "", after = ""] = t("memory.emptyTitle", { remember: marker }).split(marker);
-    return { before, after };
-  };
-
   return (
     <div class="agent-memories-empty" data-still={still() ? "" : undefined}>
       <ul
@@ -74,7 +63,7 @@ export function AgentMemoriesEmpty(props: AgentMemoriesEmptyProps) {
       >
         <For each={shown()} keyed={(item) => item.key}>
           {(item, age) => (
-            <li class="agent-memories-empty-item" data-age={Math.min(age(), 3)} data-dry={age() > 0 ? "" : undefined}>
+            <li class="agent-memories-empty-item" data-age={Math.min(age(), 3)}>
               <SampleRow memory={item().memory} age={SAMPLE_MEMORIES.length - 1 - item().index} />
             </li>
           )}
@@ -83,11 +72,7 @@ export function AgentMemoriesEmpty(props: AgentMemoriesEmptyProps) {
       <div class="agent-memories-empty-pitch">
         <h3 class="agent-memories-empty-title">
           <span class="agent-memories-empty-lead">{t("memory.emptyLead")}</span>
-          <span>
-            {title().before}
-            <span class="agent-memories-hand agent-memories-empty-word">{t("memory.emptyRemember")}</span>
-            {title().after}
-          </span>
+          <span>{t("memory.emptyTitle")}</span>
         </h3>
         <p class="agent-memories-empty-lines">
           <span>{t(LEARNS_TEXT[props.ownerNoun], { name: props.ownerLabel })}</span>
@@ -104,50 +89,12 @@ export function AgentMemoriesEmpty(props: AgentMemoriesEmptyProps) {
 
 function SampleRow(props: { memory: SampleMemory; age: number }) {
   const { t, format } = useText();
-  const text = () => t(props.memory.text);
-  const lines = createMemo(() => handLines(text()));
-  const times = createMemo(() => {
-    const gaps = lines().length * LINE_GAP_MS;
-    const chars = lines().reduce((total, line) => total + line.length, 0);
-    const perChar = Math.min(MS_PER_CHAR, (WRITE_END_MS - WRITE_START_MS - gaps) / chars);
-    let written = 0;
-    const delays = lines().map((line, index) => {
-      const delay = WRITE_START_MS + written * perChar + index * LINE_GAP_MS;
-      written += line.length;
-      return delay;
-    });
-    return { delays, perChar, end: WRITE_START_MS + written * perChar + gaps };
-  });
   const date = () => format.date(new Date(Date.now() - props.age * DAY_MS), { dateStyle: "medium" });
   return (
     <span class="agent-memory-row agent-memories-empty-row">
       <span class="ui-button ui-button-variant-ghost ui-button-size-default agent-memory-row-main">
-        <span class="agent-memories-empty-fold agent-memories-empty-fold-hand">
-          <span>
-            <span class="agent-memories-hand agent-memories-empty-hand">
-              <For each={lines()}>
-                {(line, index) => (
-                  <span
-                    class="agent-memories-empty-line"
-                    style={{
-                      "--agent-memories-empty-delay": `${times().delays[index()] ?? 0}ms`,
-                      "--agent-memories-empty-length": `${line.length * times().perChar}ms`,
-                    }}
-                  >
-                    {line}
-                  </span>
-                )}
-              </For>
-            </span>
-          </span>
-        </span>
-        <span class="agent-memories-empty-fold agent-memories-empty-fold-typed">
-          <span class="agent-memory-text">{text()}</span>
-        </span>
-        <span
-          class="agent-memory-meta agent-memories-empty-meta"
-          style={{ "--agent-memories-empty-delay": `${times().end}ms` }}
-        >
+        <span class="agent-memory-text">{t(props.memory.text)}</span>
+        <span class="agent-memory-meta">
           {props.memory.origin === "automatic" ? t("memory.learned") : t("memory.manual")}
           {" · "}
           {date()}
@@ -158,36 +105,4 @@ function SampleRow(props: { memory: SampleMemory; age: number }) {
       </span>
     </span>
   );
-}
-
-function handLines(text: string): string[] {
-  const lines: string[] = [];
-  let line = "";
-  const add = (part: string, gap: string) => {
-    if (line && width(line) + width(gap) + width(part) > LINE_WIDTH) {
-      lines.push(line);
-      line = part;
-    } else {
-      line = line ? `${line}${gap}${part}` : part;
-    }
-  };
-  for (const word of text.split(" ")) {
-    if (width(word) <= LINE_WIDTH) {
-      add(word, " ");
-      continue;
-    }
-    let first = true;
-    for (const char of word) {
-      add(char, first ? " " : "");
-      first = false;
-    }
-  }
-  if (line) lines.push(line);
-  return lines;
-}
-
-function width(text: string) {
-  let total = 0;
-  for (const char of text) total += (char.codePointAt(0) ?? 0) >= 0x2e80 ? 2 : 1;
-  return total;
 }

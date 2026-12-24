@@ -27,8 +27,10 @@ export const messages = {
   "prompt.approval.deny": "Reddet",
   "prompt.approval.cut":
     "Bu kart isteğin yalnızca başını gösterdiği için yalnızca Reddet sunuyor. İzin ver yakında görünmezse sunucudaki Dani Dex'u güncelleyin.",
-  "prompt.approval.report.bugHeadline": "Bir hata mı buldun? Hadi düzeltelim.",
-  "prompt.approval.report.ideaHeadline": "Bir fikrin mi var? Hadi hayata geçirelim.",
+  "prompt.approval.report.bugHeadline": "Bu hata raporu gönderilsin mi?",
+  "prompt.approval.report.ideaHeadline": "Bu fikir gönderilsin mi?",
+  "prompt.approval.report.bugTitle": "Hata raporu",
+  "prompt.approval.report.ideaTitle": "Fikir",
   "prompt.approval.report.dontSend": "Şimdi değil",
   "prompt.approval.report.send": "Dani Dex ekibine gönder",
   "prompt.approval.report.phoneOnly":
