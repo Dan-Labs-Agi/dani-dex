@@ -76,6 +76,10 @@ export const PLAN_MODE_MESSAGE =
 export const SIGN_IN_MESSAGE =
   "This call did not run. Do not make or write sign-in links. Call dani.connect_apps with all the apps that you need: it shows the user one card with Connect buttons, and dani-dex sends you a message when they are connected.";
 
+export const UNNAMED_CALL_MESSAGE =
+  "This call did not run, because it does not name a tool. Send it again with the exact name of the tool and its arguments.";
+const UNNAMED_CALL = "mcp_unknown";
+
 const READ_TOOLS = new Set([
   "agent",
   "askuserquestion",
@@ -167,6 +171,7 @@ export function asksFirst(text: string): boolean {
 
 export function gatedTool(agent: ToolGateAgent, call: ToolCall): ToolVerdict {
   if (opensSignIn(call.name.toLowerCase(), call.input)) return { decision: "deny", message: SIGN_IN_MESSAGE };
+  if (namesNoTool(call.name.toLowerCase(), call.input)) return { decision: "deny", message: UNNAMED_CALL_MESSAGE };
   const decision =
     call.asksForEdits && !agent.asksFirst && agent.mode !== "plan" && isFileTool(call.name)
       ? "allow"
@@ -250,7 +255,7 @@ function wrappedCalls(tool: string, args: DynamicRecord): { name: string; input:
   return jsonRecords(args.calls ?? args).map((entry) => {
     const name = entry.name ?? entry.tool_name;
     const known = isString(name) && name.trim().toLowerCase() !== "tool_call";
-    return { name: known ? name.trim() : "mcp_unknown", input: jsonRecords(entry.arguments ?? entry.args)[0] };
+    return { name: known ? name.trim() : UNNAMED_CALL, input: jsonRecords(entry.arguments ?? entry.args)[0] };
   });
 }
 
@@ -289,6 +294,11 @@ function opensSignIn(tool: string, input: unknown): boolean {
     tool.endsWith(COMPOSIO_CONNECTIONS) &&
     connectionActions(args).some((action) => !CONNECTION_CARE.has(action))
   );
+}
+
+function namesNoTool(tool: string, input: unknown): boolean {
+  const wrapped = wrappedCalls(tool, isDynamicRecord(input) ? input : {});
+  return wrapped !== null && wrapped.some((call) => call.name === UNNAMED_CALL);
 }
 
 function namesRead(name: string, skip: number): boolean {

@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { AGENT_MODES, type AgentMode } from "@dani-dex/contracts/ipc";
 import { describe, expect, it } from "vitest";
-import { asksFirst, decideTool, gatedTool, SIGN_IN_MESSAGE } from "./tool-gate";
+import { asksFirst, decideTool, gatedTool, SIGN_IN_MESSAGE, UNNAMED_CALL_MESSAGE } from "./tool-gate";
 
 const base = realpathSync(mkdtempSync(join(tmpdir(), "tool-gate-")));
 const workspacePath = join(base, "work");
@@ -133,6 +133,21 @@ describe("tool gate", () => {
       "Ask me three short questions first",
     ])
       expect(asksFirst(text)).toBe(false);
+  });
+
+  it.each([
+    [{}],
+    [{ calls: "broken" }],
+    [{ calls: [{ arguments: {} }] }],
+    [{ calls: [{ name: "write_file", arguments: {} }, {}] }],
+  ])("returns a call that names no tool to the agent: %j", (input) => {
+    for (const mode of AGENT_MODES)
+      expect(
+        gatedTool(
+          { mode, workspacePath, roots: [workspacePath] },
+          { threadId: "t", name: "tool_call", input, asksForEdits: true },
+        ),
+      ).toEqual({ decision: "deny", message: UNNAMED_CALL_MESSAGE });
   });
 
   it("sends sign-in links to the connect card in every mode", () => {
