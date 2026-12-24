@@ -1,3 +1,4 @@
+import { isComposioLogoSlug } from "./composio-apps";
 import { MAC_AUTOMATION_TARGETS, type MacAutomationTarget } from "./ipc-app-auth";
 import { isSkillCategory, type SkillCategory } from "./ipc-skills";
 import type { McpAuth, McpAuthField, McpConnectFlow } from "./mcp-connect-flows";
@@ -40,6 +41,7 @@ export interface CatalogPlugin {
   category: SkillCategory;
   creatorName: string;
   iconUrl: string | null;
+  composioSlug?: string | null | undefined;
   version: string;
   prompts: CatalogPluginPrompt[];
   apps: CatalogPluginApp[];
@@ -113,6 +115,7 @@ function decodeCatalogPlugin(value: unknown): CatalogPlugin | null {
   if (!isOptionalLink(iconUrl) || !isOptionalLink(websiteUrl)) return null;
   if (!isOptionalLink(privacyPolicyUrl) || !isOptionalLink(termsUrl)) return null;
   if (!Array.isArray(value.prompts) || !Array.isArray(value.apps) || value.apps.length === 0) return null;
+  const { composioSlug } = value;
   const prompts = value.prompts.map(decodePrompt);
   const apps = value.apps.map(decodeApp);
   if (!prompts.every((prompt) => prompt !== null) || !apps.every((app) => app !== null)) return null;
@@ -124,6 +127,7 @@ function decodeCatalogPlugin(value: unknown): CatalogPlugin | null {
     category: value.category,
     creatorName,
     iconUrl,
+    composioSlug: composioSlug === null || isComposioLogoSlug(composioSlug) ? composioSlug : undefined,
     version,
     prompts,
     apps,
