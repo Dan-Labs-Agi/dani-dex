@@ -492,8 +492,9 @@ or from `CONNECTOR_LISTINGS` for a connector.
 
 - The logo address answers an unknown slug with status 200 and a gray grid. So look at the picture of a new
   slug (`https://logos.composio.dev/api/<slug>`, also with `?theme=dark`), and compare it with the brand.
-- Only the renderer module gets `composioSlug`. An entry that the Worker serves after a release shows the glyph
-  until a release has the entry too.
+- The Worker serves `composioSlug` too, so an entry that comes after a release has its logo at once. `null` means
+  that the app has no logo. When an older Worker does not send the field, or the value is not a valid slug, the
+  window uses the slug of its own bundled entry.
 - `iconUrl` stays in the entry: released clients refuse an entry without it, and the public site and the phone
   use it.
 

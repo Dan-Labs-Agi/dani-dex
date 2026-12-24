@@ -62,7 +62,7 @@ function marketplacePluginDetail(plugin: CatalogPlugin): MarketplacePluginDetail
     description: plugin.description,
     category: plugin.category,
     creatorName: plugin.creatorName,
-    composioSlug: COMPOSIO_SLUGS.get(plugin.slug) ?? null,
+    composioSlug: plugin.composioSlug === undefined ? (COMPOSIO_SLUGS.get(plugin.slug) ?? null) : plugin.composioSlug,
     version: plugin.version,
     prompts: plugin.prompts,
     apps: plugin.apps,

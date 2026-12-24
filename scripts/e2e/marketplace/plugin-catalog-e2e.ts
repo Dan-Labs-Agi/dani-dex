@@ -23,6 +23,11 @@ import {
 } from "../../../apps/auth-api/src/lib/plugin-catalog-response";
 import { catalogPluginSlug, loadCatalogPluginServers } from "../../../src/main/analytics-plugin-catalog";
 import { PluginCatalogService } from "../../../src/main/skills/plugin-catalog-service";
+import { MARKETPLACE_PLUGINS } from "../../../src/renderer/src/features/settings/marketplace-plugin-catalog";
+import {
+  loadMarketplacePlugins,
+  marketplacePlugins,
+} from "../../../src/renderer/src/features/settings/marketplace-plugin-source";
 import { buildPluginCatalog, defaultPluginCatalogPaths } from "../../build/build-plugin-catalog";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
@@ -30,6 +35,7 @@ const OUT = join(ROOT, ".dani-build", "plugin-catalog-e2e");
 const BUNDLED_SNAPSHOT = join(ROOT, "resources", "plugin-catalog");
 const HTTP_SLUG = "e2e-remote-http";
 const STDIO_SLUG = "e2e-remote-stdio";
+const HTTP_COMPOSIO_SLUG = "_e2e_remote";
 const STDIO_COMMAND = { command: "npx", args: ["-y", "@openbot-e2e/remote-mcp@1.0.0"] };
 
 const checks: { name: string; passed: boolean; detail?: unknown }[] = [];
@@ -55,6 +61,7 @@ interface PluginSourceFile {
   category: string;
   creatorName: string;
   iconUrl: null;
+  composioSlug?: string;
   version: string;
   prompts: { id: string; text: string }[];
   apps: { id: string; name: string; description: string; iconUrl: null; server: PluginSourceServer }[];
@@ -88,11 +95,14 @@ async function catalogWithNewPlugins(work: string) {
   const sourceRoot = join(work, "source");
   await cp(defaults.sourceRoot, sourceRoot, { recursive: true });
   const added = {
-    [HTTP_SLUG]: pluginSource(HTTP_SLUG, {
-      name: "e2e_remote_http",
-      transport: "http",
-      url: "https://mcp.example.com/mcp",
-    }),
+    [HTTP_SLUG]: {
+      ...pluginSource(HTTP_SLUG, {
+        name: "e2e_remote_http",
+        transport: "http",
+        url: "https://mcp.example.com/mcp",
+      }),
+      composioSlug: HTTP_COMPOSIO_SLUG,
+    },
     [STDIO_SLUG]: pluginSource(STDIO_SLUG, { name: "e2e_remote_stdio", transport: "stdio", ...STDIO_COMMAND }),
   };
   for (const [slug, plugin] of Object.entries(added)) {
@@ -183,6 +193,36 @@ async function main(): Promise<void> {
       assert.equal(catalog.plugins.length, bundledIndex.plugins.length + 2);
       return { plugins: catalog.plugins.length, etag };
     });
+
+    await check(
+      "the window takes the logo name from the served entry, and from its own list for an old Worker",
+      async () => {
+        const response = await fetch(`${base}${PLUGIN_CATALOG_PATH}`);
+        const raw = await response.json();
+        const known = MARKETPLACE_PLUGINS.filter((plugin) => plugin.composioSlug !== null);
+        const [absent, invalid, removed] = known;
+        assert.ok(absent && invalid && removed);
+        const served = new Map<string, unknown>([
+          [absent.slug, undefined],
+          [invalid.slug, "../other"],
+          [removed.slug, null],
+        ]);
+        const catalog = decodePluginCatalog({
+          ...raw,
+          plugins: raw.plugins.map((plugin: { slug: string }) =>
+            served.has(plugin.slug) ? { ...plugin, composioSlug: served.get(plugin.slug) } : plugin,
+          ),
+        });
+        assert.equal(catalog.plugins.length, raw.plugins.length);
+        await loadMarketplacePlugins(() => Promise.resolve(catalog));
+        const shown = new Map(marketplacePlugins().map((plugin) => [plugin.slug, plugin.composioSlug]));
+        assert.equal(shown.get(HTTP_SLUG), HTTP_COMPOSIO_SLUG);
+        assert.equal(shown.get(STDIO_SLUG), null);
+        assert.equal(shown.get(absent.slug), absent.composioSlug);
+        assert.equal(shown.get(invalid.slug), invalid.composioSlug);
+        assert.equal(shown.get(removed.slug), null);
+      },
+    );
 
     await check("a request with the current ETag, strong or weak, gets 304", async () => {
       const response = await fetch(`${base}${PLUGIN_CATALOG_PATH}`, { headers: { "If-None-Match": etag } });
