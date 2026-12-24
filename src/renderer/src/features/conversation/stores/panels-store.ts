@@ -395,8 +395,8 @@ export function createPanelsStore(deps: PanelsStoreDeps) {
     },
     (request) => {
       if (!request) return;
-      openPanelThread(request.threadId);
       request.done();
+      queueMicrotask(() => openPanelThread(request.threadId));
     },
   );
 
