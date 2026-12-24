@@ -7,6 +7,7 @@ import { LEFT_PANEL_COLLAPSED_STORAGE_KEY, SERVER_VIEW_STORAGE_KEY } from "../sr
 import { DaniDexPlayground } from "../src/preview/DaniDexPlayground";
 import { createMockDaniDex, type MockDaniDexOptions } from "../src/preview/mock-dani-dex";
 import { STORY_AGENT_STATUS, STORY_AGENT_SUMMARIES, STORY_APP_INFO, STORY_SERVERS } from "./fixtures";
+import { PrototypeApp } from "./prototype-support";
 
 const [storyLocalServer, storyRemoteServer] = STORY_SERVERS;
 if (!storyLocalServer || !storyRemoteServer) throw new Error("Story server fixtures need a local and a remote server.");
@@ -84,6 +85,19 @@ export const CompactSidebar: Story = {
 export const LinuxWindow: Story = {
   render: () => (
     <SidebarStatePlayground compact={false} options={{ appInfo: { ...STORY_APP_INFO, platform: "linux" } }} />
+  ),
+};
+
+export const SettingsOverChat: Story = {
+  render: () => (
+    <PrototypeApp
+      setup={(mock) => {
+        mock.api.onOpenSettings = (listener) => {
+          const frame = window.requestAnimationFrame(() => listener());
+          return () => window.cancelAnimationFrame(frame);
+        };
+      }}
+    />
   ),
 };
 

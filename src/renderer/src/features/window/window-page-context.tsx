@@ -33,6 +33,17 @@ export function windowPageKind(page: WindowPage): WindowPageKind {
   return page === "agents" || page === "tasks" ? "agents" : "titled";
 }
 
+const CARD_PAGES: ReadonlySet<WindowPage> = new Set<WindowPage>([
+  "settings",
+  "server-settings",
+  "usage",
+  "marketplace",
+]);
+
+export function windowPageIsCard(page: WindowPage): boolean {
+  return CARD_PAGES.has(page);
+}
+
 export interface PricingPagePlacement {
   mount: () => HTMLElement | undefined;
   open: (leave: () => void) => void;

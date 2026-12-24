@@ -4,7 +4,8 @@ import { type ServerPaywall, ServerPaywallScreen } from "@dani-dex/ui/features/s
 import { ServerPlanEndedScreen, serverPlanScreenShown } from "@dani-dex/ui/features/servers/ServerPlanEnd";
 import type { JSX } from "@solidjs/web";
 import { omit, type ParentProps, Show } from "solid-js";
-import { type WindowPage, windowPageKind } from "./features/window/window-page-context";
+import { WindowPageCard } from "./features/window/WindowPageCard";
+import { type WindowPage, windowPageIsCard, windowPageKind } from "./features/window/window-page-context";
 import { useLayout } from "./layout";
 import { LEFT_PANEL_COMPACT } from "./layout-constants";
 import { usePlatform } from "./platform";
@@ -22,6 +23,7 @@ type WorkspaceFrameProps = ParentProps<
     left: JSX.Element;
     windowPage: WindowPage;
     page?: JSX.Element;
+    onClosePage?: (() => void) | undefined;
     connection?: JSX.Element;
     initialLoading?: boolean;
     after?: JSX.Element;
@@ -32,6 +34,8 @@ export function WorkspaceFrame(props: WorkspaceFrameProps) {
   const platform = usePlatform();
   const layout = useLayout();
   const pageOpen = () => windowPageKind(props.windowPage) !== "agents";
+  const closeCard = () => (windowPageIsCard(props.windowPage) ? props.onClosePage : undefined);
+  const fullPageOpen = () => pageOpen() && !closeCard();
   const rest = omit(
     props,
     "compact",
@@ -44,6 +48,7 @@ export function WorkspaceFrame(props: WorkspaceFrameProps) {
     "left",
     "windowPage",
     "page",
+    "onClosePage",
     "after",
     "children",
     "connection",
@@ -51,7 +56,7 @@ export function WorkspaceFrame(props: WorkspaceFrameProps) {
     "class",
   );
 
-  const compactWidth = () => props.compact && (!pageOpen() || layout.leftPanelNarrow());
+  const compactWidth = () => props.compact && (!fullPageOpen() || layout.leftPanelNarrow());
   const planScreenShown = () => serverPlanScreenShown(props.blockedServer, props.planDeletesAt);
   const paywallView = () => {
     const paywall = props.paywall;
@@ -87,7 +92,7 @@ export function WorkspaceFrame(props: WorkspaceFrameProps) {
       {...rest}
       ref={platform.setAppFrameElement}
       data-window-page={props.windowPage}
-      data-window-page-kind={windowPageKind(props.windowPage)}
+      data-window-page-kind={closeCard() ? "agents" : windowPageKind(props.windowPage)}
       class={[
         "app-frame",
         props.class,
@@ -96,7 +101,8 @@ export function WorkspaceFrame(props: WorkspaceFrameProps) {
           "app-frame-sidebar-closed": layout.sidebarClosed(),
           "app-frame-edge": platform.appInfo() !== null,
           "app-frame-with-server-rail": layout.serverRailVisible(),
-          "app-frame-page-open": pageOpen(),
+          "app-frame-page-open": fullPageOpen(),
+          "app-frame-page-card": closeCard() !== undefined,
           "app-frame-platform-darwin": platform.appInfo()?.platform === "darwin",
         },
       ]}
@@ -120,7 +126,13 @@ export function WorkspaceFrame(props: WorkspaceFrameProps) {
         </div>
       </div>
       <Show when={pageOpen()}>
-        <div class="conversation-panel window-page">{props.page}</div>
+        <Show when={closeCard()} fallback={<div class="conversation-panel window-page">{props.page}</div>}>
+          {(close) => (
+            <WindowPageCard closeButton={windowPageKind(props.windowPage) !== "settings"} onClose={() => close()()}>
+              {props.page}
+            </WindowPageCard>
+          )}
+        </Show>
       </Show>
       {props.after}
     </div>

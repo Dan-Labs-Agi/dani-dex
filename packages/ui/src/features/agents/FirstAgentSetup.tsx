@@ -250,6 +250,7 @@ export function FirstAgentSetup(props: FirstAgentSetupProps) {
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
       if (props.mode !== "additional" || props.submitting || !props.onCancel) return;
+      if (suggestionList?.closest("[inert]")) return;
       event.preventDefault();
       props.onCancel();
     };
