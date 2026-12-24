@@ -68,8 +68,9 @@ export function carriesFiles(event: DragEvent): boolean {
 
 export function createAgentFolders(source: () => AgentFolderSource | undefined) {
   const { t, format, errorMessage } = useText();
-  const [state, setState] = createStore<{ list: AgentFolderList | null; flash: string | null }>({
+  const [state, setState] = createStore<{ list: AgentFolderList | null; listFailed: boolean; flash: string | null }>({
     list: null,
+    listFailed: false,
     flash: null,
   });
   let request = 0;
@@ -79,6 +80,7 @@ export function createAgentFolders(source: () => AgentFolderSource | undefined) 
     if (shown !== agentId) return;
     setState((current) => {
       current.list = list;
+      current.listFailed = false;
     });
   }
 
@@ -267,6 +269,7 @@ export function createAgentFolders(source: () => AgentFolderSource | undefined) 
         shown = current?.agentId;
         setState((next) => {
           next.list = null;
+          next.listFailed = false;
         });
       }
       if (!current) return;
@@ -276,6 +279,10 @@ export function createAgentFolders(source: () => AgentFolderSource | undefined) 
           if (id === request) setList(current.agentId, list);
         })
         .catch((error: unknown) => {
+          if (id === request)
+            setState((next) => {
+              next.listFailed = true;
+            });
           if (!quiet) failed(error);
         });
     },

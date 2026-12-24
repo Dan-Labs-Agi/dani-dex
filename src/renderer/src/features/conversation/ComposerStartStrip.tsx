@@ -75,7 +75,7 @@ function StartStrip() {
               agentName={props.agent?.name ?? ""}
               otherFolders={otherFolders()}
               onOpen={() => {
-                if (props.server?.kind === "remote") folders.load(folderSource());
+                if (props.server?.kind === "remote" || folders.state.list === null) folders.load(folderSource());
               }}
             />
           </Show>

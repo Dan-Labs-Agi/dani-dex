@@ -71,7 +71,7 @@ export function ComposerFolderMenu(props: ComposerFolderMenuProps) {
   });
 
   return (
-    <Show when={props.folders.state.list !== null}>
+    <Show when={props.folders.state.list !== null || props.folders.state.listFailed}>
       <DropdownMenu.Root
         placement="top-start"
         gutter={8}
@@ -120,7 +120,7 @@ export function ComposerFolderMenu(props: ComposerFolderMenuProps) {
               <span id={scopeId}>{t("composer.folders.scope", { agent: props.agentName })}</span>
             </div>
             <div class="composer-folder-list" ref={search.bindList}>
-              <Show when={needle() === ""}>
+              <Show when={props.folders.state.list !== null && needle() === ""}>
                 <DropdownMenu.Item
                   role="menuitemcheckbox"
                   aria-checked={added().length === 0 ? "true" : "false"}
