@@ -1,0 +1,103 @@
+name: Published build check
+
+on:
+  push:
+    branches:
+      - operator/ui-port
+    paths:
+      - .github/workflows/published-build-check.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: published-build-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Published ${{ matrix.pattern }} on ${{ matrix.runner }}
+    if: github.repository == 'Dan-Labs-Agi/dani-dex'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            target: macos
+            feed: beta-mac.yml
+            pattern: arm64.zip
+          - runner: macos-15-intel
+            target: macos
+            feed: beta-mac.yml
+            pattern: x64.zip
+          - runner: windows-2025
+            target: windows
+            feed: beta.yml
+            pattern: x64.exe
+          - runner: ubuntu-24.04
+            target: linux
+            feed: beta-linux.yml
+            pattern: x86_64.AppImage
+          - runner: ubuntu-24.04-arm
+            target: linux-arm64
+            feed: beta-linux-arm64.yml
+            pattern: arm64.AppImage
+    env:
+      FEED_URL: https://dl.dani.danlab.dev/desktop/
+      FEED: ${{ matrix.feed }}
+      PATTERN: ${{ matrix.pattern }}
+      TARGET: ${{ matrix.target }}
+    steps:
+      - name: Check out the source of the release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: ./.github/actions/setup-bun
+
+      - name: Download the published build
+        id: download
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(bun -e 'console.log(require("./package.json").version)')
+          name="dani-dex-$version-$PATTERN"
+          directory="$RUNNER_TEMP/published"
+          mkdir -p "$directory"
+          curl --fail --silent --show-error --location --output "$directory/feed.yml" "$FEED_URL$FEED"
+          curl --fail --silent --show-error --location --output "$directory/$name" "$FEED_URL$name"
+          hash=$(openssl dgst -sha512 -binary "$directory/$name" | openssl base64 -A)
+          grep -F "version: $version" "$directory/feed.yml"
+          grep -F "url: $name" "$directory/feed.yml"
+          grep -F "sha512: $hash" "$directory/feed.yml"
+          echo "file=$directory/$name" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare Linux for the AppImage
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends --yes xvfb fuse3
+          sudo install -m 0644 build/linux/openbot.apparmor /etc/apparmor.d/openbot
+          sudo apparmor_parser -r /etc/apparmor.d/openbot
+          sudo install -d -o "$(id -u)" -g "$(id -g)" /opt/dani-dex
+
+      - name: Update from the Stable release to the published build
+        shell: bash
+        env:
+          NEW_FILE: ${{ steps.download.outputs.file }}
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a bun scripts/e2e/releases/release-upgrade-e2e.ts "$TARGET" "--new=$NEW_FILE"
+          else
+            bun scripts/e2e/releases/release-upgrade-e2e.ts "$TARGET" "--new=$NEW_FILE"
+          fi
+
+      - name: Show the report
+        if: always()
+        shell: bash
+        run: cat .dani-build/release-upgrade-e2e/report.json || true
