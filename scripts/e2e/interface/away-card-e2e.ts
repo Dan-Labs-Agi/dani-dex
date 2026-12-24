@@ -22,7 +22,6 @@ const APP_DATA = join(HOME, ".config");
 const INSTANCE_ID = developmentInstanceIdForWorktree(`${ROOT}#${NAME}`);
 const WAIT_MS = 60_000;
 const SETTLE_MS = 12_000;
-const HOUR_MS = 60 * 60_000;
 const MINUTE_MS = 60_000;
 const THREAD = "Finished thread";
 
@@ -159,11 +158,11 @@ async function run(page: Page): Promise<void> {
 
   const focused = "document.activeElement?.outerHTML ?? ''";
   const before = await page.evaluate<string>(focused);
-  await focusAfter(page, HOUR_MS);
+  await focusAfter(page, 35 * MINUTE_MS);
   await expectOneWaitsAndOneIsDone(page);
   assert.equal(await page.evaluate<string>(focused), before, "The card moved the keyboard focus.");
   await page.screenshot({ path: join(OUT, "card.png") });
-  pass("After one hour the card counts one request and one finished thread, and the focus stays.");
+  pass("After 35 minutes the card counts one request and one finished thread, and the focus stays.");
 
   await reload(page);
   await expectOneWaitsAndOneIsDone(page);
