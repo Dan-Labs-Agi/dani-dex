@@ -197,13 +197,13 @@
   height: var(--dani-icon-lg);
 }
 
-:root:has(.window-rail .usage-summary-trigger[data-expanded]) .usage-summary-card {
+:root:has(.window-rail .usage-summary-trigger) .usage-summary-card {
   --window-rail-card-start: calc(var(--kb-popper-anchor-width, var(--dani-control-lg)) + var(--dani-space-3));
 
   translate: var(--window-rail-card-start) calc(var(--dani-control-lg) + var(--dani-space-2));
 }
 
-:root:has(.window-rail .usage-summary-trigger[data-expanded]) .usage-summary-card:dir(rtl) {
+:root:has(.window-rail .usage-summary-trigger) .usage-summary-card:dir(rtl) {
   translate: calc(-1 * var(--window-rail-card-start)) calc(var(--dani-control-lg) + var(--dani-space-2));
 }
 
@@ -325,7 +325,7 @@
     width: 100%;
   }
 
-  :root:has(.window-rail[data-names] .usage-summary-trigger[data-expanded]) .usage-summary-card {
+  :root:has(.window-rail[data-names] .usage-summary-trigger) .usage-summary-card {
     --window-rail-card-start: calc(var(--kb-popper-anchor-width, var(--dani-control-lg)) + var(--dani-space-1));
   }
 
