@@ -50,7 +50,9 @@ export type AgentStepKind = (typeof AGENT_STEP_ACTIVITIES)[number];
 export type AgentStepActivity = (typeof SHOWN_STEP_ACTIVITIES)[number];
 
 export function agentStepActivity(value: string | undefined): AgentStepActivity | null {
-  return SHOWN_STEP_ACTIVITIES.find((activity) => activity === value) ?? null;
+  const shown = SHOWN_STEP_ACTIVITIES.find((activity) => activity === value);
+  if (shown) return shown;
+  return AGENT_STEP_ACTIVITIES.some((kind) => kind === value) ? "working" : null;
 }
 
 export interface AgentStepProgress {
