@@ -143,16 +143,14 @@ async function savedTheme(page: Page): Promise<AppAppearance> {
 }
 
 async function themeBecomes(page: Page, theme: AppAppearance): Promise<boolean> {
-  return page
-    .waitForFunction(
-      async (wanted) => (await window.daniDex.getAppAppearancePreference()).appearance === wanted,
-      theme,
-      { polling: 100, timeout: 5_000 },
-    )
-    .then(
-      () => true,
-      () => false,
-    );
+  return page.evaluate(async (wanted) => {
+    const deadline = Date.now() + 5_000;
+    while ((await window.daniDex.getAppAppearancePreference()).appearance !== wanted) {
+      if (Date.now() > deadline) return false;
+      await new Promise((done) => setTimeout(done, 100));
+    }
+    return true;
+  }, theme);
 }
 
 async function appears(page: Page, anchor: string): Promise<boolean> {
