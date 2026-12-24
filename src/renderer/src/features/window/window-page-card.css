@@ -1,23 +1,28 @@
 .window-page-veil,
 .window-page-card {
-  position: absolute;
-  z-index: 0;
-  grid-area: 1 / -2 / 2 / -1;
+  position: fixed;
+  z-index: calc(var(--dani-layer-popover) - 1);
+  inset: 0;
+  -webkit-app-region: no-drag;
 }
 
 .window-page-veil {
-  inset: 0;
-  border-end-end-radius: calc(var(--dani-radius-card) - 1px);
   background: color-mix(in srgb, var(--dani-bg-frame) 55%, transparent);
   animation: ui-dialog-overlay-in var(--dani-duration-overlay) var(--dani-ease-out);
 }
 
+.window-page-veil::before {
+  position: absolute;
+  inset-block: 0 auto;
+  inset-inline: 0;
+  height: var(--left-header-height);
+  content: "";
+  -webkit-app-region: drag;
+}
+
 .window-page-card {
-  --window-page-card-gap: clamp(var(--dani-space-2), calc((100cqi - 900px) / 10), var(--dani-space-8));
-  inset-block: calc(var(--left-header-height) + var(--window-page-card-gap)) var(--window-page-card-gap);
-  inset-inline: var(--window-page-card-gap);
-  max-width: 1120px;
-  max-height: 860px;
+  width: min(1100px, calc(100% - 2 * var(--dani-space-6)));
+  height: min(820px, calc(100% - 2 * var(--dani-space-8)));
   margin: auto;
   border-radius: var(--dani-radius-card);
   background: var(--dani-bg-canvas);
@@ -26,7 +31,6 @@
     var(--dani-shadow-raised);
   container: window-page-card / inline-size;
   animation: ui-confirm-dialog-in var(--dani-duration-overlay) var(--dani-ease-out);
-  -webkit-app-region: no-drag;
 }
 
 .window-page-card > * {
