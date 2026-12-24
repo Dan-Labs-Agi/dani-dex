@@ -112,7 +112,7 @@ export const messages = defineMessages("composer", {
   "composer.mode.auto": "Auto",
   "composer.mode.autoDetail": "Works in its folder. Asks before risky commands and app actions.",
   "composer.mode.bypass": "Bypass",
-  "composer.mode.bypassDetail": "Does everything without asking.",
+  "composer.mode.bypassDetail": "Does everything without asking. Also called YOLO mode.",
   "composer.mode.failed": "The mode did not change. Try again.",
   "composer.mode.bypassTitle": "Let this agent work without asking?",
   "composer.mode.bypassDescription":

@@ -284,7 +284,7 @@
 }
 
 .composer-mode[data-mode="bypass"] {
-  color: var(--dani-warning-text);
+  color: var(--dani-danger-text);
 }
 
 .composer-mode svg {
@@ -297,7 +297,7 @@
   max-width: calc(100vw - 24px);
 }
 
-.composer-mode-menu.ui-action-menu > [role="menuitem"] {
+.composer-mode-menu.ui-action-menu > [role="menuitemradio"] {
   height: auto;
   align-items: center;
   gap: 12px;
@@ -305,7 +305,7 @@
   white-space: normal;
 }
 
-.composer-mode-menu.ui-action-menu > [role="menuitem"] > .composer-mode-option {
+.composer-mode-menu.ui-action-menu > [role="menuitemradio"] > .composer-mode-option {
   display: grid;
   min-width: 0;
   flex: 1;

@@ -1,4 +1,4 @@
-import { AGENT_MODES, type AgentMode } from "@dani-dex/contracts/ipc";
+import type { AgentMode } from "@dani-dex/contracts/ipc";
 import type { AppTextKey } from "@dani-dex/i18n";
 import { Check, ChevronDown, ConfirmDialog, DropdownMenu, toast } from "@dani-dex/ui";
 import { useText } from "@dani-dex/ui/text";
@@ -9,6 +9,8 @@ export interface ComposerModeMenuProps {
   modes: readonly AgentMode[];
   onChange: (mode: AgentMode) => Promise<void>;
 }
+
+const MODE_ORDER = ["ask", "auto", "plan", "bypass"] as const satisfies readonly AgentMode[];
 
 const MODE_TEXT = {
   plan: { label: "composer.mode.plan", detail: "composer.mode.planDetail" },
@@ -30,7 +32,7 @@ export function ComposerModeMenu(props: ComposerModeMenuProps) {
   };
   return (
     <>
-      <DropdownMenu.Root placement="top-end" gutter={8} modal={false}>
+      <DropdownMenu.Root placement="top-start" gutter={8} modal={false}>
         <DropdownMenu.Trigger
           class="composer-mode"
           data-mode={props.mode}
@@ -41,9 +43,14 @@ export function ComposerModeMenu(props: ComposerModeMenuProps) {
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
           <DropdownMenu.Content class="composer-mode-menu" aria-label={t("composer.mode.title")}>
-            <For each={AGENT_MODES.filter((mode) => props.modes.includes(mode))}>
+            <For each={MODE_ORDER.filter((mode) => props.modes.includes(mode))}>
               {(mode) => (
-                <DropdownMenu.Item onSelectAfterClose={() => choose(mode)}>
+                <DropdownMenu.Item
+                  role="menuitemradio"
+                  aria-checked={mode === props.mode ? "true" : "false"}
+                  class={{ "ui-action-menu-danger": mode === "bypass" }}
+                  onSelectAfterClose={() => choose(mode)}
+                >
                   <span class="composer-mode-option">
                     <strong>{t(MODE_TEXT[mode].label)}</strong>
                     <span>{t(MODE_TEXT[mode].detail)}</span>
