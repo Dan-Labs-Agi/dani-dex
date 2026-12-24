@@ -73,6 +73,7 @@ import {
   MessageMenu,
   MessageMenuItems,
   type MessageMenuItemsProps,
+  teammateMessageRow,
 } from "@dani-dex/ui/features/conversation/MessageRendering";
 import { type ChatBubbleStyle, ownMessageAuthor } from "@dani-dex/ui/features/conversation/own-bubble";
 import { QueuePanel } from "@dani-dex/ui/features/conversation/QueuePanel";
@@ -527,14 +528,7 @@ export function AgentThreadView(props: AgentThreadViewProps) {
       <Show when={message()}>
         {(current) => (
           <ChatMessageRow
-            message={{
-              id: current().id,
-              author: "agent",
-              body: current().body,
-              time: current().time,
-              ...(current().createdAt === undefined ? {} : { createdAt: current().createdAt }),
-              kind: "text",
-            }}
+            message={teammateMessageRow(current())}
             author={author(current())}
             showAuthor
             showTime
