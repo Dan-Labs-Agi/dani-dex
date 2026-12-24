@@ -57,11 +57,9 @@ export function Sidebar(props: SidebarProps) {
         </div>
         <Show when={!props.compact}>{runningNow()}</Show>
         {awayCard()}
-        <SidebarTabs>
-          <nav class="sidebar-list" aria-label={t("sidebar.nav.label")}>
-            <SidebarNavItems />
-          </nav>
-        </SidebarTabs>
+        <nav class="sidebar-list" aria-label={t("sidebar.nav.label")}>
+          <SidebarNavItems />
+        </nav>
       </SidebarScroller>
     </>
   );

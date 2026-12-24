@@ -19,7 +19,7 @@ export function createSidebarTabStore(deps: {
   setListFilter: (filter: SidebarListFilter) => void;
 }) {
   const { props } = deps;
-  const tabsSupported = () => props.onTabIdsChange !== undefined;
+  const tabsSupported = () => props.onTabIdsChange !== undefined && props.pageRail === undefined;
   const chosenTabIds = () => props.tabIds ?? SIDEBAR_DEFAULT_TAB_IDS;
   const tabs = createMemo((): SidebarTab[] =>
     tabsSupported() ? sidebarTabsFor(chosenTabIds(), deps.filterFolders()) : [],
