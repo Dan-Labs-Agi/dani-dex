@@ -85,14 +85,16 @@ jobs:
             exit 1
           fi
           bun scripts/checks/check-release-notes.ts
-          # The start recovery reads which schema each release before this check can open.
-          bun scripts/checks/released-schema-versions.ts
-          # The `discord-announce` job of a tag push needs the role, so stop before the release.
-          if [[ "$GITHUB_EVENT_NAME" == "push" && -z "$DISCORD_RELEASE_ROLE_ID" ]]; then
-            echo "DISCORD_RELEASE_ROLE_ID is not set. See docs/RELEASING.md#discord-announcement." >&2
-            exit 1
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            # The start recovery reads which schema each release before this check can open.
+            bun scripts/checks/released-schema-versions.ts
+            # The `discord-announce` job of a tag push needs the role, so stop before the release.
+            if [[ -z "$DISCORD_RELEASE_ROLE_ID" ]]; then
+              echo "DISCORD_RELEASE_ROLE_ID is not set. See docs/RELEASING.md#discord-announcement." >&2
+              exit 1
+            fi
+            bun scripts/release/discord-release-announcement.ts check "$package_version"
           fi
-          bun scripts/release/discord-release-announcement.ts check "$package_version"
           bun scripts/checks/whats-new-translations.ts "$package_version"
           echo "version=$package_version" >> "$GITHUB_OUTPUT"
           echo "tag=v$package_version" >> "$GITHUB_OUTPUT"
@@ -116,6 +118,7 @@ jobs:
           echo "percentage=$percentage" >> "$GITHUB_OUTPUT"
 
       - name: Require deployed Universal Links support
+        if: github.event_name == 'push'
         shell: bash
         run: |
           verification_dir="$(mktemp -d)"
