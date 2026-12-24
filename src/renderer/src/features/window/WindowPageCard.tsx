@@ -3,6 +3,12 @@ import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import { onCleanup, Show } from "solid-js";
 
+function focusedOpener(): Element | null {
+  const active = document.activeElement;
+  const menu = active?.closest("[role=menu]");
+  return menu ? document.getElementById(menu.getAttribute("aria-labelledby") ?? "") : active;
+}
+
 function returnFocus(target: HTMLElement): void {
   window.requestAnimationFrame(() =>
     window.requestAnimationFrame(() => {
@@ -15,7 +21,7 @@ function returnFocus(target: HTMLElement): void {
 
 export function WindowPageCard(props: { closeButton: boolean; onClose: () => void; children?: JSX.Element }) {
   const { t } = useText();
-  const opener = document.activeElement;
+  const opener = focusedOpener();
   let card!: HTMLDivElement;
   onCleanup(() => {
     if (opener instanceof HTMLElement) returnFocus(opener);
