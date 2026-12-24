@@ -1,3 +1,4 @@
+import { autopilotSetupEvent } from "@dani-dex/contracts/agent-autopilot-command";
 import { feedbackSentIssue } from "@dani-dex/contracts/feedback";
 import { serverInstallEvent } from "@dani-dex/contracts/hosted-servers";
 import type { ConversationMessage, ConversationSearchPage, QueueDeliveryStatus } from "@dani-dex/contracts/ipc";
@@ -451,6 +452,14 @@ function chatActionMarker(
   if (suggestion) return { kind: "marketplace-suggestion", appId: suggestion.appId, timestamp: message.createdAt };
   const settingLink = settingLinkEvent(message);
   if (settingLink) return { kind: "setting-link", settingId: settingLink.settingId, timestamp: message.createdAt };
+  const autopilotSetup = autopilotSetupEvent(message);
+  if (autopilotSetup)
+    return {
+      kind: "autopilot-setup",
+      place: autopilotSetup.place,
+      text: message.text,
+      timestamp: message.createdAt,
+    };
   const skillSuggestion = skillSuggestionEvent(message);
   if (skillSuggestion) return { ...skillSuggestion, kind: "skill-suggestion", timestamp: message.createdAt };
   const signIn = mcpSignInEvent(message);

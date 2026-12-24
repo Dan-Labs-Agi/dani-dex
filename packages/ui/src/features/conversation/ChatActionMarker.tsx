@@ -1061,7 +1061,8 @@ function markerLabel(
     marker.kind === "plan-continuation" ||
     marker.kind === "no-answer" ||
     marker.kind === "instructions-change" ||
-    marker.kind === "sign-in-failure"
+    marker.kind === "sign-in-failure" ||
+    marker.kind === "autopilot-setup"
   )
     return sourceText(marker.text);
   if (marker.kind === "context-reset") return t("chat.marker.contextReset");
@@ -1148,6 +1149,7 @@ function markerAccessibleLabel(
     marker.kind === "app-connections" ||
     marker.kind === "marketplace-suggestion" ||
     marker.kind === "setting-link" ||
+    marker.kind === "autopilot-setup" ||
     marker.kind === "mcp-sign-in" ||
     marker.kind === "server-install" ||
     marker.kind === "model-switch" ||

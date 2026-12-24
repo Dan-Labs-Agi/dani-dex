@@ -104,7 +104,7 @@ import { createChatWebhookRoutines, RoutineWebhookChatCard } from "./RoutineWebh
 import { createRoutineRunFailures, type RoutineRunFailureSource } from "./routine-run-failures";
 import { desktopChatEventRoutinesApi } from "./routine-webhooks-api";
 import { ServerInstallChatCard } from "./ServerInstallChatCard";
-import { SettingLinkChatCard } from "./SettingLinkChatCard";
+import { AutopilotSetupChatCard, SettingLinkChatCard } from "./SettingLinkChatCard";
 import { SkillSuggestionChatCard, skillSuggestionOutcome } from "./SkillSuggestionChatCard";
 import { PENDING_SEND_ID_PREFIX, pendingSendRetrySafe } from "./stores/pending-send-store";
 import { createSubagentDock } from "./subagent-dock";
@@ -663,6 +663,8 @@ export function ConversationTimeline() {
       ? mcpServers().find((config) => config.id === marker.mcpServerId && config.transport === "http")
       : undefined;
   const settingLinkMarker = (marker: ChatActionMarkerModel) => (marker.kind === "setting-link" ? marker : undefined);
+  const autopilotSetupMarker = (marker: ChatActionMarkerModel) =>
+    marker.kind === "autopilot-setup" ? marker : undefined;
   const signInAction = (message: AgentMessage | undefined) => {
     const signIn = props.onSignInProvider;
     const marker = message?.actionMarker;
@@ -1111,34 +1113,48 @@ export function ConversationTimeline() {
                                                           <Show
                                                             when={settingLinkMarker(marker())}
                                                             fallback={
-                                                              <ChatActionMarker
-                                                                onOpenSkill={changeMarkerActions.onOpenSkill}
-                                                                marker={marker()}
-                                                                agents={props.agents}
-                                                                announce={arrives}
-                                                                routineAvailable={routineMarkerAvailable(
-                                                                  marker(),
-                                                                  availableRoutineIds(),
+                                                              <Show
+                                                                when={autopilotSetupMarker(marker())}
+                                                                fallback={
+                                                                  <ChatActionMarker
+                                                                    onOpenSkill={changeMarkerActions.onOpenSkill}
+                                                                    marker={marker()}
+                                                                    agents={props.agents}
+                                                                    announce={arrives}
+                                                                    routineAvailable={routineMarkerAvailable(
+                                                                      marker(),
+                                                                      availableRoutineIds(),
+                                                                    )}
+                                                                    onSelectAgent={props.onSelectAgent}
+                                                                    onOpenRoutine={openRoutineSettings}
+                                                                    openRoutineThread={openRoutineThread}
+                                                                    routineRunFailure={routineRunFailure}
+                                                                    onOpenHostedSite={(url) =>
+                                                                      void openExternalMessageUrl(url)
+                                                                    }
+                                                                    onOpenLink={(url) =>
+                                                                      void openExternalMessageUrl(url)
+                                                                    }
+                                                                    onWithdrawFeedback={withdrawFeedback()}
+                                                                    onRequestFeedbackChange={requestFeedbackChange()}
+                                                                    onToggleRoutineRun={toggleRoutineRun}
+                                                                    onToggleAgentMessage={toggleAgentMessage}
+                                                                    agentMessageText={agentMessageText}
+                                                                    instructions={changeMarkerActions.instructions}
+                                                                    onOpenInstructions={
+                                                                      changeMarkerActions.onOpenInstructions
+                                                                    }
+                                                                    onSignInProvider={signInAction(message())}
+                                                                  />
+                                                                }
+                                                              >
+                                                                {(setup) => (
+                                                                  <AutopilotSetupChatCard
+                                                                    place={setup().place}
+                                                                    text={setup().text}
+                                                                  />
                                                                 )}
-                                                                onSelectAgent={props.onSelectAgent}
-                                                                onOpenRoutine={openRoutineSettings}
-                                                                openRoutineThread={openRoutineThread}
-                                                                routineRunFailure={routineRunFailure}
-                                                                onOpenHostedSite={(url) =>
-                                                                  void openExternalMessageUrl(url)
-                                                                }
-                                                                onOpenLink={(url) => void openExternalMessageUrl(url)}
-                                                                onWithdrawFeedback={withdrawFeedback()}
-                                                                onRequestFeedbackChange={requestFeedbackChange()}
-                                                                onToggleRoutineRun={toggleRoutineRun}
-                                                                onToggleAgentMessage={toggleAgentMessage}
-                                                                agentMessageText={agentMessageText}
-                                                                instructions={changeMarkerActions.instructions}
-                                                                onOpenInstructions={
-                                                                  changeMarkerActions.onOpenInstructions
-                                                                }
-                                                                onSignInProvider={signInAction(message())}
-                                                              />
+                                                              </Show>
                                                             }
                                                           >
                                                             {(link) => (

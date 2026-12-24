@@ -1,3 +1,4 @@
+import type { AutopilotSetupPlace } from "@dani-dex/contracts/agent-autopilot-command";
 import type { SettingLinkId } from "@dani-dex/contracts/ipc";
 import { toast } from "@dani-dex/ui";
 import type { AgentMessage } from "@dani-dex/ui/data";
@@ -113,10 +114,26 @@ function SettingRowChatCard(props: SettingLinkChatCardProps) {
   return <SettingLinkCard title={card().title} path={card().path} onOpen={card().open} note={card().note} />;
 }
 
+export function AutopilotSetupChatCard(props: { place: AutopilotSetupPlace; text: string }) {
+  const { t, sourceText } = useText();
+  const view = useConversationViewScope();
+  const open = () => (props.place === "apps" ? view.props.onOpenMarketplace : view.props.onManageProviders);
+  return (
+    <SettingLinkCard
+      title={t("chat.autopilotSetup.title")}
+      path={props.place === "apps" ? [t("marketplace.tab.apps")] : [t("server.settings.providersTitle")]}
+      onOpen={open()}
+      openLabel={t("chat.autopilotSetup.action")}
+      note={sourceText(props.text)}
+    />
+  );
+}
+
 export function useThreadSettingLinkCard() {
   const { props, channel, openAgentSettingRow } = useConversationViewScope();
   return (message: AgentMessage) => {
     const marker = message.actionMarker;
+    if (marker?.kind === "autopilot-setup") return <AutopilotSetupChatCard place={marker.place} text={marker.text} />;
     if (marker?.kind !== "setting-link") return undefined;
     const agent = props.agent;
     return (

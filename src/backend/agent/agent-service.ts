@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { autopilotSetupItemType } from "@dani-dex/contracts/agent-autopilot-command";
 import {
   AGENT_PROVIDERS,
   agentProviderDescriptor,
@@ -231,6 +232,7 @@ import {
   type OperatorChatOrigin,
   type OperatorLatest,
   type OperatorPost,
+  type OperatorReply,
   operatorSendRole,
 } from "../operator/operator-chat";
 import type { BundledProviderExecutables } from "../process/cli";
@@ -7514,13 +7516,16 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       yield* this.#mailbox
         .markStarting(delivery.delivery.id)
         .pipe(Effect.mapError(({ cause }) => new AgentLifecycleFailed({ operation: "start goal command", cause })));
-      const text = yield* Effect.tryPromise({
+      const { text, setup }: OperatorReply = yield* Effect.tryPromise({
         try: async () =>
           operatorTurn
             ? operatorTurn()
-            : goalCommand?.kind === "clear"
-              ? clearedGoalAnswerText(await clearAgentGoal(agent.workspacePath))
-              : goalAnswerText(await readAgentGoal(agent.workspacePath), new Date()),
+            : {
+                text:
+                  goalCommand?.kind === "clear"
+                    ? clearedGoalAnswerText(await clearAgentGoal(agent.workspacePath))
+                    : goalAnswerText(await readAgentGoal(agent.workspacePath), new Date()),
+              },
         catch: (cause) => new AgentLifecycleFailed({ operation: "read or clear agent goal", cause }),
       });
       yield* this.#mailbox
@@ -7533,6 +7538,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         status: "completed",
         createdAt: new Date().toISOString(),
         text,
+        ...(setup ? { itemType: autopilotSetupItemType(setup) } : {}),
       };
       yield* lifecycleStep("publish goal answer", () => {
         if (task) this.#appendSideThreadSystemMessage(agent.id, task.threadId, message, "goal.answered");

@@ -1029,6 +1029,8 @@
     "zh"
   ],
   "chat.appConnections.waiting": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
+  "chat.autopilotSetup.action": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
+  "chat.autopilotSetup.title": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "chat.code.language.message": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "chat.marker.appConnections": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "chat.marker.mcpSignIn": ["de", "es", "fr", "it", "ja", "pl", "pt", "ru", "tr"],

@@ -1,3 +1,5 @@
+import type { ConversationMessage } from "./ipc-conversation-messages";
+
 export type AutopilotCommand =
   | { kind: "show" }
   | { kind: "clear" }
@@ -16,6 +18,21 @@ export function autopilotRequestReply(blockId: string, actionId: string): string
   const goalId = /^autopilot:(\d+):\d+$/u.exec(blockId)?.[1];
   if (!goalId || (actionId !== AUTOPILOT_SEND_ACTION && actionId !== AUTOPILOT_CANCEL_ACTION)) return null;
   return `${actionId} #${goalId}`;
+}
+
+export type AutopilotSetupPlace = "providers" | "apps";
+
+const SETUP_ITEM_TYPE_PREFIX = "autopilot-setup:";
+
+export function autopilotSetupItemType(place: AutopilotSetupPlace): string {
+  return `${SETUP_ITEM_TYPE_PREFIX}${place}`;
+}
+
+export function autopilotSetupEvent(message: ConversationMessage): { place: AutopilotSetupPlace } | null {
+  if (message.author !== "system" || message.source !== "system" || message.status !== "completed") return null;
+  if (!message.itemType?.startsWith(SETUP_ITEM_TYPE_PREFIX)) return null;
+  const place = message.itemType.slice(SETUP_ITEM_TYPE_PREFIX.length);
+  return place === "providers" || place === "apps" ? { place } : null;
 }
 
 const AUTOPILOT = /^\s*\/autopilot(?:\s+([\s\S]*))?$/u;

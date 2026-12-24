@@ -7,7 +7,8 @@ import { UiBlockCard } from "./ui-blocks/UiBlockCard";
 export interface SettingLinkCardProps {
   title: string;
   path: readonly string[];
-  onOpen?: (() => void) | undefined;
+  onOpen?: ((trigger: HTMLElement) => void) | undefined;
+  openLabel?: string | undefined;
   note?: string | undefined;
   icon?: JSX.Element | undefined;
 }
@@ -38,8 +39,8 @@ export function SettingLinkCard(props: SettingLinkCardProps) {
       actions={
         <Show when={props.onOpen}>
           {(open) => (
-            <Button type="button" size="sm" onClick={() => open()()}>
-              {t("chat.actionCard.open")}
+            <Button type="button" size="sm" onClick={(event) => open()(event.currentTarget)}>
+              {props.openLabel ?? t("chat.actionCard.open")}
             </Button>
           )}
         </Show>

@@ -1,3 +1,4 @@
+import type { AutopilotSetupPlace } from "@dani-dex/contracts/agent-autopilot-command";
 import type { AgentProviderId, AgentProviderRef } from "@dani-dex/contracts/agent-providers";
 import type {
   AgentAccess,
@@ -147,6 +148,7 @@ export type ChatActionMarkerModel =
   | { kind: "app-connections"; slugs: string[]; timestamp: string }
   | { kind: "marketplace-suggestion"; appId: string; timestamp: string }
   | { kind: "setting-link"; settingId: SettingLinkId; timestamp: string }
+  | { kind: "autopilot-setup"; place: AutopilotSetupPlace; text: string; timestamp: string }
   | (SkillSuggestionEvent & { kind: "skill-suggestion"; timestamp: string })
   | { kind: "mcp-sign-in"; mcpServerId: string; timestamp: string }
   | { kind: "server-install"; name: string | null; expiresAt: number; timestamp: string }

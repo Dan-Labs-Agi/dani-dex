@@ -1,6 +1,7 @@
 import {
   AUTOPILOT_CANCEL_ACTION,
   AUTOPILOT_SEND_ACTION,
+  type AutopilotSetupPlace,
   autopilotRequestBlockId,
 } from "@dani-dex/contracts/agent-autopilot-command";
 import type { ConversationMessageSender } from "@dani-dex/contracts/ipc";
@@ -33,8 +34,13 @@ export interface OperatorClaimInput {
   latest: () => OperatorLatest;
 }
 
+export interface OperatorReply {
+  text: string;
+  setup?: AutopilotSetupPlace;
+}
+
 export interface OperatorChat {
-  claim(input: OperatorClaimInput): (() => Promise<string>) | null;
+  claim(input: OperatorClaimInput): (() => Promise<OperatorReply>) | null;
 }
 
 export interface OperatorPost {

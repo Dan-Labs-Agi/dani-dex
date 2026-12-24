@@ -173,6 +173,8 @@ export const messages = defineMessages("chat", {
   "chat.marker.appConnections": "Showed your app connections",
   "chat.marker.marketplaceSuggestion": "Suggested a Marketplace app",
   "chat.marker.settingLink": "Showed a setting",
+  "chat.autopilotSetup.title": "Autopilot is not set up yet",
+  "chat.autopilotSetup.action": "Set up Autopilot",
   "chat.settingLink.desktopOnly": "Open it in the Dani Dex app on your computer.",
   "chat.settingLink.agentChatOnly": "Open it in your chat with this agent.",
   "chat.settingLink.adminOnly": "Only the server owner or an admin can change this setting.",

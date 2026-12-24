@@ -60,7 +60,7 @@ export const messages = defineMessages("composer", {
   "composer.starting": "Dani is starting. You can send now: your message goes out as soon as Dani is ready.",
   "composer.daniSetup.missing": "Dani is not installed on this computer yet, so your agents cannot answer.",
   "composer.daniSetup.action": "Install Dani",
-  "composer.command.autopilot": "Give Dani a job to finish in the background",
+  "composer.command.autopilot": "Give Dani a long job to finish in the background, with your own Anthropic key",
   "composer.command.goal": "Set a goal that this chat works toward",
   "composer.picker.noSkills": "This agent has no skills.",
   "composer.picker.noSkillMatch": "No skill matches “{query}”.",

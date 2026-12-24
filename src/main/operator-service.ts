@@ -31,6 +31,7 @@ import {
   type OperatorNotice,
   type OperatorPost,
   type OperatorPrompt,
+  type OperatorReply,
   type OperatorSpendLine,
   operatorApprovalBlock,
   operatorEventText,
@@ -266,12 +267,12 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
     return hermesFound.path;
   }
 
-  function missing(): string | null {
-    if (stateLost) return sourceText("status.agent.operatorStateLost");
-    if (!broker || !existsSync(broker)) return sourceText("status.agent.operatorNotInstalled");
-    if (!hermesFound?.path) return sourceText("status.agent.operatorNeedsHermes");
-    if (!options.appModelKey()) return sourceText("status.agent.operatorNeedsAnthropic");
-    return options.apps.signedIn() ? null : sourceText("status.agent.operatorNeedsComposio");
+  function missing(): OperatorReply | null {
+    if (stateLost) return { text: sourceText("status.agent.operatorStateLost") };
+    if (!broker || !existsSync(broker)) return { text: sourceText("status.agent.operatorNotInstalled") };
+    if (!hermesFound?.path) return { text: sourceText("status.agent.operatorNeedsHermes"), setup: "providers" };
+    if (!options.appModelKey()) return { text: sourceText("status.agent.operatorNeedsAnthropic"), setup: "providers" };
+    return options.apps.signedIn() ? null : { text: sourceText("status.agent.operatorNeedsComposio"), setup: "apps" };
   }
 
   function readBoard(goalIds: readonly number[]): OperatorBoard | null {
@@ -809,11 +810,13 @@ export async function startOperatorService(options: OperatorServiceOptions): Pro
       : sourceText("status.agent.operatorDenied", { id: prompt.goalId });
   }
 
-  const turn = (run: () => Promise<string>) => () =>
-    run().catch(() => {
-      logger.warn("Operator chat action failed.");
-      return sourceText("status.agent.operatorTryAgain");
-    });
+  const turn = (run: () => Promise<string | OperatorReply>) => (): Promise<OperatorReply> =>
+    run()
+      .catch(() => {
+        logger.warn("Operator chat action failed.");
+        return sourceText("status.agent.operatorTryAgain");
+      })
+      .then((reply) => (typeof reply === "string" ? { text: reply } : reply));
 
   const apps = new OperatorApps({
     call: options.apps.call,
