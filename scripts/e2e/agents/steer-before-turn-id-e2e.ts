@@ -30,6 +30,7 @@ const WORK = "Please refactor the parser.";
 const STEER = "Also keep the old function names.";
 const STEERED_ANSWER = "Done, and the old names stay.";
 const BUSY = "Keep this follow-up";
+const AFTER_STOP = "Stop that and list the tests.";
 
 process.env.HOME = home;
 process.env.HERMES_HOME = join(home, ".hermes");
@@ -171,6 +172,7 @@ const report: {
   failedStop?: { refused: string; standInEvents: string[]; turnStarts: number; steerFallback: string | null };
   busyStop?: { standInEvents: string[]; statuses: string[] };
   sustained?: { turns: number; messages: number; steers: number };
+  stopThenSend?: { prompts: string[]; status: string | null; turnStarts: number };
   passed: boolean;
   error?: string;
 } = { passed: false };
@@ -226,6 +228,17 @@ const standInEvents = (): string[] =>
           return ["other"];
         })
     : [];
+
+const promptsWith = (mark: string): string[] =>
+  readFileSync(standInLog, "utf8")
+    .trim()
+    .split("\n")
+    .flatMap((line) => {
+      const entry = JSON.parse(line);
+      if (!isRecord(entry) || getString(entry, "event") !== "prompt") return [];
+      if (!getString(entry, "text")?.includes(mark)) return [];
+      return [entry.duringTurn === true ? "during-turn" : "own-turn"];
+    });
 
 await installFakeAgent(fakeHermes, "hermes", {
   FAKE_LOG: standInLog,
@@ -393,6 +406,25 @@ try {
     "A mid-reply steer must not start an extra turn.",
   );
   report.sustained = { turns: completedTurns.size, messages: sent.length, steers: sent.length - completedTurns.size };
+
+  await runCauseEffect(agents.sendMessage({ agentId: agent.id, text: WORK }));
+  const turnToStop = await waitFor("the turn to stop", async () => (await live()).activeTurnId);
+  await runCauseEffect(agents.interrupt(agent.id, turnToStop));
+  const note = await runCauseEffect(agents.sendMessage({ agentId: agent.id, text: AFTER_STOP }));
+  const noteId = note.deliveries[0]?.id;
+  assert.ok(noteId, "The message after the stop has a delivery.");
+  await waitFor("the end of the turn after the stop", idle);
+  const noteDelivery = mailbox.getDelivery(noteId)?.delivery;
+  report.stopThenSend = { prompts: promptsWith(AFTER_STOP), status: noteDelivery?.status ?? null, turnStarts };
+  assert.ok(report.stopThenSend.prompts.includes("own-turn"), "The agent gets the message in a turn of its own.");
+  assert.ok(!report.stopThenSend.prompts.includes("during-turn"), "The stopped turn does not get the message.");
+  assert.equal(noteDelivery?.status, "completed");
+  assert.ok(noteDelivery?.turnId && noteDelivery.turnId !== turnToStop, "The stopped turn does not hold the message.");
+  assert.deepEqual(
+    (await live()).messages.filter((message) => message.text === AFTER_STOP).map((message) => message.turnId),
+    [noteDelivery.turnId],
+    "The chat shows the message once.",
+  );
   report.passed = true;
 } catch (error) {
   report.standInEvents ??= standInEvents();
