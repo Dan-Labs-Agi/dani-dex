@@ -1,10 +1,10 @@
 import { Button, LabelTooltip, LabelTooltipTrigger } from "@dani-dex/ui";
 import { useText } from "@dani-dex/ui/text";
-import { createEffect, createMemo, createStore, For, Show } from "solid-js";
-import { PluginIcon } from "../marketplace/PluginIcon";
+import { createMemo, For, Show } from "solid-js";
+import { ComposioLogo } from "../connectors/ComposioLogo";
 
 export interface ComposerConnectAppsProps {
-  apps: readonly { name: string; iconUrl: string }[];
+  apps: readonly { name: string; slug: string }[];
   connected: boolean;
   onOpen: () => void;
 }
@@ -12,33 +12,9 @@ export interface ComposerConnectAppsProps {
 const LOGO_LIMIT = 3;
 const NAME_LIMIT = 8;
 
-const [logoLoaded, setLogoLoaded] = createStore<Record<string, boolean>>({});
-const askedLogos = new Set<string>();
-
-function loadLogo(url: string): void {
-  if (askedLogos.has(url)) return;
-  askedLogos.add(url);
-  const settle = (loaded: boolean) => {
-    if (!loaded) askedLogos.delete(url);
-    setLogoLoaded((draft) => {
-      draft[url] = loaded;
-    });
-  };
-  const image = new Image();
-  image.onload = () => settle(true);
-  image.onerror = () => settle(false);
-  image.src = url;
-}
-
 export function ComposerConnectApps(props: ComposerConnectAppsProps) {
   const { t, format } = useText();
-  const wanted = createMemo(() => props.apps.slice(0, LOGO_LIMIT).map((app) => app.iconUrl));
-  createEffect(wanted, (urls) => {
-    for (const url of urls) loadLogo(url);
-  });
-  const logos = createMemo(() =>
-    wanted().some((url) => logoLoaded[url] === undefined) ? [] : wanted().filter((url) => logoLoaded[url]),
-  );
+  const logos = createMemo(() => props.apps.slice(0, LOGO_LIMIT));
   const more = () => (props.connected ? props.apps.length - logos().length : 0);
   const status = createMemo(() => {
     const names = props.apps.slice(0, NAME_LIMIT).map((app) => app.name);
@@ -65,7 +41,9 @@ export function ComposerConnectApps(props: ComposerConnectAppsProps) {
       >
         <Show when={logos().length > 0}>
           <span class="composer-strip-logos" data-connected={props.connected ? "" : undefined} aria-hidden="true">
-            <For each={logos()}>{(url) => <PluginIcon iconUrl={url} />}</For>
+            <For each={logos()} keyed={(app) => app.slug}>
+              {(app) => <ComposioLogo app={{ composioSlug: app().slug }} />}
+            </For>
             <Show when={more() > 0}>
               <span class="composer-strip-more">{t("composer.connectApps.more", { count: more() })}</span>
             </Show>
