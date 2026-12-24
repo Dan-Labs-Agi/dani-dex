@@ -205,7 +205,7 @@ export function WorkspacePageRail(props: { hidden?: boolean; children?: PageRail
             />
           </Show>
         }
-        help={<HelpMenu {...help} />}
+        help={<HelpMenu {...help} creditsHidden={layout.railHidden().includes("credits")} />}
         accountMenu={accountMenu()}
       >
         {props.children}

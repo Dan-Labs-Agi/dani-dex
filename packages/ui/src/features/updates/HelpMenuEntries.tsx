@@ -9,7 +9,7 @@ function releaseDate(value: string): Date {
   return new Date(year, month - 1, day);
 }
 
-export function HelpMenuEntries(props: { help: HelpMenuProps; onExplainCredits: () => void }) {
+export function HelpMenuEntries(props: { help: HelpMenuProps; onExplainCredits?: (() => void) | undefined }) {
   const { t, format } = useText();
   return (
     <>
@@ -39,10 +39,14 @@ export function HelpMenuEntries(props: { help: HelpMenuProps; onExplainCredits: 
         <BookOpen class="agent-context-icon size-4" aria-hidden="true" />
         <span>{t("app.help.guides")}</span>
       </DropdownMenu.Item>
-      <DropdownMenu.Item onSelect={() => props.onExplainCredits()}>
-        <CreditIcon class="agent-context-icon size-4" />
-        <span>{t("billing.credits.explainer.title")}</span>
-      </DropdownMenu.Item>
+      <Show when={props.onExplainCredits}>
+        {(onExplainCredits) => (
+          <DropdownMenu.Item onSelect={() => onExplainCredits()()}>
+            <CreditIcon class="agent-context-icon size-4" />
+            <span>{t("billing.credits.explainer.title")}</span>
+          </DropdownMenu.Item>
+        )}
+      </Show>
       <DropdownMenu.Item onSelect={() => props.help.onReportProblem()}>
         <Bug class="agent-context-icon size-4" aria-hidden="true" />
         <span>{t("app.help.reportProblem")}</span>

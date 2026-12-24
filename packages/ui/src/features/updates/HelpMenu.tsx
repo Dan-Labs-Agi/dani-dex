@@ -23,6 +23,7 @@ export interface HelpMenuProps {
   onOpenCreditsExplainer?: () => void;
   onOpenCreditPrices?: () => void;
   creditModels?: readonly CreditMediaModel[] | undefined;
+  creditsHidden?: boolean | undefined;
 }
 
 export function HelpMenu(props: HelpMenuProps) {
@@ -51,7 +52,7 @@ export function HelpMenu(props: HelpMenuProps) {
         </MotionTooltip>
         <DropdownMenu.Portal>
           <DropdownMenu.Content class="agent-context-menu help-menu" aria-label={t("app.help.label")}>
-            <HelpMenuEntries help={props} onExplainCredits={explain} />
+            <HelpMenuEntries help={props} onExplainCredits={props.creditsHidden ? undefined : explain} />
             <SendFeedbackEntry help={props} />
           </DropdownMenu.Content>
         </DropdownMenu.Portal>

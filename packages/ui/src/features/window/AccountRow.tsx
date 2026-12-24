@@ -219,7 +219,7 @@ export function AccountRow(
                     class="ui-action-menu agent-context-menu help-menu account-menu"
                     aria-label={t("app.help.label")}
                   >
-                    <HelpMenuEntries help={help()} onExplainCredits={explain} />
+                    <HelpMenuEntries help={help()} onExplainCredits={props.onCredits ? explain : undefined} />
                   </DropdownMenu.SubContent>
                 </DropdownMenu.Portal>
               </DropdownMenu.Sub>

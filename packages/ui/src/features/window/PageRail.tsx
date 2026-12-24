@@ -478,7 +478,11 @@ export function PageRail(props: PageRailProps) {
   );
   const shownCredits = () => (shown("credits") ? props.onCredits : undefined);
   const usageSummary = () => (
-    <UsageSummary {...props} onCredits={shownCredits()} creditsCurrent={props.current === "credits"} />
+    <UsageSummary
+      {...props}
+      onCredits={shownCredits()}
+      creditsCurrent={shown("credits") && props.current === "credits"}
+    />
   );
   const marketplaceButton = () => (
     <Show when={shown("marketplace") && props.onMarketplace}>
