@@ -558,7 +558,7 @@
     opacity: 0;
   }
 
-  .app-frame-edge > .window-page > :is(.agent-usage, .schedule-pane) {
+  .app-frame-edge > .window-page > .schedule-pane {
     background: transparent;
   }
 
@@ -819,7 +819,6 @@
     > .window-page
     :is(
       .page-header,
-      .agent-usage-body,
       .routine-planner-toolbar,
       .routine-planner-body,
       .routine-planner-empty,

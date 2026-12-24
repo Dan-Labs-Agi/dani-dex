@@ -14,6 +14,7 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { SettingsModal } from "../src/features/settings/SettingsModal";
 import type { SettingsTab } from "../src/features/settings/settings-tabs";
 import type { CodexLiveAccess } from "../src/features/speech/codex-live-access";
+import { AgentUsagePanel } from "../src/features/usage/AgentUsagePanel";
 import { LayoutProvider } from "../src/layout";
 import { PlatformProvider } from "../src/platform";
 import { STORY_AGENTS, STORY_SERVERS } from "../src/preview/fixtures";
@@ -203,6 +204,7 @@ function SettingsModalStory(props: {
               initialTab={props.initialTab}
               openTab={props.openTab}
               codexLiveAccess={props.codexLiveAccess}
+              usage={<AgentUsagePanel serverId="local" hostName="Studio Mac" />}
               onConnectCodex={() => setOpen(false)}
               open={open()}
               value={value()}
@@ -319,6 +321,10 @@ export const Narrow: Story = {
 
 export const Profile: Story = {
   render: () => <SettingsModalStory initialOpen initialTab="profile" />,
+};
+
+export const Usage: Story = {
+  render: () => <SettingsModalStory initialOpen initialTab="usage" />,
 };
 
 export const Notifications: Story = {

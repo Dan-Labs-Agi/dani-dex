@@ -185,7 +185,7 @@
   -webkit-app-region: no-drag;
 }
 
-.app-window > .app-frame-page-card > .window-page-card :is(.agent-usage, .skills-marketplace-topbar) > .page-header {
+.app-window > .app-frame-page-card > .window-page-card .skills-marketplace-topbar > .page-header {
   max-width: 100%;
   padding-inline: var(--dani-space-4) calc(var(--dani-control-sm) + 2 * var(--dani-space-3));
 }
@@ -199,18 +199,6 @@
 }
 
 @container window-page-card (max-width: 720px) {
-  .app-window > .app-frame-page-card > .window-page-card > .agent-usage > .page-header {
-    height: auto;
-    min-height: var(--left-header-height);
-    flex-wrap: wrap;
-    padding-block: var(--dani-space-2);
-  }
-
-  .app-window > .app-frame-page-card > .window-page-card > .agent-usage > .page-header > .agent-usage-controls {
-    flex: 0 1 auto;
-    flex-wrap: wrap;
-  }
-
   .app-window > .app-frame-page-card > .window-page-card > .skills-marketplace {
     --marketplace-inset: var(--dani-space-4);
     grid-template-columns: auto minmax(0, 1fr);

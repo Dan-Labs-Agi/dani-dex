@@ -169,6 +169,29 @@ try {
   results.push("Escape clears the search text first and closes settings after that.");
 
   await pageButton(usage.button).click();
+  await usage.heading.waitFor();
+  assert.equal(
+    await card.getByRole("tab", { name: t("usage.panel.title"), exact: true }).getAttribute("aria-current"),
+    "page",
+    "Usage does not open as an entry of the settings.",
+  );
+  const pane = card.locator(".settings-modal-content");
+  const groupsTop = await card.locator(".settings-page-groups").evaluate((groups) => groups.scrollTop);
+  await pane.evaluate((element) => element.scrollTo({ top: element.scrollHeight }));
+  assert.equal(await card.locator(".settings-page-groups").evaluate((groups) => groups.scrollTop), groupsTop);
+  assert.equal(
+    await pane.evaluate(
+      (element) =>
+        [...element.querySelectorAll("*")].filter(
+          (child) =>
+            ["auto", "scroll"].includes(getComputedStyle(child).overflowY) &&
+            child.scrollHeight > child.clientHeight + 1,
+        ).length,
+    ),
+    0,
+    "The Usage entry has a second scroll area.",
+  );
+  results.push("Usage opens as an entry of the settings with one scroll area.");
   const period = card.getByRole("button", { name: t("usage.panel.period") });
   await period.click();
   const list = page.getByRole("listbox");

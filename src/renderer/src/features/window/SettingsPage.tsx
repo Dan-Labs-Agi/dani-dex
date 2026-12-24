@@ -36,7 +36,7 @@ function markRow(root: HTMLElement, panel: string, anchor: string): boolean {
   const selector: string = `.settings-modal-tab-panel[data-tab="${panel}"] [data-settings-row="${anchor}"]`;
   const found = root.querySelector(selector);
   const target = found?.closest(".settings-modal-card > *") ?? found;
-  if (!(target instanceof HTMLElement)) return false;
+  if (!(target instanceof HTMLElement) || !target.checkVisibility()) return false;
   clearMarks(root);
   target.setAttribute("data-search-match", "");
   target.scrollIntoView({ block: "center" });
@@ -296,12 +296,7 @@ function useOpenHit(go: (view: NextView) => void) {
     } else if (target.kind === "section") {
       go({ place: "server", kind: "page", section: target.section, row: target.anchor });
     } else {
-      go({
-        place: "personal",
-        kind: "page",
-        tab: target.tab,
-        row: target.kind === "row" ? target.anchor : undefined,
-      });
+      go({ place: "personal", kind: "page", tab: target.tab, row: target.anchor });
     }
   };
 }

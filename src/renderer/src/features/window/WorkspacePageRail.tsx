@@ -131,6 +131,7 @@ export function WorkspacePageRail(props: { hidden?: boolean; children?: PageRail
   const current = (): PageRailPage | null => {
     const page = windowPage.page();
     if (page === "agents") return "agents";
+    if (page === "settings" && windowPage.settingsView().tab === "usage") return "usage";
     if (page === "server-settings") {
       const providers =
         serverSettingsShownSection() === "providers" && serverSettingsTarget()?.id === activeServer()?.id;

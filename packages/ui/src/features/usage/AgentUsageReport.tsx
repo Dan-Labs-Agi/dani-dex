@@ -144,9 +144,9 @@ export function AgentUsageReport(props: {
         }
       >
         <div class="agent-usage-overview">
-          <section class="agent-usage-summary" aria-label={t("usage.summary")}>
+          <section class="agent-usage-summary" aria-label={t("usage.summary")} data-settings-row="usage.costAndTokens">
             <div>
-              <p class="agent-usage-hero">
+              <p class="agent-usage-hero" tabindex={-1}>
                 <Amount value={cost() ? totals().estimatedCostUsd : analyticsTokens(totals())} cost={cost()} />
               </p>
               <p class="agent-usage-secondary">
@@ -204,8 +204,8 @@ export function AgentUsageReport(props: {
             />
           </section>
         </div>
-        <section aria-label={t("usage.totals.title")}>
-          <h3>{t("usage.totals.title")}</h3>
+        <section aria-label={t("usage.totals.title")} data-settings-row="usage.totals.title">
+          <h3 tabindex={-1}>{t("usage.totals.title")}</h3>
           <dl class="agent-usage-totals">
             <div>
               <dt>{t("usage.totals.tokens")}</dt>
@@ -233,8 +233,8 @@ export function AgentUsageReport(props: {
             })
           }
         >
-          <div class="agent-usage-section-header">
-            <h3>{t("usage.breakdown.title")}</h3>
+          <div class="agent-usage-section-header" data-settings-row="usage.breakdown.title">
+            <h3 tabindex={-1}>{t("usage.breakdown.title")}</h3>
             <SlidingTabs.List aria-label={t("usage.breakdown.label")}>
               <SlidingTabs.Trigger value="model">{t("usage.breakdown.model")}</SlidingTabs.Trigger>
               <SlidingTabs.Trigger value="agent">{t("usage.breakdown.agent")}</SlidingTabs.Trigger>

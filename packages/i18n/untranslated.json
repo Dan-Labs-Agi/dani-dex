@@ -7871,6 +7871,22 @@
     "zh"
   ],
   "settings.tab.referral.title": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
+  "settings.tab.usage.description": [
+    "ar",
+    "de",
+    "es",
+    "fr",
+    "he",
+    "it",
+    "ja",
+    "ko",
+    "nl",
+    "pl",
+    "pt",
+    "ru",
+    "tr",
+    "zh"
+  ],
   "settings.task.control.admin": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "settings.task.control.description": [
     "ar",
@@ -8644,6 +8660,7 @@
     "zh"
   ],
   "settings.words.pageUpdates": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
+  "settings.words.pageUsage": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "settings.words.pageVoice": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "settings.words.pause": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "settings.words.phones": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
@@ -8774,6 +8791,11 @@
     "zh"
   ],
   "settings.words.updateTrack": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
+  "settings.words.usageBreakdown": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
+  "settings.words.usageCost": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
+  "settings.words.usageCredits": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
+  "settings.words.usageLimits": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
+  "settings.words.usageTotals": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "settings.words.voiceServer": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "settings.words.whatYouHear": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "sidebar.away.close": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
@@ -9666,6 +9688,7 @@
   "uiBlock.quick.label": ["de", "es", "fr", "it", "ja", "pt", "tr"],
   "uiBlock.skip": ["de", "es", "fr", "it", "ja", "pt", "tr"],
   "uiBlock.status.answered": ["de", "es", "fr", "it", "ja", "pt", "tr"],
+  "usage.costAndTokens": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "usage.limits.title": ["ar", "de", "es", "fr", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "tr", "zh"],
   "vault.actionsFor": ["de", "es", "fr", "it", "ja", "ko", "pt", "ru", "tr"],
   "vault.addedBy": ["de", "es", "fr", "it", "ja", "ko", "pt", "ru", "tr"],

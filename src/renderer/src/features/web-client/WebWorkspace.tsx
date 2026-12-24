@@ -374,6 +374,7 @@ import type { SettingsKind, WindowPage } from "../window/window-page-context";
 import { useWorkspaceShortcuts } from "../window/workspace-shortcuts";
 import { workflowAgentProgress } from "../workflows/workflow-agent-progress";
 import { createWorkflowMediaCredits } from "../workflows/workflow-media-credits";
+import type { WebAccountSettingsTab } from "./WebAccountSettings";
 import { WebAgentSettings } from "./WebAgentSettings";
 import { WebConnectComputer } from "./WebConnectComputer";
 import { WebMobileNavigation, type WebMobilePane } from "./WebMobileNavigation";
@@ -455,7 +456,7 @@ async function reportedFailure(send: () => Promise<unknown>, options: PromptAnsw
   }
 }
 
-type HostPageView = "usage" | "schedule" | "tasks" | "workflows" | "library" | "crm";
+type HostPageView = "schedule" | "tasks" | "workflows" | "library" | "crm";
 
 type WebWorkspaceProps = {
   accountId: string;
@@ -941,6 +942,9 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
   let notificationFocusNonce = 0;
   const [keyboardFocusRequest, setKeyboardFocusRequest] = createSignal<number | null>(null);
   let keyboardFocusNonce = 0;
+  const [accountSettingsOpener, setAccountSettingsOpener] = createSignal<HTMLElement | null>(null);
+  const [accountSettingsTab, setAccountSettingsTab] = createSignal<WebAccountSettingsTab>("profile");
+  const usageShown = () => page() === "settings" && accountSettingsTab() === "usage";
   createEffect(accountSettingsOpen, (open) => {
     if (open) return;
     setNotificationFocusRequest(null);
@@ -1298,12 +1302,17 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
     openMarketplace();
   }
   function openAccountSettings() {
+    setAccountSettingsOpener(document.activeElement instanceof HTMLElement ? document.activeElement : null);
     setMobilePane("conversation");
     setHostPage(null);
     setMarketplaceOpen(false);
     serverSettings.setOpen(false);
     setAccountSettingsLoaded(true);
     setAccountSettingsOpen(true);
+  }
+  function openUsage() {
+    setAccountSettingsTab("usage");
+    openAccountSettings();
   }
   createEffect(
     () => workspace.state.status === "online",
@@ -1379,9 +1388,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
   });
   const mediaCredits = createWorkflowMediaCredits(
     () =>
-      (page() === "workflows" || page() === "usage") && workspace.state.status === "online"
-        ? (server()?.id ?? null)
-        : null,
+      (page() === "workflows" || usageShown()) && workspace.state.status === "online" ? (server()?.id ?? null) : null,
     () => workflowHost.workflows.mediaCredits(),
   );
   const librarySupported = () => workspace.state.capabilities.includes(STORAGE_CAPABILITY);
@@ -3005,6 +3012,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
   const railPage = (): PageRailPage | null => {
     const current = page();
     if (current === "agents") return "agents";
+    if (usageShown()) return "usage";
     if (current === "server-settings") return serverSettingsShownSection() === "providers" ? "providers" : null;
     return current === "pricing" ? null : current;
   };
@@ -3136,10 +3144,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
               onProviders={providersRailAction()}
               onCrm={crmRailAction()}
               onCrmConnectors={crmConnectorsAction()}
-              onUsage={(button) => {
-                const id = server()?.id;
-                if (id) void openHostPage(id, "usage", button);
-              }}
+              onUsage={openUsage}
               mediaCredits={page() === "workflows" ? mediaCredits() : undefined}
               onMediaCredits={openMediaService}
               hiddenItems={layout.railHidden()}
@@ -3227,11 +3232,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
               page={
                 <Show
                   when={
-                    page() === "usage" ||
-                    page() === "schedule" ||
-                    page() === "workflows" ||
-                    page() === "library" ||
-                    page() === "crm"
+                    page() === "schedule" || page() === "workflows" || page() === "library" || page() === "crm"
                       ? server()
                       : undefined
                   }
@@ -3349,26 +3350,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                   }
                 >
                   {(target) => (
-                    <Switch
-                      fallback={
-                        <Loading>
-                          <AgentUsagePanel
-                            port={usageCalls}
-                            serverId={target().id}
-                            hostName={target().name}
-                            onBack={closeHostPage}
-                            limits={
-                              <UsageLimits
-                                {...creditsCard.card}
-                                usageRows={usageRows()}
-                                mediaCredits={mediaCredits()}
-                                onMediaCredits={openMediaService}
-                              />
-                            }
-                          />
-                        </Loading>
-                      }
-                    >
+                    <Switch>
                       <Match when={page() === "workflows"}>
                         <Show when={target().id} keyed>
                           {(serverId) => (
@@ -3717,6 +3699,29 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                         notifications={notificationSettings}
                         notificationFocusRequest={notificationFocusRequest()}
                         keyboardFocusRequest={keyboardFocusRequest()}
+                        restoreFocusTarget={accountSettingsOpener()}
+                        tab={accountSettingsTab()}
+                        onTabChange={setAccountSettingsTab}
+                        usageAvailable={server() !== undefined}
+                        usage={
+                          <Show when={server()}>
+                            {(target) => (
+                              <AgentUsagePanel
+                                port={usageCalls}
+                                serverId={target().id}
+                                hostName={target().name}
+                                limits={
+                                  <UsageLimits
+                                    {...creditsCard.card}
+                                    usageRows={usageRows()}
+                                    mediaCredits={mediaCredits()}
+                                    onMediaCredits={openMediaService}
+                                  />
+                                }
+                              />
+                            )}
+                          </Show>
+                        }
                       />
                     </Loading>
                   </Show>
@@ -4209,10 +4214,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                   onOpenMcpSignIn={openMcpSignInFromChat()}
                   mcpSignedIn={mcpSignedIn}
                   refreshMcpSignIns={refreshMcpSignInsFromChat}
-                  onOpenUsage={(trigger) => {
-                    const id = server()?.id;
-                    if (id) void openHostPage(id, "usage", trigger);
-                  }}
+                  onOpenUsage={openUsage}
                   agent={conversationAgent()}
                   agents={workspace.profiles()}
                   mentionAgents={mentionAgents()}

@@ -45,6 +45,7 @@ import { createSettingsHostedServersStore } from "@dani-dex/ui/features/settings
 import { createSettingsMobileConnectStore } from "@dani-dex/ui/features/settings/stores/mobile-connect-store";
 import { createSettingsProfileStore } from "@dani-dex/ui/features/settings/stores/profile-store";
 import { createSettingsUpdatesStore } from "@dani-dex/ui/features/settings/stores/updates-store";
+import type { JSX } from "@solidjs/web";
 import { createEffect, createSignal, Show, untrack } from "solid-js";
 import { useI18n } from "../../i18n-context";
 import { ComputerUseSetup } from "../computer-use/ComputerUseSetup";
@@ -106,6 +107,7 @@ interface SettingsModalProps {
   billingApi?: BillingDesktopApi;
   referralApi?: ReferralDesktopApi | undefined;
   licenseApi?: LicenseDesktopApi | undefined;
+  usage: JSX.Element;
   creditsApi?: CreditsDesktopApi | undefined;
   onCreditsChange?: ((credits: CreditsState) => void) | undefined;
   onBuyCredits?: ((serverId: string | null) => void) | undefined;
@@ -218,6 +220,7 @@ export function SettingsModal(props: SettingsModalProps) {
         (value === "agent-dock" && agentDockShown()) ||
         value === "computer-use" ||
         value === "profile" ||
+        value === "usage" ||
         value === "billing" ||
         value === "referral" ||
         value === "mobile-connect" ||
@@ -399,6 +402,8 @@ export function SettingsModal(props: SettingsModalProps) {
             onSignOut={props.onSignOut}
           />
         </SettingsTabPanel>
+
+        <SettingsTabPanel {...panel("usage")}>{props.usage}</SettingsTabPanel>
 
         <SettingsTabPanel {...panel("billing")}>
           <BillingPanel

@@ -59,7 +59,6 @@ import { appSettingRowOpener } from "../settings/setting-link-targets";
 import { useSettings } from "../settings/settings-context";
 import { isReaderAuthor } from "../team/reader-identity";
 import { usePresence } from "../team/team-context";
-import { useUsage } from "../usage/usage-context";
 import { useWindowPage } from "../window/window-page-context";
 import { backgroundWorkKey } from "./background-work-key";
 import { Conversation } from "./Conversation";
@@ -192,7 +191,6 @@ export function WorkspaceConversation(props: { account: () => CentralAuthUser })
   const remoteLoading = () =>
     activeServer()?.kind === "remote" && (!serverScope.loaded() || !conversations[activeAgent()?.id ?? ""]?.loaded);
   const panelAgentStatus = () => (remoteLoading() ? { ...agentStatus(), phase: "starting" as const } : agentStatus());
-  const usage = useUsage();
   const windowPage = useWindowPage();
   const mediaApproval = useDesktopMediaApproval();
   const auth = useAuth();
@@ -525,7 +523,7 @@ export function WorkspaceConversation(props: { account: () => CentralAuthUser })
           retryConnection: (serverId) => serversPort().servers.retryConnection(serverId),
           onOpenServer: selectServer,
         }}
-        onOpenUsage={(trigger) => usage.openUsage(activeServer()?.id ?? "local", trigger, activeAgent()?.id)}
+        onOpenUsage={(trigger) => windowPage.openUsage(trigger, activeAgent()?.id)}
         agentStatus={panelAgentStatus()}
         agentsConnecting={agentListConnecting() || (remoteLoading() && activeServer()?.state === "online")}
         accountUsage={withHostAccountUsage(auth.accountUsage(), hostAccountLimits())}

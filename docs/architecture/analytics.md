@@ -238,9 +238,11 @@ Tool and media fees are outside the estimate. Stored estimates retain their pric
 
 ### Host-wide Usage
 
-Desktop opens Usage from the server context menu. It keeps the previous workspace mounted and
-inert until Back, so conversation drafts and settings survive navigation. Agent settings opens
-the same report with an agent filter. Host changes clear the filter and stale responses are rejected.
+Desktop and the web client show Usage as an entry of the settings, after Profile. The page rail and
+the small usage card open the settings at this entry. On desktop the command palette and the search of
+the settings open it too, and agent settings opens the same report with an agent filter. The chat
+stays mounted behind the settings card, so a draft survives. Host changes clear the filter and stale
+responses are rejected.
 The iPhone app opens Usage from the server menu in a sheet. It reads the same route through
 `readHostAnalytics` in `@dani-dex/team-client` and shows the per-agent rows; a row or the header
 filter narrows the report to one agent. The agent Usage page reads the same route with the agent

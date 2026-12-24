@@ -93,7 +93,8 @@ function UsageStory(props: {
         style={{
           width: props.narrow ? "390px" : "100%",
           height: "900px",
-          overflow: "hidden",
+          overflow: "auto",
+          padding: "0 var(--dani-space-6)",
           background: "var(--dani-bg-canvas)",
         }}
       >
@@ -101,7 +102,6 @@ function UsageStory(props: {
           hostName="Local host"
           serverId="local"
           agentId={props.agentId}
-          onBack={fn()}
           machine={machine()}
           limits={limits()}
         />

@@ -2,6 +2,7 @@ import type { AppInfo } from "@dani-dex/contracts/ipc";
 import type { AppTextKey } from "@dani-dex/i18n";
 import {
   Bell,
+  ChartArea,
   CircleArrowDown,
   CreditCard,
   Gift,
@@ -32,6 +33,7 @@ export type SettingsTab =
   | "agent-dock"
   | "computer-use"
   | "profile"
+  | "usage"
   | "billing"
   | "referral"
   | "mobile-connect"
@@ -56,6 +58,7 @@ type SettingsNavItem = {
   icon: typeof Settings;
   group?: AppTextKey;
   rows: ReadonlyArray<SettingsRow>;
+  rowsOpenPage?: boolean;
 };
 
 export const navItems: ReadonlyArray<SettingsNavItem> = [
@@ -174,6 +177,21 @@ export const navItems: ReadonlyArray<SettingsNavItem> = [
       { titleKey: "settings.profile.email.title", descriptionKey: "settings.profile.email.description" },
       { titleKey: "settings.profile.sessions.title", descriptionKey: "settings.profile.sessions.description" },
     ],
+  },
+  {
+    value: "usage",
+    titleKey: "usage.panel.title",
+    descriptionKey: "settings.tab.usage.description",
+    icon: ChartArea,
+    group: "settings.sections.group.account",
+    rows: [
+      { titleKey: "usage.limits.title" },
+      { titleKey: "app.rail.credits" },
+      { titleKey: "usage.costAndTokens" },
+      { titleKey: "usage.totals.title" },
+      { titleKey: "usage.breakdown.title" },
+    ],
+    rowsOpenPage: true,
   },
   {
     value: "billing",

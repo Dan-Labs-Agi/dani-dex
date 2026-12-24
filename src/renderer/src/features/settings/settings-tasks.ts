@@ -52,7 +52,7 @@ export const SETTINGS_TASKS: readonly SettingsTask[] = [
     icon: Sparkles,
     rows: [],
     sections: ["providers"],
-    moreTabs: ["voice", "skill-router"],
+    moreTabs: ["usage", "voice", "skill-router"],
     moreSections: ["agents"],
   },
   {

@@ -78,6 +78,7 @@ import { codexLiveAccess as codexLiveAccessOf } from "./features/speech/codex-li
 import { useUpdates } from "./features/updates/updates-context";
 import { useWhatsNew } from "./features/updates/whats-new-context";
 import { usePlanLimitRows } from "./features/usage/plan-limit-rows";
+import { WorkspaceUsage } from "./features/usage/WorkspaceUsage";
 import { createLinkAccountStore } from "./features/vault/stores/link-account-store";
 import { createNearWalletStore } from "./features/vault/stores/near-wallet-store";
 import { createVaultStore } from "./features/vault/stores/vault-store";
@@ -1110,6 +1111,7 @@ function AppSettings(props: AccountProps) {
         billingApi={appPort().billing}
         referralApi={appPort().referral}
         licenseApi={appPort().license}
+        usage={<WorkspaceUsage />}
         creditsApi={appPort().credits}
         onCreditsChange={windowPage.adoptCredits}
         onBuyCredits={(serverId) => windowPage.openCredits(serverId)}

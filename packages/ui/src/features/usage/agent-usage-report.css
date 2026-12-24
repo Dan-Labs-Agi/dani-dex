@@ -93,6 +93,9 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.agent-usage-table {
+  position: relative;
+}
 .agent-usage-table table {
   width: 100%;
   border-collapse: collapse;
