@@ -415,6 +415,7 @@ export function AccountLogin(props: AccountLoginProps) {
       ref={(element) => {
         screen = element;
       }}
+      beat={verified() ? "signed-in" : loginStep()}
       greeting={verified()}
       corner={
         <Show when={languageButtonShown() && props.onChangeLanguage && props.language}>

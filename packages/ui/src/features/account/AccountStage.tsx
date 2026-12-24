@@ -1,9 +1,11 @@
 import type { JSX } from "@solidjs/web";
 import { ChiefCharacter } from "../agents/AgentAvatar";
+import { AccountLight } from "./AccountLight";
 
 const PRODUCT_NAME = "Dani Dex";
 
 interface AccountStageProps {
+  beat?: string;
   children: JSX.Element;
   corner?: JSX.Element;
   greeting?: boolean;
@@ -22,6 +24,7 @@ export function AccountStage(props: AccountStageProps) {
         {props.corner}
       </div>
       {props.children}
+      <AccountLight beat={props.beat} />
     </main>
   );
 }

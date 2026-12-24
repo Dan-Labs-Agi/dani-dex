@@ -27,6 +27,8 @@
 .account-stage .account-login-logo {
   --agent-avatar-sway: 0.3;
 
+  width: 80px;
+  height: 80px;
   margin: -8px -16px -16px;
 }
 
@@ -44,6 +46,21 @@
   align-items: end;
   padding-block: var(--dani-space-8) 48px;
   text-align: start;
+}
+
+.account-stage-light {
+  position: relative;
+  width: 100%;
+  min-height: 120px;
+  flex: 0 1 max(240px, 35vh);
+  -webkit-app-region: no-drag;
+}
+
+.account-stage-light canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .account-login-copy,

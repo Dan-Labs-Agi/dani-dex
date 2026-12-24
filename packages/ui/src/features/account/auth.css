@@ -93,10 +93,6 @@
   color: var(--dani-danger);
 }
 
-.account-login > .account-login-error {
-  margin-top: 18px;
-}
-
 .account-login-loader {
   min-height: 88px;
   display: flex;
@@ -146,10 +142,6 @@
 .account-login-primary {
   background: var(--dani-surface-light);
   color: var(--dani-text-on-light);
-}
-
-.account-login > .account-login-primary {
-  margin-top: 30px;
 }
 
 @keyframes account-login-spin {
