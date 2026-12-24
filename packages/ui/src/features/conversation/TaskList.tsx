@@ -79,7 +79,6 @@ export function TaskList(props: TaskListProps) {
         done={done()}
         total={total()}
         title={props.title ?? t("chat.taskList.title")}
-        count={t("chat.taskList.count", { done: place(), total: total() })}
         active={active()}
         summary={t("chat.taskList.summary", { done: done(), total: total() })}
       />

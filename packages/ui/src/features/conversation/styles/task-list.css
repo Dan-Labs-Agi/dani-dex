@@ -375,10 +375,6 @@
   white-space: normal;
 }
 
-.task-list-plan[data-open] .task-list-count {
-  display: none;
-}
-
 .task-list-plan .task-list-item {
   gap: var(--dani-space-2);
   padding: var(--dani-space-1) 0;
