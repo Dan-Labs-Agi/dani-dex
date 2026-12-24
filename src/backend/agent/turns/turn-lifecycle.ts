@@ -140,7 +140,7 @@ import {
 } from "../subagent-updates";
 import { collectProviderUsage } from "../usage/usage-collection";
 import { USAGE_LIMIT_METHOD, type UsageLimitGate } from "../usage/usage-limit-gate";
-import { dropPlaceholderAnswers, isEmptyAttemptText } from "./attempt-text";
+import { dropPlaceholderAnswers, isEmptyAnswer, isEmptyAttemptText, isRepeatedWork } from "./attempt-text";
 import { endedTaskReportNote, noResultNote } from "./teammate-notes";
 import { type ToolStep, toolStep } from "./tool-steps";
 import { type ToolOutcome, TurnTraces, traceMessage } from "./turn-traces";
@@ -3821,13 +3821,6 @@ export class TurnOperationFailed extends Schema.TaggedError<TurnOperationFailed>
 
 const { sync: turnStep, rewrap: toTurnOperationFailed } = causeHelpers(TurnOperationFailed);
 
-function isRepeatedWork(item: { type?: unknown; phase?: unknown; text?: unknown; failureReport?: unknown }): boolean {
-  if (item.type === "userMessage" || item.type === "reasoning" || item.type === "contextCompaction") return false;
-  if (item.type !== "agentMessage") return true;
-  if (item.failureReport === true) return false;
-  return item.phase !== "commentary" && hasText(item);
-}
-
 const NO_ANSWER_CHECKED_PROVIDERS: ReadonlySet<AgentProviderId> = new Set([
   "codex",
   "claude",
@@ -3890,14 +3883,6 @@ function codeModeDaniDexTool(call: unknown): string | null {
 function isUserReactionCall(item: DynamicRecord): boolean {
   const threadItem = toThreadItem(item);
   return threadItem !== null && daniDexTool(threadItem) === "react_to_user_message";
-}
-
-function isEmptyAnswer(item: { type?: unknown; phase?: unknown; text?: unknown }): boolean {
-  return item.type === "agentMessage" && item.phase !== "commentary" && !hasText(item);
-}
-
-function hasText(item: { text?: unknown }): boolean {
-  return isString(item.text) && item.text.trim() !== "";
 }
 
 function replaysStartedResult({ delivery, restartedResult, restartedTurnId }: DeliveryContext): boolean {
