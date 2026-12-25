@@ -43,6 +43,7 @@ import type { TurnModelUsage } from "../backend/database/agent-usage";
 import type { WorkflowRunEnd } from "../backend/workflows/workflows";
 import { analyticsDomain } from "./analytics-domain";
 import { type AnalyticsOperationFailure, analyticsIO, analyticsSync } from "./analytics-effects";
+import { systemFailureCode } from "./analytics-failure-code";
 import { PROVIDER_AUTH_KINDS, type ProviderAuthKind } from "./analytics-provider-auth";
 import type { WebhookDeliveryReport } from "./hosting/host-events-service";
 import type { MainLoopStallProfile } from "./lifecycle/resource-monitor";
@@ -70,7 +71,6 @@ import { UNCLEAN_EXIT_ENUMS, type UncleanExitProperties } from "./run-marker";
 const OPENPANEL_API_URL = "https://auth.dani.danlab.dev/analytics/api";
 const OPENPANEL_CLIENT_ID = "6c989975-87ef-4f0c-857e-ab449a65b5c2";
 const OPENPANEL_ORIGIN = "openbot-app://app";
-const PROVIDER_EVENT_PATTERN = new RegExp(`^(?:${AGENT_PROVIDERS.join("|")})_(?:diagnostic|exited|start_failed)$`, "u");
 
 const MAX_PENDING_EVENTS = 100;
 const MAX_ACTIVE_TURNS = 1_000;
@@ -1641,25 +1641,4 @@ function normalizedTurnStatus(value: string): string {
 function noteTurnFailure(turn: ActiveTurn, failure: FailureSignal): void {
   if (failure.causeCode === "unknown" && turn.failure && turn.failure.causeCode !== "unknown") return;
   turn.failure = { failureCode: systemFailureCode(failure.code), causeCode: failure.causeCode };
-}
-
-function systemFailureCode(value: string): string {
-  switch (value) {
-    case "context_compaction_failed":
-    case "delivery_start_failed":
-    case "delivery_turn_association_failed":
-    case "interrupt_failed":
-    case "memory_commit_failed":
-    case "provider_history_backfill_pending":
-    case "provider_metadata_refresh_failed":
-    case "routine_delivery_failed":
-    case "routine_delivery_recovery_failed":
-    case "routine_scheduler_failed":
-    case "server_request_failed":
-      return value;
-    default:
-      if (PROVIDER_EVENT_PATTERN.test(value)) return value;
-      if (value.startsWith("agent_")) return "agent_event_failed";
-      return "unknown";
-  }
 }

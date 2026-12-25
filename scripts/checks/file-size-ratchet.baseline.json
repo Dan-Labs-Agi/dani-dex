@@ -54,7 +54,7 @@
   "src/backend/providers/pi/pi-client.ts": 1537,
   "src/backend/providers/provider-drivers.ts": 1754,
   "src/backend/workflows/workflows.ts": 2419,
-  "src/main/analytics.ts": 1661,
+  "src/main/analytics.ts": 1645,
   "src/main/application-services.ts": 4733,
   "src/main/account/central-auth-manager.ts": 3150,
   "src/main/hosting/host-service.ts": 2216,
