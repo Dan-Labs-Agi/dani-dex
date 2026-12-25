@@ -25,7 +25,7 @@
   "scripts/e2e/browser/browser-smoke-electron.ts": 4752,
   "scripts/hosting/leaseweb-pool.ts": 2259,
   "scripts/e2e/messaging/messaging-whatsapp-e2e.ts": 2317,
-  "scripts/e2e/integration/plan-continuation-e2e.ts": 1578,
+  "scripts/e2e/integration/plan-continuation-e2e.ts": 1573,
   "scripts/dev/seed-dev-state.ts": 1745,
   "scripts/e2e/hosting/signal-security-e2e.ts": 2006,
   "scripts/e2e/accounts/stripe-flows-e2e.ts": 4433,
