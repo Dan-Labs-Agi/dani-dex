@@ -1,0 +1,106 @@
+name: In-app update check
+
+on:
+  push:
+    branches:
+      - operator/ui-port
+    paths:
+      - .github/workflows/in-app-update-check.yml
+      - scripts/e2e/releases/in-app-update-e2e.ts
+
+permissions:
+  contents: read
+
+concurrency:
+  group: in-app-update-check-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: In-app update from ${{ matrix.file }} on ${{ matrix.runner }}
+    if: github.repository == 'Dan-Labs-Agi/dani-dex'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            target: macos
+            file: dani-dex-0.81.10-arm64.zip
+            sha512: g4N5AgEffUqMusnPhM6OLiJNNa7FF0eQxQofq5UvLO4915Losli3n8CH8mPA3HQpOEkCqgOXniY4P9Wy2FJp9g==
+          - runner: macos-26
+            target: macos
+            file: dani-dex-0.81.10-arm64.zip
+            sha512: g4N5AgEffUqMusnPhM6OLiJNNa7FF0eQxQofq5UvLO4915Losli3n8CH8mPA3HQpOEkCqgOXniY4P9Wy2FJp9g==
+          - runner: macos-15-intel
+            target: macos
+            file: dani-dex-0.81.10-x64.zip
+            sha512: 85HVV+tzybvKonSFSMLZwDRB1AQdi46pLIx0eKv9nm7taJ671jdWoaWEQj5yOVJ1gvzzQu7b2kNTE0zhuR0CIA==
+          - runner: windows-2025
+            target: windows
+            file: dani-dex-0.81.10-x64.exe
+            sha512: BY/9SUYmLXADO/F3a1nFRx1cVbMkl+7mukktqVlE8tyff1Lwfo2v/f+G1q6zPD4jS1DbSrN8KAhbkjzmFBk59w==
+          - runner: ubuntu-24.04
+            target: linux
+            file: dani-dex-0.81.10-x86_64.AppImage
+            sha512: T45bQZvwOn9Rxg4APvF3NrooaTcHv6CHq8YJ0fHLYPoy15uGr35k27cdnJ8ZRsDc5Uh9sIr+AluBuWLil0g+VQ==
+          - runner: ubuntu-24.04-arm
+            target: linux-arm64
+            file: dani-dex-0.81.10-arm64.AppImage
+            sha512: OVtA2IbRn/kCHVH7EQBRaoBj1SPeWIN6AkiCJM+9I0XTdJ9HeNJFk0wn2pBUJY3WA7iED9850h8UekAfkdOKYg==
+    env:
+      FEED_URL: https://dl.dani.danlab.dev/desktop/
+      FILE: ${{ matrix.file }}
+      SHA512: ${{ matrix.sha512 }}
+      TARGET: ${{ matrix.target }}
+    steps:
+      - name: Check out the test
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: ./.github/actions/setup-bun
+
+      - name: Download the previous release
+        id: download
+        shell: bash
+        run: |
+          set -euo pipefail
+          directory="$RUNNER_TEMP/previous"
+          mkdir -p "$directory"
+          curl --fail --silent --show-error --location --retry 3 --output "$directory/$FILE" "$FEED_URL$FILE"
+          hash=$(openssl dgst -sha512 -binary "$directory/$FILE" | openssl base64 -A)
+          if [ "$hash" != "$SHA512" ]; then
+            echo "The SHA-512 of $FILE is $hash. The expected value is $SHA512." >&2
+            exit 1
+          fi
+          echo "file=$directory/$FILE" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare Linux for the AppImage
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends --yes xvfb fuse3
+          sudo install -m 0644 build/linux/openbot.apparmor /etc/apparmor.d/openbot
+          sudo apparmor_parser -r /etc/apparmor.d/openbot
+          sudo install -d -o "$(id -u)" -g "$(id -g)" /opt/dani-dex
+
+      - name: Update from the previous release with the updater of the app
+        shell: bash
+        env:
+          PREVIOUS_FILE: ${{ steps.download.outputs.file }}
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a bun scripts/e2e/releases/in-app-update-e2e.ts "$TARGET" "--previous-artifact=$PREVIOUS_FILE"
+          else
+            bun scripts/e2e/releases/in-app-update-e2e.ts "$TARGET" "--previous-artifact=$PREVIOUS_FILE"
+          fi
+
+      - name: Show the report
+        if: always()
+        shell: bash
+        run: cat .dani-build/in-app-update-e2e/report.json || true
