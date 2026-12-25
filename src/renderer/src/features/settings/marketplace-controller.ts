@@ -2,25 +2,17 @@ import { X_AGENT_LISTING_ID, X_EXTENSION_URL } from "@dani-dex/contracts/browser
 import { COMPOSIO_PLUGIN_SLUG, type ComposioApp, composioAppId } from "@dani-dex/contracts/composio-apps";
 import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import type {
-  AddedAgent,
-  ClientAgentSummary,
   GithubSkillSource,
   InstalledSkill,
   MacAutomationResult,
-  MacAutomationTarget,
   MarketplaceAgentDetail,
-  MarketplaceAgentQuery,
   MarketplaceAgentSkill,
   MarketplaceAgentSummary,
   MarketplaceSkillDetail,
-  MarketplaceSkillQuery,
-  MarketplaceSkillSummary,
   McpServerAccess,
   McpServerConfig,
   McpSignInAppState,
-  McpSignInRelayPage,
   McpSignInState,
-  McpTestResult,
   SaveMcpSignInAppInput,
 } from "@dani-dex/contracts/ipc";
 import {
@@ -42,9 +34,8 @@ import {
 } from "@dani-dex/contracts/mcp-accounts";
 import { type McpConnectFlow, mcpFlowFields, savedKeyFlow } from "@dani-dex/contracts/mcp-connect-flows";
 import { createPluginShareUrl } from "@dani-dex/contracts/plugin-links";
-import type { InstallTeamBlueprintInput, InstallTeamBlueprintResult } from "@dani-dex/contracts/team-blueprint";
+import type { InstallTeamBlueprintInput } from "@dani-dex/contracts/team-blueprint";
 import { TOAST_DURATION, toast } from "@dani-dex/ui";
-import type { BrowserViewRuntime } from "@dani-dex/ui/features/browser/BrowserLiveView";
 import { connectorSummary } from "@dani-dex/ui/features/connectors/ConnectorDetailPanel";
 import { CONNECTOR_LISTINGS } from "@dani-dex/ui/features/connectors/connector-catalog";
 import { isConnectorId } from "@dani-dex/ui/features/connectors/connectors";
@@ -57,7 +48,6 @@ import type {
   MarketplaceApp,
   MarketplaceAppConnection,
   MarketplaceAppStatus,
-  MarketplaceAppsBlock,
   MarketplaceMacAutomation,
   MarketplaceMcpAccess,
   MarketplaceModel,
@@ -68,7 +58,6 @@ import type {
 } from "@dani-dex/ui/features/marketplace/marketplace-model";
 import { pluginNeedsMac, X_APP_ID } from "@dani-dex/ui/features/marketplace/marketplace-model";
 import { composioCategoryLabel, serverAddress } from "@dani-dex/ui/features/marketplace/marketplace-view";
-import type { McpConnectSubject } from "@dani-dex/ui/features/settings/McpConnectShell";
 import {
   currentPluginAppConfig,
   isPluginAppConfig,
@@ -84,17 +73,32 @@ import { actionToast } from "../../action-toast";
 import { desktopAnalytics } from "../../analytics";
 import { writeClipboardText } from "../../clipboard";
 import type { AgentSkillCalls } from "../../skills-port";
-import type { ConnectorRegistry } from "../connectors/connector-registry";
 import type { McpServerSignIn, McpServerTools } from "../servers/mcp-server-tools";
 import { mcpSignInRecord } from "../servers/mcp-servers";
 import { desktopMarketplaceCalls, type MarketplaceCalls, type MarketplaceSignInRelay } from "./marketplace-calls";
+import {
+  type AddedRecord,
+  agentQuery,
+  type ChangeRemoval,
+  GITHUB_READ_KEPT_MS,
+  type LinkedListing,
+  MAC_AUTOMATION_APP_NAME,
+  type MarketplaceAgentRow,
+  type MarketplaceControllerProps,
+  type MarketplaceSignInRelayState,
+  type PendingAgentUpdate,
+  type PendingConnect,
+  type PendingServerReplace,
+  SIGN_IN_RELAY_POLL_MS,
+  skillSlug,
+  takesUpdate,
+} from "./marketplace-controller-types";
 import { createPluginAppConfig } from "./marketplace-plugin-catalog";
 import { appLogoOfServer } from "./marketplace-plugin-source";
 import { localizedPlugin } from "./marketplace-plugin-text";
 import { agentHomeCache, marketplaceErrorMessage, skillHomeCache } from "./marketplace-shared";
 import {
   cancelRemoval,
-  type HeldRemoval,
   heldChangeSettled,
   holdRemoval,
   onHeldChangeSettled,
@@ -103,136 +107,11 @@ import {
   removalWaits,
 } from "./marketplace-skill-removals";
 
-export type MarketplaceAgentRow = Pick<
-  ClientAgentSummary,
-  "id" | "name" | "title" | "avatarSeed" | "avatarHue" | "avatarUrl"
-> & {
-  marketplaceSource?: ClientAgentSummary["marketplaceSource"];
-};
-
-type LinkedListing =
-  | { kind: "agent"; detail: MarketplaceAgentDetail }
-  | { kind: "skill"; skill: MarketplaceSkillSummary };
-
-export interface MarketplaceControllerProps {
-  open: boolean;
-  agents: readonly MarketplaceAgentRow[];
-  activeAgentId: string;
-  onOpenChange: (open: boolean) => void;
-  onTrySkill?: ((agentId: string, skill: MarketplaceSkillDetail) => void) | undefined;
-  onCreateSkill?: ((agentId: string) => void) | undefined;
-  onAgentInstalled?: ((agent: AddedAgent, serverId?: string) => void | Promise<void>) | undefined;
-  onTeamInstalled?: ((team: InstallTeamBlueprintResult) => void) | undefined;
-  personaServerId?: string | undefined;
-  plugins?: readonly MarketplacePluginDetail[] | undefined;
-  pluginServerId?: string | undefined;
-  pluginsBlocked?: MarketplaceAppsBlock | undefined;
-  pluginHostName?: string | undefined;
-  pluginSignInRelay?: boolean | undefined;
-  pluginHostView?: { runtime: BrowserViewRuntime; clipboard: boolean } | undefined;
-  pluginAccounts?: boolean | undefined;
-  pluginAccess?: boolean | undefined;
-  hostServerId?: string | undefined;
-  agentServerId?: string | undefined;
-  agentUpdateServerId?: string | undefined;
-  xApp?: boolean | undefined;
-  githubSkills?: boolean | undefined;
-  onRunPluginPrompt?: ((agentId: string, prompt: MarketplacePluginPrompt) => void) | undefined;
-  connectors?: ConnectorRegistry | undefined;
-  calls?: MarketplaceCalls | undefined;
-  macOS?: boolean | undefined;
-  macAppsUnavailable?: boolean | undefined;
-  pluginSignInApp?: boolean | undefined;
-  mcpToolRuntimeNote?: string | null | undefined;
-  mcpSignInRequest?: string | null | undefined;
-  onMcpSignInRequestHandled?: (() => void) | undefined;
-  onMcpSignIns?: ((serverId: string, states: Readonly<Record<string, McpSignInState>>) => void) | undefined;
-}
-
-interface PendingConnect {
-  subject: McpConnectSubject;
-  flows: readonly [McpConnectFlow, ...McpConnectFlow[]];
-  signIn?: () => Promise<McpTestResult>;
-  settle: (config: McpServerConfig | null) => void;
-}
-
 export interface PendingSkillConfirm {
   kind: "replace" | "remove";
   agents: string;
   settle: (confirmed: boolean) => void;
 }
-
-interface PendingServerReplace {
-  server: string;
-  app: string;
-  settle: (confirmed: boolean) => void;
-}
-
-interface PendingAgentUpdate {
-  agentName: string;
-  changed: readonly { skillId: string; name: string }[];
-  othersCount: number;
-  settle: (replaceSkillIds: string[] | null) => void;
-}
-
-interface ChangeRemoval {
-  agentId: string;
-  modified: boolean;
-  removal: HeldRemoval;
-}
-
-function takesUpdate(skill: InstalledSkill): boolean {
-  return (
-    skill.state === "update-available" ||
-    skill.state === "installed" ||
-    (skill.state === "modified" && skill.availableVersion > skill.installedVersion)
-  );
-}
-
-function agentQuery({
-  query,
-  category,
-  featured,
-  verified,
-  sort,
-  cursor,
-  limit,
-}: MarketplaceSkillQuery): MarketplaceAgentQuery {
-  return {
-    query,
-    cursor,
-    ...(category ? { category } : {}),
-    ...(featured === undefined ? {} : { featured }),
-    ...(verified === undefined ? {} : { verified }),
-    ...(sort === "installs" ? { sort } : {}),
-    ...(limit === undefined ? {} : { limit }),
-  };
-}
-
-const MAC_AUTOMATION_APP_NAME = {
-  calendar: "marketplace.app.automation.app.calendar",
-  contacts: "marketplace.app.automation.app.contacts",
-  mail: "marketplace.app.automation.app.mail",
-  notes: "marketplace.app.automation.app.notes",
-  reminders: "marketplace.app.automation.app.reminders",
-  messages: "marketplace.app.automation.app.messages",
-  safari: "marketplace.app.automation.app.safari",
-} as const satisfies Record<MacAutomationTarget, string>;
-
-const SIGN_IN_RELAY_POLL_MS = 1_000;
-const GITHUB_READ_KEPT_MS = 5 * 60_000;
-
-interface MarketplaceSignInRelayState {
-  url: string;
-  page: McpSignInRelayPage;
-}
-
-interface AddedRecord {
-  agent: AddedAgent;
-  serverId: string | undefined;
-}
-
-const skillSlug = (id: string) => (isGithubSkillId(id) ? "github" : id);
 
 export function createMarketplaceController(
   props: MarketplaceControllerProps,

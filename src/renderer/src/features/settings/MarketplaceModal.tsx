@@ -11,11 +11,8 @@ import { useText } from "@dani-dex/ui/text";
 import { createEffect, createSignal, Show, untrack } from "solid-js";
 import { McpServerControls } from "../servers/McpServerControls";
 import { McpServerForm } from "../servers/McpServerForm";
-import {
-  createMarketplaceController,
-  type MarketplaceControllerProps,
-  type PendingSkillConfirm,
-} from "./marketplace-controller";
+import { createMarketplaceController, type PendingSkillConfirm } from "./marketplace-controller";
+import type { MarketplaceControllerProps } from "./marketplace-controller-types";
 
 interface MarketplaceModalProps extends MarketplaceControllerProps {
   initialPluginSlug?: string | undefined;
