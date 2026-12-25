@@ -38,7 +38,7 @@
   "src/backend/stores/agent-store.ts": 2242,
   "src/backend/agent/attention-registry.ts": 3119,
   "src/backend/agent/delivery/drain-scheduler.ts": 1604,
-  "src/backend/agent/tools/dani-dex-tool-router.ts": 4009,
+  "src/backend/agent/tools/dani-dex-tool-router.ts": 3982,
   "src/backend/agent/providers/provider-runtime.ts": 4721,
   "src/backend/agent/conversation/thread-lifecycle.ts": 1744,
   "src/backend/agent/turns/turn-lifecycle.ts": 3992,

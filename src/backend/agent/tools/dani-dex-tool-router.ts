@@ -20,7 +20,6 @@ import {
   FEATURE_REQUEST_TYPES,
   FEEDBACK_LIMITS,
   FEEDBACK_SURFACES,
-  type Feedback,
   type FeedbackFacts,
   type FeedbackPhone,
   featureRequestFormUrl,
@@ -30,25 +29,16 @@ import {
   feedbackSentItemType,
   mobileBugReportFormUrl,
   parseFeedback,
-  type SimilarFeedbackIssue,
   withFeedbackPhone,
 } from "@dani-dex/contracts/feedback";
-import {
-  installServerCommand,
-  parseHostedServerName,
-  type ServerClaim,
-  serverInstallItemType,
-} from "@dani-dex/contracts/hosted-servers";
+import { installServerCommand, parseHostedServerName, serverInstallItemType } from "@dani-dex/contracts/hosted-servers";
 import { ATTACHMENT_LIMITS, INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import type {
   AgentApproval,
   AgentModelChoice,
-  AgentModelOption,
   AgentSummary,
   AvatarColor,
-  AvatarImageInput,
   ConversationMessage,
-  CreateAgentInput,
   ImageGenerationInfo,
   McpServerConfig,
   PasswordManagerId,
@@ -178,7 +168,7 @@ import {
 } from "../delivery/delivery-content";
 import type { DrainScheduler } from "../delivery/drain-scheduler";
 import type { MailboxSync } from "../delivery/mailbox-sync";
-import { type AgentMessageSteer, sentDelivery } from "../delivery/sent-delivery";
+import { sentDelivery } from "../delivery/sent-delivery";
 import type { FeedbackWithdrawal } from "../feedback-withdrawal";
 import { type ApprovalAutomationPolicy, NO_APPROVAL_AUTOMATION } from "../goals/approval-automation";
 import type { HostedSiteCoordinator } from "../hosting/hosted-site-coordinator";
@@ -210,11 +200,8 @@ import { unknownAgentMessage } from "../profiles/unknown-agent";
 import {
   agentAccountSetup,
   agentReasoningEffort,
-  type ListedCustomEndpoint,
   listModelsPayload,
   modelList,
-  type ProviderAccountRows,
-  type ProviderStatusRow,
   requestedBackupModels,
   requestedRuntime,
   requestedToolModel,
@@ -257,6 +244,12 @@ import {
   LIST_MEDIA_MODELS_TOOL,
 } from "./credit-media-tools";
 import { CRM_TOOL_NAMES, handleCrmTool } from "./crm-tool";
+import type {
+  AgentFeedback,
+  AgentServerClaims,
+  DaniDexToolRouterHooks,
+  McpServerOwnerHooks,
+} from "./dani-dex-tool-router-hooks";
 import { handleDataTool } from "./data-tools";
 import { handleDeleteAgentTool } from "./delete-agent-tool";
 import { HistoryTools, historyCursorThread, isHistoryBrowse, MAIN_CHAT_TASK_ID } from "./history-tools";
@@ -351,31 +344,6 @@ const PIN_REFUSALS: Record<AgentPinRefusal, string> = {
 };
 const FEEDBACK_URL_LIMIT = 8000;
 
-export type FeedbackSendResult =
-  | {
-      readonly status: "sent";
-      readonly url: string;
-      readonly number: number;
-      readonly comment: boolean;
-    }
-  | { readonly status: "signedOut" }
-  | { readonly status: "limited"; readonly daily: boolean; readonly retryAfterSeconds: number | null };
-
-export type FeedbackWithdrawResult =
-  | { readonly status: "withdrawn" }
-  | { readonly status: "signedOut" }
-  | { readonly status: "notYours" }
-  | { readonly status: "unavailable" }
-  | { readonly status: "moved" }
-  | { readonly status: "limited"; readonly retryAfterSeconds: number | null };
-
-export interface AgentFeedback {
-  signedIn(): boolean;
-  similar(title: string): Effect.Effect<SimilarFeedbackIssue[]>;
-  send(feedback: Feedback): Effect.Effect<FeedbackSendResult, ToolOperationFailed>;
-  withdraw(number: number): Effect.Effect<FeedbackWithdrawResult, ToolOperationFailed>;
-}
-
 const FEEDBACK_ERRORS = 5;
 const FEEDBACK_ERROR_AGE_MS = 60 * 60 * 1000;
 const FEEDBACK_ERROR_LENGTH = 280;
@@ -385,16 +353,6 @@ const ROUTINE_RUN_TURNS = 200;
 interface RoutineRunTurn {
   ended: "failed" | "quiet" | null;
   paused: { agentId: string; routineId: string; updatedAt: string }[];
-}
-
-export interface McpServerOwnerHooks {
-  added(mcpServerId: string, personId: string): Effect.Effect<void, { readonly cause: unknown }>;
-  removed(mcpServerId: string): Effect.Effect<void, { readonly cause: unknown }>;
-}
-
-export interface AgentServerClaims {
-  signedIn(): boolean;
-  create(): Effect.Effect<ServerClaim, ToolOperationFailed>;
 }
 
 const FEEDBACK_SIGNED_OUT_NEXT =
@@ -455,47 +413,6 @@ const MAC_PERMISSION_NAMES: Record<MacPermissionId, string> = {
   "screen-recording": "Screen Recording",
   accessibility: "Accessibility",
 };
-
-export interface DaniDexToolRouterHooks {
-  listAgents(): AgentSummary[];
-  listModels(): AgentModelOption[];
-  hiddenModels?(provider: AgentProvider): ReadonlySet<string> | undefined;
-  agentModels(choice: Pick<AgentModelChoice, "provider" | "providerAccountId">): AgentModelOption[];
-  providerAccounts: ProviderAccountRows;
-  providerStatuses(): readonly ProviderStatusRow[];
-  personaRoute(persona: Persona, caller: AgentSummary): Effect.Effect<AgentModelOption, ToolOperationFailed>;
-  customEndpoints(): readonly ListedCustomEndpoint[];
-  preferredProvider(): AgentProvider;
-  createAgent(
-    input: CreateAgentInput,
-    configure?: (agent: AgentSummary) => Effect.Effect<AgentSummary, ToolOperationFailed>,
-  ): Effect.Effect<AgentSummary, ToolOperationFailed>;
-  updateAgent(input: UpdateAgentInput, initiatingAgentId: string): Effect.Effect<AgentSummary, ToolOperationFailed>;
-  ensureAgentDeletable(agentId: string): Effect.Effect<void, ToolOperationFailed>;
-  deleteAgent(agentId: string): Effect.Effect<void, ToolOperationFailed>;
-  setAvatar(agentId: string, image: AvatarImageInput | null): Effect.Effect<AgentSummary, ToolOperationFailed>;
-  enabledMcpServers(agentId?: string): McpServerConfig[];
-  computerUseMissingPermissions?(): readonly MacPermissionId[];
-  emitError(code: string, error: unknown, agentId?: string): void;
-  redactMcp(text: string): string;
-  redactMcpForAgent(text: string): string;
-  runsTurn(agentId: string): boolean;
-  interrupt(agentId: string, turnId: string, mayStop: () => boolean): Effect.Effect<boolean, ToolOperationFailed>;
-  turnActivity(agentId: string, turnId: string | null): { startedAt: number | null; lastEventAt: number | null };
-  turnUnfinished(turnId: string): boolean;
-  startedTask(turnId: string): void;
-  requestNoUpdate(
-    agentId: string,
-    threadId: string,
-    turnId: string,
-    channelRun: boolean,
-  ): "quiet" | "shown" | "unanswered" | null;
-  reportRoutineFailure(agentId: string, turnId: string, reason: string, channelRun: boolean): boolean;
-  requestNewChat(agentId: string): void;
-  steerAgentMessage(recipientAgentId: string, deliveryId: string): Effect.Effect<AgentMessageSteer>;
-  searchWeb(agentId: string, query: string): Effect.Effect<string, ToolOperationFailed>;
-  providerVersion(provider: AgentProvider): string | null;
-}
 
 export interface DaniDexToolRouterOptions {
   capturedSteps?: (session: ProviderSession) => Effect.Effect<Map<string, string> | null, ToolOperationFailed>;

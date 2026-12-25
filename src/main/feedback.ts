@@ -15,7 +15,7 @@ import type {
   AgentFeedback,
   FeedbackSendResult,
   FeedbackWithdrawResult,
-} from "../backend/agent/tools/dani-dex-tool-router";
+} from "../backend/agent/tools/dani-dex-tool-router-hooks";
 import { type ToolOperationFailed, toToolOperationFailed } from "../backend/agent/tools/tool-operation";
 import type { CentralAuthOperationError } from "./account/central-auth-effects";
 import { authApiErrorCode, authApiRateLimit } from "./account/central-auth-manager";

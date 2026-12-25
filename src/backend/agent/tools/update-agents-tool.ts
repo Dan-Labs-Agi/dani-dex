@@ -23,7 +23,7 @@ import {
   requireRunnableChange,
 } from "../providers/model-tools";
 import { type DaniDexToolResponse, daniDexToolResult } from "../routines/routine-tools";
-import type { DaniDexToolRouterHooks } from "./dani-dex-tool-router";
+import type { DaniDexToolRouterHooks } from "./dani-dex-tool-router-hooks";
 import { ToolOperationFailed, toolStep } from "./tool-operation";
 
 const logger = createDaniDexLogger("update-agents-tool");

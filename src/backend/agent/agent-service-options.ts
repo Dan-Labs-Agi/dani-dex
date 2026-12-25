@@ -54,7 +54,7 @@ import type { SkillRouter } from "./skills/skill-router-service";
 import type { LocalSkillTools } from "./skills/skill-tools";
 import type { SetCommitCoAuthor } from "./tools/commit-co-author-tool";
 import type { CreditAsksPerson } from "./tools/credit-media-tools";
-import type { AgentFeedback, AgentServerClaims, McpServerOwnerHooks } from "./tools/dani-dex-tool-router";
+import type { AgentFeedback, AgentServerClaims, McpServerOwnerHooks } from "./tools/dani-dex-tool-router-hooks";
 import type { GitHubConnectorSource } from "./tools/mcp-gateway";
 import type { MarketplaceAppServer } from "./tools/mcp-tools";
 import type { AgentSidebar } from "./tools/sidebar-tools";
