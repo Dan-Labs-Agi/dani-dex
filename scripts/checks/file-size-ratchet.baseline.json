@@ -13,7 +13,7 @@
   "packages/team-client/src/remote-peer.ts": 2724,
   "packages/team-client/src/team-admin-requests.ts": 2565,
   "packages/ui/src/components/ProviderModelPicker.tsx": 1538,
-  "packages/ui/src/features/agent-dock/AgentDock.tsx": 1573,
+  "packages/ui/src/features/agent-dock/AgentDock.tsx": 1531,
   "packages/ui/src/features/conversation/AgentSettingsPanel.tsx": 1641,
   "packages/ui/src/features/dynamic-island/DaniDexDynamicIsland.tsx": 1820,
   "packages/ui/src/features/settings/ProviderSettingsPage.tsx": 2782,

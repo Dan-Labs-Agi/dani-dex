@@ -81,6 +81,7 @@ import {
   SEAT_CENTER_X,
   SEAT_PITCH,
   SEAT_VIEW_INSET,
+  SHELF_ITEM_GAP,
   STAGE_WIDTH,
   STRETCH_FOLLOW,
   STRETCH_PER_SPEED,
@@ -88,6 +89,7 @@ import {
   seatsHeight,
   seatView,
   seatViewTop,
+  spreadShelf,
   TUCK,
   TUCK_DISTANCE,
 } from "./agent-dock-motion";
@@ -230,53 +232,8 @@ interface ShelfCard extends AgentDockShelfItem {
   placed: boolean;
 }
 
-interface ShelfBlock {
-  top: number;
-  height: number;
-  members: { index: number; offset: number }[];
-}
-
-function spreadShelf(wants: readonly number[], heights: readonly number[]): number[] {
-  const want = (index: number) => wants[index] ?? 0;
-  const height = (index: number) => heights[index] ?? 0;
-  const settle = (block: ShelfBlock) => {
-    const sum = block.members.reduce(
-      (total, member) => total + want(member.index) - height(member.index) / 2 - member.offset,
-      0,
-    );
-    block.top = Math.min(Math.max(0, sum / block.members.length), PANEL_HEIGHT - block.height);
-    return block;
-  };
-  const blocks: ShelfBlock[] = [];
-  const order = wants.map((_, index) => index).sort((a, b) => want(a) - want(b) || a - b);
-  for (const index of order) {
-    let block = settle({ top: 0, height: height(index), members: [{ index, offset: 0 }] });
-    let previous = blocks.at(-1);
-    while (previous && previous.top + previous.height + SHELF_ITEM_GAP > block.top) {
-      blocks.pop();
-      const shift = previous.height + SHELF_ITEM_GAP;
-      block = settle({
-        top: 0,
-        height: shift + block.height,
-        members: [
-          ...previous.members,
-          ...block.members.map((member) => ({ ...member, offset: member.offset + shift })),
-        ],
-      });
-      previous = blocks.at(-1);
-    }
-    blocks.push(block);
-  }
-  const centers = wants.map(() => 0);
-  for (const block of blocks) {
-    for (const member of block.members) centers[member.index] = block.top + member.offset + height(member.index) / 2;
-  }
-  return centers;
-}
-
 const SEAT_LAG = 0.3;
 const SHELF_GAP = 12;
-const SHELF_ITEM_GAP = 8;
 const SEAT_FADE = 24;
 const ADD_SEARCH_MIN = 9;
 const ADD_MORPH_MS = 200;
