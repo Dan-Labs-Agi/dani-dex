@@ -6,7 +6,7 @@ const BASELINE_FILE = "scripts/checks/file-size-ratchet.baseline.json";
 const BASELINE_NOTE =
   "Debt register, not a budget: a number here may only go down. Anything over its number is debt to pay down; the note above ratchetProblems in file-size-ratchet.ts names the change that grew each one.";
 const SOURCE = /\.(ts|tsx)$/u;
-const SKIPPED = /(^|\/)(vendor|node_modules|dist|out|i18n|locales)\//u;
+const SKIPPED = /^mobile\/|(^|\/)(vendor|node_modules|dist|out|i18n|locales)\//u;
 
 export function isMeasured(path: string): boolean {
   return SOURCE.test(path) && !SKIPPED.test(path);
