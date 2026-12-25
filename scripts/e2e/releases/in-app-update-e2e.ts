@@ -1,6 +1,18 @@
 import { type ChildProcess, execFileSync, spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { access, appendFile, chmod, constants, copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  access,
+  appendFile,
+  chmod,
+  constants,
+  copyFile,
+  mkdir,
+  readdir,
+  readFile,
+  readlink,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { createServer } from "node:net";
 import { homedir, tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
@@ -96,6 +108,7 @@ interface SelfStart {
   installedOnDisk: boolean;
   processRuns: boolean;
   startedByUpdater: boolean;
+  profileLock: boolean;
 }
 
 interface Report {
@@ -133,6 +146,7 @@ interface RunningApp extends LaunchedProcess {
 interface InstalledProcess {
   pid: number;
   startedByUpdater: boolean;
+  profileLock?: boolean;
 }
 
 class UpdateNotTested extends Error {}
@@ -597,6 +611,10 @@ async function findInstalledProcess(): Promise<InstalledProcess | null> {
     return main ? { pid: main.pid, startedByUpdater: main.updated } : null;
   }
   const pid = singleInstanceOwnerPid(profile);
+  if (releaseTarget !== "macos" && pid === null) {
+    const newest = (await linuxMainProcesses())[0];
+    return newest ? { pid: newest.pid, startedByUpdater: newest.startedByUpdater, profileLock: false } : null;
+  }
   if (pid === null) return null;
   if (releaseTarget === "macos") {
     const command = spawnSync("/bin/ps", ["-p", String(pid), "-o", "comm="], { encoding: "utf8" }).stdout.trim();
@@ -608,6 +626,44 @@ async function findInstalledProcess(): Promise<InstalledProcess | null> {
   return environment.includes(`APPIMAGE=${linuxAppImage}`)
     ? { pid, startedByUpdater: environment.includes("APPIMAGE_SILENT_INSTALL=true") }
     : null;
+}
+
+interface LinuxMainProcess {
+  pid: number;
+  startTicks: number;
+  startedByUpdater: boolean;
+}
+
+async function linuxMainProcesses(): Promise<LinuxMainProcess[]> {
+  const candidates = new Map<number, { parent: number; startTicks: number; startedByUpdater: boolean }>();
+  for (const entry of await readdir("/proc")) {
+    if (!/^[1-9][0-9]*$/u.test(entry)) continue;
+    const environment = (await readFile(`/proc/${entry}/environ`, "utf8").catch(() => "")).split("\0");
+    if (!environment.includes(`APPIMAGE=${linuxAppImage}`)) continue;
+    const command = (await readFile(`/proc/${entry}/cmdline`, "utf8").catch(() => "")).split("\0");
+    if (basename(command[0] ?? "") !== "dani-dex") continue;
+    if (command.some((argument) => argument.startsWith("--type="))) continue;
+    const stat = await readFile(`/proc/${entry}/stat`, "utf8").catch(() => "");
+    const fields = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
+    candidates.set(Number(entry), {
+      parent: Number(fields[1]),
+      startTicks: Number(fields[19]),
+      startedByUpdater: environment.includes("APPIMAGE_SILENT_INSTALL=true"),
+    });
+  }
+  return [...candidates]
+    .filter(([, value]) => !candidates.has(value.parent))
+    .map(([pid, value]) => ({ pid, startTicks: value.startTicks, startedByUpdater: value.startedByUpdater }))
+    .sort((left, right) => right.startTicks - left.startTicks);
+}
+
+async function describeLinuxProcesses(): Promise<string> {
+  const lock = await readlink(join(profile, "SingletonLock")).then(
+    (linkTarget) => `present, owner process ${linkTarget.slice(linkTarget.lastIndexOf("-") + 1)}`,
+    () => "absent",
+  );
+  const main = (await linuxMainProcesses()).map((entry) => entry.pid).join(" ") || "none";
+  return `profile lock ${lock}, main processes of the AppImage ${main}`;
 }
 
 async function readInstalledVersion(feed: FeedRelease): Promise<string | null> {
@@ -649,6 +705,7 @@ async function describeInstallState(feed: FeedRelease): Promise<string> {
     );
   }
   if (releaseTarget === "windows") parts.push(`dani-dex processes ${windowsProcessNames()}`);
+  if (releaseTarget === "linux" || releaseTarget === "linux-arm64") parts.push(await describeLinuxProcesses());
   return parts.join(", ");
 }
 
@@ -662,6 +719,7 @@ async function waitForSelfStart(
     installedOnDisk: false,
     processRuns: false,
     startedByUpdater: false,
+    profileLock: false,
   };
   report.selfStart = selfStart;
   const pid = await waitFor(`version ${feed.version} to start by itself`, SELF_START_LIMIT_MS, async () => {
@@ -677,9 +735,13 @@ async function waitForSelfStart(
     if (!running || running.pid === previousPid) return null;
     selfStart.processRuns = true;
     selfStart.startedByUpdater = running.startedByUpdater;
+    selfStart.profileLock = running.profileLock !== false;
     return running.pid;
   }).catch(async (error: unknown) => fail(`${errorText(error)} State: ${await describeInstallState(feed)}.`));
   logger.info(`Version ${feed.version} runs as process ${pid}. The test did not start it.`);
+  if (!selfStart.profileLock) {
+    warn(`The running dani-dex holds no lock on its profile. State: ${await describeInstallState(feed)}.`);
+  }
   if (!selfStart.startedByUpdater) {
     if (releaseTarget === "macos") {
       fail("The previous release did not write install.sh, so its own updater did not do the install.");
