@@ -82,6 +82,7 @@ jobs:
         env:
           PREVIOUS_FILE: ${{ steps.download.outputs.file }}
         run: |
+          set +e
           set -uo pipefail
           xvfb-run -a --server-args="-screen 0 1440x900x24" bash -c '
             ffmpeg -loglevel error -f x11grab -framerate 12 -video_size 1440x900 -i "$DISPLAY" -c:v libx264 -preset veryfast -pix_fmt yuv420p "$RUNNER_TEMP/update-linux.mkv" &
@@ -103,6 +104,7 @@ jobs:
         env:
           PREVIOUS_FILE: ${{ steps.download.outputs.file }}
         run: |
+          set +e
           set -uo pipefail
           ffmpeg -loglevel error -f gdigrab -framerate 12 -i desktop -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -preset veryfast -pix_fmt yuv420p "$RUNNER_TEMP/update-windows.mkv" &
           recorder=$!
