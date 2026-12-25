@@ -14,7 +14,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { createServer } from "node:net";
-import { homedir, tmpdir } from "node:os";
+import { homedir, hostname, tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { DaniDexDesktopApi, UpdateStatus } from "@dani-dex/contracts/ipc";
@@ -611,9 +611,16 @@ async function findInstalledProcess(): Promise<InstalledProcess | null> {
     return main ? { pid: main.pid, startedByUpdater: main.updated } : null;
   }
   const pid = singleInstanceOwnerPid(profile);
-  if (releaseTarget !== "macos" && pid === null) {
-    const newest = (await linuxMainProcesses())[0];
-    return newest ? { pid: newest.pid, startedByUpdater: newest.startedByUpdater, profileLock: false } : null;
+  if (releaseTarget !== "macos") {
+    const owner = pid === null ? null : await readLinuxProcess(pid);
+    const main = owner && isLinuxMainProcess(owner) ? owner : (await linuxMainProcesses())[0];
+    return main
+      ? {
+          pid: main.pid,
+          startedByUpdater: main.environment?.includes("APPIMAGE_SILENT_INSTALL=true") ?? false,
+          profileLock: main.pid === pid,
+        }
+      : null;
   }
   if (pid === null) return null;
   if (releaseTarget === "macos") {
@@ -622,48 +629,72 @@ async function findInstalledProcess(): Promise<InstalledProcess | null> {
       ? { pid, startedByUpdater: existsSync(join(macUpdateFolder, "install.sh")) }
       : null;
   }
-  const environment = (await readFile(`/proc/${pid}/environ`, "utf8").catch(() => "")).split("\0");
-  return environment.includes(`APPIMAGE=${linuxAppImage}`)
-    ? { pid, startedByUpdater: environment.includes("APPIMAGE_SILENT_INSTALL=true") }
-    : null;
+  return null;
 }
 
-interface LinuxMainProcess {
+interface LinuxProcess {
   pid: number;
+  parent: number;
   startTicks: number;
-  startedByUpdater: boolean;
+  state: string;
+  command: string[];
+  environment: string[] | null;
 }
 
-async function linuxMainProcesses(): Promise<LinuxMainProcess[]> {
-  const candidates = new Map<number, { parent: number; startTicks: number; startedByUpdater: boolean }>();
-  for (const entry of await readdir("/proc")) {
-    if (!/^[1-9][0-9]*$/u.test(entry)) continue;
-    const environment = (await readFile(`/proc/${entry}/environ`, "utf8").catch(() => "")).split("\0");
-    if (!environment.includes(`APPIMAGE=${linuxAppImage}`)) continue;
-    const command = (await readFile(`/proc/${entry}/cmdline`, "utf8").catch(() => "")).split("\0");
-    if (basename(command[0] ?? "") !== "dani-dex") continue;
-    if (command.some((argument) => argument.startsWith("--type="))) continue;
-    const stat = await readFile(`/proc/${entry}/stat`, "utf8").catch(() => "");
-    const fields = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
-    candidates.set(Number(entry), {
-      parent: Number(fields[1]),
-      startTicks: Number(fields[19]),
-      startedByUpdater: environment.includes("APPIMAGE_SILENT_INSTALL=true"),
-    });
+async function readLinuxProcess(pid: number): Promise<LinuxProcess | null> {
+  const stat = await readFile(`/proc/${pid}/stat`, "utf8").catch(() => null);
+  if (stat === null) return null;
+  const fields = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
+  const command = (await readFile(`/proc/${pid}/cmdline`, "utf8").catch(() => "")).split("\0").filter(Boolean);
+  const environment = await readFile(`/proc/${pid}/environ`, "utf8").then(
+    (text) => text.split("\0"),
+    () => null,
+  );
+  return {
+    pid,
+    parent: Number(fields[1]),
+    startTicks: Number(fields[19]),
+    state: fields[0] ?? "",
+    command,
+    environment,
+  };
+}
+
+function isLinuxMainProcess(entry: LinuxProcess): boolean {
+  const program = (entry.command[0] ?? "").split(" ")[0] ?? "";
+  return basename(program) === "dani-dex" && !entry.command.join(" ").includes(" --type=") && entry.state !== "Z";
+}
+
+async function linuxMainProcesses(): Promise<LinuxProcess[]> {
+  const candidates = new Map<number, LinuxProcess>();
+  for (const name of await readdir("/proc")) {
+    if (!/^[1-9][0-9]*$/u.test(name)) continue;
+    const entry = await readLinuxProcess(Number(name));
+    if (entry && isLinuxMainProcess(entry)) candidates.set(entry.pid, entry);
   }
-  return [...candidates]
-    .filter(([, value]) => !candidates.has(value.parent))
-    .map(([pid, value]) => ({ pid, startTicks: value.startTicks, startedByUpdater: value.startedByUpdater }))
+  return [...candidates.values()]
+    .filter((entry) => !candidates.has(entry.parent))
     .sort((left, right) => right.startTicks - left.startTicks);
 }
 
+function describeLinuxProcess(entry: LinuxProcess): string {
+  const appImage =
+    entry.environment === null
+      ? "environment not readable"
+      : (entry.environment.find((value) => value.startsWith("APPIMAGE=")) ?? "no APPIMAGE value");
+  return `${entry.pid} (parent ${entry.parent}, state ${entry.state}, program ${entry.command[0] ?? "unknown"}, ${entry.command.length} arguments, ${appImage})`;
+}
+
 async function describeLinuxProcesses(): Promise<string> {
-  const lock = await readlink(join(profile, "SingletonLock")).then(
-    (linkTarget) => `present, owner process ${linkTarget.slice(linkTarget.lastIndexOf("-") + 1)}`,
-    () => "absent",
-  );
-  const main = (await linuxMainProcesses()).map((entry) => entry.pid).join(" ") || "none";
-  return `profile lock ${lock}, main processes of the AppImage ${main}`;
+  const lockTarget = await readlink(join(profile, "SingletonLock")).catch(() => null);
+  const ownerPid = lockTarget === null ? null : Number(lockTarget.slice(lockTarget.lastIndexOf("-") + 1));
+  const owner = ownerPid === null ? null : await readLinuxProcess(ownerPid);
+  const lock =
+    lockTarget === null
+      ? "absent"
+      : `present for ${lockTarget.startsWith(`${hostname()}-`) ? "this" : "another"} host name, owner ${owner ? describeLinuxProcess(owner) : `${ownerPid} that does not run`}`;
+  const main = (await linuxMainProcesses()).map(describeLinuxProcess).join("; ") || "none";
+  return `profile lock ${lock}, main processes ${main}`;
 }
 
 async function readInstalledVersion(feed: FeedRelease): Promise<string | null> {
@@ -722,6 +753,7 @@ async function waitForSelfStart(
     profileLock: false,
   };
   report.selfStart = selfStart;
+  let described = false;
   const pid = await waitFor(`version ${feed.version} to start by itself`, SELF_START_LIMIT_MS, async () => {
     const marker = await readRunMarker();
     selfStart.runMarker =
@@ -732,7 +764,13 @@ async function waitForSelfStart(
       !(releaseTarget === "macos" && existsSync(macPreviousBundle));
     if (!selfStart.installedOnDisk) return null;
     const running = await findInstalledProcess();
-    if (!running || running.pid === previousPid) return null;
+    if (!running || running.pid === previousPid) {
+      if (!described && releaseTarget !== "macos" && releaseTarget !== "windows") {
+        described = true;
+        logger.info(`The new version is on disk and its run marker is there. ${await describeLinuxProcesses()}.`);
+      }
+      return null;
+    }
     selfStart.processRuns = true;
     selfStart.startedByUpdater = running.startedByUpdater;
     selfStart.profileLock = running.profileLock !== false;
