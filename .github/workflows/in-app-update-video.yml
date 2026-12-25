@@ -131,3 +131,167 @@ jobs:
         if: always()
         shell: bash
         run: cat .dani-build/in-app-update-e2e/report.json || true
+
+  sign-in:
+    name: Record the sign-in screen in front on ${{ matrix.runner }}
+    if: github.repository == 'Dan-Labs-Agi/dani-dex'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            target: linux
+            feed: latest-linux.yml
+          - runner: windows-2025
+            target: windows
+            feed: latest.yml
+    env:
+      FEED_URL: https://dl.dani.danlab.dev/desktop/
+      FEED: ${{ matrix.feed }}
+      TARGET: ${{ matrix.target }}
+      OPENBOT_APP_VARIANT: preview
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: ./.github/actions/setup-bun
+
+      - name: Download the Stable release
+        id: download
+        shell: bash
+        run: |
+          set -euo pipefail
+          directory="$RUNNER_TEMP/stable"
+          mkdir -p "$directory"
+          curl --fail --silent --show-error --location --retry 3 --output "$directory/feed.yml" "$FEED_URL$FEED"
+          file=$(awk '/^path:/ {print $2}' "$directory/feed.yml" | tr -d '\r')
+          expected=$(awk '/^sha512:/ {print $2}' "$directory/feed.yml" | tr -d '\r')
+          curl --fail --silent --show-error --location --retry 3 --output "$directory/$file" "$FEED_URL$file"
+          hash=$(openssl dgst -sha512 -binary "$directory/$file" | openssl base64 -A)
+          if [ "$hash" != "$expected" ]; then
+            echo "The SHA-512 of $file is $hash. The feed gives $expected." >&2
+            exit 1
+          fi
+          echo "The Stable feed gives $file."
+          echo "file=$directory/$file" >> "$GITHUB_OUTPUT"
+          cat > "$RUNNER_TEMP/state.mjs" <<'SCRIPT'
+          const list = await (await fetch("http://127.0.0.1:9333/json/list")).json();
+          const page =
+            list.find((entry) => entry.type === "page" && entry.url.includes("index.html")) ??
+            list.find((entry) => entry.type === "page");
+          if (!page) {
+            console.log(`${process.argv[2]}: no page, ${JSON.stringify(list.map((entry) => entry.url))}`);
+            process.exit(0);
+          }
+          const socket = new WebSocket(page.webSocketDebuggerUrl);
+          await new Promise((resolve, reject) => {
+            socket.onopen = resolve;
+            socket.onerror = reject;
+          });
+          const expression = `JSON.stringify({
+            focused: document.hasFocus(),
+            reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+            stage: document.querySelector(".account-stage")
+              ? (document.querySelector(".account-stage").getAttribute("data-ambient-motion") ?? "moving")
+              : "no stage",
+            stillFaces: document.documentElement.hasAttribute("data-dani-still-faces"),
+            visibility: document.visibilityState,
+            page: location.pathname,
+          })`;
+          socket.send(JSON.stringify({ id: 1, method: "Runtime.evaluate", params: { expression, returnByValue: true } }));
+          const answer = await new Promise((resolve) => {
+            socket.onmessage = (event) => resolve(JSON.parse(event.data));
+          });
+          console.log(`${process.argv[2]}: ${answer.result?.result?.value ?? JSON.stringify(answer)}`);
+          socket.close();
+          SCRIPT
+
+      - name: Prepare Linux
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends --yes xvfb fuse3 ffmpeg openbox xdotool
+          sudo install -m 0644 build/linux/openbot.apparmor /etc/apparmor.d/openbot
+          sudo apparmor_parser -r /etc/apparmor.d/openbot
+          sudo install -d -o "$(id -u)" -g "$(id -g)" /opt/dani-dex
+
+      - name: Prepare Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        run: choco install ffmpeg -y --no-progress
+
+      - name: Record the sign-in screen on Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          STABLE_FILE: ${{ steps.download.outputs.file }}
+        run: |
+          set +e
+          cp "$STABLE_FILE" /opt/dani-dex/dani-dex.AppImage
+          chmod 755 /opt/dani-dex/dani-dex.AppImage
+          xvfb-run -a --server-args="-screen 0 1440x900x24" bash -c '
+            openbox >/dev/null 2>&1 &
+            sleep 2
+            ffmpeg -loglevel error -f x11grab -framerate 15 -video_size 1440x900 -i "$DISPLAY" -t 56 -c:v libx264 -preset veryfast -pix_fmt yuv420p -movflags +faststart "$RUNNER_TEMP/signin-linux.mp4" &
+            recorder=$!
+            /opt/dani-dex/dani-dex.AppImage --remote-debugging-port=9333 "--remote-allow-origins=*" >/dev/null 2>&1 &
+            app=$!
+            sleep 24
+            bun "$RUNNER_TEMP/state.mjs" "after the start"
+            window=$(xdotool search --onlyvisible --class dani-dex | tail -1)
+            echo "window: $window"
+            if [ -n "$window" ]; then xdotool windowactivate "$window"; fi
+            sleep 2
+            bun "$RUNNER_TEMP/state.mjs" "after the window came in front"
+            for x in 300 600 900 1200 800 400; do xdotool mousemove "$x" 700; sleep 3; done
+            bun "$RUNNER_TEMP/state.mjs" "at the end"
+            wait "$recorder"
+            kill "$app"
+          '
+          ls -la "$RUNNER_TEMP/signin-linux.mp4"
+
+      - name: Record the sign-in screen on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          STABLE_FILE: ${{ steps.download.outputs.file }}
+        run: |
+          $installer = Start-Process -Wait -PassThru -FilePath $env:STABLE_FILE -ArgumentList '/S'
+          "installer exit code: $($installer.ExitCode)"
+          $exe = Join-Path $env:LOCALAPPDATA 'Programs\dani-dex\dani-dex.exe'
+          $video = Join-Path $env:RUNNER_TEMP 'signin-windows.mp4'
+          $state = Join-Path $env:RUNNER_TEMP 'state.mjs'
+          Add-Type -Namespace Desk -Name Api -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern bool SystemParametersInfo(uint action, uint value, IntPtr data, uint flags);'
+          $recorder = Start-Process -PassThru -NoNewWindow -FilePath ffmpeg -ArgumentList @('-loglevel', 'error', '-f', 'gdigrab', '-framerate', '15', '-i', 'desktop', '-t', '70', '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', $video)
+          $app = Start-Process -PassThru -FilePath $exe -ArgumentList @('--remote-debugging-port=9333', '--remote-allow-origins=*')
+          Start-Sleep -Seconds 24
+          bun $state 'after the start'
+          $shell = New-Object -ComObject WScript.Shell
+          "in front: $($shell.AppActivate($app.Id))"
+          Start-Sleep -Seconds 2
+          bun $state 'after the window came in front'
+          foreach ($x in 200, 400, 600, 800, 500) { [Desk.Api]::SetCursorPos($x, 560) | Out-Null; Start-Sleep -Seconds 2 }
+          bun $state 'with the Windows Server default for animations'
+          "animations of the system set to on: $([Desk.Api]::SystemParametersInfo(0x1043, 0, [IntPtr]1, 3))"
+          Start-Sleep -Seconds 3
+          bun $state 'with the animations of the system on'
+          foreach ($x in 200, 400, 600, 800, 500, 300) { [Desk.Api]::SetCursorPos($x, 560) | Out-Null; Start-Sleep -Seconds 3 }
+          bun $state 'at the end'
+          $recorder | Wait-Process
+          Stop-Process -Id $app.Id -ErrorAction SilentlyContinue
+          Get-Item $video | Select-Object Name, Length
+
+      - name: Keep the video
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: sign-in-video-${{ matrix.target }}
+          path: ${{ runner.temp }}/signin-*.mp4
+          if-no-files-found: warn
+          retention-days: 7
