@@ -2,7 +2,7 @@
   "fill-specializations": [
     {
       "value": {
-        "linear-gradient": ["display-p3:0.86726,0.73451,1.00000,1.00000", "display-p3:0.66522,0.56340,0.76704,1.00000"],
+        "linear-gradient": ["display-p3:0.12,0.09,0.19,1.00000", "display-p3:0.09,0.07,0.15,1.00000"],
         "orientation": {
           "start": {
             "x": 0.5,

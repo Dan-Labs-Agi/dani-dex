@@ -21,6 +21,7 @@ export function GlassesGeminiSection({ glasses }: { glasses: GlassesController }
   const [model, setModel] = useState<string | null>(null);
   const [voice, setVoice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [savedNote, setSavedNote] = useState(false);
   const shownModel = model ?? state?.model ?? "";
   const shownVoice = voice ?? state?.voice ?? "";
   const dirty = key.trim() !== "" || model !== null || voice !== null;
@@ -36,6 +37,14 @@ export function GlassesGeminiSection({ glasses }: { glasses: GlassesController }
     setKey("");
     setModel(null);
     setVoice(null);
+    setSavedNote(true);
+    void haptics.notification("success");
+  };
+
+  const removeKey = async () => {
+    await save({ apiKey: "" });
+    setKey("");
+    setSavedNote(false);
   };
 
   const run = (action: () => Promise<void>) => {
@@ -81,8 +90,40 @@ export function GlassesGeminiSection({ glasses }: { glasses: GlassesController }
           autoCorrect={false}
           secureTextEntry
           maxLength={FIELD_MAX_LENGTH}
-          onChangeText={setKey}
+          onChangeText={(text) => {
+            setKey(text);
+            setSavedNote(false);
+          }}
         />
+        {state?.hasApiKey && key === "" ? (
+          <Typography.Paragraph type="body-xs" className="px-4 text-grouped-secondary">
+            {savedNote ? t("mobile.settings.glasses.gemini.keyStored") : t("mobile.settings.glasses.gemini.keyMasked")}
+          </Typography.Paragraph>
+        ) : null}
+        <View className="flex-row gap-2 px-4">
+          <Button
+            className="flex-1"
+            variant="primary"
+            isDisabled={key.trim() === ""}
+            onPress={() => {
+              void haptics.selection();
+              run(saveForm);
+            }}
+          >
+            <Button.Label>{t("mobile.settings.glasses.gemini.saveKey")}</Button.Label>
+          </Button>
+          {state?.hasApiKey ? (
+            <Button
+              variant="secondary"
+              onPress={() => {
+                void haptics.selection();
+                run(removeKey);
+              }}
+            >
+              <Button.Label>{t("mobile.settings.glasses.gemini.removeKey")}</Button.Label>
+            </Button>
+          ) : null}
+        </View>
         <SheetFormField
           label={t("mobile.settings.glasses.gemini.model")}
           value={shownModel}

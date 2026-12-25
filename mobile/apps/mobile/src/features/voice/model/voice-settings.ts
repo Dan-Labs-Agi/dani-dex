@@ -10,8 +10,9 @@ import {
 import { isDynamicRecord, isOneOf, isString } from "@openbot/contracts/runtime-values";
 import * as SecureStore from "expo-secure-store";
 import { create } from "zustand";
+import { CLOUD_VOICE_PROVIDERS, type CloudVoiceProvider, isCloudVoiceProvider } from "./cloud-speech";
 
-export type VoiceEngine = "supertonic" | "elevenlabs" | "voice-server";
+export type VoiceEngine = "supertonic" | "elevenlabs" | "voice-server" | "cloud";
 
 export type RecognitionEngine =
   | "system"
@@ -59,6 +60,7 @@ interface VoiceSettings {
   supertonicVoice: SpeechVoice;
   elevenLabsVoice: ElevenLabsVoice | null;
   elevenLabsModel: ElevenLabsSpeechModelId;
+  cloudProvider: CloudVoiceProvider | null;
   speed: SpeechSpeed;
   turnPauseMs: number;
   gptLive: boolean;
@@ -71,6 +73,7 @@ const DEFAULT_SETTINGS: VoiceSettings = {
   supertonicVoice: "F1",
   elevenLabsVoice: null,
   elevenLabsModel: "elevenlabs-flash-v2.5",
+  cloudProvider: null,
   speed: 1,
   turnPauseMs: 1_500,
   gptLive: false,
@@ -80,10 +83,23 @@ const DEFAULT_SETTINGS: VoiceSettings = {
 const SETTINGS_KEY = "openbot.mobile.voice-settings.v1";
 const ELEVENLABS_KEY = "openbot.mobile.elevenlabs-key.v1";
 
-export const useVoiceSettings = create<VoiceSettings & { ready: boolean; hasElevenLabsKey: boolean }>(() => ({
+const CLOUD_KEY_PREFIX = "openbot.mobile.cloud-voice-key.v1.";
+const NO_CLOUD_KEYS: Record<CloudVoiceProvider, boolean> = {
+  cartesia: false,
+  fish: false,
+  gradium: false,
+  sarvam: false,
+  gemini: false,
+  xai: false,
+};
+
+export const useVoiceSettings = create<
+  VoiceSettings & { ready: boolean; hasElevenLabsKey: boolean; cloudKeys: Record<CloudVoiceProvider, boolean> }
+>(() => ({
   ...DEFAULT_SETTINGS,
   ready: false,
   hasElevenLabsKey: false,
+  cloudKeys: NO_CLOUD_KEYS,
 }));
 
 function decodeSettings(raw: string | null): VoiceSettings {
@@ -97,7 +113,10 @@ function decodeSettings(raw: string | null): VoiceSettings {
   if (!isDynamicRecord(value)) return DEFAULT_SETTINGS;
   const voice = value.elevenLabsVoice;
   return {
-    engine: value.engine === "elevenlabs" || value.engine === "voice-server" ? value.engine : "supertonic",
+    engine:
+      value.engine === "elevenlabs" || value.engine === "voice-server" || value.engine === "cloud"
+        ? value.engine
+        : "supertonic",
     recognition: isRecognitionEngine(value.recognition) ? value.recognition : DEFAULT_SETTINGS.recognition,
     supertonicVoice: isSpeechVoice(value.supertonicVoice) ? value.supertonicVoice : DEFAULT_SETTINGS.supertonicVoice,
     elevenLabsVoice:
@@ -105,6 +124,7 @@ function decodeSettings(raw: string | null): VoiceSettings {
     elevenLabsModel: isOneOf(ELEVENLABS_SPEECH_MODEL_IDS, value.elevenLabsModel)
       ? value.elevenLabsModel
       : DEFAULT_SETTINGS.elevenLabsModel,
+    cloudProvider: isCloudVoiceProvider(value.cloudProvider) ? value.cloudProvider : null,
     speed: isSpeechSpeed(value.speed) ? value.speed : DEFAULT_SETTINGS.speed,
     turnPauseMs:
       typeof value.turnPauseMs === "number" && Number.isFinite(value.turnPauseMs)
@@ -118,12 +138,19 @@ function decodeSettings(raw: string | null): VoiceSettings {
 export async function loadVoiceSettings(): Promise<void> {
   if (useVoiceSettings.getState().ready) return;
   try {
-    const [settings, key] = await Promise.all([
+    const [settings, key, cloud] = await Promise.all([
       SecureStore.getItemAsync(SETTINGS_KEY),
       SecureStore.getItemAsync(ELEVENLABS_KEY),
+      Promise.all(CLOUD_VOICE_PROVIDERS.map((provider) => SecureStore.getItemAsync(CLOUD_KEY_PREFIX + provider))),
     ]);
     if (!useVoiceSettings.getState().ready)
-      useVoiceSettings.setState({ ...decodeSettings(settings), hasElevenLabsKey: Boolean(key) });
+      useVoiceSettings.setState({
+        ...decodeSettings(settings),
+        hasElevenLabsKey: Boolean(key),
+        cloudKeys: Object.fromEntries(
+          CLOUD_VOICE_PROVIDERS.map((provider, index) => [provider, Boolean(cloud[index])]),
+        ) as Record<CloudVoiceProvider, boolean>,
+      });
   } finally {
     useVoiceSettings.setState({ ready: true });
   }
@@ -136,6 +163,7 @@ export async function saveVoiceSettings(change: Partial<VoiceSettings>): Promise
     supertonicVoice,
     elevenLabsVoice,
     elevenLabsModel,
+    cloudProvider,
     speed,
     turnPauseMs,
     gptLive,
@@ -150,6 +178,7 @@ export async function saveVoiceSettings(change: Partial<VoiceSettings>): Promise
     supertonicVoice,
     elevenLabsVoice,
     elevenLabsModel,
+    cloudProvider,
     speed,
     turnPauseMs,
     gptLive,
@@ -177,4 +206,21 @@ export async function removeElevenLabsKey(): Promise<void> {
     elevenLabsVoice: null,
     recognition: recognition === "elevenlabs" ? "system" : recognition,
   });
+}
+
+export function readCloudKey(provider: CloudVoiceProvider): Promise<string | null> {
+  return SecureStore.getItemAsync(CLOUD_KEY_PREFIX + provider);
+}
+
+export async function saveCloudKey(provider: CloudVoiceProvider, key: string): Promise<void> {
+  await SecureStore.setItemAsync(CLOUD_KEY_PREFIX + provider, key);
+  useVoiceSettings.setState({ cloudKeys: { ...useVoiceSettings.getState().cloudKeys, [provider]: true } });
+}
+
+export async function removeCloudKey(provider: CloudVoiceProvider): Promise<void> {
+  await SecureStore.deleteItemAsync(CLOUD_KEY_PREFIX + provider);
+  useVoiceSettings.setState({ cloudKeys: { ...useVoiceSettings.getState().cloudKeys, [provider]: false } });
+  const { engine, cloudProvider } = useVoiceSettings.getState();
+  if (engine === "cloud" && cloudProvider === provider)
+    await saveVoiceSettings({ engine: "supertonic", cloudProvider: null });
 }

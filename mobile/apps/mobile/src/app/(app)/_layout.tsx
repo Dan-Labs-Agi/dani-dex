@@ -290,6 +290,7 @@ function AuthenticatedStack() {
       })}
     >
       <Stack.Screen name="connected" options={{ animation: "fade", gestureEnabled: false, title: "" }} />
+      <Stack.Screen name="free-chat" options={{ title: "Free chat" }} />
       <Stack.Screen
         name="rate-app"
         options={{

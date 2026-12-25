@@ -13,6 +13,11 @@ import type { ConnectorRow } from "@/features/servers/model/use-connector-rows";
 import { catalogImageUrl, pluginIconUrl } from "../api/marketplace-catalog";
 import { MOBILE_PLUGINS, type MobilePlugin } from "./plugin-catalog.generated";
 
+/** First-party catalog items show this app's own name as the author. */
+function brandedCreator(name: string): string {
+  return name === "OpenBot" ? "Dani Dex" : name;
+}
+
 export type MarketplaceKind = "agent" | "app" | "skill";
 
 export const MARKETPLACE_KINDS: readonly MarketplaceKind[] = ["agent", "app", "skill"];
@@ -48,7 +53,7 @@ export function agentListing(apiUrl: string, agent: MarketplaceAgentSummary): Ma
     name: agent.name,
     description: agent.title || agent.description,
     category: agent.category ?? null,
-    creatorName: agent.creatorName,
+    creatorName: brandedCreator(agent.creatorName),
     imageUrl: catalogImageUrl(apiUrl, agent.avatarUrl),
     featured: agent.featured,
     installs: agent.installs,
@@ -66,7 +71,7 @@ export function skillListing(apiUrl: string, skill: MarketplaceSkillSummary): Ma
     name: skill.name,
     description: skill.description,
     category: skill.category,
-    creatorName: skill.creatorName,
+    creatorName: brandedCreator(skill.creatorName),
     imageUrl: catalogImageUrl(apiUrl, skill.iconUrl),
     featured: skill.featured,
     installs: skill.installs,
@@ -82,7 +87,7 @@ export function appListings(apiUrl: string): MarketplaceListing[] {
       name: plugin.name,
       description: plugin.tagline,
       category: plugin.category,
-      creatorName: plugin.creatorName,
+      creatorName: brandedCreator(plugin.creatorName),
       imageUrl: plugin.apps[0] ? pluginIconUrl(apiUrl, plugin.slug, plugin.apps[0].id) : null,
       featured: plugin.featured,
       source: "plugin",

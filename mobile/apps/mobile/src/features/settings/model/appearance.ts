@@ -6,7 +6,7 @@ import { sweepTheme } from "@/features/settings/model/theme-sweep";
 export type Appearance = "system" | "light" | "dark";
 const key = "openbot.mobile.appearance.v1";
 export const useAppearance = create<{ value: Appearance; ready: boolean; saving: boolean }>(() => ({
-  value: "system",
+  value: "dark",
   ready: false,
   saving: false,
 }));
@@ -14,7 +14,7 @@ export const useAppearance = create<{ value: Appearance; ready: boolean; saving:
 export async function loadAppearance(): Promise<void> {
   try {
     const stored = await SecureStore.getItemAsync(key);
-    const value = stored === "light" || stored === "dark" ? stored : "system";
+    const value = stored === "light" || stored === "system" ? stored : "dark";
     Uniwind.setTheme(value);
     useAppearance.setState({ value });
   } finally {

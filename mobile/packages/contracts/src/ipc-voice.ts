@@ -1,5 +1,6 @@
 import { isBoundedString } from "./ipc-bounded-values";
 import { isBoolean, isDynamicRecord, isNumber, isOneOf, isString } from "./runtime-values";
+import { type CloudVoiceOptions, DEFAULT_CLOUD_VOICE } from "./voice-providers";
 
 export const VOICE_AUDIO_LIMITS = {
   sampleRate: 16_000,
@@ -32,9 +33,22 @@ export const ELEVENLABS_VOICE_MODEL_ID = "elevenlabs-scribe-v2-realtime";
 export const GROQ_VOICE_MODEL_IDS = ["groq-whisper-large-v3-turbo", "groq-whisper-large-v3"] as const;
 export type GroqVoiceModelId = (typeof GROQ_VOICE_MODEL_IDS)[number];
 
-export type CloudVoiceModelId = typeof ELEVENLABS_VOICE_MODEL_ID | GroqVoiceModelId;
+export const REST_VOICE_MODEL_IDS = [
+  "cartesia-ink-whisper",
+  "fish-transcribe-pro",
+  "fish-transcribe",
+  "gradium-stt",
+] as const;
+export type RestVoiceModelId = (typeof REST_VOICE_MODEL_IDS)[number];
 
-export const VOICE_MODEL_IDS = [...LOCAL_VOICE_MODEL_IDS, ELEVENLABS_VOICE_MODEL_ID, ...GROQ_VOICE_MODEL_IDS] as const;
+export type CloudVoiceModelId = typeof ELEVENLABS_VOICE_MODEL_ID | GroqVoiceModelId | RestVoiceModelId;
+
+export const VOICE_MODEL_IDS = [
+  ...LOCAL_VOICE_MODEL_IDS,
+  ELEVENLABS_VOICE_MODEL_ID,
+  ...GROQ_VOICE_MODEL_IDS,
+  ...REST_VOICE_MODEL_IDS,
+] as const;
 export type VoiceModelId = (typeof VOICE_MODEL_IDS)[number];
 export const DEFAULT_VOICE_MODEL_ID: VoiceModelId = "parakeet-tdt-0.6b-v3";
 
@@ -144,6 +158,38 @@ export const VOICE_MODELS: readonly VoiceModelInfo[] = [
     supportsLanguage: true,
     livePreview: false,
   },
+  {
+    kind: "cloud",
+    id: "cartesia-ink-whisper",
+    provider: "cartesia",
+    name: "Cartesia Ink Whisper",
+    supportsLanguage: true,
+    livePreview: false,
+  },
+  {
+    kind: "cloud",
+    id: "fish-transcribe-pro",
+    provider: "fish",
+    name: "Fish Audio Transcribe 1 Pro",
+    supportsLanguage: true,
+    livePreview: false,
+  },
+  {
+    kind: "cloud",
+    id: "fish-transcribe",
+    provider: "fish",
+    name: "Fish Audio Transcribe 1",
+    supportsLanguage: true,
+    livePreview: false,
+  },
+  {
+    kind: "cloud",
+    id: "gradium-stt",
+    provider: "gradium",
+    name: "Gradium Speech to Text",
+    supportsLanguage: true,
+    livePreview: false,
+  },
 ];
 
 export const AUTOMATIC_VOICE_LANGUAGE = "automatic";
@@ -232,6 +278,10 @@ export interface VoiceSettings {
   language: VoiceLanguage;
 }
 
+export interface VoiceSettingsState extends VoiceSettings {
+  saved: boolean;
+}
+
 export const DEFAULT_VOICE_SETTINGS: VoiceSettings = {
   modelId: DEFAULT_VOICE_MODEL_ID,
   language: AUTOMATIC_VOICE_LANGUAGE,
@@ -318,6 +368,10 @@ export function isLocalVoiceModelId(value: unknown): value is LocalVoiceModelId 
   return isOneOf(LOCAL_VOICE_MODEL_IDS, value);
 }
 
+export function isRestVoiceModelId(value: unknown): value is RestVoiceModelId {
+  return isOneOf(REST_VOICE_MODEL_IDS, value);
+}
+
 export function isGroqVoiceModelId(value: unknown): value is GroqVoiceModelId {
   return isOneOf(GROQ_VOICE_MODEL_IDS, value);
 }
@@ -384,10 +438,10 @@ export function modelLanguage(model: VoiceModelInfo, language: VoiceLanguage): V
 export const SPEECH_MODEL_ID = "supertonic-3";
 export type LocalSpeechModelId = typeof SPEECH_MODEL_ID;
 
-export const SPEECH_KEY_PROVIDERS = ["elevenlabs", "xai"] as const;
+export const SPEECH_KEY_PROVIDERS = ["elevenlabs", "xai", "cartesia", "fish", "gradium", "sarvam", "gemini"] as const;
 export type SpeechKeyProvider = (typeof SPEECH_KEY_PROVIDERS)[number];
 
-export const DICTATION_KEY_PROVIDERS = ["elevenlabs", "groq"] as const;
+export const DICTATION_KEY_PROVIDERS = ["elevenlabs", "groq", "cartesia", "fish", "gradium"] as const;
 export type DictationKeyProvider = (typeof DICTATION_KEY_PROVIDERS)[number];
 
 export type VoiceKeyProvider = SpeechKeyProvider | DictationKeyProvider;
@@ -396,6 +450,11 @@ export const VOICE_KEY_PROVIDER_NAMES: Record<VoiceKeyProvider, string> = {
   elevenlabs: "ElevenLabs",
   xai: "xAI",
   groq: "Groq",
+  cartesia: "Cartesia",
+  fish: "Fish Audio",
+  gradium: "Gradium",
+  sarvam: "Sarvam",
+  gemini: "Google Gemini",
 };
 
 export const CLOUD_SPEECH_MODEL_IDS = [
@@ -405,6 +464,11 @@ export const CLOUD_SPEECH_MODEL_IDS = [
   "elevenlabs-v4",
   "elevenlabs-v3",
   "xai-tts",
+  "cartesia-sonic",
+  "fish-audio",
+  "gradium-tts",
+  "sarvam-bulbul",
+  "gemini-tts",
 ] as const;
 export type CloudSpeechModelId = (typeof CLOUD_SPEECH_MODEL_IDS)[number];
 
@@ -424,6 +488,11 @@ export const CLOUD_SPEECH_MODELS: readonly CloudSpeechModelInfo[] = [
   { id: "elevenlabs-v4", provider: "elevenlabs", name: "Eleven v4" },
   { id: "elevenlabs-v3", provider: "elevenlabs", name: "Eleven v3" },
   { id: "xai-tts", provider: "xai", name: "Text to Speech" },
+  { id: "cartesia-sonic", provider: "cartesia", name: "Sonic" },
+  { id: "fish-audio", provider: "fish", name: "Fish Audio" },
+  { id: "gradium-tts", provider: "gradium", name: "Text to Speech" },
+  { id: "sarvam-bulbul", provider: "sarvam", name: "Bulbul" },
+  { id: "gemini-tts", provider: "gemini", name: "Gemini Voice" },
 ];
 
 export function cloudSpeechModel(id: SpeechModelId): CloudSpeechModelInfo | undefined {
@@ -492,8 +561,16 @@ const SPEECH_SPEED_CYCLE: readonly SpeechSpeed[] = [
 ];
 
 export function nextSpeechSpeed(speed: number): SpeechSpeed {
-  const index = SPEECH_SPEED_CYCLE.findIndex((step) => step === speed);
+  // biome-ignore lint/complexity/useIndexOf: indexOf takes a SpeechSpeed, but the input is a plain number.
+  const index = SPEECH_SPEED_CYCLE.findIndex((candidate) => candidate === speed);
   return SPEECH_SPEED_CYCLE[(index + 1) % SPEECH_SPEED_CYCLE.length] ?? 1;
+}
+
+export const DUPLEX_CHAT_MODELS = ["opencode", "groq", "gemini"] as const;
+export type DuplexChatModel = (typeof DUPLEX_CHAT_MODELS)[number];
+
+export function isDuplexChatModel(value: unknown): value is DuplexChatModel {
+  return isOneOf(DUPLEX_CHAT_MODELS, value);
 }
 
 export interface SpeechSettings {
@@ -502,10 +579,13 @@ export interface SpeechSettings {
   voice: SpeechVoice;
   elevenLabsVoice: ElevenLabsSpeechVoice;
   xaiVoice: XaiSpeechVoice;
+  cloudVoice: CloudVoiceOptions;
   speed: SpeechSpeed;
   codexLive: boolean;
   codexLiveVoice: CodexLiveVoice | null;
   turnPauseMs: VoiceTurnPause;
+  /** Which chat model answers in full-duplex voice. */
+  duplexChat: DuplexChatModel;
 }
 
 export const DEFAULT_SPEECH_SETTINGS: SpeechSettings = {
@@ -514,10 +594,12 @@ export const DEFAULT_SPEECH_SETTINGS: SpeechSettings = {
   voice: "F1",
   elevenLabsVoice: "alice",
   xaiVoice: "eve",
+  cloudVoice: DEFAULT_CLOUD_VOICE,
   speed: 1,
   codexLive: false,
   codexLiveVoice: null,
   turnPauseMs: VOICE_TURN_PAUSES[0],
+  duplexChat: "opencode",
 };
 
 export const CODEX_LIVE_VOICES = [
@@ -587,6 +669,16 @@ export const SPEECH_LIMITS = {
 export interface SpeechInput {
   text: string;
   language: SpeechLanguage | null;
+}
+
+export const VOICE_CHAT_LIMIT = 2_000;
+
+export interface VoiceChatInput {
+  text: string;
+}
+
+export interface VoiceChatReply {
+  text: string;
 }
 
 export interface SpeechAudio {

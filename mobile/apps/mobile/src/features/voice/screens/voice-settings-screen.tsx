@@ -23,6 +23,7 @@ import { DictationLanguageSection } from "../components/dictation-language-secti
 import { GptLiveServerRows } from "../components/gpt-live-servers";
 import { PauseSlider } from "../components/pause-slider";
 import { useVoicePreview } from "../components/use-voice-preview";
+import { CLOUD_VOICE_NAMES } from "../model/cloud-speech";
 import { elevenLabsVoiceParts } from "../model/elevenlabs";
 import { clearElevenLabsVoices, loadElevenLabsVoices, useElevenLabsVoices } from "../model/elevenlabs-voices";
 import { liveVoiceWebRtc } from "../model/live-voice-webrtc";
@@ -416,6 +417,10 @@ function EngineSection({ onError }: { onError: (message: string) => void }) {
       router.push("/settings/elevenlabs-key");
       return;
     }
+    if (engine === "cloud") {
+      router.push("/settings/cloud-voice");
+      return;
+    }
     if (engine === "voice-server" && !server?.routes.speech) {
       router.push("/settings/voice-server");
       return;
@@ -439,6 +444,17 @@ function EngineSection({ onError }: { onError: (message: string) => void }) {
         supportingText={elevenLabsStatus}
         label={t("mobile.settings.voice.engine.elevenLabs")}
         onPress={() => choose("elevenlabs")}
+      />
+      <ChoiceRow
+        checked={settings.engine === "cloud"}
+        disabled={!settings.ready}
+        supportingText={
+          settings.cloudProvider && settings.engine === "cloud"
+            ? CLOUD_VOICE_NAMES[settings.cloudProvider]
+            : t("mobile.settings.voice.cloud.summary")
+        }
+        label={t("mobile.settings.voice.cloud.choice")}
+        onPress={() => choose("cloud")}
       />
       <ChoiceRow
         checked={settings.engine === "voice-server"}

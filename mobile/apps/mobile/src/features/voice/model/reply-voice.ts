@@ -14,11 +14,12 @@ import { liveSpeechParts } from "@/features/chat/model/live-conversation";
 import { AUTOMATIC_DICTATION_LANGUAGE, useDictationLanguage } from "@/features/settings/model/dictation-language";
 import { phoneLanguages } from "@/shared/lib/phone-languages";
 import { currentText } from "@/shared/lib/text";
+import { CLOUD_SAMPLE_RATE, CloudVoiceError, cloudSpeech } from "./cloud-speech";
 import { ELEVENLABS_SAMPLE_RATE, ElevenLabsError, elevenLabsSpeech } from "./elevenlabs";
 import { speechNative } from "./speech-native";
 import { supertonicModel, useSupertonicModel } from "./supertonic-model";
 import { useVoiceServer, VoiceServerError, voiceServerSpeech } from "./voice-server";
-import { type ElevenLabsVoice, readElevenLabsKey, useVoiceSettings } from "./voice-settings";
+import { type ElevenLabsVoice, readCloudKey, readElevenLabsKey, useVoiceSettings } from "./voice-settings";
 
 const SUPERTONIC_THREADS = 4;
 
@@ -67,6 +68,7 @@ export function replyVoiceReady(engine = useVoiceSettings.getState().engine): bo
   const settings = useVoiceSettings.getState();
   if (engine === "elevenlabs") return settings.hasElevenLabsKey && settings.elevenLabsVoice !== null;
   if (engine === "voice-server") return useVoiceServer.getState().server?.routes.speech === true;
+  if (engine === "cloud") return settings.cloudProvider !== null && settings.cloudKeys[settings.cloudProvider];
   return useSupertonicModel.getState().phase === "ready";
 }
 
@@ -194,7 +196,7 @@ export function streamReply(handlers: ReplyHandlers, choice?: ReplyVoiceChoice):
   const ready =
     engine === "elevenlabs"
       ? settings.hasElevenLabsKey && elevenLabsVoice !== null
-      : replyVoiceReady(engine === "voice-server" ? "voice-server" : "supertonic");
+      : replyVoiceReady(engine === "voice-server" || engine === "cloud" ? engine : "supertonic");
   if (!native || !ready) {
     queueMicrotask(() => end("not-ready"));
     return { stop, update: () => undefined };
@@ -224,6 +226,19 @@ export function streamReply(handlers: ReplyHandlers, choice?: ReplyVoiceChoice):
       const pcm = await elevenLabsSpeech(key, voice.id, elevenLabsModel, part, abort.signal);
       if (ended) return;
       native?.playPcm(idOf(index), pcm, ELEVENLABS_SAMPLE_RATE);
+    }
+  }
+
+  async function playCloud(): Promise<void> {
+    const provider = settings.cloudProvider;
+    const key = provider ? await readCloudKey(provider) : null;
+    if (!provider || !key) return end("not-ready");
+    for (let index = 0; ; index++) {
+      const part = await nextPart(index);
+      if (part === null) return;
+      const pcm = await cloudSpeech(provider, key, part, abort.signal);
+      if (ended) return;
+      native?.playPcm(idOf(index), pcm, CLOUD_SAMPLE_RATE);
     }
   }
 
@@ -258,12 +273,15 @@ export function streamReply(handlers: ReplyHandlers, choice?: ReplyVoiceChoice):
     try {
       await (engine === "elevenlabs"
         ? playElevenLabs()
-        : engine === "voice-server"
-          ? playVoiceServer()
-          : playSupertonic());
+        : engine === "cloud"
+          ? playCloud()
+          : engine === "voice-server"
+            ? playVoiceServer()
+            : playSupertonic());
     } catch (error) {
       if (ended) return;
       if (error instanceof ElevenLabsError) end(elevenLabsFailure(error.code), error.reason);
+      else if (error instanceof CloudVoiceError) end("speech");
       else end(error instanceof VoiceServerError ? "voice-server" : "speech");
     }
   }

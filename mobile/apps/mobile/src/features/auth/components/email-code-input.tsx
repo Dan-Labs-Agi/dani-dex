@@ -36,7 +36,7 @@ interface EmailCodeInputProps {
   reduced: boolean;
 }
 
-const GROUP_SIZE = 4;
+const GROUP_SIZE = 3;
 const SLOT_STAGGER_MS = 30;
 const NATIVE_MAX_LENGTH = ONE_TIME_CODE_LENGTH + 1;
 const CHARACTER_ENTER = new Keyframe({
@@ -139,7 +139,7 @@ export function EmailCodeInput({
         spellCheck={false}
         autoComplete={Platform.OS === "android" ? "sms-otp" : "one-time-code"}
         textContentType="oneTimeCode"
-        keyboardType={Platform.OS === "ios" ? "ascii-capable" : "visible-password"}
+        keyboardType={Platform.OS === "ios" ? "number-pad" : "number-pad"}
         returnKeyType="done"
         accessibilityLabel={accessibilityLabel}
         accessibilityState={{ disabled, busy: status === "verifying" }}

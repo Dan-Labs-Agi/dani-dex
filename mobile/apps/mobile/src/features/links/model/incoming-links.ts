@@ -14,7 +14,7 @@ export type IncomingLink =
   | { kind: "template"; url: string; templateId: string }
   | { kind: "invalid" };
 
-function parseIncomingLink(value: string): IncomingLink {
+export function parseIncomingLink(value: string): IncomingLink {
   if (isInviteLink(value)) return { kind: "invite", url: value };
   try {
     const templateId = parseAgentTemplateUrl(value);
@@ -77,7 +77,8 @@ export function pendingSignInLinkId(): string | undefined {
 }
 
 export function redirectIncomingLink(path: string, initial: boolean): string | null {
-  if (path === "openbot://" || path === "openbot:///" || path === "openbot:") return initial ? "/" : null;
+  // The app opens through either of its own schemes (dani-dex:// and the older one). Opening the app is not a link to read.
+  if (/^(openbot|dani-dex):\/*$/u.test(path)) return initial ? "/" : null;
   if (/^exps?:\/\//u.test(path)) return path;
   if (path.startsWith("/") && !path.startsWith("//")) {
     const url = new URL(path, "https://dani.danlab.dev");
@@ -89,5 +90,9 @@ export function redirectIncomingLink(path: string, initial: boolean): string | n
       return path;
     path = url.toString();
   }
-  return `/incoming-link?request=${rememberIncomingLink(parseIncomingLink(path))}`;
+  const link = parseIncomingLink(path);
+  // A custom-scheme address that is not an invite, plugin or pairing link is the app opening itself
+  // (a notification, a widget, a return from another app). Do not show "Link unavailable" for it.
+  if (link.kind === "invalid" && /^(openbot|dani-dex):/u.test(path)) return initial ? "/" : null;
+  return `/incoming-link?request=${rememberIncomingLink(link)}`;
 }

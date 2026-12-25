@@ -26,6 +26,7 @@ import { AgentColorGlow } from "@/features/agents/components/agent-color-glow";
 import { AvatarThumbnail, BloubAvatarPreview } from "@/features/agents/components/bloub-avatar";
 import { UsageSegments } from "@/features/agents/components/usage-segments";
 import { type AvatarFace, avatarSeedForStyledFace, randomAvatarFace } from "@/features/agents/model/avatar-candidates";
+import { characterIndex, OPTIONAL_CHARACTER_SEEDS } from "@/features/agents/model/character-faces";
 import { haptics } from "@/shared/lib/haptics";
 import { isAndroid } from "@/shared/lib/platform";
 import { useText } from "@/shared/lib/text";
@@ -108,18 +109,12 @@ export function AgentAppearancePicker({
   const { shape, expression } = bloubAvatarProfile(seed, null);
   const resetSeed = useMemo(() => avatarDefaultSeed(faceKey, style), [faceKey, style]);
 
+  // Picking a character never touches the colour: what was picked stays what renders.
   const selectSeed = useCallback(
     (next: string) => {
-      if (next === seed) return;
-      const nextColor = avatarHeadColor(next, null);
-      if (color === null && hue === null && nextColor !== targetColor) {
-        onColorChange({ hue: avatarHueForColor(targetColor), color: null });
-      } else if (color === null && next === faceKey && hue === avatarHueForColor(nextColor)) {
-        onColorChange({ hue: null, color: null });
-      }
-      onSeedChange(next);
+      if (next !== seed) onSeedChange(next);
     },
-    [color, faceKey, hue, onColorChange, onSeedChange, seed, targetColor],
+    [onSeedChange, seed],
   );
   const selectFace = useCallback(
     (change: Partial<AvatarFace> & { style?: AvatarStyle }) => {
@@ -164,32 +159,7 @@ export function AgentAppearancePicker({
       ) : null}
       {showFaces ? (
         <>
-          <AvatarStyleOptions style={style} disabled={disabled} onStyleChange={selectStyle} />
-          <AvatarShapeOptions
-            faceKey={faceKey}
-            style={style}
-            shape={shape}
-            expression={expression}
-            hue={hue}
-            color={color}
-            shownColor={targetColor}
-            disabled={disabled}
-            onSelect={selectFace}
-            canReset={seed !== resetSeed}
-            onReset={resetFace}
-            onShuffle={shuffleFace}
-          />
-          <AvatarEyesOptions
-            faceKey={faceKey}
-            style={style}
-            shape={shape}
-            expression={expression}
-            hue={hue}
-            color={color}
-            shownColor={targetColor}
-            disabled={disabled}
-            onSelect={selectFace}
-          />
+          <AvatarCharacterOptions seed={seed} hue={hue} color={color} disabled={disabled} onSelect={selectSeed} />
           <AvatarColorOptions hue={hue} color={color} disabled={disabled} onColorChange={onColorChange} />
         </>
       ) : null}
@@ -504,6 +474,48 @@ const AvatarColorOptions = memo(function AvatarColorOptions({
             </Typography>
           </View>
         </ChoiceCell>
+      </View>
+    </AppearanceSection>
+  );
+});
+
+const CHARACTER_COLUMNS = 3;
+
+// The six characters, the same ones the desktop app offers. One tap changes the preview above.
+export const AvatarCharacterOptions = memo(function AvatarCharacterOptions({
+  seed,
+  hue,
+  color,
+  disabled,
+  onSelect,
+}: {
+  seed: string;
+  hue: AvatarHue | null;
+  color: AvatarColor | null;
+  disabled: boolean;
+  onSelect: (seed: string) => void;
+}) {
+  const { t } = useText();
+  const current = characterIndex(seed);
+  return (
+    <AppearanceSection title={t("mobile.agent.appearance.shape")}>
+      <View
+        className="flex-row flex-wrap"
+        accessibilityRole="radiogroup"
+        accessibilityLabel={t("mobile.agent.appearance.shape")}
+      >
+        {OPTIONAL_CHARACTER_SEEDS.map((option, index) => (
+          <ChoiceCell
+            key={option}
+            columns={CHARACTER_COLUMNS}
+            label={t("mobile.agent.appearance.shapeOption", { number: index + 1 })}
+            checked={characterIndex(option) === current}
+            disabled={disabled}
+            onPress={() => onSelect(option)}
+          >
+            <AvatarThumbnail seed={option} hue={hue} color={color} size={72} />
+          </ChoiceCell>
+        ))}
       </View>
     </AppearanceSection>
   );

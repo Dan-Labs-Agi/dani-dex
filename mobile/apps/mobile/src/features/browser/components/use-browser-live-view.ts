@@ -93,7 +93,7 @@ export function useBrowserLiveView(
         else if (message.type === "copied") selections.current.shift()?.(message.text);
         else if (message.type === "copyTooLarge") selections.current.shift()?.(null);
         else if (message.type === "pageCopied") pageCopy.current(message.text);
-        else contextMenu.current(message);
+        else if (message.type === "context-menu") contextMenu.current(message);
       } else {
         session.current = null;
         setStatus({ kind: "ended", reason: event.reason });

@@ -45,6 +45,12 @@
     "@biomejs/biome": "2.5.13",
     "tsrs": "0.16.0-ts7.1.0-dev.20260929"
   },
+  "overrides": {
+    "cross-spawn": "7.1.1",
+    "css-select": "7.0.0",
+    "miniflare/undici": "7.30.2",
+    "miniflare/ws": "8.23.0"
+  },
   "patchedDependencies": {
     "expo@58.0.25": "patches/expo@58.0.25.patch",
     "expo-splash-screen@58.0.14": "patches/expo-splash-screen@58.0.14.patch",

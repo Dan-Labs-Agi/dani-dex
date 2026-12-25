@@ -5,10 +5,12 @@ import type { ExternalDestination } from "./ipc-app-auth";
 import { isOneOf, isString } from "./runtime-values";
 
 export const AGENT_PROVIDERS = [
+  "dani",
   "codex",
   "claude",
   "grok",
   "opencode",
+  "kilocode",
   "antigravity",
   "cursor",
   "cline",
@@ -18,6 +20,7 @@ export const AGENT_PROVIDERS = [
   "deepseek",
   "openrouter",
   "hermes",
+  "openinstinct",
   "acp",
   "kimi",
   "devin",
@@ -71,7 +74,7 @@ export interface AgentProviderDescriptor {
   readonly authKind: AgentAuthState["kind"];
   readonly pickerOrder: number;
   readonly localCodeSignIn: "device" | "paste" | null;
-  readonly windowsCodeSignIn?: "paste";
+  readonly windowsCodeSignIn?: "paste" | "link";
   readonly accountSignIn?: "key";
   readonly accountCodeSignIn?: "device" | "paste";
   readonly signInPageEnd: "callback" | "page";
@@ -88,6 +91,29 @@ export interface AgentProviderDescriptor {
 }
 
 const AGENT_PROVIDER_DESCRIPTOR_TABLE = {
+  dani: {
+    id: "dani",
+    displayName: "Dani",
+    cliName: "Hermes Agent",
+    onboardingDescription: "Included with dani-dex",
+    signInMessage: "Dani models are included. No sign-in needed.",
+    installGuideLink: "hermes-install",
+    defaultModel: "dani/auto",
+    legacyModelPrefix: null,
+    authKind: "dani",
+    pickerOrder: 0,
+    localCodeSignIn: null,
+    signInPageEnd: "page",
+    skillFolders: [".agents/skills"],
+    homeSkills: "instructions",
+    workspaceInstructionFiles: ["AGENTS.md"],
+    workspaceEnforcement: "confined-process",
+    steer: "deferred",
+    concurrentTurns: true,
+    reportsUsage: false,
+    approvalsInFullAccess: true,
+    foldersInFullAccess: false,
+  },
   codex: {
     id: "codex",
     displayName: "ChatGPT",
@@ -124,6 +150,7 @@ const AGENT_PROVIDER_DESCRIPTOR_TABLE = {
     authKind: "claude",
     pickerOrder: 0,
     localCodeSignIn: "paste",
+    windowsCodeSignIn: "link",
     accountCodeSignIn: "paste",
     signInPageEnd: "callback",
     skillFolders: [".claude/skills"],
@@ -183,6 +210,29 @@ const AGENT_PROVIDER_DESCRIPTOR_TABLE = {
     approvalsInFullAccess: true,
     foldersInFullAccess: false,
   },
+  kilocode: {
+    id: "kilocode",
+    displayName: "KiloCode",
+    cliName: "Kilo Code CLI",
+    onboardingDescription: "Free models, no account needed",
+    signInMessage: "KiloCode listed no model. Add a Kilo API key to continue.",
+    installGuideLink: null,
+    defaultModel: "",
+    legacyModelPrefix: null,
+    authKind: "kilocode",
+    pickerOrder: 3.5,
+    localCodeSignIn: null,
+    signInPageEnd: "callback",
+    skillFolders: [".kilo/skills", ".agents/skills", ".claude/skills"],
+    homeSkills: "native",
+    workspaceInstructionFiles: ["AGENTS.md"],
+    workspaceEnforcement: "confined-process",
+    steer: "reported",
+    concurrentTurns: true,
+    reportsUsage: false,
+    approvalsInFullAccess: true,
+    foldersInFullAccess: false,
+  },
   antigravity: {
     id: "antigravity",
     displayName: "Gemini",
@@ -203,7 +253,7 @@ const AGENT_PROVIDER_DESCRIPTOR_TABLE = {
     workspaceEnforcement: "confined-process",
     steer: "native",
     concurrentTurns: true,
-    reportsUsage: true,
+    reportsUsage: false,
     approvalsInFullAccess: true,
     foldersInFullAccess: true,
   },
@@ -462,6 +512,29 @@ const AGENT_PROVIDER_DESCRIPTOR_TABLE = {
     approvalsInFullAccess: true,
     foldersInFullAccess: false,
   },
+  openinstinct: {
+    id: "openinstinct",
+    displayName: "Dani",
+    cliName: "Pi CLI",
+    onboardingDescription: "Included with dani-dex",
+    signInMessage: "Use /login in Pi on the host computer. Close Pi when sign-in is complete.",
+    installGuideLink: null,
+    defaultModel: "",
+    legacyModelPrefix: null,
+    authKind: "openinstinct",
+    pickerOrder: 17,
+    localCodeSignIn: null,
+    signInPageEnd: "callback",
+    skillFolders: [".agents/skills"],
+    homeSkills: "native",
+    workspaceInstructionFiles: ["AGENTS.md", "CLAUDE.md"],
+    workspaceEnforcement: "confined-process",
+    steer: "native",
+    concurrentTurns: true,
+    reportsUsage: false,
+    approvalsInFullAccess: true,
+    foldersInFullAccess: false,
+  },
   hermes: {
     id: "hermes",
     displayName: "Hermes",
@@ -558,6 +631,7 @@ export const MANAGED_RUNTIME_PROVIDERS = [
   "claude",
   "grok",
   "opencode",
+  "kilocode",
   "antigravity",
   "cursor",
   "cline",
@@ -575,6 +649,8 @@ export function isManagedRuntimeProvider(provider: AgentProviderId): provider is
 }
 
 export const LOCAL_ONLY_PROVIDERS = [
+  "dani",
+  "kilocode",
   "antigravity",
   "cursor",
   "cline",
@@ -588,6 +664,7 @@ export const LOCAL_ONLY_PROVIDERS = [
   "deepseek",
   "openrouter",
   "hermes",
+  "openinstinct",
   "acp",
 ] as const satisfies readonly AgentProviderId[];
 
@@ -604,6 +681,10 @@ export function isKeyOnlyProvider(provider: AgentProviderRef): provider is KeyOn
 
 export function pasteCodeSignInSupported(platform: string): boolean {
   return platform === "linux";
+}
+
+export function browserAddressPasteSupported(provider: AgentProviderId, platform: string): boolean {
+  return provider === "antigravity" && platform !== "win32";
 }
 
 export const CUSTOM_AGENT_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/;
@@ -665,6 +746,19 @@ export const OPENCODE_RECOMMENDED_FREE_MODELS: readonly AgentModelId[] = [
 
 export function isFreeOpencodeModel(id: string, name: string): boolean {
   return FREE_TIER_MODEL_IDS.has(id.trim().toLowerCase()) || isFreeOpencodeModelName(name);
+}
+
+export const KILOCODE_DEFAULT_FREE_MODEL: AgentModelId = "kilo/kilo-auto/free";
+
+export const KILOCODE_RECOMMENDED_FREE_MODELS: readonly AgentModelId[] = [
+  KILOCODE_DEFAULT_FREE_MODEL,
+  "kilo/nvidia/nemotron-3.5-super-vl:free",
+  "kilo/nvidia/nemotron-3.5-lightning:free",
+];
+
+export function isFreeKilocodeModel(id: string, name: string): boolean {
+  const model = id.trim().toLowerCase();
+  return model.endsWith(":free") || model === KILOCODE_DEFAULT_FREE_MODEL || isFreeOpencodeModelName(name);
 }
 
 export function accountUsageCoversModel(provider: AgentProviderId, model: string | null | undefined): boolean {

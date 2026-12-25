@@ -134,8 +134,15 @@ export const ServerConnection = memo(function ServerConnection({
     });
   }, [client, hostId]);
   const handleDiagnostic = useCallback(
-    (step: RemoteTeamDiagnostic["step"], detail: string | undefined) => analytics.diagnostic(step, detail),
-    [analytics],
+    (step: RemoteTeamDiagnostic["step"], detail: string | undefined) => {
+      analytics.diagnostic(step, detail);
+      supportLog.add(
+        step === "failed" || step === "stalled" ? "warn" : "info",
+        "connection",
+        `${hostId} step ${step}${detail && step !== "route" ? `: ${detail}` : ""}`,
+      );
+    },
+    [analytics, hostId],
   );
   const lostAfterMs = useRef(REMOTE_PEER_LOST_AFTER_MS);
   const handleConnectionUpdate = useCallback(

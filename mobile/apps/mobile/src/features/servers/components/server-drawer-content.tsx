@@ -7,6 +7,7 @@ import ChartArea from "lucide-react-native/icons/chart-area";
 import Check from "lucide-react-native/icons/check";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
 import GalleryVerticalEnd from "lucide-react-native/icons/gallery-vertical-end";
+import Glasses from "lucide-react-native/icons/glasses";
 import ListChecks from "lucide-react-native/icons/list-checks";
 import Monitor from "lucide-react-native/icons/monitor";
 import Pin from "lucide-react-native/icons/pin";
@@ -44,6 +45,7 @@ import { useCSSVariable, useUniwind } from "uniwind";
 import { showFailureAlert } from "@/features/analytics/failure-reports";
 import type { MobileSession } from "@/features/auth/api/mobile-auth";
 import { mobileUserName } from "@/features/auth/api/mobile-user-name";
+import { glassesSupported } from "@/features/glasses/glasses-native";
 import { hostedServerCalls } from "@/features/servers/api/hosted-servers";
 import {
   type DrawerToolId,
@@ -608,6 +610,7 @@ function DrawerServerTools({
       library: { pathname: "/server-library", params: { serverId } },
       providers: { pathname: "/server-settings/providers", params: { serverId } },
       remoteDesktop: { pathname: "/remote-desktop/[serverId]", params: { serverId } },
+      connect: "/settings/glasses",
       members: { pathname: "/server-settings/members", params: { serverId } },
       settings: { pathname: "/server-settings", params: { serverId } },
     }),
@@ -649,6 +652,7 @@ function DrawerServerTools({
       remoteDesktop === "hidden"
         ? null
         : { icon: Monitor, label: t("mobile.app.route.remoteDesktop"), disabled: remoteDesktop === "disabled" },
+    connect: glassesSupported ? { icon: Glasses, label: t("mobile.app.route.connect") } : null,
     members: { icon: UsersRound, label: t("mobile.app.route.members"), value: values.members },
   };
   const available = layout.order.filter((id) => tools[id] !== null);

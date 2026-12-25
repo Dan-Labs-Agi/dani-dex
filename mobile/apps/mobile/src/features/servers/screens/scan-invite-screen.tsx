@@ -6,7 +6,7 @@ import { View } from "react-native";
 
 import { QrScanner } from "@/features/auth/components/qr-scanner";
 import { useMobileSession } from "@/features/auth/context/mobile-session-context";
-import { rememberIncomingLink } from "@/features/links/model/incoming-links";
+import { parseIncomingLink, rememberIncomingLink } from "@/features/links/model/incoming-links";
 import { StageBackButton } from "@/shared/components/bloub-stage/stage-back-button";
 import { headerTitleFont } from "@/shared/lib/app-font";
 import { useText } from "@/shared/lib/text";
@@ -26,6 +26,12 @@ export function ScanInviteScreen({
       embedded
       pairing={false}
       onScan={async (data) => {
+        const pairing = parseIncomingLink(data);
+        if (pairing.kind === "pairing") {
+          const request = rememberIncomingLink(pairing);
+          router.replace({ pathname: "/incoming-link", params: { request } });
+          return;
+        }
         try {
           parseInviteUrl(data, { selfHostedApiOrigin: selfHostedApiOrigin(session?.apiUrl) });
         } catch {

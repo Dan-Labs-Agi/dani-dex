@@ -1,3 +1,4 @@
+import { Image } from "expo-image";
 import { router, useFocusEffect } from "expo-router";
 import { Typography } from "heroui-native";
 import Bell from "lucide-react-native/icons/bell";
@@ -34,6 +35,7 @@ import { useRefreshedMobileFeature } from "@/shared/lib/mobile-features";
 import { useText } from "@/shared/lib/text";
 
 const CREDITS_FRESH_MS = 30_000;
+const CHIEF = require("../../../../assets/chief/dani-chief.webp");
 
 export function SettingsScreen() {
   const { session } = useMobileSession();
@@ -60,12 +62,16 @@ export function SettingsScreen() {
           onPress={() => router.push("/settings/profile")}
           supportingText={session?.user.email}
           leading={
-            <ProfileAvatar
-              neutral
-              name={displayName}
-              imageUrl={session?.user.avatarUrl ? new URL(session.user.avatarUrl, session.apiUrl).toString() : null}
-              size={40}
-            />
+            session?.user.avatarUrl ? (
+              <ProfileAvatar
+                neutral
+                name={displayName}
+                imageUrl={new URL(session.user.avatarUrl, session.apiUrl).toString()}
+                size={44}
+              />
+            ) : (
+              <Image source={CHIEF} contentFit="contain" style={{ width: 44, height: 50 }} accessibilityLabel="Chief" />
+            )
           }
         >
           <Typography.Paragraph>{displayName}</Typography.Paragraph>

@@ -18,6 +18,7 @@ export function redirectSystemPath({ path, initial }: { path: string; initial: b
     }
     return redirectIncomingLink(path, initial);
   } catch {
-    return "/incoming-link";
+    // An address that cannot be read is not worth an error page when the app is only opening.
+    return initial ? "/" : null;
   }
 }

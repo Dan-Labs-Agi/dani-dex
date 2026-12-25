@@ -15,6 +15,7 @@ const ALLOWED_DIRECTORIES = [
   "packages/ui/src/features/agents/characters/",
   "apps/mobile/assets/",
   "mobile/apps/mobile/assets/",
+  "mobile/docs/",
   "mobile/packages/brand/src/",
   "apps/browser-extension/public/icons/",
   "apps/landing/",

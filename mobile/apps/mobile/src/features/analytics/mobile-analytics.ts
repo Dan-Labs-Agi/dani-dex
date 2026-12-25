@@ -56,7 +56,7 @@ export const mobileAnalytics = new MobileAnalytics(() => {
     return null;
   const { OpenPanel }: typeof import("@openpanel/react-native") = require("@openpanel/react-native");
   const client = new OpenPanel({
-    apiUrl: "https://analytics.openbot.run/api",
+    apiUrl: "https://auth.dani.danlab.dev/analytics",
     clientId,
     clientSecret,
     filter: filterMobilePayload,

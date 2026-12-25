@@ -1,6 +1,7 @@
 import { REMOTE_RETRY_LIMIT } from "@openbot/team-client";
+import { router } from "expo-router";
 import { Typography } from "heroui-native";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { ConnectionCountdown } from "@/features/workspace/components/connection-countdown";
 import { AnimatedCounter } from "@/features/workspace/components/connection-counter";
@@ -60,6 +61,13 @@ function ConnectionStatusText({ server: shown, note }: { server: MobileServer; n
         ) : null}
         <ConnectionCountdown seconds={remainingSeconds} />
       </View>
+      {reconnecting ? (
+        <Pressable accessibilityRole="button" onPress={() => router.push("/free-chat")} hitSlop={8}>
+          <Typography.Paragraph type="body-xs" align="center" className="text-accent">
+            Chat without your computer
+          </Typography.Paragraph>
+        </Pressable>
+      ) : null}
       {note ? (
         <Typography.Paragraph
           type="body-xs"

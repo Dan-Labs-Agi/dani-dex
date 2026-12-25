@@ -17,6 +17,17 @@ import { haptics } from "@/shared/lib/haptics";
 import { useText } from "@/shared/lib/text";
 import { forgetIncomingLink, pendingSignInLinkId, readIncomingLink } from "../model/incoming-links";
 
+const PAIRING_LIMIT_MS = 25_000;
+
+/** A connect that never answers must end with a message, not a button stuck on "Connecting". */
+function withPairingLimit<T>(operation: Promise<T>, timedOut: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const limit = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new Error(timedOut)), PAIRING_LIMIT_MS);
+  });
+  return Promise.race([operation, limit]).finally(() => clearTimeout(timer));
+}
+
 export function IncomingLinkScreen() {
   const { request } = useLocalSearchParams<{ request?: string }>();
   return <IncomingLinkContent key={request ?? "invalid"} request={request} />;
@@ -60,16 +71,17 @@ function IncomingLinkContent({ request }: { request?: string }) {
   }
 
   async function pair() {
-    if (link.kind !== "pairing" || session || locked.current) return;
+    if (link.kind !== "pairing" || locked.current) return;
     locked.current = true;
     setBusy(true);
     setError(null);
     try {
       const url = link.url;
-      const next = await mobileAnalytics.operation(
-        "mobile_pairing_action",
-        { action: "redeem", entry_point: "link" },
-        () => redeemMobileConnectUrl(url),
+      const next = await withPairingLimit(
+        mobileAnalytics.operation("mobile_pairing_action", { action: "redeem", entry_point: "link" }, () =>
+          redeemMobileConnectUrl(url, { replaceSession: Boolean(session) }),
+        ),
+        t("mobile.link.connectTimedOut"),
       );
       connect(next);
       forgetIncomingLink(request);
@@ -114,7 +126,7 @@ function IncomingLinkContent({ request }: { request?: string }) {
     );
   }
 
-  const pairingService = link.kind === "pairing" && !session ? parseMobileConnectUrl(link.url)?.apiUrl : undefined;
+  const pairingService = link.kind === "pairing" ? parseMobileConnectUrl(link.url)?.apiUrl : undefined;
   const accountService = pairingService && pairingService !== OPENBOT_CONTROL_PLANE_ORIGIN ? pairingService : null;
 
   return (
@@ -145,7 +157,7 @@ function IncomingLinkContent({ request }: { request?: string }) {
         </Typography.Paragraph>
       ) : null}
       {error ? <Typography.Paragraph className="text-danger-text">{error}</Typography.Paragraph> : null}
-      {link.kind === "pairing" && !session ? (
+      {link.kind === "pairing" ? (
         <Button isDisabled={busy} onPress={() => void pair()}>
           <Button.Label>{busy ? t("common.connecting") : t("mobile.link.pairing.connect")}</Button.Label>
         </Button>

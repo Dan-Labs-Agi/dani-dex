@@ -14,7 +14,7 @@ interface ProfileAvatarProps {
 }
 
 export function ProfileAvatar({ name, imageUrl, accent, size = 48, neutral = false }: ProfileAvatarProps) {
-  const brandBackground = String(useCSSVariable("--openbot-logo-production"));
+  const brandBackground = "#f4f4f5";
   const brandForeground = String(useCSSVariable("--openbot-text-on-light"));
   const neutralBackground = String(useCSSVariable("--openbot-border-grouped"));
   const neutralForeground = String(useCSSVariable("--openbot-text-grouped-secondary"));

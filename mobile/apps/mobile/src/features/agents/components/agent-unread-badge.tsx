@@ -1,7 +1,6 @@
 import { Typography } from "heroui-native";
 import { useThemeColor } from "heroui-native/hooks";
 import { View } from "react-native";
-import { useCSSVariable } from "uniwind";
 import { useText } from "@/shared/lib/text";
 
 const DESKTOP_AVATAR = 46;
@@ -22,7 +21,6 @@ export function AgentUnreadBadge({
 }) {
   const { format } = useText();
   const [background] = useThemeColor(["background"]);
-  const [plum, cream] = useCSSVariable(["--openbot-felt-plum-bottom", "--openbot-felt-cream"]);
   const felt = Math.round(avatarSize * FELT);
   const ring = Math.round(avatarSize * RING);
   const fontSize = Math.round(avatarSize * DIGITS);
@@ -38,13 +36,13 @@ export function AgentUnreadBadge({
         paddingHorizontal: Math.round(felt * 0.2),
         borderWidth: ring,
         borderColor: ringColor ?? String(background),
-        backgroundColor: String(plum),
+        backgroundColor: "#f4f4f5",
       }}
     >
       {count > 0 ? (
         <Typography.Paragraph
           className="font-extrabold"
-          style={{ color: String(cream), fontSize, lineHeight: felt }}
+          style={{ color: "#0b0b0c", fontSize, lineHeight: felt }}
           numberOfLines={1}
         >
           {format.number(Math.min(count, 99))}

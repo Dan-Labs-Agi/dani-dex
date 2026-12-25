@@ -15,7 +15,8 @@ import { supportLog } from "@/features/support/model/support-log";
 import { devLatestAppVersion } from "@/shared/lib/dev-feature-overrides";
 import { currentAppVersion, useLatestAppVersion, useMobileFeaturesRefresh } from "@/shared/lib/mobile-features";
 import { isIOS } from "@/shared/lib/platform";
-import { DIRECT_APK_URL, useDirectLatestVersion } from "./direct-update";
+import { useDirectLatestVersion } from "./direct-update";
+import { installDirectApk } from "./install-apk";
 
 export type AppUpdate = { kind: "ready"; id: string } | { kind: "store"; id: string; version: string };
 
@@ -96,7 +97,6 @@ export function useAppUpdate(): AppUpdate | null {
   const apiUrl = session?.apiUrl ?? null;
   const serverLatest = useLatestAppVersion(apiUrl ?? "");
   const directLatest = useDirectLatestVersion();
-  const latest = directLatest ?? serverLatest;
   const { isUpdatePending, downloadedUpdate, availableUpdate } = Updates.useUpdates();
   const rollbackWaits = availableUpdate?.type === Updates.UpdateInfoType.ROLLBACK && !isUpdatePending;
   const dismissed = useDismissedAppUpdate((state) => (state.ready ? state.dismissed : undefined));
@@ -120,9 +120,11 @@ export function useAppUpdate(): AppUpdate | null {
   const update: AppUpdate | null =
     isUpdatePending && downloadedUpdate
       ? { kind: "ready", id: downloadedUpdateId(downloadedUpdate) }
-      : latest && current && isNewerMobileVersion(latest, current)
-        ? { kind: "store", id: `store:${latest}`, version: latest }
-        : null;
+      : directLatest
+        ? { kind: "store", id: `direct:${directLatest}`, version: directLatest }
+        : serverLatest && current && isNewerMobileVersion(serverLatest, current)
+          ? { kind: "store", id: `store:${serverLatest}`, version: serverLatest }
+          : null;
   return update && update.id !== dismissed ? update : null;
 }
 
@@ -134,7 +136,7 @@ export async function installAppUpdate(update: AppUpdate, reloadColor: string): 
     return;
   }
   if (!isIOS) {
-    await Linking.openURL(DIRECT_APK_URL);
+    await installDirectApk();
     return;
   }
   await openStorePage();

@@ -20,6 +20,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
+import { CharacterImage } from "@/features/agents/components/character-image";
 import { usePlushFrame } from "@/features/agents/components/use-plush-frame";
 import { loadedPlushArt, loadPlushArt, plushPixels } from "@/features/agents/model/plush/plush-assets";
 import { type PlushArt, recordPlush } from "@/features/agents/model/plush/plush-draw";
@@ -89,8 +90,16 @@ function LiveBloubAvatar({
   const disconnected = useMobileWorkspaceSelector(
     (workspace) => !workspace.servers.some((server) => server.id === serverId && showsOnline(server)),
   );
+  const chief = useMobileWorkspaceSelector(
+    (workspace) =>
+      workspace.agents
+        .find((agent) => agent.id === agentId)
+        ?.name.trim()
+        .toLowerCase() === "chief",
+  );
   return (
     <BloubAvatarPreview
+      chief={chief}
       agentId={agentId}
       serverId={serverId}
       avatarUrl={avatarUrl}
@@ -108,6 +117,7 @@ function LiveBloubAvatar({
 }
 
 interface AvatarPreviewOptions {
+  chief?: boolean;
   disconnected?: boolean;
   mood?: AvatarMood;
   transition?: PlushTransition;
@@ -123,16 +133,13 @@ export const BloubAvatarPreview = memo(function BloubAvatarPreview(
       size={size}
       rings={props.rings ? !props.disconnected && avatarMoodPresentation(props.mood ?? "idle").rings : undefined}
     >
-      <PlushAvatar
+      <CharacterImage
         seed={props.seed}
         hue={props.hue}
         color={props.color ?? null}
         size={size}
-        mood={props.mood}
-        animateIdle={props.animateIdle}
-        paused={props.paused}
-        disconnected={props.disconnected}
-        transition={props.transition}
+        chief={props.chief ?? false}
+        opacity={props.disconnected ? 0.5 : 1}
       />
     </AgentPhoto>
   );
@@ -416,18 +423,7 @@ export const AvatarThumbnail = memo(function AvatarThumbnail({
       pointerEvents="none"
       style={{ width: size, height: size, opacity: disconnected ? DISCONNECTED_APPEARANCE.opacity : 1 }}
     >
-      <View style={{ position: "absolute", left: (size - drawn) / 2, top: (size - drawn) / 2 }}>
-        <PlushPicture
-          seed={seed}
-          hue={hue}
-          color={color}
-          mood="idle"
-          size={drawn}
-          pixels={plushPixels(drawn, PixelRatio.get())}
-          saturation={disconnected ? DISCONNECTED_APPEARANCE.saturation : 1}
-          crossfade={animateColor}
-        />
-      </View>
+      <CharacterImage seed={seed} hue={hue} color={color} size={size} />
     </View>
   );
 });

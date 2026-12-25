@@ -1,5 +1,5 @@
 import { INPUT_LIMITS } from "./input-limits";
-import { type AvatarHue, isAvatarHue } from "./ipc-agent-identity";
+import { type AvatarColor, type AvatarHue, isAvatarColor, isAvatarHue } from "./ipc-agent-identity";
 import {
   type AgentApproval,
   type BrowserTakeoverRequest,
@@ -40,6 +40,7 @@ export interface BrowserDockAgent {
   description: string;
   avatarSeed: string;
   avatarHue: AvatarHue | null;
+  avatarColor?: AvatarColor | null;
   avatarUrl: string | null;
 }
 
@@ -255,6 +256,7 @@ function isBrowserDockAgent(value: unknown): value is BrowserDockAgent {
     isBoundedString(value.description, INPUT_LIMITS.agentDescription) &&
     isBoundedString(value.avatarSeed, INPUT_LIMITS.identifier) &&
     (value.avatarHue === null || isAvatarHue(value.avatarHue)) &&
+    (value.avatarColor === undefined || value.avatarColor === null || isAvatarColor(value.avatarColor)) &&
     isNullableBoundedString(value.avatarUrl, INPUT_LIMITS.avatarUrl)
   );
 }

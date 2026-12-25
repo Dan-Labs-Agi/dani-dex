@@ -48,6 +48,7 @@ class GlassesService : Service(), GlassesLink.Listener, GeminiLive.Listener {
         fun onLog(line: String)
         fun onStateChanged()
         fun onLevel(level: Int)
+        fun onAskComputer(id: String, text: String)
     }
 
     inner class LocalBinder : Binder() { val service: GlassesService get() = this@GlassesService }
@@ -57,6 +58,28 @@ class GlassesService : Service(), GlassesLink.Listener, GeminiLive.Listener {
     private val main = Handler(Looper.getMainLooper())
     private val prefs by lazy { getSharedPreferences(GLASSES_PREFS, MODE_PRIVATE) }
     @Volatile var ui: Ui? = null
+
+    private val pendingAsks = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.CompletableFuture<String>>()
+
+    /** Sends a spoken request to the user's Dani host through the open app screen, and waits for the answer. */
+    fun askComputer(request: String): JSONObject {
+        if (ui == null) {
+            return JSONObject().put("error", "Open the Glasses screen in the Dani app first, so I can reach your computer.")
+        }
+        val id = java.util.UUID.randomUUID().toString()
+        val future = java.util.concurrent.CompletableFuture<String>()
+        pendingAsks[id] = future
+        main.post { ui?.onAskComputer(id, request) }
+        return try {
+            JSONObject().put("result", future.get(90, java.util.concurrent.TimeUnit.SECONDS))
+        } catch (e: Exception) {
+            JSONObject().put("error", "Your computer did not answer in time.")
+        } finally {
+            pendingAsks.remove(id)
+        }
+    }
+
+    fun completeAsk(id: String, text: String) { pendingAsks[id]?.complete(text) }
 
     lateinit var link: GlassesLink; private set
     private lateinit var backendTools: BackendTools
@@ -115,7 +138,10 @@ class GlassesService : Service(), GlassesLink.Listener, GeminiLive.Listener {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> { stopEverything(); return START_NOT_STICKY }
-            ACTION_CONNECT -> { goForeground(); connectGlasses() }
+            ACTION_CONNECT -> {
+                try { goForeground(); connectGlasses() }
+                catch (e: Exception) { log("Could not start the glasses link: " + e.javaClass.simpleName); stopSelf() }
+            }
         }
         return START_NOT_STICKY
     }
@@ -360,11 +386,18 @@ class GlassesService : Service(), GlassesLink.Listener, GeminiLive.Listener {
         val declarations = JSONArray()
         localTools.declarations().forEach { declarations.put(it) }
         // Gmail and Calendar run through the DAN cloud (Composio): no Google sign-in on the phone.
+        declarations.put(JSONObject().put("name", "ask_my_computer").put("description",
+            "Ask the user's Dani agent on their computer a question and get its answer. It answers only, " +
+            "it does not click or change anything. Use it for questions about their computer, files, work or agents.")
+            .put("parameters", JSONObject().put("type", "OBJECT").put("properties", JSONObject().put("request",
+                JSONObject().put("type", "STRING").put("description", "The question, in plain words.")))
+                .put("required", JSONArray().put("request"))))
         val backend = backendTools.connected
         if (backend) backendTools.declarations().let { b -> for (i in 0 until b.length()) declarations.put(b.get(i)) }
         val runner: (String, JSONObject) -> JSONObject = { name, args ->
             when {
                 name in localTools.names -> localTools.run(name, args)
+                name == "ask_my_computer" -> askComputer(args.optString("request"))
                 else -> backendTools.run(name, args)
             }
         }

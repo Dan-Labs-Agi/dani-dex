@@ -100,6 +100,7 @@ import {
 import { SplitPaneLayers, useSplitLayout } from "@/shared/components/adaptive-split";
 import { AndroidBlurTarget } from "@/shared/components/android-header-blur";
 import { useAppLoadingOverlay, useScreenLoadingLabel } from "@/shared/components/app-loading-overlay";
+import { ErrorReference } from "@/shared/components/error-reference";
 import { LargeTitleBar, useLargeTitleScroll } from "@/shared/components/large-title";
 import { type MenuAction, MenuView } from "@/shared/components/menu-view";
 import { useChromeGlass } from "@/shared/lib/chrome-glass";
@@ -1037,7 +1038,26 @@ export function ConnectedScreen({ variant = "screen" }: { variant?: "screen" | "
                         <Typography.Paragraph align="center" className="text-text-secondary">
                           {t("mobile.agent.home.waitingBody")}
                         </Typography.Paragraph>
+                        {activeServer.connectionMessage ? (
+                          <Typography.Paragraph align="center" type="body-xs" className="text-muted">
+                            {t("mobile.agent.home.offlineReason", {
+                              reason: sourceText(activeServer.connectionMessage),
+                            })}
+                          </Typography.Paragraph>
+                        ) : null}
+                        <ErrorReference reference={activeServer.connectionFailure?.reference} align="center" />
                       </View>
+                      <Button
+                        size="md"
+                        variant="secondary"
+                        onPress={() =>
+                          void workspace()
+                            .refreshServer(activeServer.id)
+                            .catch(() => undefined)
+                        }
+                      >
+                        <Button.Label>{t("mobile.agent.home.retryConnection")}</Button.Label>
+                      </Button>
                     </View>
                   ) : activeAgents.length === 0 ? (
                     <EmptyAgentsScene onAddAgent={addAgent} />

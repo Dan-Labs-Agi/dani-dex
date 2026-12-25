@@ -1,6 +1,15 @@
 :root {
   --openbot-provider-current: currentcolor;
 
+  --openbot-promo-top: #078bd5;
+  --openbot-promo-bottom: #0670ae;
+  --openbot-promo-accent: #d7ff67;
+  --openbot-promo-accent-hover: #c6f04f;
+  --openbot-promo-on-accent: #101416;
+  --openbot-promo-on-card: #fff;
+  --openbot-promo-dismiss: rgba(255, 255, 255, 0.7);
+  --openbot-promo-dismiss-hover: rgba(255, 255, 255, 0.16);
+
   --openbot-bg-native-canvas: #141414;
   --openbot-bg-native-sidebar: #141414;
   --openbot-bg-sheet: #141414;
@@ -57,6 +66,8 @@
   --openbot-credit-star: #d0afed;
   --openbot-credit-star-fill: #d0afed;
   --openbot-credit-tile-ink: #1c1524;
+  --openbot-credit-card-light: #ffffff;
+  --openbot-credit-card-ink: #0a0a0a;
   --openbot-price-glow: rgba(180, 200, 255, 0.22);
   --openbot-bg-host-inset: #101216;
   --openbot-bg-notch: #000000;
@@ -141,6 +152,10 @@
   --openbot-chart-series-codex: #d6adf2;
   --openbot-chart-series-claude: var(--openbot-provider-claude);
   --openbot-chart-series-grok: #6bc7d9;
+  --openbot-chart-series-extra-1: #d55181;
+  --openbot-chart-series-extra-2: #199e70;
+  --openbot-chart-series-extra-3: #c98500;
+  --openbot-chart-series-extra-4: #3987e5;
   --openbot-chart-series-other: var(--openbot-text-muted);
 
   --openbot-chart-storage-workspaces: #3987e5;

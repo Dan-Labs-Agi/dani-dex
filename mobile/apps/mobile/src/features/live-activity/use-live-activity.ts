@@ -206,7 +206,7 @@ export function useLiveActivity({
       const servers = new Set(shownOrder);
       const props = liveActivityView(presentation, {
         t: currentText().t,
-        agentColor: avatarHeadColor,
+        agentColor: (agent) => avatarHeadColor(agent.avatarSeed, agent.avatarHue, agent.avatarColor),
         avatar,
         unreadAgents: agentsRef.current
           .filter(

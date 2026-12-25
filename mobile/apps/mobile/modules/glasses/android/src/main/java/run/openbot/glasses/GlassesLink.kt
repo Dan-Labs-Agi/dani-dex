@@ -332,12 +332,22 @@ class GlassesLink(private val context: Context, private val listener: Listener) 
             micChar = service.getCharacteristic(MIC)
             spkChar = service.getCharacteristic(SPK)
             ctrlChar = service.getCharacteristic(CTRL)
+            val control = ctrlChar
+            val microphone = micChar
+            if (control == null || microphone == null) {
+                // Newer glasses firmware can expose the service without these characteristics.
+                // Stop cleanly instead of crashing the app on a missing one.
+                log("Glasses found, but they do not offer the expected audio channels - disconnecting")
+                g.disconnect()
+                return
+            }
             worker.execute {
+              try {
                 // Both notification enables must succeed before we call this connected:
                 // CTRL first, then MIC, per the protocol.
-                val ctrlOk = enableNotify(ctrlChar!!)
+                val ctrlOk = enableNotify(control)
                 log("CTRL notifications: " + if (ctrlOk) "on" else "FAILED")
-                val micOk = enableNotify(micChar!!)
+                val micOk = enableNotify(microphone)
                 log("MIC notifications: " + if (micOk) "on" else "FAILED")
                 val ok = ctrlOk && micOk
                 if (!ok) {
@@ -352,6 +362,10 @@ class GlassesLink(private val context: Context, private val listener: Listener) 
                 main.post { listener.onConnection(true, g.device.name) }
                 log("Connected (packet size $mtu)")
                 main.post(rssiPoller)
+              } catch (e: Exception) {
+                log("Audio setup failed (" + e.javaClass.simpleName + ") - reconnecting")
+                main.post { gatt?.disconnect() }
+              }
             }
         }
 

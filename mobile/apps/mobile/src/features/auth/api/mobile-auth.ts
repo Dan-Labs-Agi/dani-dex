@@ -53,8 +53,11 @@ export interface MobileSession {
 type AccountSignIn = "email" | "company";
 type MobileCredential = Pick<MobileSession, "apiUrl" | "sessionToken">;
 
-export function redeemMobileConnectUrl(value: string): Promise<MobileSession> {
-  return exclusiveSignIn(() => redeemMobileConnectSession(value));
+export function redeemMobileConnectUrl(
+  value: string,
+  options: { replaceSession?: boolean } = {},
+): Promise<MobileSession> {
+  return exclusiveSignIn(() => redeemMobileConnectSession(value, options.replaceSession === true));
 }
 
 async function exclusiveSignIn<T>(operation: () => Promise<T>): Promise<T> {
@@ -67,7 +70,7 @@ async function exclusiveSignIn<T>(operation: () => Promise<T>): Promise<T> {
   }
 }
 
-async function redeemMobileConnectSession(value: string): Promise<MobileSession> {
+async function redeemMobileConnectSession(value: string, replaceSession: boolean): Promise<MobileSession> {
   void retryMobileSessionRevocations();
   const payload = parseMobileConnectUrl(value);
   if (!payload) {
@@ -76,7 +79,7 @@ async function redeemMobileConnectSession(value: string): Promise<MobileSession>
   if (!payload.host) throw new Error(currentText().t("mobile.auth.error.codeOutdated"));
 
   const current = await serializeMobileSessionStorage(() => readStoredSessionAndRevokeInvalid(true));
-  if (current) throw new Error(currentText().t("mobile.auth.error.alreadySignedIn"));
+  if (current && !replaceSession) throw new Error(currentText().t("mobile.auth.error.alreadySignedIn"));
 
   let response: Response;
   let body: unknown;
@@ -111,6 +114,7 @@ async function redeemMobileConnectSession(value: string): Promise<MobileSession>
 
   const session = decodeMobileSession(body, payload.apiUrl, null);
   session.host = validateMobileConnectHostBinding(payload.host, session.host);
+  if (current) await logoutMobileSession(current);
   await saveMobileSession(session);
   return session;
 }

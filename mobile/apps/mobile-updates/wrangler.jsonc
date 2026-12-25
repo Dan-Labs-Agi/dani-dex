@@ -7,7 +7,7 @@
   "preview_urls": false,
   "routes": [
     {
-      "pattern": "updates.openbot.run",
+      "pattern": "updates.dani.danlab.dev",
       "custom_domain": true
     }
   ],

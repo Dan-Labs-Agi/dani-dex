@@ -19,9 +19,39 @@ export const CUSTOM_PROVIDER_ID_PATTERN = /^[a-z0-9][a-z0-9_-]*$/;
 
 export const CUSTOM_PROVIDER_HEADER_NAME_PATTERN = /^[A-Za-z0-9!#$%&'*+.^_`|~-]+$/;
 
-export const CUSTOM_PROVIDER_HARNESSES = ["opencode", "pi"] as const satisfies readonly AgentProviderId[];
+export const CUSTOM_PROVIDER_HARNESSES = [
+  "opencode",
+  "pi",
+  "hermes",
+  "openinstinct",
+] as const satisfies readonly AgentProviderId[];
 export type CustomProviderHarness = (typeof CUSTOM_PROVIDER_HARNESSES)[number];
+/** The order the picker lists harnesses: the two base harnesses first, the older ones after. */
+export const CUSTOM_PROVIDER_HARNESS_ORDER = [
+  "hermes",
+  "openinstinct",
+  "opencode",
+  "pi",
+] as const satisfies readonly CustomProviderHarness[];
+
+/** The harnesses a host on the first harness choice protocol accepts. Newer hosts accept all four. */
+const FIRST_CHOICE_HARNESSES: readonly CustomProviderHarness[] = ["opencode", "pi"];
+
+export function customProviderHarnessesFor(allHarnesses: boolean): readonly CustomProviderHarness[] {
+  return allHarnesses
+    ? CUSTOM_PROVIDER_HARNESS_ORDER
+    : CUSTOM_PROVIDER_HARNESS_ORDER.filter((id) => FIRST_CHOICE_HARNESSES.includes(id));
+}
 export const DEFAULT_CUSTOM_PROVIDER_HARNESS: CustomProviderHarness = "opencode";
+
+/** The harness a new custom provider starts on: Hermes, then Open Instinct, then the first one that is ready. */
+export function preferredCustomProviderHarness(ready: readonly CustomProviderHarness[]): CustomProviderHarness {
+  return (
+    ["hermes", "openinstinct"].find((id): id is CustomProviderHarness => ready.some((harness) => harness === id)) ??
+    ready[0] ??
+    DEFAULT_CUSTOM_PROVIDER_HARNESS
+  );
+}
 
 export function isCustomProviderHarness(value: unknown): value is CustomProviderHarness {
   return isOneOf(CUSTOM_PROVIDER_HARNESSES, value);
@@ -41,11 +71,11 @@ export type CustomProviderInputKind = (typeof CUSTOM_PROVIDER_INPUT_KINDS)[numbe
 
 export const CUSTOM_PROVIDER_HARNESS_INPUT_KINDS: Readonly<
   Record<CustomProviderHarness, readonly CustomProviderInputKind[]>
-> = { opencode: CUSTOM_PROVIDER_INPUT_KINDS, pi: ["image"] };
+> = { opencode: CUSTOM_PROVIDER_INPUT_KINDS, pi: ["image"], hermes: ["image"], openinstinct: ["image"] };
 
 export const CUSTOM_PROVIDER_DEFAULT_INPUTS: Readonly<
   Record<CustomProviderHarness, readonly CustomProviderInputKind[]>
-> = { opencode: ["image"], pi: [] };
+> = { opencode: ["image"], pi: [], hermes: [], openinstinct: [] };
 
 export function isCustomProviderInputs(value: unknown): value is CustomProviderInputKind[] {
   return (Array.isArray(value) && value.length === 0) || isOrderedSubset(CUSTOM_PROVIDER_INPUT_KINDS, value);

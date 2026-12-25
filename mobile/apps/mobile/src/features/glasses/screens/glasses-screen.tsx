@@ -1,3 +1,5 @@
+import { Image } from "expo-image";
+import { View } from "react-native";
 import { SettingsContent, SettingsNote } from "@/features/settings/components/settings-content";
 import { useText } from "@/shared/lib/text";
 import { GlassesBackgroundSection } from "../components/glasses-background-section";
@@ -5,9 +7,12 @@ import { GlassesCloudSection } from "../components/glasses-cloud-section";
 import { GlassesConnectionSection } from "../components/glasses-connection-section";
 import { GlassesGeminiSection } from "../components/glasses-gemini-section";
 import { GlassesLogSection } from "../components/glasses-log-section";
+import { GlassesScanSection } from "../components/glasses-scan-section";
 import { GlassesTestSection } from "../components/glasses-test-section";
 import { glassesSupported } from "../glasses-native";
 import { useGlasses } from "../model/use-glasses";
+
+const CHIEF = require("../../../../assets/chief/dani-chief.webp");
 
 /**
  * Connects the phone to the Dani glasses. The glasses are a Bluetooth microphone and speaker: the
@@ -26,7 +31,11 @@ export function GlassesScreen() {
   }
   return (
     <SettingsContent>
+      <View className="items-center py-2">
+        <Image source={CHIEF} contentFit="contain" style={{ width: 120, height: 135 }} accessibilityLabel="Chief" />
+      </View>
       <GlassesConnectionSection glasses={glasses} />
+      <GlassesScanSection glasses={glasses} />
       <GlassesGeminiSection glasses={glasses} />
       <GlassesCloudSection glasses={glasses} />
       <GlassesBackgroundSection glasses={glasses} />

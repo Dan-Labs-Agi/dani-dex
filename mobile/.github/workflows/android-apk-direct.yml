@@ -2,9 +2,7 @@ name: Android APK direct
 
 # Builds the Android app as an APK on this runner and saves it as a build artifact. The APK is signed with the debug key: it is for testing, not for Google Play.
 on:
-  push:
-    branches:
-      - feat/direct-apk
+  # Manual only: merging a fix must not publish a build. Run this when a release is wanted.
   workflow_dispatch:
 
 permissions:
@@ -96,6 +94,8 @@ jobs:
       - name: Assemble the release APK
         working-directory: apps/mobile/android
         shell: bash
+        env:
+          EXPO_PUBLIC_BUILD_SHA: ${{ github.sha }}
         run: |
           set -o pipefail
           ./gradlew assembleRelease --no-daemon --max-workers=1 --console=plain 2>&1 | tee "$RUNNER_TEMP/gradle.log"
@@ -119,3 +119,15 @@ jobs:
           path: ${{ runner.temp }}/dani-dex.apk
           if-no-files-found: error
           retention-days: 7
+
+      # One permanent link that always serves the newest green build from main.
+      - name: Publish to the stable download link
+        if: github.ref == 'refs/heads/main'
+        working-directory: apps/mobile
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          printf '{"sha":"%s","run":"%s","built":"%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$(date -u +%FT%TZ)" > "$RUNNER_TEMP/latest.json"
+          bunx wrangler@4 r2 object put dani-dex-releases/android/dani-dex.apk --file "$RUNNER_TEMP/dani-dex.apk" --content-type application/vnd.android.package-archive --cache-control "no-cache, max-age=0" --remote
+          bunx wrangler@4 r2 object put dani-dex-releases/android/latest.json --file "$RUNNER_TEMP/latest.json" --content-type application/json --cache-control "no-cache, max-age=0" --remote
