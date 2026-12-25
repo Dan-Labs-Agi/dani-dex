@@ -300,19 +300,11 @@ import {
   parseUpdateAgent,
   parseUpdateQueuedMessage,
   parseWithdrawFeedback,
+  USAGE_LIMIT_MOVE_FIELDS,
 } from "./agent-inputs";
 import type { IpcGroupHandlers } from "./define-ipc-group";
 import { readRemoteAgentStatus } from "./remote-agent-status";
 import { scopedHandler, scopedQueryHandler } from "./scoped-handler";
-
-const USAGE_LIMIT_MOVE_FIELDS: ReadonlySet<string> = new Set([
-  "agentId",
-  "provider",
-  "model",
-  "reasoningEffort",
-  "providerAccountId",
-  "leaveUsageLimit",
-]);
 
 const modelLogger = createDaniDexLogger("provider-models");
 const colorLogger = createDaniDexLogger("agent-colors");
