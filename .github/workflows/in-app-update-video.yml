@@ -1,0 +1,131 @@
+name: In-app update video
+
+on:
+  push:
+    branches:
+      - operator/ui-port
+    paths:
+      - .github/workflows/in-app-update-video.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: in-app-update-video-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  record:
+    name: Record the in-app update on ${{ matrix.runner }}
+    if: github.repository == 'Dan-Labs-Agi/dani-dex'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            target: linux
+            file: dani-dex-0.81.10-x86_64.AppImage
+            sha512: T45bQZvwOn9Rxg4APvF3NrooaTcHv6CHq8YJ0fHLYPoy15uGr35k27cdnJ8ZRsDc5Uh9sIr+AluBuWLil0g+VQ==
+          - runner: windows-2025
+            target: windows
+            file: dani-dex-0.81.10-x64.exe
+            sha512: BY/9SUYmLXADO/F3a1nFRx1cVbMkl+7mukktqVlE8tyff1Lwfo2v/f+G1q6zPD4jS1DbSrN8KAhbkjzmFBk59w==
+    env:
+      FEED_URL: https://dl.dani.danlab.dev/desktop/
+      FILE: ${{ matrix.file }}
+      SHA512: ${{ matrix.sha512 }}
+      TARGET: ${{ matrix.target }}
+    steps:
+      - name: Check out the test
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: ./.github/actions/setup-bun
+
+      - name: Download the previous release
+        id: download
+        shell: bash
+        run: |
+          set -euo pipefail
+          directory="$RUNNER_TEMP/previous"
+          mkdir -p "$directory"
+          curl --fail --silent --show-error --location --retry 3 --output "$directory/$FILE" "$FEED_URL$FILE"
+          hash=$(openssl dgst -sha512 -binary "$directory/$FILE" | openssl base64 -A)
+          if [ "$hash" != "$SHA512" ]; then
+            echo "The SHA-512 of $FILE is $hash. The expected value is $SHA512." >&2
+            exit 1
+          fi
+          echo "file=$directory/$FILE" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare Linux for the AppImage and the recording
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends --yes xvfb fuse3 ffmpeg
+          sudo install -m 0644 build/linux/openbot.apparmor /etc/apparmor.d/openbot
+          sudo apparmor_parser -r /etc/apparmor.d/openbot
+          sudo install -d -o "$(id -u)" -g "$(id -g)" /opt/dani-dex
+
+      - name: Prepare Windows for the recording
+        if: runner.os == 'Windows'
+        shell: bash
+        run: choco install ffmpeg -y --no-progress
+
+      - name: Record the update on Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          PREVIOUS_FILE: ${{ steps.download.outputs.file }}
+        run: |
+          set -uo pipefail
+          xvfb-run -a --server-args="-screen 0 1440x900x24" bash -c '
+            ffmpeg -loglevel error -f x11grab -framerate 12 -video_size 1440x900 -i "$DISPLAY" -c:v libx264 -preset veryfast -pix_fmt yuv420p "$RUNNER_TEMP/update-linux.mkv" &
+            recorder=$!
+            bun scripts/e2e/releases/in-app-update-e2e.ts "$TARGET" "--previous-artifact=$PREVIOUS_FILE"
+            code=$?
+            sleep 2
+            kill -INT "$recorder"
+            wait "$recorder"
+            exit "$code"
+          '
+          code=$?
+          ffmpeg -loglevel error -i "$RUNNER_TEMP/update-linux.mkv" -c copy -movflags +faststart "$RUNNER_TEMP/update-linux.mp4"
+          exit "$code"
+
+      - name: Record the update on Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        env:
+          PREVIOUS_FILE: ${{ steps.download.outputs.file }}
+        run: |
+          set -uo pipefail
+          ffmpeg -loglevel error -f gdigrab -framerate 12 -i desktop -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -preset veryfast -pix_fmt yuv420p "$RUNNER_TEMP/update-windows.mkv" &
+          recorder=$!
+          bun scripts/e2e/releases/in-app-update-e2e.ts "$TARGET" "--previous-artifact=$PREVIOUS_FILE"
+          code=$?
+          sleep 2
+          kill "$recorder"
+          wait "$recorder"
+          ffmpeg -loglevel error -i "$RUNNER_TEMP/update-windows.mkv" -c copy -movflags +faststart "$RUNNER_TEMP/update-windows.mp4"
+          exit "$code"
+
+      - name: Keep the video
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: in-app-update-video-${{ matrix.target }}
+          path: |
+            ${{ runner.temp }}/update-*.mp4
+            ${{ runner.temp }}/update-*.mkv
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Show the report
+        if: always()
+        shell: bash
+        run: cat .dani-build/in-app-update-e2e/report.json || true
