@@ -56,7 +56,7 @@
   "src/backend/workflows/workflows.ts": 2419,
   "src/main/analytics.ts": 1661,
   "src/main/application-services.ts": 4733,
-  "src/main/account/central-auth-manager.ts": 3158,
+  "src/main/account/central-auth-manager.ts": 3150,
   "src/main/hosting/host-service.ts": 2216,
   "src/main/index.ts": 2112,
   "src/main/files/instance-transfer-service.ts": 2209,
