@@ -735,6 +735,13 @@ binaries.
 `dl.dani.danlab.dev`. Installs with Settings > Updates > Beta get that version. Other installs do
 not.
 
+Before the first Stable step of a version, run `in-app-update-check.yml` from `main`
+(`gh workflow run in-app-update-check.yml`). On each platform it installs the version of the Stable
+feed, sets that install to the Beta track, and lets the updater of the app get the version of the
+Beta feed, install it and start it (`scripts/e2e/releases/in-app-update-e2e.ts`). Continue only when
+all jobs pass. A job that cannot do the test fails with `NOT tested`. This occurs when the Beta feed
+has no version newer than the Stable feed, thus also after the first Stable step of that version.
+
 When the testers accept the version, run `desktop-release-control.yml` from `main`. It copies the
 Beta manifests to the Stable feed (`latest*.yml`), so all users get the same files that the testers
 had:
