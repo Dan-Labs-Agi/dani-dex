@@ -119,6 +119,7 @@ jobs:
         shell: bash
         run: |
           set -uo pipefail
+          set +e
           if [ "$RUNNER_OS" = Linux ]; then
             xvfb-run -a bun scripts/e2e/releases/in-app-update-e2e.ts "$TARGET"
           else
