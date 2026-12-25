@@ -23,6 +23,7 @@ import { type Browser, chromium, type Page } from "playwright-core";
 import { z } from "zod";
 import { RUN_MARKER_FILE } from "../../../src/main/run-marker";
 import { singleInstanceOwnerPid } from "../../../src/main/single-instance-owner";
+import { UPDATE_PREFERENCE_FILE } from "../../../src/main/updates/update-preference-store";
 import { readStagingPercentage, readUpdateManifest } from "../../release/update-rollout";
 import {
   FEED_FILES,
@@ -45,7 +46,7 @@ type FeedRelease = ReturnType<typeof readFeedRelease>;
 const logger = createDaniDexLogger("in-app-update-e2e");
 const OUT = resolve(import.meta.dirname, "../../../.dani-build/in-app-update-e2e");
 const USAGE =
-  "Usage: bun scripts/e2e/releases/in-app-update-e2e.ts <macos|windows|linux|linux-arm64> --previous-artifact=<file of the previous release>";
+  "Usage: bun scripts/e2e/releases/in-app-update-e2e.ts <macos|windows|linux|linux-arm64> [--previous-artifact=<file of an older release>]";
 const ARTIFACT_OPTION = "--previous-artifact=";
 const FEED_LIMIT_MS = 60_000;
 const LAUNCH_LIMIT_MS = 5 * 60_000;
@@ -54,6 +55,8 @@ const PREVIOUS_QUIT_LIMIT_MS = 6 * 60_000;
 const SELF_START_LIMIT_MS = 10 * 60_000;
 const QUIT_LIMIT_MS = 2 * 60_000;
 const INSTALLER_LIMIT_MS = 5 * 60_000;
+const DOWNLOAD_LIMIT_MS = 20 * 60_000;
+const CLOSE_REPEAT_MS = 5_000;
 const ANSWER_LIMIT_MS = 10_000;
 const POLL_MS = 250;
 const MAIN_PAGE_URL = "openbot-app://app/index.html";
@@ -85,11 +88,19 @@ if (target === "linux" && process.arch !== "x64") throw new Error("The linux tes
 if (target === "linux-arm64" && process.arch !== "arm64")
   throw new Error("The linux-arm64 test needs an arm64 computer.");
 if (target === "windows" && process.arch !== "x64") throw new Error("The windows test needs an x64 computer.");
-const previousArtifact = resolve(
-  process.argv.find((argument) => argument.startsWith(ARTIFACT_OPTION))?.slice(ARTIFACT_OPTION.length) || fail(USAGE),
-);
-const previousVersion =
-  versionOfArtifact(basename(previousArtifact)) ?? fail(`${basename(previousArtifact)} has no version in its name.`);
+const givenArtifact = process.argv
+  .find((argument) => argument.startsWith(ARTIFACT_OPTION))
+  ?.slice(ARTIFACT_OPTION.length);
+if (givenArtifact === "") throw new Error(USAGE);
+const beforeStable = givenArtifact === undefined;
+let previousArtifact = givenArtifact === undefined ? "" : resolve(givenArtifact);
+let previousVersion =
+  givenArtifact === undefined
+    ? ""
+    : (versionOfArtifact(basename(previousArtifact)) ??
+      fail(`${basename(previousArtifact)} has no version in its name.`));
+const stableFeedFile = FEED_FILES[releaseTarget];
+const betaFeedFile = stableFeedFile.replace("latest", "beta");
 
 interface PhaseResult {
   name: string;
@@ -114,6 +125,9 @@ interface SelfStart {
 interface Report {
   passed: boolean;
   notTested: boolean;
+  track: "stable" | "beta";
+  betaTrackRead?: boolean;
+  selfStartedCloseRequests?: number;
   failedPhase?: string;
   target: ReleaseTarget;
   arch: string;
@@ -154,6 +168,7 @@ class UpdateNotTested extends Error {}
 const report: Report = {
   passed: false,
   notTested: false,
+  track: beforeStable ? "beta" : "stable",
   target,
   arch: process.arch,
   previousVersion,
@@ -227,11 +242,18 @@ async function waitFor<T>(
   }
 }
 
-async function readFeed(): Promise<{ url: string; release: FeedRelease; stagingPercentage: number }> {
+interface Feed {
+  url: string;
+  address: string;
+  release: FeedRelease;
+  stagingPercentage: number;
+}
+
+async function readFeed(file: string): Promise<Feed> {
   const address = readFeedAddress(
     await readFile(resolve(import.meta.dirname, "../../../electron-builder.yml"), "utf8"),
   );
-  const url = new URL(FEED_FILES[releaseTarget], address).href;
+  const url = new URL(file, address).href;
   const response = await fetch(url, { signal: AbortSignal.timeout(FEED_LIMIT_MS) }).catch((error: unknown) =>
     fail(`The download host did not give ${url}: ${errorText(error)}`),
   );
@@ -239,9 +261,60 @@ async function readFeed(): Promise<{ url: string; release: FeedRelease; stagingP
   const source = await response.text();
   return {
     url,
+    address,
     release: readFeedRelease(source, releaseTarget, process.arch),
     stagingPercentage: readStagingPercentage(readUpdateManifest(source)),
   };
+}
+
+function notTestedReason(read: Feed): string | null {
+  if (compareVersions(read.release.version, previousVersion) <= 0) {
+    return `${read.url} gives version ${read.release.version}, which is not newer than ${previousVersion}.`;
+  }
+  if (read.stagingPercentage < 100) {
+    return `${read.url} gives version ${read.release.version} to ${read.stagingPercentage} % of the users only, so the previous release can refuse it.`;
+  }
+  return null;
+}
+
+async function downloadPrevious(stable: Feed): Promise<string> {
+  const folder = join(OUT, "previous");
+  await mkdir(folder, { recursive: true });
+  const path = join(folder, stable.release.name);
+  execFileSync(
+    "curl",
+    [
+      "--fail",
+      "--silent",
+      "--show-error",
+      "--location",
+      "--retry",
+      "3",
+      "--output",
+      path,
+      new URL(stable.release.name, stable.address).href,
+    ],
+    { stdio: ["ignore", "ignore", "inherit"], timeout: DOWNLOAD_LIMIT_MS },
+  );
+  await verifyFeedFile(path, stable.release);
+  return path;
+}
+
+async function chooseBetaTrack(): Promise<void> {
+  await mkdir(profile, { recursive: true });
+  await writeFile(
+    join(profile, UPDATE_PREFERENCE_FILE),
+    JSON.stringify({ version: 1, track: "beta", autoDownload: true }),
+  );
+}
+
+async function checkBetaTrack(app: RunningApp): Promise<void> {
+  const preference = await answerWithinLimit(app.page.evaluate(() => window.daniDex.update.getPreference()));
+  check(
+    preference?.track === "beta",
+    `The previous release ${previousVersion} did not read the Beta track from ${UPDATE_PREFERENCE_FILE}, so it reads the Stable feed.`,
+  );
+  report.betaTrackRead = true;
 }
 
 function executablePath(): string {
@@ -788,7 +861,7 @@ async function waitForSelfStart(
       fail("The running dani-dex does not have the --updated argument that the installer gives.");
     }
     warn(
-      "The running dani-dex does not have APPIMAGE_SILENT_INSTALL=true. The previous release probably started it with its restart rule for a start during quit, not with the start of electron-updater.",
+      "The check did not find APPIMAGE_SILENT_INSTALL=true for the running dani-dex, so it does not know which of the two start ways of the previous release ran.",
     );
   }
   if (releaseTarget === "windows") {
@@ -815,16 +888,26 @@ function killProcess(pid: number): void {
 
 async function stopSelfStarted(pid: number): Promise<boolean> {
   const gone = async () => ((await findInstalledProcess()) === null && profileIsFree() ? true : null);
-  try {
-    if (process.platform === "win32") execFileSync("taskkill.exe", ["/pid", String(pid)], { stdio: "ignore" });
-    else process.kill(pid, "SIGTERM");
-  } catch (error) {
-    logger.warn(`The quit request to process ${pid} failed: ${errorText(error)}`);
-  }
-  const stopped = await waitFor("the self-started dani-dex to quit", QUIT_LIMIT_MS, gone).then(
+  let requests = 0;
+  let lastRequest = 0;
+  const askAndCheck = async () => {
+    if (await gone()) return true;
+    if (requests > 0 && (process.platform !== "win32" || Date.now() - lastRequest < CLOSE_REPEAT_MS)) return null;
+    requests += 1;
+    lastRequest = Date.now();
+    try {
+      if (process.platform === "win32") execFileSync("taskkill.exe", ["/pid", String(pid)], { stdio: "ignore" });
+      else process.kill(pid, "SIGTERM");
+    } catch (error) {
+      if (requests === 1) logger.warn(`The quit request to process ${pid} failed: ${errorText(error)}`);
+    }
+    return null;
+  };
+  const stopped = await waitFor("the self-started dani-dex to quit", QUIT_LIMIT_MS, askAndCheck).then(
     () => true,
     () => false,
   );
+  report.selfStartedCloseRequests = requests;
   if (!stopped) {
     killProcess(pid);
     await waitFor("the self-started dani-dex to end after the kill", QUIT_LIMIT_MS, gone);
@@ -879,26 +962,30 @@ async function writeJobSummary(line: string): Promise<void> {
 
 let feed: FeedRelease | null = null;
 try {
-  const read = await phase("read-feed", readFeed);
+  const stable = await phase("read-feed", () => readFeed(stableFeedFile));
+  const read = beforeStable ? await phase("read-beta-feed", () => readFeed(betaFeedFile)) : stable;
   const release = read.release;
   feed = release;
   report.feedVersion = release.version;
-  if (compareVersions(release.version, previousVersion) <= 0) {
-    throw new UpdateNotTested(
-      `${read.url} gives version ${release.version}, which is not newer than ${previousVersion}.`,
-    );
+  if (beforeStable) {
+    previousVersion = stable.release.version;
+    report.previousVersion = previousVersion;
+    previousArtifact = await phase("download-previous", () => downloadPrevious(stable));
   }
-  if (read.stagingPercentage < 100) {
-    throw new UpdateNotTested(
-      `${read.url} gives version ${release.version} to ${read.stagingPercentage} % of the users only, so the previous release can refuse it.`,
-    );
-  }
+  const notTested = notTestedReason(read);
+  if (notTested && !beforeStable) throw new UpdateNotTested(notTested);
   logger.info(
-    `In-app update from ${previousVersion} (${basename(previousArtifact)}) to ${release.version} (${release.name}) on the default profile ${profile}.`,
+    `In-app update from ${previousVersion} (${basename(previousArtifact)}) to ${release.version} (${release.name}) on the default profile ${profile}, ${report.track} track.`,
   );
 
   await phase("install-previous", installPrevious);
+  if (beforeStable) await phase("choose-beta-track", chooseBetaTrack);
   const oldApp = await phase("start-previous", startPrevious);
+  if (beforeStable) await phase("read-beta-track", () => checkBetaTrack(oldApp));
+  if (notTested) {
+    await phase("quit-previous", () => quit(oldApp, process.platform !== "darwin"));
+    throw new UpdateNotTested(notTested);
+  }
   const updateStarted = Date.now();
   const downloaded = await phase("download-update", () => waitForDownloadedUpdate(oldApp, release.version));
   await phase("install-request", () => installAndWaitForQuit(oldApp, downloaded === "ready"));
@@ -937,6 +1024,7 @@ try {
     const notTested = `The in-app update was NOT tested on ${target} (${process.arch}): ${message}`;
     warn(notTested);
     await writeJobSummary(notTested);
+    process.exitCode = 1;
   } else {
     logger.error(`In-app update check failed in phase ${report.failedPhase ?? "start"}: ${message}`);
     const running = current.app ?? current.process;

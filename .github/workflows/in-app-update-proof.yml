@@ -1,23 +1,23 @@
-name: In-app update check
+name: In-app update proof
 
 on:
   push:
     branches:
       - operator/ui-port
     paths:
-      - .github/workflows/in-app-update-check.yml
+      - .github/workflows/in-app-update-proof.yml
       - scripts/e2e/releases/in-app-update-e2e.ts
 
 permissions:
   contents: read
 
 concurrency:
-  group: in-app-update-check-${{ github.sha }}
+  group: in-app-update-proof-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
   check:
-    name: In-app update from ${{ matrix.file }} on ${{ matrix.runner }}
+    name: ${{ matrix.file && format('In-app update from {0}', matrix.file) || 'Start of the check before Stable' }} on ${{ matrix.runner }}
     if: github.repository == 'Dan-Labs-Agi/dani-dex'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
@@ -49,6 +49,18 @@ jobs:
             target: linux-arm64
             file: dani-dex-0.81.10-arm64.AppImage
             sha512: OVtA2IbRn/kCHVH7EQBRaoBj1SPeWIN6AkiCJM+9I0XTdJ9HeNJFk0wn2pBUJY3WA7iED9850h8UekAfkdOKYg==
+          - runner: macos-15
+            target: macos
+          - runner: macos-26
+            target: macos
+          - runner: macos-15-intel
+            target: macos
+          - runner: windows-2025
+            target: windows
+          - runner: ubuntu-24.04
+            target: linux
+          - runner: ubuntu-24.04-arm
+            target: linux-arm64
     env:
       FEED_URL: https://dl.dani.danlab.dev/desktop/
       FILE: ${{ matrix.file }}
@@ -65,6 +77,7 @@ jobs:
 
       - name: Download the previous release
         id: download
+        if: matrix.file
         shell: bash
         run: |
           set -euo pipefail
@@ -89,6 +102,7 @@ jobs:
           sudo install -d -o "$(id -u)" -g "$(id -g)" /opt/dani-dex
 
       - name: Update from the previous release with the updater of the app
+        if: matrix.file
         shell: bash
         env:
           PREVIOUS_FILE: ${{ steps.download.outputs.file }}
@@ -99,6 +113,27 @@ jobs:
           else
             bun scripts/e2e/releases/in-app-update-e2e.ts "$TARGET" "--previous-artifact=$PREVIOUS_FILE"
           fi
+
+      - name: Start the Stable release on the Beta track with no newer Beta release
+        if: ${{ !matrix.file }}
+        shell: bash
+        run: |
+          set -uo pipefail
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a bun scripts/e2e/releases/in-app-update-e2e.ts "$TARGET"
+          else
+            bun scripts/e2e/releases/in-app-update-e2e.ts "$TARGET"
+          fi
+          code=$?
+          report=.dani-build/in-app-update-e2e/report.json
+          if [ "$code" -ne 1 ]; then
+            echo "The exit code is $code. The expected value is 1, because the Beta feed has no newer release." >&2
+            exit 1
+          fi
+          set -e
+          grep -q '"notTested": true' "$report"
+          grep -q '"betaTrackRead": true' "$report"
+          grep -q '"name": "quit-previous"' "$report"
 
       - name: Show the report
         if: always()
