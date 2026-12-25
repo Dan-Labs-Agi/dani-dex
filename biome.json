@@ -23,6 +23,7 @@
       "!!**/dist",
       "!!**/.wrangler",
       "!!resources/hermes-prebuilt",
+      "!!mobile",
       "!!apps/mobile/.expo",
       "!!apps/mobile/android",
       "!!apps/mobile/ios",

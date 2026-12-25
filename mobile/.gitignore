@@ -1,0 +1,8 @@
+node_modules/
+.expo/
+dist/
+*.tsbuildinfo
+apps/mobile/.env*.local
+apps/mobile/ios/
+apps/mobile/android/
+apps/mobile/.eas-project-id

@@ -28,12 +28,16 @@ coverage/
 !/.vscode/extensions.json
 !/apps/mobile/.vscode/settings.json
 !/apps/mobile/.vscode/extensions.json
+!/mobile/apps/mobile/.vscode/settings.json
+!/mobile/apps/mobile/.vscode/extensions.json
 playwright-report/
 test-results/
 storybook-static/
 Shared/
 !apps/mobile/src/shared/
 !apps/mobile/src/shared/**
+!/mobile/apps/mobile/src/shared/
+!/mobile/apps/mobile/src/shared/**
 index-*.css
 .dani-browser-test/
 .openbot-build/
@@ -54,6 +58,9 @@ Bots
 /Agents/
 !apps/mobile/src/features/bots/
 !apps/mobile/src/features/bots/**
+!/mobile/apps/mobile/src/features/bots/
+!/mobile/apps/mobile/src/features/bots/**
+/mobile/artifacts/
 mise.local.toml
 keys
 *firebase-adminsdk*.json

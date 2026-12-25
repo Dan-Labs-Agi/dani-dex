@@ -81,7 +81,7 @@ migration; add a new one.
 | `apps/site-router/` | Cloudflare Worker that serves hosted sites from private R2 storage. Read-only. | `apps/site-router/src/index.ts` |
 | `apps/status/` | Public status page (Vite, SolidJS) and the scripts its workflow runs. | `apps/status/src/main.tsx`, `apps/status/scripts/` |
 | `apps/browser-extension/` | Chrome side panel (Manifest V3) that chats with a joined server's agents. | `apps/browser-extension/src/App.tsx` |
-| `apps/mobile/` | Holds only the mobile release notes (`apps/mobile/changelog.d/`). The mobile app source is in a separate repository. | none |
+| `apps/mobile/` | Holds only the mobile release notes (`apps/mobile/changelog.d/`). The mobile app source is in `mobile/`. | none |
 | `apps/slack-app/`, `apps/discord-app/`, `apps/telegram-app/` | App manifests and settings for the chat integrations. No runtime code. | none |
 
 Other top-level directories:
@@ -89,6 +89,7 @@ Other top-level directories:
 | Path | What it is |
 | --- | --- |
 | `remote/` | The Signal service (`remote/api/`), coturn, nginx and compose files. Relays WebRTC setup only; chats and files do not pass through it. The `remote/` tree is not part of this repository. |
+| `mobile/` | The phone app (Expo React Native, `mobile/apps/mobile/`). A separate Bun workspace with its own lockfile and its own copies of the shared packages; the root install, lint and type checks do not cover it. |
 | `gateway/` | A standalone chat-bot gateway with its own installer and tests (`gateway/README.md`). |
 | `docker/`, `nix/`, `flake.nix` | Container, hosting and Nix packaging. |
 | `marketplace/` | Plugin and bundle catalogs (`plugin-catalog/`, `production-catalog/`). |
