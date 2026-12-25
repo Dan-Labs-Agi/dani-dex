@@ -72,7 +72,7 @@
   "src/renderer/src/features/settings/marketplace-controller.ts": 1880,
   "src/renderer/src/features/settings/marketplace-plugin-catalog.ts": 11079,
   "src/renderer/src/features/web-client/web-client-context.tsx": 2823,
-  "src/renderer/src/features/web-client/web-runtime.ts": 2255,
+  "src/renderer/src/features/web-client/web-runtime.ts": 2231,
   "src/renderer/src/features/web-client/WebWorkspace.tsx": 4376,
   "src/renderer/src/preview/fixtures.ts": 2041,
   "src/renderer/src/preview/mock-dani-dex.ts": 4087,
