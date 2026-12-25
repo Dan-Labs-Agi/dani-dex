@@ -65,7 +65,7 @@
   "src/main/remote-servers/remote-server-manager.ts": 2972,
   "src/main/team-api-server.ts": 3710,
   "src/main/team-store.ts": 1802,
-  "src/main/team-webrtc-client-transport.ts": 1860,
+  "src/main/team-webrtc-client-transport.ts": 1835,
   "src/preload/index.ts": 1776,
   "src/renderer/src/features/conversation/conversation-scope.ts": 3057,
   "src/renderer/src/features/conversation/ConversationTimeline.tsx": 1889,
