@@ -52,7 +52,7 @@
   "src/backend/messaging/messaging-service.ts": 2588,
   "src/backend/dani-dex-database.test.ts": 4309,
   "src/backend/providers/pi/pi-client.ts": 1537,
-  "src/backend/providers/provider-drivers.ts": 1771,
+  "src/backend/providers/provider-drivers.ts": 1754,
   "src/backend/workflows/workflows.ts": 2419,
   "src/main/analytics.ts": 1661,
   "src/main/application-services.ts": 4733,
