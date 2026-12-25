@@ -127,6 +127,7 @@ import {
   agentPrefix,
   channelPrefix,
   decodeTransferManifest,
+  filePositionKey,
   INSTANCE_TRANSFER_FORMAT,
   INSTANCE_TRANSFER_MANIFEST,
   INSTANCE_TRANSFER_VERSION,
@@ -2020,19 +2021,6 @@ function decodeWebhookRoutine(value: unknown) {
     missedPolicy: ROUTINE_MISSED_POLICIES.find((known) => known === missedPolicy),
     runIn: ROUTINE_RUN_PLACES.find((known) => known === runIn),
   };
-}
-
-function filePositionKey(
-  nodeKey: string,
-  agentKeys: ReadonlyMap<string, string>,
-  routineKeys: ReadonlySet<string>,
-): string | null {
-  const [kind, id] = nodeKey.split(":", 2);
-  if (kind === "agent" && id) {
-    const key = agentKeys.get(id);
-    return key ? `agent:${key}` : null;
-  }
-  return kind === "routine" && id && routineKeys.has(id) ? nodeKey : null;
 }
 
 function transferRoutine(routine: Routine | ChannelRoutine): TransferAgent["routines"][number] {
