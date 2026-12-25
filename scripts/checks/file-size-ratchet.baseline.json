@@ -58,7 +58,7 @@
   "src/main/application-services.ts": 4733,
   "src/main/account/central-auth-manager.ts": 3150,
   "src/main/hosting/host-service.ts": 2216,
-  "src/main/index.ts": 2112,
+  "src/main/index.ts": 2104,
   "src/main/files/instance-transfer-service.ts": 2202,
   "src/main/ipc/agent-handlers.ts": 1804,
   "src/main/providers/provider-runtime-manager.ts": 2129,
