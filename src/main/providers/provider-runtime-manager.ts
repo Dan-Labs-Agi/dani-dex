@@ -62,6 +62,7 @@ import {
 import { reportsMissingProcessorFeature, unsupportedKernelReason } from "../../backend/providers/agent-client";
 import { measureTree } from "../../backend/storage-usage";
 import { fetchWithHeaderDeadline } from "./download-header-deadline";
+import { isValidPartialResponse } from "./download-partial-response";
 import type { HermesInstaller } from "./hermes-installer";
 import { isSafeLinkTarget } from "./provider-runtime-archive";
 import {
@@ -1936,23 +1937,6 @@ const readPartialState = Effect.fn("ProviderRuntime.readPartialState")(function*
     complete: false,
   };
 });
-
-function isValidPartialResponse(
-  response: Response,
-  offset: number,
-  expectedBytes: number,
-  previousEtag: string | null,
-): boolean {
-  if (response.status !== 206) return false;
-  const responseEtag = response.headers.get("etag");
-  if (previousEtag && responseEtag !== previousEtag) return false;
-  const range = response.headers.get("content-range")?.match(/^bytes (\d+)-(\d+)\/(\d+)$/u);
-  if (!range) return false;
-  const start = Number(range[1]);
-  const end = Number(range[2]);
-  const total = Number(range[3]);
-  return start === offset && end >= start && end < total && total === expectedBytes;
-}
 
 const fileSize = Effect.fn("ProviderRuntime.fileSize")((path: string) =>
   runtimeIO(() => stat(path)).pipe(
