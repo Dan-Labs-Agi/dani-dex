@@ -44,7 +44,7 @@
   "src/backend/agent/turns/turn-lifecycle.ts": 3992,
   "src/backend/browser/browser-cdp.ts": 4246,
   "src/backend/browser/browser-host.ts": 5247,
-  "src/backend/channels/channel-service.ts": 4123,
+  "src/backend/channels/channel-service.ts": 4103,
   "src/backend/providers/claude/claude-client.ts": 3806,
   "src/backend/process/cli.ts": 1591,
   "src/backend/stores/mailbox-store.ts": 4650,
