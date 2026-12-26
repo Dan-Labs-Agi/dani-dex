@@ -1,0 +1,81 @@
+name: Mac installer help
+
+on:
+  push:
+    branches:
+      - fix/mac-install-help
+    paths:
+      - .github/workflows/mac-installer-help.yml
+      - build/dmg-background*.png
+      - electron-builder.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Mac ${{ matrix.arch }} installer
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x64]
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    env:
+      ARCH: ${{ matrix.arch }}
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun and Node
+        uses: ./.github/actions/setup-bun
+
+      - name: Get the published installer
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p 'require("./package.json").version')
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/old/mount" "$RUNNER_TEMP/app"
+          curl -fsS --retry 3 -o "$RUNNER_TEMP/old/old.dmg" "https://dl.dani.danlab.dev/desktop/dani-dex-$VERSION-$ARCH.dmg"
+          curl -fsS --retry 3 -o "$RUNNER_TEMP/latest.json" https://dl.dani.danlab.dev/latest.json
+          test "$(shasum -a 256 "$RUNNER_TEMP/old/old.dmg" | cut -d' ' -f1)" = "$(node -p "require('$RUNNER_TEMP/latest.json').platforms['mac-$ARCH'].sha256")"
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/old/mount" "$RUNNER_TEMP/old/old.dmg"
+          ditto "$RUNNER_TEMP/old/mount/dani-dex.app" "$RUNNER_TEMP/app/dani-dex.app"
+
+      - name: Pack the same app in the new window
+        run: |
+          set -euo pipefail
+          bunx electron-builder --mac dmg "--$ARCH" --prepackaged "$RUNNER_TEMP/app/dani-dex.app" --config.mac.identity=null --config.mac.notarize=false --publish never
+          mkdir -p new
+          cp "dist/dani-dex-$VERSION-$ARCH.dmg" "new/Dani-Dex-mac-$ARCH.dmg"
+
+      - name: Check that the app is the published app
+        run: |
+          set -euo pipefail
+          hdiutil verify "new/Dani-Dex-mac-$ARCH.dmg"
+          NEW=$(hdiutil attach -readonly "new/Dani-Dex-mac-$ARCH.dmg" | sed -n 's|.*\(/Volumes/.*\)$|\1|p')
+          test -n "$NEW"
+          echo "NEW=$NEW" >> "$GITHUB_ENV"
+          diff -r "$RUNNER_TEMP/old/mount/dani-dex.app" "$NEW/dani-dex.app"
+          codesign --verify --deep --strict "$NEW/dani-dex.app"
+          test "$(readlink "$NEW/Applications")" = /Applications
+          test "$(defaults read "$NEW/dani-dex.app/Contents/Info.plist" CFBundleShortVersionString)" = "$VERSION"
+          lipo -archs "$NEW/dani-dex.app/Contents/MacOS/dani-dex"
+          shasum -a 256 "new/Dani-Dex-mac-$ARCH.dmg"
+
+      - name: Take a picture of the window
+        run: |
+          set -euo pipefail
+          open "$NEW"
+          sleep 8
+          screencapture -x "new/window-$ARCH.png"
+
+      - name: Keep the installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-help-${{ matrix.arch }}
+          path: new/
+          retention-days: 1
