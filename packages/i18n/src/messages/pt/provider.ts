@@ -159,6 +159,7 @@ export const messages = {
   "provider.picker.custom": "Personalizado",
   "provider.picker.freeProxy": "Dani Proxy",
   "provider.picker.groupModel": "Modelo Dani",
+  "provider.picker.modelOne": "Modelo 1",
   "provider.picker.freeProxyReady": "Grátis, sem chave",
   "provider.picker.cliReady": "{cli} pronto",
   "provider.picker.modelSourceProvider": "Usa {name} das configurações do {cli}",

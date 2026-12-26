@@ -595,8 +595,8 @@ export function agentProviderDescriptor(provider: AgentProviderId): AgentProvide
 export const OPEN_INSTINCT_ENABLED = false;
 
 /**
- * Dani is the built-in managed agent. ChatGPT and Claude run with the account that a person connects
- * (CONNECTED_ACCOUNT_PROVIDERS). Every other built-in provider is a standalone CLI or API harness that is never run on
+ * Dani is the built-in managed agent. ChatGPT, Claude, OpenCode and KiloCode run with the account that a person
+ * connects or with their free models (CONNECTED_ACCOUNT_PROVIDERS). Every other built-in provider is a standalone CLI or API harness that is never run on
  * its own: agents that used one move to Dani (provider "dani") and its models are not offered.
  * Custom ACP agents ("acp") are left as they are. The "hermes" row is the same harness under its upstream id, so it
  * is not a second choice. "openinstinct" is blocked while OPEN_INSTINCT_ENABLED is off.
@@ -614,7 +614,7 @@ export function isStandaloneBlockedProvider(provider: AgentProviderRef): boolean
 }
 
 /** Accounts a person can connect and use on top of the one harness. They are listed only while connected. */
-export const CONNECTED_ACCOUNT_PROVIDERS: readonly AgentProviderId[] = ["codex", "claude"];
+export const CONNECTED_ACCOUNT_PROVIDERS: readonly AgentProviderId[] = ["codex", "claude", "opencode", "kilocode"];
 
 export function isConnectedAccountProvider(provider: AgentProviderRef): boolean {
   return isAgentProvider(provider) && CONNECTED_ACCOUNT_PROVIDERS.includes(provider);
