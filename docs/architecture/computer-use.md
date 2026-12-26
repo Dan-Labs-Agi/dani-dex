@@ -65,20 +65,74 @@ drives the user's desktop; a release without the binary reports no driver. In a 
 `resolveCuaDriver` also reads an override, an install directory and `PATH`, so a developer can point
 `OPENBOT_CUA_DRIVER_PATH` at another build.
 
-dani-dex draws the agent cursor in its own per-display overlays for every display layout. The
+### One connection and one cursor for each agent
+
+Each agent reaches the driver through its own socket of the tap, so the tap knows which agent acts.
+`AgentService` asks for the `computer_use` entry of one agent, and the runtime puts the address of
+that agent in `--socket`. The address is a keyed digest of the agent id. The key is
+`cua-driver/agent-key` in the profile, so the address stays the same for one agent and one
+installation: a Codex session is not replaced at each start. The first start after this change does
+change the address, so each stored Codex session is replaced once. An agent does not get the address
+of another agent, and cannot compute it. A program that runs as the same user can still list the
+socket folder, so this separates agents and is not a barrier against a local attacker. The digest is
+as long as the name `driver.sock`, so the macOS limit of 103 bytes for a socket path does not change.
+An agent with Computer Use off gets no entry, and its socket is not opened. A socket that was open
+before the switch went off stays open until the driver stops. `tap.sock` stays for
+dani-dex itself: its calls belong to no agent and draw no cursor.
+
+`src/main/agent-cursors/agent-cursors.ts` holds the cursors. It takes events with a cursor id, an
+agent id, an action, a point, and the start and the end of a turn, and gives the list that the
+overlay draws. It does not know the driver: `computer-use-agent-cursors.ts` turns the pointers of
+the tap into these events, and another engine can send the same events. A cursor carries the name
+and the color of its agent. It stays while a turn of that agent runs, also when the agent thinks,
+and leaves when the last turn ends or is stopped. The overlay opens for a cursor also when it has no
+window to mark. As before, a cursor goes to its point when the tap passes the call, which can be
+before the driver acts.
+
+`bun run test:agent-cursors --private-desktop` starts the built app with the pinned driver and six
+scripted ACP agents. It checks the names, the colors and the points of the cursors against real
+clicks, the refusal on the main window of dani-dex, an agent with Computer Use off, and the end of
+turns. It clicks in real windows, so run it only on a desktop that nobody uses. On Linux it needs an
+X11 display with a compositor, an accessibility bus, and `bun run build` first.
+
+### The windows of dani-dex are off limits
+
+An agent must not press Allow on the approval card of another agent, so every action on a window of
+dani-dex is refused with a text that tells the agent what to do. Reads stay possible. Two parts do
+this. The driver gets a policy file (`CUA_DRIVER_MANAGED_POLICY_FILE`) that denies each tool that is
+not a read when a `pid` in the resolved call is the pid of dani-dex, so a target by app name or
+window title is also covered. The tap refuses what the policy cannot see: an element token of a read
+of a dani-dex window, a key without a target while dani-dex has the focus, and a desktop point whose
+top window belongs to dani-dex. A desktop point is a pixel of the last `get_desktop_state` picture of
+that driver session, which `max_image_dimension` can make smaller than the screen, so the tap keeps
+the scale of that picture and converts the point first. When the tap does not know that scale, or
+cannot read the window list for such a point, it refuses the action. A refusal takes the place of the answer, so answers keep the order of the
+requests.
+
+### The cursor overlay
+
+dani-dex draws the agent cursors in its own per-display overlays for every display layout. The
 runtime starts `serve` with `--no-overlay`. The driver's overlay covers only the main display and
 cannot follow a display connected after startup. Keeping cursor ownership in dani-dex lets the
 highlight controller add, resize, and remove display overlays without restarting the daemon or
 changing provider sessions. The tap removes the driver's own cursor tools (`set_agent_cursor_*`
 and `get_agent_cursor_state`) from the tool list: with `--no-overlay` they change nothing on the
 screen, and on macOS they refuse. `move_cursor` stays, because dani-dex draws its cursor at the
-point of that call. A `click` or a `scroll` aimed at a window names a pixel of that window's last
+point of that call. A `click`, a `scroll` or a `drag` aimed at a window names a pixel of that window's last
 `get_window_state` screenshot, not a desktop point. The tap keeps the `screenshot_width` of each
 window from that answer and saves it with the point when the click passes. The cursor goes to the
 window's top-left corner plus the point times the window width divided by that screenshot width,
 as the driver computes it. A click that dani-dex cannot place (no `window_id`, a point in a `zoom`
 image, or no screenshot width yet) removes the cursor. A window that is not in `list_windows` gets
-no cursor.
+no cursor, except for a click on an element: that click keeps the screen point of the element, which
+also covers a menu or a popup.
+A click on an element names a row of the last window read and no point, and the default read lists
+no positions. So after each window read of an agent, the tap reads the same window once more with
+`tree_format: "elements"` and keeps the `frame` of each row. In driver 0.52.9, `frame` is in screen
+points and `screenshot_frame` is in pixels of the delivered screenshot, so the tap uses the center
+of `frame`. The driver keys `since: "latest"` by window and read limits, for all callers together.
+The second read asks for one element more than the agent did, so it does not become the read that
+the agent compares with. dani-dex does this second read only where it draws the overlay.
 The driver tells agents to act through `run_steps`, which runs its steps inside the daemon, so the
 tap reads the steps of that call in order, each as its own call. A step without a window gets the
 window of the batch or of the last step that named one, as in the driver. A step that names its
@@ -103,8 +157,10 @@ reads which tools take `delivery_mode` from the tool list, sets `delivery_mode: 
 calls to those tools and on each `run_steps` step that names a mode, and leaves a request line that
 it cannot parse, or that is too long, unchanged. It also removes `parallel_mouse_drag` from the
 tool list, because that tool has no foreground route on X11. The agent instructions on that desktop
-say that the app comes to the front for each action. `scripts/e2e/desktop/cua-driver-foreground-input-e2e.ts`
-runs the real driver behind the tap on Xvfb and checks that typed text reaches an Electron window
+say that the app comes to the front for each action. Driver 0.52.9 does foreground clicks one after
+the other, also for different agents, so the tap has no queue of its own for clicks. Each click
+takes about one second, and agents that act at the same time wait for each other.
+`scripts/e2e/desktop/cua-driver-foreground-input-e2e.ts` runs the real driver behind the tap on Xvfb and checks that typed text reaches an Electron window
 and that no extra master device appears. When a driver release fixes trycua/cua#7930, the rewrite
 can go.
 

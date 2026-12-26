@@ -1,7 +1,9 @@
 import {
+  AGENT_CURSOR_ACTIONS,
+  type AgentCursor,
   COMPUTER_USE_STATUSES,
   type ComputerUseCoveredArea,
-  type ComputerUseCursorPoint,
+  type ComputerUseHighlightedWindow,
   type ComputerUseHighlightPlacement,
   type ComputerUsePermission,
   type ComputerUsePermissionApp,
@@ -25,15 +27,37 @@ export function decodeComputerUseState(value: unknown): ComputerUseState {
   };
 }
 
-function decodeComputerUseCursorPoint(value: unknown): ComputerUseCursorPoint | null {
-  if (value === null || value === undefined) return null;
-  if (!isDynamicRecord(value) || typeof value.x !== "number" || typeof value.y !== "number") {
+const CURSOR_COLOR = /^#[0-9a-f]{6}$/iu;
+
+function decodeAgentCursor(value: unknown): AgentCursor {
+  if (
+    !isDynamicRecord(value) ||
+    !isString(value.cursorId) ||
+    !isString(value.agentId) ||
+    !isString(value.name) ||
+    !isString(value.color) ||
+    !CURSOR_COLOR.test(value.color) ||
+    !isOneOf(AGENT_CURSOR_ACTIONS, value.action) ||
+    typeof value.x !== "number" ||
+    typeof value.y !== "number"
+  ) {
     throw new Error("Invalid Computer Use highlight placement.");
   }
-  return { x: value.x, y: value.y };
+  const { cursorId, agentId, name, color, action, x, y } = value;
+  return { cursorId, agentId, name, color, action, x, y };
 }
 
 export function decodeComputerUseHighlightPlacement(value: unknown): ComputerUseHighlightPlacement {
+  if (!isDynamicRecord(value) || !Array.isArray(value.cursors)) {
+    throw new Error("Invalid Computer Use highlight placement.");
+  }
+  return {
+    window: value.window === null ? null : decodeHighlightedWindow(value.window),
+    cursors: value.cursors.map(decodeAgentCursor),
+  };
+}
+
+function decodeHighlightedWindow(value: unknown): ComputerUseHighlightedWindow {
   if (
     !isDynamicRecord(value) ||
     typeof value.x !== "number" ||
@@ -53,7 +77,6 @@ export function decodeComputerUseHighlightPlacement(value: unknown): ComputerUse
     height: value.height,
     cornerRadius: value.cornerRadius,
     windowTitle: value.windowTitle,
-    cursor: decodeComputerUseCursorPoint(value.cursor),
     covered: value.covered.map(decodeComputerUseCoveredArea),
   };
 }

@@ -45,6 +45,7 @@ import {
 } from "../../backend/browser/browser-shortcuts";
 import { allowPinchZoom } from "../../backend/browser/pinch-zoom";
 import type { HighlightDisplay } from "../computer-use/computer-use-highlight-window";
+import type { OwnWindows } from "../computer-use/cua-driver-own-windows";
 import { shouldShowDevelopmentWindow } from "../development/development-profile";
 import { type InterfaceSizeService, type InterfaceSizeStep, interfaceSizeShortcut } from "../interface-size-service";
 import { withLocalHostSummary } from "../ipc/team-handlers";
@@ -864,6 +865,8 @@ export function createComputerUseHighlightWindow(bounds: Rectangle): BrowserWind
   window.setAlwaysOnTop(true, process.platform === "darwin" ? "floating" : "normal");
   window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true });
   window.setIgnoreMouseEvents(true, { forward: true });
+  highlightWindows.add(window);
+  window.once("closed", () => highlightWindows.delete(window));
   window.webContents.setZoomMode("isolated");
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   window.webContents.on("will-navigate", (event, targetUrl) => {
@@ -1003,21 +1006,41 @@ export function computerUseDisplays(): HighlightDisplay[] {
 }
 
 export function computerUseDesktopRect(rect: Rectangle): Rectangle {
-  return process.platform === "win32" ? screen.screenToDipRect(null, rect) : rect;
+  if (process.platform === "win32") return screen.screenToDipRect(null, rect);
+  if (process.platform !== "linux") return rect;
+  const { x, y } = screen.screenToDipPoint(rect);
+  const end = screen.screenToDipPoint({ x: rect.x + rect.width, y: rect.y + rect.height });
+  return { x, y, width: end.x - x, height: end.y - y };
 }
 
-export function computerUseCoveringWindowIds(): Set<number> {
+const highlightWindows = new Set<BrowserWindow>();
+
+export const computerUseOwnWindows: OwnWindows = {
+  pid: process.pid,
+  ids: () => nativeWindowIds(BrowserWindow.getAllWindows()),
+  clickThroughIds: () => nativeWindowIds(highlightWindows),
+  focused: () => BrowserWindow.getFocusedWindow() !== null,
+};
+
+function nativeWindowIds(windows: Iterable<BrowserWindow>): Set<number> {
   const ids = new Set<number>();
-  for (const window of BrowserWindow.getAllWindows()) {
-    if (window.isDestroyed() || !window.isVisible() || window.isMinimized() || !window.isFocusable()) continue;
-    const id = Number(window.getMediaSourceId().split(":")[1]);
-    if (Number.isSafeInteger(id)) ids.add(id);
+  for (const window of windows) {
+    const id = window.isDestroyed() ? 0 : Number(window.getMediaSourceId().split(":")[1]);
+    if (Number.isSafeInteger(id) && id > 0) ids.add(id);
   }
   return ids;
 }
 
+export function computerUseCoveringWindowIds(): Set<number> {
+  return nativeWindowIds(
+    BrowserWindow.getAllWindows().filter(
+      (window) => !window.isDestroyed() && window.isVisible() && !window.isMinimized() && window.isFocusable(),
+    ),
+  );
+}
+
 export function computerUseDesktopPoint(point: Point): Point {
-  return process.platform === "win32" ? screen.screenToDipPoint(point) : point;
+  return process.platform === "darwin" ? point : screen.screenToDipPoint(point);
 }
 
 export function sendComputerUseHighlightPlacement(

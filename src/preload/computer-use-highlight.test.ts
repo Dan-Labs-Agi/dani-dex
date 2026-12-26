@@ -32,16 +32,19 @@ const send = (payload: unknown) => {
     handler(null, payload);
 };
 
-const placement = {
+const highlighted = {
   x: 10,
   y: 20,
   width: 800,
   height: 600,
   cornerRadius: 12,
   windowTitle: "Notes",
-  cursor: { x: 40, y: 60 },
   covered: [{ x: 100, y: 200, width: 300, height: 400 }],
 };
+
+const cursor = { cursorId: "main", agentId: "one", name: "Ada", color: "#aabbcc", action: "click", x: 40, y: 60 };
+
+const placement = { window: highlighted, cursors: [cursor, { ...cursor, agentId: "two", name: "Bo" }] };
 
 it("delivers a placement and refuses one that is not a placement", () => {
   if (!bridge.api.current) throw new Error("The preload API was not exposed.");
@@ -51,17 +54,22 @@ it("delivers a placement and refuses one that is not a placement", () => {
   send(placement);
   expect(drawn).toHaveBeenCalledWith(placement);
 
-  expect(() => send({ ...placement, width: "wide" })).toThrow("Invalid Computer Use highlight placement.");
-  expect(() => send({ ...placement, windowTitle: undefined })).toThrow("Invalid Computer Use highlight placement.");
-  expect(() => send({ ...placement, cursor: { x: 40 } })).toThrow("Invalid Computer Use highlight placement.");
-  expect(() => send({ ...placement, covered: {} })).toThrow("Invalid Computer Use highlight placement.");
-  expect(() => send({ ...placement, covered: [{ x: 100, y: 200, width: 300 }] })).toThrow(
-    "Invalid Computer Use highlight placement.",
-  );
+  for (const refused of [
+    { ...placement, window: { ...highlighted, width: "wide" } },
+    { ...placement, window: { ...highlighted, windowTitle: undefined } },
+    { ...placement, window: { ...highlighted, covered: {} } },
+    { ...placement, window: { ...highlighted, covered: [{ x: 100, y: 200, width: 300 }] } },
+    { ...placement, cursors: null },
+    { ...placement, cursors: [{ ...cursor, x: undefined }] },
+    { ...placement, cursors: [{ ...cursor, agentId: undefined }] },
+    { ...placement, cursors: [{ ...cursor, action: "type" }] },
+    { ...placement, cursors: [{ ...cursor, color: "url(https://example.com)" }] },
+  ])
+    expect(() => send(refused)).toThrow("Invalid Computer Use highlight placement.");
   expect(drawn).toHaveBeenCalledTimes(1);
 
-  send({ ...placement, cursor: null });
-  expect(drawn).toHaveBeenLastCalledWith({ ...placement, cursor: null });
+  send({ window: null, cursors: [cursor] });
+  expect(drawn).toHaveBeenLastCalledWith({ window: null, cursors: [cursor] });
 
   stop();
   send(placement);

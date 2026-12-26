@@ -36,6 +36,7 @@ src/
     migrations/      Frozen migration files; keep their paths and contents unchanged
   main/              Electron lifecycle, trusted IPC, host server, and operating-system adapters
     ipc/             Trusted IPC handlers grouped by contract domain
+    agent-cursors/   Named cursors of the agents, from the events of any computer-use engine
     computer-use/    Desktop teaching, native input, and Computer Use services
     providers/       Desktop provider configuration, discovery, and sign-in
     remote-servers/  Joined-server adapters and state

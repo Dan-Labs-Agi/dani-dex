@@ -1,8 +1,4 @@
-import type {
-  ComputerUseCoveredArea,
-  ComputerUseCursorPoint,
-  ComputerUseHighlightPlacement,
-} from "@dani-dex/contracts/ipc";
+import type { AgentCursor, ComputerUseCoveredArea, ComputerUseHighlightPlacement } from "@dani-dex/contracts/ipc";
 import { createDaniDexLogger, type Logger, toLogValue } from "@dani-dex/logging";
 import { Deferred, Effect, Exit, Schema } from "effect";
 import type { BrowserWindow, Rectangle } from "electron";
@@ -43,7 +39,7 @@ export interface ComputerUseHighlightControllerOptions<W extends HighlightOverla
   readTarget: (
     previous: ComputerUseHighlightTarget | null,
   ) => Effect.Effect<ComputerUseHighlightTarget | null, CuaDriverFailure>;
-  readPointer?: () => ComputerUseCursorPoint | null;
+  readCursors?: () => readonly AgentCursor[];
   displays: () => readonly HighlightDisplay[];
   idle?: () => boolean;
   cornerRadius?: number;
@@ -89,6 +85,12 @@ export class ComputerUseHighlightController<W extends HighlightOverlayWindow = B
     this.#timerInterval = interval;
     this.#timer = setInterval(() => Effect.runFork(this.refresh()), interval);
     this.#timer.unref?.();
+  }
+
+  #pace(following: boolean): void {
+    if (!this.#timer) return;
+    const interval = this.#options.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS;
+    this.#poll(following ? interval : Math.max(interval, SEARCH_POLL_INTERVAL_MS));
   }
 
   stop(): void {
@@ -140,19 +142,19 @@ export class ComputerUseHighlightController<W extends HighlightOverlayWindow = B
       this.#loggedWindowId = target?.windowId ?? null;
       this.#logger.debug("Computer Use highlight moved", { window: toLogValue(this.#loggedWindowId) });
     }
-    if (!target) {
+    const cursors = this.#options.readCursors?.() ?? [];
+    if (!target && cursors.length === 0) {
       this.#hide();
       if (this.#overlays.size === 0 && this.#options.idle?.() && this.#timer) {
         clearInterval(this.#timer);
         this.#timer = null;
-      } else if (this.#timer) {
-        this.#poll(Math.max(this.#options.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS, SEARCH_POLL_INTERVAL_MS));
+      } else {
+        this.#pace(false);
       }
       return;
     }
-    if (this.#timer) this.#poll(this.#options.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS);
+    this.#pace(target !== null);
     const displays = this.#options.displays();
-    const pointer = this.#options.readPointer?.() ?? null;
     for (const id of [...this.#overlays.keys()]) {
       if (!displays.some((display) => display.id === id)) this.#retire(id);
     }
@@ -185,20 +187,24 @@ export class ComputerUseHighlightController<W extends HighlightOverlayWindow = B
         overlay.bounds = display.bounds;
         overlay.window.setBounds(display.bounds, false);
       }
-      this.#place(overlay.window, target, display.bounds, pointer);
+      this.#place(overlay.window, target, display.bounds, cursors);
     }
   }).bind(this);
 
-  #place(window: W, target: ComputerUseHighlightTarget, display: Rectangle, pointer: ComputerUseCursorPoint | null) {
+  #place(
+    window: W,
+    target: ComputerUseHighlightTarget | null,
+    display: Rectangle,
+    cursors: readonly AgentCursor[],
+  ): void {
     this.#options.place(window, {
-      x: target.bounds.x - display.x,
-      y: target.bounds.y - display.y,
-      width: target.bounds.width,
-      height: target.bounds.height,
-      cornerRadius: this.#options.cornerRadius ?? DEFAULT_CORNER_RADIUS,
-      windowTitle: target.title,
-      cursor: cursorIn(pointer, display),
-      covered: target.covered.map((area) => inDisplay(area, display)),
+      window: target && {
+        ...inDisplay(target.bounds, display),
+        cornerRadius: this.#options.cornerRadius ?? DEFAULT_CORNER_RADIUS,
+        windowTitle: target.title,
+        covered: target.covered.map((area) => inDisplay(area, display)),
+      },
+      cursors: cursors.flatMap((cursor) => cursorIn(cursor, display)),
     });
     if (!window.isVisible()) window.showInactive();
     this.#hiddenAt = null;
@@ -212,7 +218,9 @@ export class ComputerUseHighlightController<W extends HighlightOverlayWindow = B
       return;
     }
     for (const overlay of this.#overlays.values()) {
-      if (!overlay.window.isDestroyed() && overlay.window.isVisible()) overlay.window.hide();
+      if (overlay.window.isDestroyed() || !overlay.window.isVisible()) continue;
+      this.#options.place(overlay.window, { window: null, cursors: [] });
+      overlay.window.hide();
     }
   }
 
@@ -227,12 +235,11 @@ export class ComputerUseHighlightController<W extends HighlightOverlayWindow = B
   }
 }
 
-function cursorIn(point: ComputerUseCursorPoint | null, display: Rectangle): ComputerUseCursorPoint | null {
-  if (!point) return null;
-  const x = point.x - display.x;
-  const y = point.y - display.y;
-  if (x < 0 || y < 0 || x > display.width || y > display.height) return null;
-  return { x, y };
+function cursorIn(cursor: AgentCursor, display: Rectangle): AgentCursor[] {
+  const x = cursor.x - display.x;
+  const y = cursor.y - display.y;
+  if (x < 0 || y < 0 || x > display.width || y > display.height) return [];
+  return [{ ...cursor, x, y }];
 }
 
 interface Overlay<W> {

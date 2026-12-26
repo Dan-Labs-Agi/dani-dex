@@ -13,7 +13,13 @@ import type {
   SignOutMcpServerInput,
   TestMcpServerInput,
 } from "@dani-dex/contracts/ipc";
-import { GITHUB_CONNECTOR_MCP_SERVER_ID, mcpConfigErrors, normalizeMcpConfig } from "@dani-dex/contracts/ipc";
+import {
+  agentComputerUseEnabled,
+  COMPUTER_USE_MCP_SERVER_ID,
+  GITHUB_CONNECTOR_MCP_SERVER_ID,
+  mcpConfigErrors,
+  normalizeMcpConfig,
+} from "@dani-dex/contracts/ipc";
 import { mcpAccountFragment, mcpAccountUrl, withoutMcpAccountFragment } from "@dani-dex/contracts/mcp-accounts";
 import { matchingSourceKeys, sourceText, sourceTextValues } from "@dani-dex/i18n/source";
 import { type Logger, redactSecrets, toLogValue } from "@dani-dex/logging";
@@ -90,7 +96,7 @@ export interface GitHubConnectorSource {
 export interface McpGatewayOptions {
   servers: McpServerStore;
   credentials: ProviderClientContext;
-  computerUseMcpServer: () => McpServerConfig | null;
+  computerUseMcpServer: (agentId?: string) => McpServerConfig | null;
   githubConnector?: GitHubConnectorSource | null;
   agents?: () => ReadonlyArray<{ id: string; name: string }>;
   toolGate?: ToolGate;
@@ -100,7 +106,7 @@ export interface McpGatewayOptions {
 
 export class McpGateway {
   readonly #servers: McpServerStore;
-  readonly #computerUseMcpServer: () => McpServerConfig | null;
+  readonly #computerUseMcpServer: (agentId?: string) => McpServerConfig | null;
   readonly #githubConnector: GitHubConnectorSource | null;
   readonly #toolRuntimes: McpToolRuntimeSource;
   readonly #oauth: McpOAuthAuthority | null;
@@ -617,6 +623,16 @@ export class McpGateway {
   enabled(): McpServerConfig[] {
     const configured = this.#servers.listEnabled();
     return this.#handoff.record([...configured, ...this.#builtIn(configured)]);
+  }
+
+  forAgent(
+    configs: readonly McpServerConfig[],
+    agent: { id: string; computerUse?: boolean | undefined } | null | undefined,
+  ): McpServerConfig[] {
+    if (!agent || !agentComputerUseEnabled(agent)) return [...configs];
+    return configs.map((config) =>
+      config.id === COMPUTER_USE_MCP_SERVER_ID ? (this.#computerUseMcpServer(agent.id) ?? config) : config,
+    );
   }
 
   builtIn(): McpServerConfig[] {

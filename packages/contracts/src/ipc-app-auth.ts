@@ -372,15 +372,32 @@ export interface ComputerUsePermissionApp {
   iconDataUrl: string | null;
 }
 
-export interface ComputerUseHighlightPlacement {
+export const AGENT_CURSOR_ACTIONS = ["move", "click", "scroll", "drag"] as const;
+export type AgentCursorAction = (typeof AGENT_CURSOR_ACTIONS)[number];
+
+export interface AgentCursor {
+  cursorId: string;
+  agentId: string;
+  name: string;
+  color: string;
+  action: AgentCursorAction;
+  x: number;
+  y: number;
+}
+
+export interface ComputerUseHighlightedWindow {
   x: number;
   y: number;
   width: number;
   height: number;
   cornerRadius: number;
   windowTitle: string;
-  cursor: ComputerUseCursorPoint | null;
   covered: readonly ComputerUseCoveredArea[];
+}
+
+export interface ComputerUseHighlightPlacement {
+  window: ComputerUseHighlightedWindow | null;
+  cursors: readonly AgentCursor[];
 }
 
 export interface ComputerUseCoveredArea {
@@ -388,11 +405,6 @@ export interface ComputerUseCoveredArea {
   y: number;
   width: number;
   height: number;
-}
-
-export interface ComputerUseCursorPoint {
-  x: number;
-  y: number;
 }
 
 export interface ChatWindowTarget {
