@@ -791,12 +791,12 @@ export function isFreeOpencodeModelName(name: string): boolean {
 
 const FREE_TIER_MODEL_IDS = new Set(["opencode/big-pickle"]);
 
-export const OPENCODE_DEFAULT_FREE_MODEL: AgentModelId = "opencode/beam-free";
+export const OPENCODE_DEFAULT_FREE_MODEL: AgentModelId = "opencode/big-pickle";
 
 export const OPENCODE_RECOMMENDED_FREE_MODELS: readonly AgentModelId[] = [
   OPENCODE_DEFAULT_FREE_MODEL,
-  "opencode/big-pickle",
-  "opencode/glm-5.3-flash-free",
+  "opencode/deepseek-v4.1-flash-free",
+  "opencode/mimo-v2.6-flash-free",
 ];
 
 export function isFreeOpencodeModel(id: string, name: string): boolean {

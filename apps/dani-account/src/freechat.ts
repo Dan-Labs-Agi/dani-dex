@@ -5,24 +5,20 @@ import type { DynamicRecord } from "@dani-dex/contracts/runtime-values";
 // Uses free models only. Model names never leave the worker.
 
 const GATEWAY = "https://api.kilo.ai/api/gateway/chat/completions";
+const MODELS = ["kilo-auto/free", "nvidia/nemotron-3.5-super-vl:free", "nvidia/nemotron-3.5-lightning:free"] as const;
 /**
- * Two models, not four. The fast one answers in two to three seconds and the deep one is the one that needs 35,
- * and the whole chain has to finish inside the proxy's wait: four models at 25 seconds each never fit, which is
- * how a turn ended at 120 seconds with nothing to show for it. The deep model keeps the first attempt because
- * it is the better answer; the fast one takes whatever time is left.
- */
-const MODELS = ["nvidia/nemotron-3-ultra-550b-a55b:free", "nvidia/nemotron-3.5-lightning:free"] as const;
-/**
- * The ids a client may pin, mapped onto the two models above. The proxy translates its picker ids into these
+ * The ids a client may pin, mapped onto the models above. The proxy translates its picker ids into these
  * before a request arrives, so a pinned turn reaches the model the picker named instead of whichever answers
  * first. An id that is not here is ignored, which is how this worker has always treated the field.
  */
 const MODEL_ALIASES: Record<string, string> = {
   "dani-auto": MODELS[0],
   "dani-free": MODELS[0],
-  "dani-free-fast": MODELS[1],
+  "dani-free-fast": MODELS[0],
+  "nvidia/nemotron-3-ultra-550b-a55b:free": MODELS[0],
   [MODELS[0]]: MODELS[0],
   [MODELS[1]]: MODELS[1],
+  [MODELS[2]]: MODELS[2],
 };
 const MAX_MESSAGES = 64;
 const MAX_CHARS = 100_000;
