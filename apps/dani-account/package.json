@@ -11,8 +11,8 @@
     "wrangler": "catalog:",
     "@cloudflare/workers-types": "^4.20241112.0",
     "esbuild": "0.28.2",
-    "miniflare": "5.20261019.2-beta",
-    "typescript": "^5.6.0"
+    "miniflare": "5.20261217.1",
+    "typescript": "^7.1.2"
   },
   "dependencies": {
     "@dani-dex/contracts": "workspace:*"
