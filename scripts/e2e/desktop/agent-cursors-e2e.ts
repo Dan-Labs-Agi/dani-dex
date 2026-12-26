@@ -281,13 +281,18 @@ interface RunningApp {
 async function openApp(work: string): Promise<RunningApp> {
   const userData = join(work, "user-data");
   const home = join(work, "home");
+  const appData = join(home, "AppData");
   await mkdir(home, { recursive: true });
+  if (process.platform === "win32")
+    for (const folder of ["Roaming", "Local"]) await mkdir(join(appData, folder), { recursive: true });
   await rm(join(userData, "DevToolsActivePort"), { force: true });
   const missing = (name: string) => join(work, `missing-${name}`);
   const env = {
     ...withoutElectronRuntimeFlags(process.env),
     HOME: home,
     USERPROFILE: home,
+    APPDATA: join(appData, "Roaming"),
+    LOCALAPPDATA: join(appData, "Local"),
     XDG_CONFIG_HOME: join(home, ".config"),
     XDG_DATA_HOME: join(home, ".local/share"),
     XDG_STATE_HOME: join(home, ".local/state"),
