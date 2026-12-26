@@ -643,6 +643,15 @@ async function main(): Promise<void> {
       ["scroll", "scroll", { ...own, x: 40, y: 40, direction: "down" }],
       ["drag", "drag", { ...own, from_x: 40, from_y: 40, to_x: 90, to_y: 90 }],
       ["steps", "run_steps", { ...own, steps: [{ click: { x: 40, y: 40 } }] }],
+      ["steps by title", "run_steps", { window: ownWindow.title ?? "", steps: [{ click: { x: 40, y: 40 } }] }],
+      ["steps by app", "run_steps", { app: "Dani Dex", steps: [{ click: { x: 40, y: 40 } }] }],
+      [
+        "script",
+        "run_script",
+        {
+          script: `const app = await cua.getApp({ pid: ${own.pid}, windowId: ${own.window_id} }); await app.click([40, 40]);`,
+        },
+      ],
     ];
     const refusals: Record<string, string> = {};
     for (const [name, tool, args] of aimed) {
@@ -681,12 +690,10 @@ async function main(): Promise<void> {
     assert.ok(windowRead.safeParse(first.content).success && windowList.safeParse(last.content).success);
     assert.match(refusal.text, REFUSED, "Answers keep their order around a refusal.");
     await waitForCursors(app, "the cursor of Ada to stay in place after refusals", expected);
-    const byTitle = await ada.call("run_steps", {
-      window: ownWindow.title ?? "",
-      steps: [{ click: { x: 40, y: 40 } }],
-    });
-    refusals["steps by title"] = byTitle.text.slice(0, 200);
-    assert.match(byTitle.text, REFUSED, "steps by title");
+    const { x: left, y: top } = boardPlace("Button 1");
+    const besideButton = (await readBoard(ada)).pixel({ x: left - 24, y: top + 20 });
+    const byTitle = await ada.call("run_steps", { window: BOARD_TITLE, steps: [{ click: besideButton }] });
+    assert.ok(!byTitle.refused, byTitle.text.slice(0, 400));
     delete expected.Ada;
     await waitForCursors(app, "the cursor of Ada to leave after a click without a known place", expected);
 

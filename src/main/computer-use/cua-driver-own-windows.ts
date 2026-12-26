@@ -6,6 +6,7 @@ export interface OwnWindows {
   pid: number;
   ids: () => ReadonlySet<number>;
   clickThroughIds: () => ReadonlySet<number>;
+  names: () => readonly string[];
   focused: () => boolean;
 }
 
@@ -92,7 +93,8 @@ export function aimsAtOwnWindow(
     if ([args.window_id, target.window_id].some((id) => ids.has(Number(id)))) return true;
     const snapshot = snapshotIdOf(args);
     if (snapshot !== null) return ownSnapshots.has(snapshot);
-    return KEY_TOOLS.has(tool) && !namesWindow(args) && own.focused();
+    if (!namesWindow(args)) return (KEY_TOOLS.has(tool) || typeof args.role === "string") && own.focused();
+    return mayNameOwnWindow(args, own);
   });
 }
 
@@ -109,6 +111,18 @@ export function desktopPoints(
       return [factor === null ? null : { x: x * factor, y: y * factor }];
     });
   });
+}
+
+function mayNameOwnWindow(args: DynamicRecord, own: OwnWindows): boolean {
+  const target: DynamicRecord = isDynamicRecord(args.target) ? args.target : {};
+  if ([args.pid, args.window_id, target.pid, target.window_id].some((id) => id !== undefined && id !== null))
+    return false;
+  const texts = [args.app, args.window].filter((text) => typeof text === "string").map(letters);
+  return own.names().some((name) => texts.some((text) => letters(name).includes(text)));
+}
+
+function letters(text: string): string {
+  return text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 }
 
 function namesWindow(args: DynamicRecord): boolean {
