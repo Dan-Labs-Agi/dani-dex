@@ -64,19 +64,20 @@ button{height:150px;font:inherit}
 <script>
 const places = () => [...document.querySelectorAll("button,#log")].map((node) => {
   const { x, y, width, height } = node.getBoundingClientRect();
-  return { text: node.id || node.textContent, clicks: Number(node.value) || 0, x, y, width, height };
+  const at = node.at ?? null;
+  return { text: node.id || node.textContent, clicks: Number(node.value) || 0, at, x, y, width, height };
 });
-const tell = () => console.log("BOARD " + JSON.stringify({ places: places(), scrolled: document.getElementById("log").scrollTop }));
+const tell = () => console.log("BOARD " + JSON.stringify({ places: places(), pixels: devicePixelRatio, scrolled: document.getElementById("log").scrollTop }));
 for (const button of document.querySelectorAll("button"))
-  button.onclick = () => { button.value = Number(button.value) + 1; tell(); };
+  button.onclick = ({ clientX, clientY }) => { button.at = { x: clientX, y: clientY }; button.value = Number(button.value) + 1; tell(); };
 document.getElementById("log").onscroll = tell;
 onresize = tell;
 tell();
 </script>`;
 const BOARD_MAIN = `
-const { app, BrowserWindow } = require("electron");
+const { app, BrowserWindow, screen } = require("electron");
 app.whenReady().then(async () => {
-  const window = new BrowserWindow({ width: 1180, height: 760, title: ${JSON.stringify(BOARD_TITLE)} });
+  const window = new BrowserWindow({ width: Math.min(1180, screen.getPrimaryDisplay().workAreaSize.width - 200), height: 760, title: ${JSON.stringify(BOARD_TITLE)} });
   window.on("page-title-updated", (event) => event.preventDefault());
   const tellBounds = () => process.stdout.write("BOUNDS " + JSON.stringify({ content: window.getContentBounds(), window: window.getBounds() }) + "\\n");
   window.on("move", tellBounds);
@@ -94,7 +95,14 @@ app.whenReady().then(async () => {
 const rectangle = z.object({ x: z.number(), y: z.number(), width: z.number(), height: z.number() });
 const boardBounds = z.object({ content: rectangle, window: rectangle });
 const boardState = z.object({
-  places: z.array(rectangle.extend({ text: z.string(), clicks: z.number() })),
+  places: z.array(
+    rectangle.extend({
+      text: z.string(),
+      clicks: z.number(),
+      at: z.object({ x: z.number(), y: z.number() }).nullable(),
+    }),
+  ),
+  pixels: z.number(),
   scrolled: z.number(),
 });
 const connection = z.object({
@@ -516,18 +524,14 @@ async function main(): Promise<void> {
       return windows.find(({ title }) => title === BOARD_TITLE) ?? null;
     });
     const target = { pid: boardWindow.pid, window_id: boardWindow.window_id };
-    const probe = await ada.call("get_window_state", {
-      ...target,
-      tree_format: "elements",
-      include_screenshot: false,
-      max_elements: 251,
-    });
-    process.stdout.write(
-      `PROBE ${JSON.stringify(probe.content).slice(0, 3500)}\nPROBE-TEXT ${probe.text.slice(0, 1500)}\n`,
-    );
-    const { bounds } = board;
-    assert.ok(bounds);
-    const scale = boardWindow.bounds.width / bounds.window.width;
+    const reads: ToolArguments[] = [{}, { tree_format: "elements", include_screenshot: false, max_elements: 251 }];
+    for (const extra of reads) {
+      const { content } = await ada.call("get_window_state", { ...target, ...extra });
+      const short = Object.entries(Object(content)).map(([key, value]) => [key, JSON.stringify(value).slice(0, 160)]);
+      process.stdout.write(`PROBE ${JSON.stringify(Object.fromEntries(short))}\n`);
+    }
+    process.stdout.write(`PROBE-WINDOW ${JSON.stringify({ boardWindow, bounds: board.bounds })}\n`);
+    const scale = process.platform === "darwin" ? 1 : (board.state?.pixels ?? 1);
     report.pixelsPerPoint = scale;
     const driverPoints: Record<string, Place> = {};
     report.driverPoints = driverPoints;
@@ -535,11 +539,11 @@ async function main(): Promise<void> {
       const answer = await turn.call("get_window_state", target);
       const { snapshot_id: snapshot, screenshot_width: width } = windowRead.parse(answer.content);
       const pixel = (place: Place) => {
-        assert.ok(width && board.bounds, `The window read has a screenshot: ${answer.text.slice(0, 600)}`);
-        const { window } = board.bounds;
+        assert.ok(width, `The window read has a screenshot: ${answer.text.slice(0, 600)}`);
+        const { bounds } = boardWindow;
         return {
-          x: ((place.x - window.x) * width) / window.width,
-          y: ((place.y - window.y) * width) / window.width,
+          x: ((place.x * scale - bounds.x) * width) / bounds.width,
+          y: ((place.y * scale - bounds.y) * width) / bounds.width,
         };
       };
       return { answer, snapshot, pixel };
@@ -563,8 +567,13 @@ async function main(): Promise<void> {
     };
     const clickElement = (turn: AgentTurn, button: string) =>
       clickUntilSeen(turn, button, async () => ({ element_token: tokenOf(await readBoard(turn), button) }));
-    const clickPixel = (turn: AgentTurn, button: string) =>
-      clickUntilSeen(turn, button, async () => (await readBoard(turn)).pixel(centre(boardPlace(button))));
+    const clickPixel = async (turn: AgentTurn, button: string) => {
+      await clickUntilSeen(turn, button, async () => (await readBoard(turn)).pixel(centre(boardPlace(button))));
+      const place = board.state?.places.find(({ text }) => text === button);
+      assert.ok(place?.at, `${button} tells where it was clicked.`);
+      const missed = Math.hypot(place.at.x - place.x - place.width / 2, place.at.y - place.y - place.height / 2);
+      assert.ok(missed <= 2, `The click of ${turn.name} is ${missed} points from the centre of ${button}.`);
+    };
 
     await Promise.all([
       clickElement(ada, "Button 1"),
@@ -627,10 +636,9 @@ async function main(): Promise<void> {
       .windows.filter(({ pid }) => pid === app.child.pid);
     assert.ok(mainWindows.length > 0, "The driver lists the windows of Dani Dex.");
     const size = await app.page.evaluate(() => ({ width: window.outerWidth, height: window.outerHeight }));
-    const ownWindow = mainWindows.find(
-      ({ bounds: { width, height } }) =>
-        Math.abs(width / scale - size.width) <= 2 && Math.abs(height / scale - size.height) <= 2,
-    );
+    const difference = ({ bounds: { width, height } }: (typeof mainWindows)[number]) =>
+      Math.abs(width / scale - size.width) + Math.abs(height / scale - size.height);
+    const [ownWindow] = mainWindows.sort((a, b) => difference(a) - difference(b));
     assert.ok(ownWindow, `One of ${JSON.stringify(mainWindows)} is the main window ${JSON.stringify(size)}.`);
     const own = { pid: ownWindow.pid, window_id: ownWindow.window_id };
     const ownRead = await ada.call("get_window_state", own);
@@ -710,8 +718,8 @@ async function main(): Promise<void> {
     await clickPixel(ada, "Button 2");
     const alone = await waitForCursors(app, "the cursor of one agent", { Ada: centre(boardPlace("Button 2")) });
     const frame = await waitFor("the highlight of one agent", async () => (await overlayCursors(app)).frame);
-    const boardFrame = board.bounds?.window;
-    assert.ok(boardFrame);
+    const { x, y, width, height } = boardWindow.bounds;
+    const boardFrame = { x: x / scale, y: y / scale, width: width / scale, height: height / scale };
     report.oneAgent = { cursors: alone, frame, board: boardFrame };
     assert.ok(isAround(frame, boardFrame), `The highlight ${JSON.stringify(report.oneAgent)} is around the board.`);
     ada.end();
