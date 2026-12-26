@@ -512,7 +512,7 @@ const requestEffect = Effect.fn("ProviderRelease.request")(function* (
       await response.body?.cancel();
     }).pipe(Effect.catch(() => Effect.void));
     return yield* new ProviderRuntimeFailure({
-      cause: new Error(sourceText("error.provider.releaseCheckHttp", { status: response.status })),
+      cause: new Error(sourceText("error.provider.releaseCheckHttp")),
     });
   }
   return response;

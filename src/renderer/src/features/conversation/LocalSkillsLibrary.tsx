@@ -1,5 +1,5 @@
 import type { InstalledSkill, MarketplaceSkillDetail } from "@dani-dex/contracts/ipc";
-import { Button, ErrorReference, Switch } from "@dani-dex/ui";
+import { Button, Switch } from "@dani-dex/ui";
 import { SkillGlyph } from "@dani-dex/ui/features/conversation/SkillGlyph";
 import { useText } from "@dani-dex/ui/text";
 import { errorReference } from "@dani-dex/user-errors";
@@ -160,7 +160,6 @@ export function LocalSkillsLibrary(props: {
       <Show when={state.error}>
         <p class="agent-memory-error" role="alert">
           {state.error}
-          <ErrorReference reference={state.reference} />
         </p>
         <Show when={!state.selected}>
           <Button variant="ghost" onClick={() => setReload((value) => value + 1)}>

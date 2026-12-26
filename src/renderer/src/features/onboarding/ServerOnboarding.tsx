@@ -1,5 +1,5 @@
 import type { AgentModelId, AgentProviderId } from "@dani-dex/contracts/ipc";
-import { Button, ErrorReference, IconButton, X } from "@dani-dex/ui";
+import { Button, IconButton, X } from "@dani-dex/ui";
 import { useText } from "@dani-dex/ui/text";
 import { createSignal, createUniqueId, onSettled, Show } from "solid-js";
 import { listenForEscape } from "./onboarding-escape";
@@ -63,7 +63,6 @@ export function ServerOnboarding(props: ServerOnboardingProps) {
         <Show when={providers.error()}>
           <p class="onboarding-error" role="alert">
             {providers.error()}
-            <ErrorReference reference={providers.errorReference()} />
           </p>
         </Show>
 

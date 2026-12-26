@@ -92,7 +92,7 @@ export const messages = {
   "error.provider.removeDownloadsFailed": "לא ניתן להסיר את הורדות ה-CLI של {providers}.",
   "error.provider.cliOverride": "יש להסיר את עקיפת הנתיב המפורשת של ה-CLI לפני עדכון ב-dani-dex.",
   "error.provider.runtimeUpdateIncomplete": "עדכון סביבת ההרצה לא הושלם.",
-  "error.provider.downloadHttp": "הורדת סביבת ההרצה נכשלה עם HTTP {status}.",
+  "error.provider.downloadHttp": "הורדת סביבת ההרצה נכשלה.",
   "error.provider.downloadNoData": "הורדת סביבת ההרצה לא החזירה נתונים.",
   "error.provider.downloadStalled":
     "ההורדה נעצרה כי לא הגיעו נתונים במשך דקה. יש לבדוק את החיבור לאינטרנט ואז לנסות שוב.",
@@ -101,7 +101,7 @@ export const messages = {
   "error.provider.runtimeReplacing": "לא ניתן להתקין את סביבת ההרצה כי מופע אחר מחליף אותה.",
   "error.provider.runtimeFilesInUse":
     "לא ניתן להתקין את סביבת ההרצה כי תוכנה אחרת מחזיקה את הקבצים שלה פתוחים. יש לסגור אותה ולנסות שוב.",
-  "error.provider.metadataHttp": "הורדת המטא-נתונים של סביבת ההרצה נכשלה עם HTTP {status}.",
+  "error.provider.metadataHttp": "הורדת המטא-נתונים של סביבת ההרצה נכשלה.",
   "error.provider.metadataIntegrity": "המטא-נתונים של סביבת ההרצה נכשלו בבדיקת השלמות.",
   "error.provider.diskSpace": "אין מספיק שטח דיסק פנוי בשביל הספק הזה.",
   "error.provider.unexpectedVersion": "סביבת ההרצה של הספק החזירה גרסה לא צפויה.",
@@ -118,7 +118,7 @@ export const messages = {
   "error.provider.releaseNoDownload": "לגרסה של {name} אין הורדה שניתן לאמת.",
   "error.provider.releaseSizeUnknown": "גודל ההורדה של הגרסה אינו ידוע.",
   "error.provider.releaseMetadataNotObject": "המטא-נתונים של הגרסה אינם אובייקט JSON.",
-  "error.provider.releaseCheckHttp": "בדיקת הגרסה נכשלה עם HTTP {status}.",
+  "error.provider.releaseCheckHttp": "בדיקת הגרסה נכשלה.",
   "error.provider.releaseMetadataTooLarge": "המטא-נתונים של הגרסה גדולים מדי.",
   "error.provider.idInvalid": "מזהה ספק חייב להכיל אותיות קטנות באנגלית, ספרות, `-` או `_`.",
   "error.provider.baseUrlInvalid": "כתובת הבסיס אינה URL.",

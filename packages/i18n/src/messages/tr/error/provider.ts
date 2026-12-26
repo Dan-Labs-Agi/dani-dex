@@ -96,7 +96,7 @@ export const messages = {
   "error.provider.removeDownloadsFailed": "Şu sağlayıcıların CLI indirmeleri kaldırılamadı: {providers}.",
   "error.provider.cliOverride": "Dani Dex'ta güncelleme yapmadan önce açık CLI yolu geçersiz kılmasını kaldırın.",
   "error.provider.runtimeUpdateIncomplete": "Çalışma zamanı güncellemesi tamamlanmadı.",
-  "error.provider.downloadHttp": "Çalışma zamanı indirmesi HTTP {status} ile başarısız oldu.",
+  "error.provider.downloadHttp": "Çalışma zamanı indirmesi başarısız oldu.",
   "error.provider.downloadNoData": "Çalışma zamanı indirmesi veri döndürmedi.",
   "error.provider.downloadStalled":
     "Bir dakika boyunca veri gelmediği için indirme durdu. İnternet bağlantısını kontrol edin, ardından yeniden deneyin.",
@@ -105,7 +105,7 @@ export const messages = {
   "error.provider.runtimeReplacing": "Başka bir örnek onun yerini aldığından çalışma zamanı yüklenemedi.",
   "error.provider.runtimeFilesInUse":
     "Başka bir program dosyalarını açık tuttuğu için çalışma zamanı yüklenemedi. Programı kapatıp tekrar deneyin.",
-  "error.provider.metadataHttp": "Çalışma zamanı meta veri indirmesi HTTP {status} ile başarısız oldu.",
+  "error.provider.metadataHttp": "Çalışma zamanı meta veri indirmesi başarısız oldu.",
   "error.provider.metadataIntegrity": "Çalışma zamanı meta verileri bütünlük denetiminde başarısız oldu.",
   "error.provider.diskSpace": "Bu sağlayıcı için yeterli boş disk alanı yok.",
   "error.provider.unexpectedVersion": "Sağlayıcı çalışma zamanı beklenmeyen bir sürüm döndürdü.",
@@ -122,7 +122,7 @@ export const messages = {
   "error.provider.releaseNoDownload": "{name} sürümü doğrulanabilir bir indirmeye sahip değil.",
   "error.provider.releaseSizeUnknown": "Sürüm indirmesinin bilinen bir boyutu yok.",
   "error.provider.releaseMetadataNotObject": "Sürüm meta verileri bir JSON nesnesi değil.",
-  "error.provider.releaseCheckHttp": "Sürüm kontrolü HTTP {status} ile başarısız oldu.",
+  "error.provider.releaseCheckHttp": "Sürüm kontrolü başarısız oldu.",
   "error.provider.releaseMetadataTooLarge": "Sürüm meta verileri çok büyük.",
   "error.provider.idInvalid": "Bir sağlayıcı kimliği küçük harfler, rakamlar, `-` veya `_` olmalıdır.",
   "error.provider.baseUrlInvalid": "Temel URL bir URL değil.",

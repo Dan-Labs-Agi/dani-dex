@@ -22,11 +22,11 @@ import { type ProviderTempOptions, spawnWithProviderTemp } from "../provider-tem
 import { createDiagnosticStream } from "../stderr-diagnostics";
 
 const EXIT_REPORT_WAIT_MS = 2_000;
+const STACK_LINE = /^\s*at\s/u;
 const CRASH_LINE = /^(?:F\d{4} \d\d:\d\d:\d\d|FATAL ERROR:|Fatal Python error:|\*\*\* SIG[A-Z]+ .*received)/u;
 const logger = createDaniDexLogger("acp-connection");
 const execFileAsync = promisify(execFile);
 interface ProcessEnd {
-  ending: string;
   detail: string | null;
 }
 export interface AcpConnectionOptions {
@@ -149,7 +149,7 @@ export class AcpConnection {
     const diagnostics = createDiagnosticStream({
       redact: (text) => this.options.redact(text),
       emit: (message) => {
-        lastDiagnostic = message;
+        if (!STACK_LINE.test(message)) lastDiagnostic = message;
         if (crashDiagnostic === null && CRASH_LINE.test(message)) crashDiagnostic = message;
         if (causeDiagnostic === null && this.options.causeLine?.(message)) causeDiagnostic = message;
         this.options.diagnostic(message, { duringStop: this.#stoppedProcesses.has(child), stderr: true });
@@ -164,16 +164,12 @@ export class AcpConnection {
       Deferred.doneUnsafe(
         ended,
         Effect.succeed({
-          ending: signal ? `signal ${signal}` : `exit code ${code ?? "unknown"}`,
           detail: crashDiagnostic ?? causeDiagnostic ?? lastDiagnostic,
         }),
       );
     });
     child.once("error", (error) =>
-      Deferred.doneUnsafe(
-        ended,
-        Effect.succeed({ ending: "it could not start", detail: this.options.redact(error.message) }),
-      ),
+      Deferred.doneUnsafe(ended, Effect.succeed({ detail: this.options.redact(error.message) })),
     );
     child.once("error", (error) => this.#fail(error, child));
     child.once("exit", (code, signal) => {
@@ -239,7 +235,7 @@ export class AcpConnection {
     return yield* providerCall(
       () =>
         new AgentProcessExitError(
-          `${this.options.label()} stopped before it answered (${ending.ending}).`,
+          sourceText("error.provider.acpProcessStopped", { provider: this.options.label() }),
           ending.detail,
           {
             cause: error,

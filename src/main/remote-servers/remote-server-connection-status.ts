@@ -109,9 +109,7 @@ export function classifyRemoteConnectionError(error: unknown): RemoteConnectionO
           {
             code: "protocol_error",
             message:
-              error.status >= 500
-                ? sourceText("error.remote.invalidData")
-                : sourceText("error.remote.hostRefused", { status: error.status }),
+              error.status >= 500 ? sourceText("error.remote.invalidData") : sourceText("error.remote.hostRefused"),
             retryable: true,
           },
           reference,

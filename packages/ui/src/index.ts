@@ -9,7 +9,6 @@ export * from "./confetti";
 export * from "./confirm-dialog";
 export * from "./dynamic-island";
 export * from "./dynamic-island-identity";
-export * from "./error-reference";
 export { BrowserTeachBar } from "./features/browser/BrowserTeachBar";
 export * from "./form";
 export * from "./icons";

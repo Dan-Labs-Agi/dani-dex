@@ -20,7 +20,7 @@ export const messages = {
   "error.auth.serviceUnreachable":
     "Dani Dex kan de accountservice niet bereiken. Controleer je verbinding en probeer het opnieuw.",
   "error.auth.serviceTimeout": "De accountservice reageerde niet op tijd. Probeer het opnieuw.",
-  "error.auth.serviceStatus": "De accountservice gaf een fout ({status}). Probeer het later opnieuw.",
+  "error.auth.serviceStatus": "De accountservice gaf een fout. Probeer het later opnieuw.",
   "error.auth.invalidHostedServer": "De accountservice gaf een ongeldige gehoste server terug.",
   "error.auth.invalidServerClaim": "De accountservice gaf een ongeldige servercode terug.",
   "error.auth.codeNotSent": "Dani Dex kon de inlogcode niet versturen.",

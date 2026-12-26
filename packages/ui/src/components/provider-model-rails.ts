@@ -68,7 +68,7 @@ const PROVIDERS: readonly RailId[] = [
 export const ENDPOINT_KEY = "custom:";
 export const FREE_PROXY_ENDPOINT = "dani-free";
 const PROXY_ENDPOINTS: readonly string[] = [FREE_PROXY_ENDPOINT];
-export const RAIL_PROVIDERS: readonly RailId[] = ["claude", "codex", "openrouter"];
+export const RAIL_PROVIDERS: readonly RailId[] = ["claude", "codex", "opencode", "kilocode", "openrouter"];
 const FREE_AUTO_MODEL_ID = "dani-free-auto";
 export const GROUP_KEY = "custom:dani-model" as const;
 
@@ -77,7 +77,7 @@ export function isProxyEndpoint(id: string | null | undefined): boolean {
 }
 
 export function freeRouteName(modelId: string, t: AppTranslate): string | undefined {
-  return isProxyEndpoint(endpointOfModel(modelId)) ? t("provider.picker.groupModel") : undefined;
+  return isProxyEndpoint(endpointOfModel(modelId)) ? t("provider.picker.modelOne") : undefined;
 }
 
 function isRetiredProxyEndpoint(id: string | null | undefined): boolean {
@@ -383,7 +383,7 @@ export function createProviderModelRails(props: ProviderModelRailsOptions, text:
     };
   };
   const inProxyGroup = (key: RailKey): boolean => key === GROUP_KEY || isProxyEndpoint(endpointOfKey(key));
-  const proxyEntryName = (_id: string | null): string => t("provider.picker.groupModel");
+  const proxyEntryName = (_id: string | null): string => t("provider.picker.modelOne");
   const endpointName = (id: string): string =>
     isProxyEndpoint(id) || isRetiredProxyEndpoint(id)
       ? proxyEntryName(id)

@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.84.1] - 2026-12-26
+
+### Added
+
+- OpenCode and KiloCode are in the model menu again, with their free models. An agent can use one of
+  them directly.
+- The card that asks you to share Dani Dex is back. It has X and LinkedIn.
+
+### Changed
+
+- The free Dani model has the name Model 1 again.
+- Error messages no longer show codes, such as `auth/http/429/rate_limited` or `HTTP 503`. They say in
+  plain words what happened and what to do.
+- When you ask for too many sign-in codes, the app shows a calm message and the time to wait.
+
+### Fixed
+
+- The free OpenCode and KiloCode lists no longer show models that stopped.
+
 ## [0.84.0] - 2026-12-26
 
 ### Added

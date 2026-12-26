@@ -4,7 +4,7 @@ import {
   type BrowserLiveViewDialog,
   type BrowserLiveViewInput,
 } from "@dani-dex/contracts/ipc";
-import { AlertDialog, Button, ErrorReference, Globe2, toast } from "@dani-dex/ui";
+import { AlertDialog, Button, Globe2, toast } from "@dani-dex/ui";
 import { useText } from "@dani-dex/ui/text";
 import { errorReference } from "@dani-dex/user-errors";
 import { createEffect, createSignal, createStore, onCleanup, Show } from "solid-js";
@@ -333,7 +333,6 @@ export default function BrowserLiveView(props: BrowserLiveViewProps) {
           <span>
             {state.message ?? (dialog() ? t("browser.liveView.dialog.waiting") : t("browser.liveView.connecting"))}
           </span>
-          <ErrorReference reference={state.reference} />
         </div>
       </Show>
       <AlertDialog.Root

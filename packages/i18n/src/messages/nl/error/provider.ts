@@ -93,7 +93,7 @@ export const messages = {
   "error.provider.closing": "Dani Dex wordt gesloten.",
   "error.provider.cliOverride": "Verwijder het expliciet ingestelde CLI-pad voordat je bijwerkt in Dani Dex.",
   "error.provider.runtimeUpdateIncomplete": "De update van de runtime is niet voltooid.",
-  "error.provider.downloadHttp": "Download van de runtime is mislukt met HTTP {status}.",
+  "error.provider.downloadHttp": "Download van de runtime is mislukt.",
   "error.provider.downloadNoData": "Download van de runtime gaf geen gegevens.",
   "error.provider.downloadStalled":
     "De download is gestopt omdat er een minuut lang geen gegevens binnenkwamen. Controleer de internetverbinding en probeer het opnieuw.",
@@ -103,7 +103,7 @@ export const messages = {
     "De runtime kon niet worden geïnstalleerd, omdat een andere instantie hem vervangt.",
   "error.provider.runtimeFilesInUse":
     "De runtime kon niet worden geïnstalleerd, omdat een ander programma de bestanden open heeft. Sluit het en probeer het opnieuw.",
-  "error.provider.metadataHttp": "Download van de runtime-metadata is mislukt met HTTP {status}.",
+  "error.provider.metadataHttp": "Download van de runtime-metadata is mislukt.",
   "error.provider.metadataIntegrity": "De runtime-metadata hebben de integriteitscontrole niet doorstaan.",
   "error.provider.diskSpace": "Er is niet genoeg vrije schijfruimte voor deze aanbieder.",
   "error.provider.unexpectedVersion": "De runtime van de aanbieder gaf een onverwachte versie.",
@@ -120,7 +120,7 @@ export const messages = {
   "error.provider.releaseNoDownload": "De release van {name} heeft geen controleerbare download.",
   "error.provider.releaseSizeUnknown": "De grootte van de releasedownload is onbekend.",
   "error.provider.releaseMetadataNotObject": "De metadata van de release zijn geen JSON-object.",
-  "error.provider.releaseCheckHttp": "De controle op releases is mislukt met HTTP {status}.",
+  "error.provider.releaseCheckHttp": "De controle op releases is mislukt.",
   "error.provider.releaseMetadataTooLarge": "De metadata van de release zijn te groot.",
   "error.provider.idInvalid": "Een aanbieder-ID mag alleen kleine letters, cijfers, `-` of `_` bevatten.",
   "error.provider.baseUrlInvalid": "De basis-URL is geen URL.",

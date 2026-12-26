@@ -9,7 +9,7 @@ import {
   type InvitePreview,
   type JoinServerInput,
 } from "@dani-dex/contracts/ipc";
-import { Button, Dialog, ErrorReference, Textarea } from "@dani-dex/ui";
+import { Button, Dialog, Textarea } from "@dani-dex/ui";
 import { InvitePreviewCard } from "@dani-dex/ui/features/servers/JoinServerDialog";
 import { useText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, createSignal, onSettled, Show, untrack } from "solid-js";
@@ -327,7 +327,6 @@ export function InitialSetup(props: InitialSetupProps) {
           <Show when={error()}>
             <p class="initial-setup-error" role="alert">
               {error()}
-              <ErrorReference reference={providers.errorReference()} />
             </p>
           </Show>
 
