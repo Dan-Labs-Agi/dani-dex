@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.84.0] - 2026-12-26
+
+### Added
+
+- One message can put a team of agents on the screen at the same time. When some of the agents have
+  Computer Use off, the agent that leads the work asks you on one card. The card names each agent.
+  Before, you opened the settings of each agent.
+
+### Fixed
+
+- File sizes no longer show 1024 KB or 1000 KB. They change to the next unit.
+- Times in a spreadsheet preview no longer show one second early.
+- A step of 59.7 seconds in a trace shows as 1m 0s, not 60s.
+- The status page shows 100% only when the uptime is 100%.
+
 ## [0.83.0] - 2026-12-26
 
 ### Added

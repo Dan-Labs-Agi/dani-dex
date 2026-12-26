@@ -192,7 +192,7 @@ function formatDuration(ms: number, format: TextValue["format"]): string {
       unitDisplay: "narrow",
     });
   }
-  if (seconds < 60) {
+  if (Math.round(seconds) < 60) {
     const digits = seconds < 10 ? 1 : 0;
     return format.number(seconds, {
       style: "unit",

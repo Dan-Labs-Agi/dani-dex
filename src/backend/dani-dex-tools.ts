@@ -509,7 +509,7 @@ export const DANI_DEX_TOOL_DEFINITIONS: readonly DaniDexToolDefinition[] = [
   {
     name: "update_agents",
     description:
-      "Give several local dani-dex agents the same provider, model, reasoning effort, access, Computer Use, or notifications setting in one call, from the user's request. Each agent gets the checks of update_profile and its own change, one after the other. A failure for one agent does not stop the others and does not undo the earlier changes. The result has updated and failed counts and, for each agent id, ok with its new settings or the error. A provider or model that list_models does not list fails the whole call. Tell the user which agents failed and why. You can restrict access to workspace and turn Computer Use off; only the user can widen them again. Call list_models before you change a model.",
+      "Give several local dani-dex agents the same provider, model, reasoning effort, access, Computer Use, or notifications setting in one call, from the user's request. Each agent gets the checks of update_profile and its own change, one after the other. A failure for one agent does not stop the others and does not undo the earlier changes. The result has updated and failed counts and, for each agent id, ok with its new settings or the error. A provider or model that list_models does not list fails the whole call. Tell the user which agents failed and why. You can restrict access to workspace and turn Computer Use off. computerUse true shows the owner one card for all the agents, for yourself too; only the user can widen access again. Call list_models before you change a model.",
     shape: updateAgentsToolSchema.shape,
   },
   {
