@@ -101,7 +101,9 @@ An agent must not press Allow on the approval card of another agent, so every ac
 dani-dex is refused with a text that tells the agent what to do. Reads stay possible. Two parts do
 this. The driver gets a policy file (`CUA_DRIVER_MANAGED_POLICY_FILE`) that denies each tool that is
 not a read when a `pid` in the resolved call is the pid of dani-dex, so a target by app name or
-window title is also covered. The tap refuses what the policy cannot see: an element token of a read
+window title is also covered on Linux and Windows. On macOS the policy does not see the pid of a step
+that names its app or window, so the tap refuses a name that is part of the name of dani-dex or of the
+title of one of its windows. The tap also refuses what the policy cannot see: an element token of a read
 of a dani-dex window, a key without a target while dani-dex has the focus, and a desktop point whose
 top window belongs to dani-dex. A desktop point is a pixel of the last `get_desktop_state` picture of
 that driver session, which `max_image_dimension` can make smaller than the screen, so the tap keeps

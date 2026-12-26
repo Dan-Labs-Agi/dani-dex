@@ -1019,6 +1019,7 @@ export const computerUseOwnWindows: OwnWindows = {
   pid: process.pid,
   ids: () => nativeWindowIds(BrowserWindow.getAllWindows()),
   clickThroughIds: () => nativeWindowIds(highlightWindows),
+  names: () => [app.getName(), ...BrowserWindow.getAllWindows().map((window) => window.getTitle())],
   focused: () => BrowserWindow.getFocusedWindow() !== null,
 };
 
