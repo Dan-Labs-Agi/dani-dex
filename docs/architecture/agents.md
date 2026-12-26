@@ -1426,8 +1426,12 @@ While the trailer is on, the instructions name the tool, so that an agent does n
 tell the user that the trailer cannot be turned off (#7579).
 `scripts/e2e/agents/agent-commit-co-author-tool-e2e.ts` checks these rules.
 An agent can only restrict access and Computer Use, for itself or a teammate. The router writes
-only a restriction, so a user change between its check and the write is never undone. Only the
-user widens them again, and only the user moves an agent between Ask first and Full access, and changes local script runs. An agent changes MCP servers only with the MCP server tools, after the user's request and approval. A new agent gets
+only a restriction, so a user change between its check and the write is never undone. The one
+exception is `update_agents` with `computerUse: true`: it shows the owner one owner-only card that
+names each agent that has Computer Use off, also when the agent has Full access, and writes the
+change only after the owner approves it. Only a person's message can start it, as for
+`delete_agent`. `scripts/e2e/agents/agent-update-agents-e2e.ts` checks these rules. Only the
+user widens access again, and only the user moves an agent between Ask first and Full access, and changes local script runs. An agent changes MCP servers only with the MCP server tools, after the user's request and approval. A new agent gets
 the access and Computer Use limits of the agent that creates it, so a Workspace-only agent cannot
 get around its sandbox through a teammate. There is no creation step for skills or routines in
 the UI.

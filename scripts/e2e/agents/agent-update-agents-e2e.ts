@@ -7,6 +7,7 @@ import type { AgentModelOption, UpdateAgentInput } from "@dani-dex/contracts/ipc
 import { type DynamicRecord, isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { sourceText } from "@dani-dex/i18n/source";
 import { Effect } from "effect";
+import type { ToolApprovalDecision } from "../../../src/backend/agent/attention-registry";
 import { profileAgentToolErrorMessage } from "../../../src/backend/agent/profiles/profile-tools";
 import { daniDexToolFailure } from "../../../src/backend/agent/routines/routine-tools";
 import { ToolOperationFailed } from "../../../src/backend/agent/tools/tool-operation";
@@ -89,12 +90,22 @@ try {
     redactMcp: (text: string) => text,
   };
 
-  const call = async (args: unknown): Promise<{ success: boolean; value: DynamicRecord }> => {
+  const cards: string[] = [];
+  let answer: ToolApprovalDecision = "accept";
+  const call = async (args: unknown, requestedByPerson = true): Promise<{ success: boolean; value: DynamicRecord }> => {
     const response = await Effect.runPromise(
       handleUpdateAgentsTool(
         { threadId: "t", turnId: "turn", callId: "c", namespace: "dani", tool: "update_agents", arguments: args },
         coordinator.id,
         hooks,
+        {
+          requestedByPerson,
+          approve: (reason) =>
+            Effect.sync(() => {
+              cards.push(reason);
+              return answer;
+            }),
+        },
       ).pipe(
         Effect.catch((failure) =>
           Effect.succeed(daniDexToolFailure(profileAgentToolErrorMessage("update_agents", failure.cause))),
@@ -192,6 +203,36 @@ try {
       "Nothing is written for the refused agent, and Full access is never written.",
     );
     return { restricted: restricted.value, widened: widened.value };
+  });
+
+  await step("Computer Use goes on for several agents only after the owner approves one card", async () => {
+    const ids = [writer.id, reviewer.id, tester.id];
+    const on = { agentIds: ids, computerUse: true };
+    const own = await call(on, false);
+    assert.equal(own.value.failed, 2, "A turn that no person started cannot ask.");
+    answer = "decline";
+    const declined = await call(on);
+    answer = "cancel";
+    const cancelled = await call(on);
+    answer = "accept";
+    assert.equal(declined.value.status, "declined");
+    assert.equal(cancelled.value.status, "cancelled");
+    assert.equal(agent(reviewer.id).computerUse, false);
+    assert.equal(agent(tester.id).computerUse, false);
+    const asked = sourceText("status.agent.computerUseOn", {
+      names: `${JSON.stringify(reviewer.name)}, ${JSON.stringify(tester.name)}`,
+    });
+    const approved = await call(on);
+    assert.equal(approved.value.updated, 3);
+    assert.deepEqual(cards, [asked, asked, asked], "One card for each call names only the agents that have it off.");
+    assert.equal(agent(reviewer.id).computerUse, true);
+    assert.equal(agent(tester.id).computerUse, true);
+    assert.equal(agent(tester.id).access, "workspace", "The card gives no other access.");
+    const mixed = await call({ agentIds: [tester.id], access: "full", computerUse: true });
+    assert.equal(mixed.value.failed, 1);
+    assert.equal(cards.length, 3, "An agent that has it on needs no card.");
+    assert.equal(agent(tester.id).access, "workspace");
+    return { declined: declined.value, cancelled: cancelled.value, approved: approved.value };
   });
 
   await step("A model that is not listed fails the whole call once and changes nothing", async () => {

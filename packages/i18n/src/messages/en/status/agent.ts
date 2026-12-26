@@ -71,6 +71,7 @@ export const messages = defineMessages("status.agent", {
   "status.agent.browserProfileNamed":
     "Move {agents} to the browser profile {profile}. They get its sign-ins and cookies. Their open tabs close.",
   "status.agent.commitCoAuthorOff": "Stop adding Dani Dex as a co-author to the commits of all agents.",
+  "status.agent.computerUseOn": "Let {names} see the screen and control apps on this computer.",
   "status.agent.commitCoAuthorOn": "Add Dani Dex as a co-author to the commits of all agents again.",
   "status.agent.browserProfileNew":
     "Make the new browser profile {profile} and move {agents} to it. It has no sign-ins. Their open tabs close.",
