@@ -7,6 +7,7 @@ import { homedir, hostname, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import type { Readable } from "node:stream";
+import { avatarHeadColor } from "@dani-dex/brand/bloub-avatar";
 import { isKeyOnlyProvider, isManagedRuntimeProvider } from "@dani-dex/contracts/agent-providers";
 import { leadingAddress } from "@dani-dex/contracts/chat-tag-references";
 import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
@@ -142,6 +143,7 @@ import { centralAuthApiUrl, createCentralAuthManager, safeStorageCipher } from "
 import { type CentralAuthManager, isHostNotOnAccount } from "./account/central-auth-manager";
 import { AGENT_ACCESS_FILE, AgentAccessStore } from "./agent-access-store";
 import { type AgentAdminSettingsService, createAgentAdminSettings } from "./agent-admin-settings";
+import { AgentCursors } from "./agent-cursors/agent-cursors";
 import { checkDatabaseIntegrityInHost, spawnAgentDatabaseHost } from "./agent-database-host-process";
 import {
   type AgentDefaultsPreferenceStore,
@@ -209,17 +211,12 @@ import { type ChannelFolders, createChannelFolders } from "./channel-folders";
 import { ChatVisualPreviewer } from "./chat-visual-preview";
 import { ClientBrowserHub } from "./client-browser-hub";
 import { createComputerIdle } from "./computer-idle";
+import { recordAgentPointers } from "./computer-use/computer-use-agent-cursors";
 import { ComputerUseDisplayAwake } from "./computer-use/computer-use-display-awake";
 import { ComputerUseHighlightController } from "./computer-use/computer-use-highlight-window";
 import { applicationBundlePath, applicationIconName } from "./computer-use/computer-use-permission-app";
 import { ComputerUsePermissionHelpWindowController } from "./computer-use/computer-use-permission-help-window";
-import {
-  COMPUTER_USE_ACTION_MAX_AGE_MS,
-  COMPUTER_USE_CURSOR_MAX_AGE_MS,
-  chooseTarget,
-  liveSession,
-  pointerOnDesktop,
-} from "./computer-use/computer-use-target-window";
+import { COMPUTER_USE_ACTION_MAX_AGE_MS, chooseTarget, liveSession } from "./computer-use/computer-use-target-window";
 import { CuaDriverActionTap } from "./computer-use/cua-driver-action-tap";
 import { isSupportedCuaDriverTarget, resolveCuaDriver } from "./computer-use/cua-driver-artifact";
 import { CuaDriverDaemonClient } from "./computer-use/cua-driver-daemon-client";
@@ -531,6 +528,7 @@ import {
   computerUseDesktopPoint,
   computerUseDesktopRect,
   computerUseDisplays,
+  computerUseOwnWindows,
   createAgentDockWindow,
   createComputerUseHighlightWindow,
   createComputerUsePermissionHelpWindow,
@@ -1805,9 +1803,17 @@ export async function createApplicationServices({
     process.platform === "linux" &&
     !cuaDriverDrivesWayland(process.platform) &&
     !hasSeparateAgentDisplay(process.platform);
-  computerUseTap = new CuaDriverActionTap(Date.now, undefined, compactScreenshot, computerUseForegroundInput);
+  const agentsShareDisplay = !hasSeparateAgentDisplay(process.platform);
+  const drawsComputerUseHighlight = agentsShareDisplay && (process.platform !== "linux" || x11OverlaysShow());
+  computerUseTap = new CuaDriverActionTap({
+    compact: compactScreenshot,
+    foregroundInput: computerUseForegroundInput,
+    ownWindows: agentsShareDisplay ? computerUseOwnWindows : { ...computerUseOwnWindows, focused: () => false },
+    placesElements: drawsComputerUseHighlight,
+  });
   const cuaDriver = new CuaDriverRuntime({
     actionTap: computerUseTap,
+    policyDirectory: join(app.getPath("userData"), "cua-driver"),
     executable: await Effect.runPromise(resolveCuaDriverExecutable()),
     resolveExecutable: resolveCuaDriverExecutable,
     commandAlias: cuaDriverCommandAlias({
@@ -1876,16 +1882,21 @@ export async function createApplicationServices({
     stop: async (input: { save: boolean }): Promise<DesktopTeachScreen[]> => desktopTeachRecorder.stop(input.save),
   };
   let computerUseWindows: unknown = null;
+  const agentCursors = new AgentCursors((agentId) => {
+    const agent = service.listAgents().find(({ id }) => id === agentId);
+    if (!agent) return null;
+    const color = avatarHeadColor(agent.avatarSeed, agent.avatarHue, agent.avatarColor ?? null);
+    return { name: agent.name, color };
+  });
   const computerUseHighlight = new ComputerUseHighlightController({
     createWindow: createComputerUseHighlightWindow,
     loadWindow: loadComputerUseHighlightRenderer,
     place: sendComputerUseHighlightPlacement,
     displays: computerUseDisplays,
     idle: () => service.earliestRunningTurnStartedAt() === null,
-    readPointer: () => {
-      const pointer = cuaDriver.lastPointer(COMPUTER_USE_CURSOR_MAX_AGE_MS);
-      const point = pointer ? pointerOnDesktop(pointer, computerUseWindows) : null;
-      return point ? computerUseDesktopPoint(point) : null;
+    readCursors: () => {
+      recordAgentPointers(agentCursors, cuaDriver.agentPointers(), computerUseWindows, computerUseDesktopPoint);
+      return agentCursors.list();
     },
     readTarget: (previous) =>
       Effect.gen(function* () {
@@ -1912,8 +1923,6 @@ export async function createApplicationServices({
     computerUseHighlight.destroy();
     await Effect.runPromise(computerUseReads.close());
   });
-  const agentsShareDisplay = !hasSeparateAgentDisplay(process.platform);
-  const drawsComputerUseHighlight = agentsShareDisplay && (process.platform !== "linux" || x11OverlaysShow());
   const computerUsePermissionHelp = new ComputerUsePermissionHelpWindowController({
     createWindow: () =>
       createComputerUsePermissionHelpWindow(language.translate, () => localeDirection(language.locale)),
@@ -2218,7 +2227,7 @@ export async function createApplicationServices({
         ...githubConnector.agentEnvironment(inherited, gitConfig),
       }),
     },
-    computerUseMcpServer: () => cuaDriver.mcpServerForProviders(),
+    computerUseMcpServer: (agentId) => cuaDriver.mcpServerForProviders(agentId),
     githubConnector: {
       mcpServer: () => githubConnector.mcpServer(),
       mcpAuthorization: () => githubConnector.mcpAuthorization().pipe(toMcpGatewayFailed),
@@ -2653,7 +2662,11 @@ export async function createApplicationServices({
     ),
   );
   service.on("event", (event) => {
-    if (event.type === "turn-started") startComputerUseHighlight();
+    if (event.type === "turn-started") {
+      agentCursors.record({ ...event, at: Date.now() });
+      startComputerUseHighlight();
+    }
+    if (event.type === "turn-completed") agentCursors.record({ ...event, type: "turn-ended" });
     if (event.type === "turn-completed" && !event.continues) computerUseDisplayAwake.turnEnded();
   });
   // Lazy start: bun is a tool runtime for npx-based MCP servers, not something first launch

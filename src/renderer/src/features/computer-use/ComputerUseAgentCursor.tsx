@@ -3,6 +3,8 @@ import { createEffect } from "solid-js";
 import { agentCursorPointAt, type CursorMove, type CursorPoint, planAgentCursorMove } from "./agent-cursor-motion";
 
 interface ComputerUseAgentCursorProps {
+  name: string;
+  color: string;
   x: number;
   y: number;
 }
@@ -10,7 +12,7 @@ interface ComputerUseAgentCursorProps {
 const translate = (point: CursorPoint) => `${point.x}px ${point.y}px`;
 
 export function ComputerUseAgentCursor(props: ComputerUseAgentCursorProps) {
-  let element: SVGSVGElement | undefined;
+  let element: HTMLDivElement | undefined;
   let target: CursorPoint | null = null;
   let playing: { move: CursorMove; animation: Animation } | null = null;
 
@@ -38,14 +40,15 @@ export function ComputerUseAgentCursor(props: ComputerUseAgentCursorProps) {
   );
 
   return (
-    <svg
+    <div
       ref={element}
       class="computer-use-agent-cursor"
-      style={{ translate: translate(props) }}
-      viewBox="0 0 45 49"
-      aria-hidden="true"
+      style={{ translate: translate(props), "--agent-cursor-color": props.color }}
     >
-      <path d="M0 0 L45 20 L27 31 L14 49 Z" stroke-linejoin="round" stroke-linecap="round" />
-    </svg>
+      <svg class="computer-use-agent-cursor-arrow" viewBox="0 0 45 49" aria-hidden="true">
+        <path d="M0 0 L45 20 L27 31 L14 49 Z" stroke-linejoin="round" stroke-linecap="round" />
+      </svg>
+      <bdi class="computer-use-agent-cursor-name">{props.name}</bdi>
+    </div>
   );
 }

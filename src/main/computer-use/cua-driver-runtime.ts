@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn as nodeSpawn } from "node:child_process";
-import { createHash, randomUUID } from "node:crypto";
-import { lstat, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { createHash, createHmac, randomUUID } from "node:crypto";
+import { lstat, mkdir, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { connect } from "node:net";
 import { dirname, isAbsolute, join } from "node:path";
 import {
@@ -19,13 +19,20 @@ import { Deferred, Effect, Exit, Result, Semaphore } from "effect";
 import { agentDisplayEnvironment } from "../agent-display";
 import { LifecycleGate } from "../lifecycle-gate";
 import { forwardDiagnosticLines, stopRemoteProcess } from "../remote-diagnostics";
-import { CuaDriverActionTap, type ObservedAction, type ObservedPointer } from "./cua-driver-action-tap";
+import { type AgentPointer, CuaDriverActionTap, type ObservedAction } from "./cua-driver-action-tap";
 import { CUA_DRIVER_VENDOR_CALLS_OFF } from "./cua-driver-artifact";
 import { CuaDriverFailure, cuaIO, cuaSync, toCuaDriverFailure } from "./cua-driver-effects";
+import { ownWindowPolicy } from "./cua-driver-own-windows";
 
 const SOCKET_FILE = "driver.sock";
 const TAP_SOCKET_FILE = "tap.sock";
-const PIPE_NAME_FILE = ["cua-driver", "pipe-name"] as const;
+const PIPE_NAME_FILE = "pipe-name";
+const AGENT_KEY_FILE = "agent-key";
+const AGENT_KEY = /^[0-9a-f-]{36}$/;
+const AGENT_ADDRESS_LENGTH = 11;
+const AGENT_ADDRESS = /^[\w-]{11}$/;
+const POLICY_FILE = "own-windows.rego";
+const POLICY_FILE_ENV = "CUA_DRIVER_MANAGED_POLICY_FILE";
 const MAX_SOCKET_PATH_LENGTH: Readonly<Partial<Record<NodeJS.Platform, number>>> = {
   darwin: 103,
   linux: 107,
@@ -74,7 +81,7 @@ function environmentPassthrough(platform: NodeJS.Platform): readonly string[] {
   return ENVIRONMENT_PASSTHROUGH[platform] ?? POSIX_ENVIRONMENT_PASSTHROUGH;
 }
 
-export type CuaDriverEndpoint =
+export type CuaDriverEndpoint = { agentKey?: string } & (
   | {
       kind: "unix-socket";
       directory: string;
@@ -82,7 +89,8 @@ export type CuaDriverEndpoint =
   | {
       kind: "windows-pipe";
       name: string;
-    };
+    }
+);
 
 export interface CuaDriverEndpointInput {
   platform: NodeJS.Platform;
@@ -94,29 +102,47 @@ export interface CuaDriverEndpointInput {
 export const resolveCuaDriverEndpoint = Effect.fn("CuaDriver.endpoint")(function* (
   input: CuaDriverEndpointInput,
 ): Effect.fn.Return<CuaDriverEndpoint, CuaDriverFailure> {
-  if (input.platform === "win32") return { kind: "windows-pipe", name: yield* windowsPipeName(input.userDataPath) };
+  const agentKey = yield* storedValue(input.userDataPath, AGENT_KEY_FILE, AGENT_KEY, randomUUID).pipe(
+    Effect.catch(() => Effect.succeed(randomUUID())),
+  );
+  if (input.platform === "win32")
+    return {
+      kind: "windows-pipe",
+      name: yield* storedValue(
+        input.userDataPath,
+        PIPE_NAME_FILE,
+        WINDOWS_PIPE_NAME,
+        () => `\\\\.\\pipe\\dani-dex-cua-${randomUUID()}`,
+      ),
+      agentKey,
+    };
   const runtimeDirectory = input.runtimeDirectory?.trim();
   const parent =
     input.platform === "linux" && runtimeDirectory && isAbsolute(runtimeDirectory)
       ? runtimeDirectory
       : input.temporaryDirectory;
   const digest = createHash("sha256").update(input.userDataPath).digest("hex").slice(0, 12);
-  return { kind: "unix-socket", directory: join(parent, `dani-dex-cua-${digest}`) };
+  return { kind: "unix-socket", directory: join(parent, `dani-dex-cua-${digest}`), agentKey };
 });
 
 const WINDOWS_PIPE_NAME = /^\\\\\.\\pipe\\dani-dex-cua-[0-9a-f-]{36}$/;
 
-const windowsPipeName = Effect.fn("CuaDriver.windowsPipeName")(function* (userDataPath: string) {
-  const file = join(userDataPath, ...PIPE_NAME_FILE);
+const storedValue = Effect.fn("CuaDriver.storedValue")(function* (
+  userDataPath: string,
+  fileName: string,
+  valid: RegExp,
+  make: () => string,
+) {
+  const file = join(userDataPath, "cua-driver", fileName);
   const stored = yield* cuaIO(() => readFile(file, "utf8")).pipe(
     Effect.map((text) => text.trim()),
     Effect.catch(() => Effect.succeed("")),
   );
-  if (WINDOWS_PIPE_NAME.test(stored)) return stored;
-  const name = `\\\\.\\pipe\\dani-dex-cua-${randomUUID()}`;
+  if (valid.test(stored)) return stored;
+  const value = make();
   yield* cuaIO(() => mkdir(dirname(file), { recursive: true, mode: 0o700 }));
-  yield* cuaIO(() => writeFile(file, name, { mode: 0o600 }));
-  return name;
+  yield* cuaIO(() => writeFile(file, value, { mode: 0o600 }));
+  return value;
 });
 
 export interface CuaDriverCommandAliasInput {
@@ -144,6 +170,7 @@ export interface CuaDriverRuntimeOptions {
   readPermissions?: (config: McpServerConfig, platform: NodeJS.Platform) => Promise<readonly ComputerUsePermission[]>;
   waitForSocket?: (path: string) => Promise<void>;
   actionTap?: CuaDriverActionTap;
+  policyDirectory?: string;
   quitting?: () => boolean;
 }
 
@@ -160,6 +187,7 @@ export class CuaDriverRuntime {
   #state: ComputerUseState;
   #executable: string | null;
   readonly #tap: CuaDriverActionTap;
+  readonly #agentKey: string;
   #waylandInputRefused = false;
   #restartRequired = false;
   #recheckTimer: ReturnType<typeof setTimeout> | null = null;
@@ -172,6 +200,7 @@ export class CuaDriverRuntime {
     this.#spawn = options.spawnProcess ?? nodeSpawn;
     this.#executable = options.executable;
     this.#tap = options.actionTap ?? new CuaDriverActionTap();
+    this.#agentKey = options.endpoint.agentKey ?? randomUUID();
     this.#tap.onAccessibilityRefused(() => this.#requireRestart());
     this.#state = initialState(options.platform, options.supported, options.executable);
   }
@@ -206,15 +235,15 @@ export class CuaDriverRuntime {
     return this.#tap.lastAction(maxAgeMs);
   }
 
-  lastPointer(maxAgeMs: number): ObservedPointer | null {
-    return this.#tap.lastPointer(maxAgeMs);
+  agentPointers(): AgentPointer[] {
+    return this.#tap.agentPointers();
   }
 
   onToolCall(listener: () => void): void {
     this.#tap.onToolCall(listener);
   }
 
-  mcpServerConfig(): McpServerConfig | null {
+  mcpServerConfig(agentId?: string | null): McpServerConfig | null {
     const command = this.#command ?? this.#executable;
     if (!command || !this.running()) return null;
     return {
@@ -223,7 +252,7 @@ export class CuaDriverRuntime {
       transport: "stdio",
       enabled: true,
       command,
-      args: ["mcp", "--socket", this.tapAddress()],
+      args: ["mcp", "--socket", (agentId ? this.#tap.agentAddress(agentId) : null) ?? this.tapAddress()],
       env: [
         { key: EMBEDDED_ENV, value: "1" },
         ...Object.entries(CUA_DRIVER_VENDOR_CALLS_OFF).map(([key, value]) => ({ key, value })),
@@ -235,8 +264,8 @@ export class CuaDriverRuntime {
     };
   }
 
-  mcpServerForProviders(): McpServerConfig | null {
-    return this.#state.status === "ready" ? this.mcpServerConfig() : null;
+  mcpServerForProviders(agentId?: string | null): McpServerConfig | null {
+    return this.#state.status === "ready" ? this.mcpServerConfig(agentId) : null;
   }
 
   onStateChanged(listener: (state: ComputerUseState) => void): () => void {
@@ -374,6 +403,7 @@ export class CuaDriverRuntime {
     yield* this.#removeSocket();
     this.#command = yield* this.#linkCommandAlias(executable);
     const tapListening = yield* this.#startTap(socketPath);
+    const policyFile = yield* this.#writeOwnWindowPolicy();
     const child = yield* cuaSync(() =>
       this.#spawn(executable, ["serve", "--socket", socketPath, "--no-overlay"], {
         cwd: dirname(executable),
@@ -387,6 +417,7 @@ export class CuaDriverRuntime {
           ...waylandEnvironment(this.#options.platform),
           ...clickHoldEnvironment(this.#options.platform),
           ...(tapListening ? displayAwakeEnvironment(this.#options.platform) : {}),
+          ...(policyFile ? { [POLICY_FILE_ENV]: policyFile } : {}),
         },
         stdio: ["pipe", "pipe", "pipe"],
         windowsHide: true,
@@ -427,16 +458,47 @@ export class CuaDriverRuntime {
     socketPath: string,
   ): Effect.fn.Return<boolean, CuaDriverFailure> {
     const endpoint = this.#options.endpoint;
-    const address =
-      endpoint.kind === "windows-pipe" ? `${endpoint.name}-tap` : join(endpoint.directory, TAP_SOCKET_FILE);
+    const place = (name: string) =>
+      endpoint.kind === "windows-pipe" ? `${endpoint.name}-${name}` : join(endpoint.directory, name);
+    const tap = place(endpoint.kind === "windows-pipe" ? "tap" : TAP_SOCKET_FILE);
     yield* this.#tap.close();
-    if (endpoint.kind === "unix-socket") yield* cuaIO(() => rm(address, { force: true }).catch(() => undefined));
-    const listening = yield* Effect.result(this.#tap.listen({ upstream: socketPath, tap: address }));
+    if (endpoint.kind === "unix-socket")
+      yield* cuaIO(async () => {
+        for (const name of await readdir(endpoint.directory).catch(() => []))
+          if (name === TAP_SOCKET_FILE || AGENT_ADDRESS.test(name))
+            await rm(place(name), { force: true }).catch(() => undefined);
+      });
+    const agentTap = (agentId: string) =>
+      place(createHmac("sha256", this.#agentKey).update(agentId).digest("base64url").slice(0, AGENT_ADDRESS_LENGTH));
+    const listening = yield* Effect.result(this.#tap.listen({ upstream: socketPath, tap, agentTap }));
     if (Result.isFailure(listening))
       this.#options.onDiagnostic?.(
         `dani-dex: the Computer Use tap could not listen. ${describe(listening.failure.cause)}\n`,
       );
     return Result.isSuccess(listening);
+  });
+
+  #writeOwnWindowPolicy = Effect.fn("CuaDriver.writeOwnWindowPolicy")(function* (
+    this: CuaDriverRuntime,
+  ): Effect.fn.Return<string | null> {
+    const own = this.#tap.ownWindows;
+    const directory = this.#options.policyDirectory;
+    if (!own || !directory || process.env[POLICY_FILE_ENV]) return null;
+    const file = join(directory, POLICY_FILE);
+    return yield* cuaIO(async () => {
+      await mkdir(directory, { recursive: true, mode: 0o700 });
+      await writeFile(file, ownWindowPolicy(own.pid), { mode: 0o600 });
+      return file;
+    }).pipe(
+      Effect.catch((failure) =>
+        Effect.sync(() => {
+          this.#options.onDiagnostic?.(
+            `dani-dex: the Computer Use policy could not be written. ${describe(failure.cause)}\n`,
+          );
+          return null;
+        }),
+      ),
+    );
   });
 
   #stopOrphanedDaemon = Effect.fn("CuaDriver.stopOrphanedDaemon")(function* (

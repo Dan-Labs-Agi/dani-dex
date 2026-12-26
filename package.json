@@ -2,7 +2,7 @@
   "name": "dani-dex",
   "productName": "dani-dex",
   "desktopName": "dani-dex.desktop",
-  "version": "0.82.0",
+  "version": "0.83.0",
   "description": "A local-first multi-agent desktop workspace for Codex, Claude, and Grok.",
   "author": {
     "name": "Dan Lab",
@@ -485,6 +485,7 @@
     "test:desktop-notifications": "bun scripts/e2e/desktop/desktop-notifications-e2e.ts",
     "test:computer-activity": "bun scripts/e2e/integration/computer-activity-e2e.ts",
     "test:cua-driver-foreground-input": "bun scripts/e2e/desktop/cua-driver-foreground-input-e2e.ts",
+    "test:agent-cursors": "bun scripts/e2e/desktop/agent-cursors-e2e.ts",
     "test:browser-http-sign-in": "bun scripts/e2e/browser/browser-http-sign-in-e2e.ts",
     "test:browser-sign-in": "bun scripts/e2e/browser/browser-sign-in-e2e.ts",
     "test:routine-pause-resume": "bun scripts/e2e/workflows/routine-pause-resume-e2e.ts",

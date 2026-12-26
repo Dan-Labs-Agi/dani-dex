@@ -148,7 +148,7 @@ async function main(): Promise<void> {
   mkdirSync(OUT, { recursive: true });
   const work = await mkdtemp(join(tmpdir(), "dani-dex-foreground-e2e-"));
   const children: ChildProcess[] = [];
-  const tap = new CuaDriverActionTap(Date.now, undefined, null, true);
+  const tap = new CuaDriverActionTap({ foregroundInput: true });
   const report: Report = {
     display: "",
     driver: DRIVER,
