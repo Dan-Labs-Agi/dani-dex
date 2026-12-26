@@ -22,8 +22,9 @@ declare global {
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 const OUT = join(ROOT, ".dani-build/agent-cursors-e2e");
+const DRIVER_FILE = process.platform === "win32" ? "cua-driver.exe" : "cua-driver";
 const DRIVER =
-  process.env.OPENBOT_CUA_DRIVER_PATH ?? join(ROOT, "build/cua-driver", process.platform, process.arch, "cua-driver");
+  process.env.OPENBOT_CUA_DRIVER_PATH ?? join(ROOT, "build/cua-driver", process.platform, process.arch, DRIVER_FILE);
 const ELECTRON = join(
   ROOT,
   "node_modules/electron/dist",
@@ -560,12 +561,11 @@ async function main(): Promise<void> {
     ]);
     const list = centre(boardPlace("log"));
     const { pixel } = await readBoard(finn);
-    const scrolled = await finn.call("scroll", {
-      ...target,
-      ...pixel(list),
-      direction: "down",
-      amount: 5,
-    });
+    const scroll = { ...target, ...pixel(list), direction: "down", amount: 5 };
+    const inBackground = await finn.call("scroll", scroll);
+    const scrolled = inBackground.refused
+      ? await finn.call("scroll", { ...scroll, delivery_mode: "foreground" })
+      : inBackground;
     assert.ok(!scrolled.refused, scrolled.text);
     const expected: Record<string, Place> = {
       Ada: centre(boardPlace("Button 1")),
