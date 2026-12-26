@@ -1,0 +1,81 @@
+name: Agent cursors on hosted desktops
+
+on:
+  push:
+    branches: [test/agent-cursors-hosts]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Agent cursors on ${{ matrix.runner }}
+    if: github.repository == 'Dan-Labs-Agi/dani-dex'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, macos-15, windows-2025]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: ./.github/actions/setup-bun
+
+      - name: Install the pinned driver and build the app
+        shell: bash
+        run: |
+          set -euo pipefail
+          bun run prepare:cua-driver
+          bun run build
+
+      - name: Allow the driver on this throwaway Mac
+        if: runner.os == 'macOS'
+        run: |
+          set -euo pipefail
+          csrutil status
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          DB="/Library/Application Support/com.apple.TCC/TCC.db"
+          sudo sqlite3 "$DB" "SELECT service, client, auth_value FROM access WHERE service IN ('kTCCServiceAccessibility','kTCCServiceScreenCapture');"
+          DRIVER="$(find "$PWD/build/cua-driver/darwin" -type f -name cua-driver | head -1)"
+          ELECTRON="$PWD/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron"
+          APPROVALS="$HOME/Library/Group Containers/group.com.apple.replayd/ScreenCaptureApprovals.plist"
+          mkdir -p "$(dirname "$APPROVALS")"
+          for client in "1|$DRIVER" "1|$ELECTRON" "0|com.github.Electron" "0|com.trycua.driver" "1|$(command -v bun)"; do
+            for service in kTCCServiceAccessibility kTCCServiceScreenCapture kTCCServicePostEvent; do
+              sudo sqlite3 -cmd ".timeout 30000" "$DB" "INSERT OR REPLACE INTO access (service, client, client_type, auth_value, auth_reason, auth_version, indirect_object_identifier_type, indirect_object_identifier, flags) VALUES ('$service', '${client#*|}', ${client%%|*}, 2, 2, 1, 0, 'UNUSED', 0);"
+            done
+            defaults write "$APPROVALS" "${client#*|}" -date "3024-01-01 00:00:00 +0000"
+          done
+          sudo killall tccd replayd cfprefsd || true
+
+      - name: Six agents with their own cursors
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p pictures
+          if [ "$RUNNER_OS" = macOS ]; then
+            (for n in $(seq -w 1 200); do screencapture -x -t jpg "pictures/$n.jpg" || true; sleep 1; done) &
+          fi
+          bun run test:agent-cursors --private-desktop
+
+      - name: Show the results
+        if: always()
+        shell: bash
+        run: |
+          cat .dani-build/agent-cursors-e2e/report.json || true
+          grep -vE "^[[:space:]]+at " .dani-build/agent-cursors-e2e/app.log | grep -iE "cua|computer|driver|error" | tail -60 || true
+
+      - name: Keep the pictures
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: agent-cursors-${{ matrix.runner }}
+          path: |
+            .dani-build/agent-cursors-e2e
+            pictures
+          retention-days: 3
