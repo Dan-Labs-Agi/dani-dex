@@ -530,7 +530,7 @@ async function main(): Promise<void> {
       return { answer, snapshot, pixel };
     };
     const tokenOf = ({ answer, snapshot }: Awaited<ReturnType<typeof readBoard>>, button: string) => {
-      const row = new RegExp(`\\[(\\d+)\\] button "${button}`, "u").exec(answer.text)?.[1];
+      const row = new RegExp(`\\[(\\d+)\\] (?:AX)?button "${button}`, "iu").exec(answer.text)?.[1];
       assert.ok(row, `The window read lists ${button}: ${answer.text.slice(0, 1500)}`);
       return `${snapshot}:${row}`;
     };
