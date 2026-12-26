@@ -95,7 +95,7 @@ export function windowReadOf(answer: DynamicRecord): WindowRead | null {
     pid: numberIn(state.pid),
     snapshotId: typeof state.snapshot_id === "string" ? state.snapshot_id : null,
     screenshotWidth: width !== null && width > 0 ? width : null,
-    hasElements: (numberIn(state.element_count) ?? 0) > 0,
+    hasElements: numberIn(state.element_count) !== 0,
   };
 }
 
@@ -163,11 +163,14 @@ export function numberIn(value: unknown): number | null {
 
 function readElements(windowId: number, answer: unknown): ReadElement[] {
   const state = isDynamicRecord(answer) && isDynamicRecord(answer.structuredContent) ? answer.structuredContent : {};
-  const bounds = isDynamicRecord(state.window_bounds) ? state.window_bounds : {};
+  if (!Array.isArray(state.elements)) return [];
+  const root = state.elements.filter(isDynamicRecord).find(({ depth }) => depth === 0);
+  const rootFrame = isDynamicRecord(root?.frame) ? root.frame : {};
+  const bounds = isDynamicRecord(state.window_bounds) ? state.window_bounds : rootFrame;
   const left = numberIn(bounds.x);
   const top = numberIn(bounds.y);
-  const width = numberIn(bounds.width);
-  if (left === null || top === null || width === null || width <= 0 || !Array.isArray(state.elements)) return [];
+  const width = numberIn(bounds.width) ?? numberIn(bounds.w);
+  if (left === null || top === null || width === null || width <= 0) return [];
   return state.elements.flatMap((element: unknown) => {
     if (!isDynamicRecord(element) || !isDynamicRecord(element.frame)) return [];
     const row = numberIn(element.element_index);
