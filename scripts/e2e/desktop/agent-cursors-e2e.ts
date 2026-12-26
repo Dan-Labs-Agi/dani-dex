@@ -511,6 +511,15 @@ async function main(): Promise<void> {
       return windows.find(({ title }) => title === BOARD_TITLE) ?? null;
     });
     const target = { pid: boardWindow.pid, window_id: boardWindow.window_id };
+    const probe = await ada.call("get_window_state", {
+      ...target,
+      tree_format: "elements",
+      include_screenshot: false,
+      max_elements: 251,
+    });
+    process.stdout.write(
+      `PROBE ${JSON.stringify(probe.content).slice(0, 3500)}\nPROBE-TEXT ${probe.text.slice(0, 1500)}\n`,
+    );
     const { bounds } = board;
     assert.ok(bounds);
     const scale = boardWindow.bounds.width / bounds.window.width;
