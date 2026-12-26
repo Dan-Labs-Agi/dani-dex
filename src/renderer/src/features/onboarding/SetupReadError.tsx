@@ -1,4 +1,4 @@
-import { Button, ErrorReference } from "@dani-dex/ui";
+import { Button } from "@dani-dex/ui";
 import { AccountStage } from "@dani-dex/ui/features/account/AccountStage";
 import { useText } from "@dani-dex/ui/text";
 import { useSetup } from "./onboarding-context";
@@ -22,7 +22,6 @@ export function SetupReadError() {
           </p>
         </div>
         <div class="account-login-panel">
-          <ErrorReference reference={setup.setupReadReference()} />
           <Button
             variant="default"
             type="button"

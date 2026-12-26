@@ -11,6 +11,9 @@
 ### Changed
 
 - The free Dani model has the name Model 1 again.
+- Error messages no longer show codes, such as `auth/http/429/rate_limited` or `HTTP 503`. They say in
+  plain words what happened and what to do.
+- When you ask for too many sign-in codes, the app shows a calm message and the time to wait.
 
 ### Fixed
 

@@ -93,6 +93,14 @@
   color: var(--dani-danger);
 }
 
+.account-login-wait {
+  margin: 0;
+  color: var(--dani-text-secondary);
+  font-size: var(--dani-text-sm);
+  line-height: 17px;
+  text-align: start;
+}
+
 .account-login-loader {
   min-height: 88px;
   display: flex;

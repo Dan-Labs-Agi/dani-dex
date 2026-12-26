@@ -5,7 +5,7 @@ import {
   type ProfileDay,
   type ProfileStats,
 } from "@dani-dex/team-client/profile-stats";
-import { Button, ErrorReference, SettingsSection, Text } from "@dani-dex/ui";
+import { Button, SettingsSection, Text } from "@dani-dex/ui";
 import { Portal } from "@solidjs/web";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { DigitRuns } from "../../digit-runs";
@@ -219,7 +219,6 @@ export function ProfileActivity(props: {
           <div class="profile-card profile-activity-placeholder">
             <Text role="alert" class="settings-modal-error">
               {t("settings.profile.activity.loadFailed")}
-              <ErrorReference reference={props.errorReference} />
             </Text>
             <Button variant="secondary" onClick={props.onRetry}>
               {t("common.retry")}

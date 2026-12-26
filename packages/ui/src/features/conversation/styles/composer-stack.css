@@ -266,14 +266,6 @@
   clip-path: inset(0 0 calc(-1 * var(--composer-stack-overlap)) 0);
 }
 
-.composer-stack .composer-notice-copy .ui-error-reference {
-  display: inline-flex;
-  height: 20px;
-  margin-top: 0;
-  margin-inline-start: var(--dani-space-1-5);
-  vertical-align: top;
-}
-
 .composer-stack .task-list-donut-track {
   stroke: var(--dani-text-muted);
 }

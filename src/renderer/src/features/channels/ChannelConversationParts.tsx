@@ -1,5 +1,5 @@
 import type { ChannelPage } from "@dani-dex/contracts/ipc";
-import { Button, ErrorReference } from "@dani-dex/ui";
+import { Button } from "@dani-dex/ui";
 import { SettingsPanel, SettingsPanelContent, SettingsPanelHeader } from "@dani-dex/ui/components/SettingsPanel";
 import { ChannelAvatar } from "@dani-dex/ui/features/channels/ChannelAvatar";
 import {
@@ -48,7 +48,6 @@ export function ChannelErrorNotice() {
       {(error) => (
         <p role="alert">
           {sourceText(error())}
-          <ErrorReference reference={channels.state.errorReference} />
           <Button variant="ghost" onClick={() => void channels.retry()}>
             {t("common.retry")}
           </Button>

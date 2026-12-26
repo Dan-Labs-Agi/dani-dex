@@ -19,7 +19,6 @@ import {
   Confetti,
   Dialog,
   DropdownMenu,
-  ErrorReference,
   Heading,
   IconButton,
   Link2,
@@ -452,7 +451,6 @@ export function AddServerDialog(props: AddServerDialogProps) {
                           <AlertContent>
                             <AlertTitle>{t("settings.hostedServers.createFailed")}</AlertTitle>
                             <AlertDescription>{failure().message}</AlertDescription>
-                            <ErrorReference reference={failure().reference} />
                           </AlertContent>
                         </Alert>
                       )}
@@ -541,7 +539,6 @@ export function AddServerDialog(props: AddServerDialogProps) {
                               <AlertContent>
                                 <AlertTitle>{t("server.hosted.paymentFailed")}</AlertTitle>
                                 <AlertDescription>{failure().message}</AlertDescription>
-                                <ErrorReference reference={failure().reference} />
                               </AlertContent>
                             </Alert>
                           )}

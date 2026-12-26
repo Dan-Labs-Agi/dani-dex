@@ -3064,7 +3064,7 @@ function authApiIssue(error: AuthApiError): CentralAuthIssue {
 function serviceUnavailableText(error: unknown): { message: string; reference: string | null } {
   if (error instanceof AuthApiError) {
     return {
-      message: sourceText("error.auth.serviceStatus", { status: error.status }),
+      message: sourceText("error.auth.serviceStatus"),
       reference: error.reference ?? referenceFrom("auth", "http", error.status, error.code),
     };
   }

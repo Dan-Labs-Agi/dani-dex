@@ -1,15 +1,5 @@
 import { AppLogo } from "@dani-dex/brand";
-import {
-  Button,
-  buttonVariants,
-  Download,
-  ErrorReference,
-  Heading,
-  Link2,
-  RefreshCw,
-  Server,
-  Text,
-} from "@dani-dex/ui";
+import { Button, buttonVariants, Download, Heading, Link2, RefreshCw, Server, Text } from "@dani-dex/ui";
 import { useText } from "@dani-dex/ui/text";
 import { Show } from "solid-js";
 
@@ -33,7 +23,6 @@ export function WebConnectComputer(props: {
           <Text tone="muted">
             {props.onCreateServer ? t("webClient.connect.descriptionHosted") : t("webClient.connect.description")}
           </Text>
-          <ErrorReference reference={props.failed ? props.reference : null} />
         </header>
 
         <Show when={props.onCreateServer}>

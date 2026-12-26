@@ -100,7 +100,7 @@ export const messages = {
   "error.provider.removeDownloadsFailed": "Die CLI-Downloads von {providers} konnten nicht entfernt werden.",
   "error.provider.cliOverride": "Entferne den ausdrücklich festgelegten CLI-Pfad, bevor du in Dani Dex aktualisierst.",
   "error.provider.runtimeUpdateIncomplete": "Die Laufzeitaktualisierung wurde nicht abgeschlossen.",
-  "error.provider.downloadHttp": "Der Laufzeitdownload ist mit HTTP {status} fehlgeschlagen.",
+  "error.provider.downloadHttp": "Der Laufzeitdownload ist fehlgeschlagen.",
   "error.provider.downloadNoData": "Der Laufzeitdownload hat keine Daten zurückgegeben.",
   "error.provider.downloadStalled":
     "Der Download wurde angehalten, weil eine Minute lang keine Daten ankamen. Prüfe die Internetverbindung und versuche es dann erneut.",
@@ -110,7 +110,7 @@ export const messages = {
     "Die Laufzeit konnte nicht installiert werden, da eine andere Instanz sie ersetzt.",
   "error.provider.runtimeFilesInUse":
     "Die Laufzeit konnte nicht installiert werden, da ein anderes Programm ihre Dateien geöffnet hat. Schließe es und versuche es erneut.",
-  "error.provider.metadataHttp": "Der Download der Laufzeitmetadaten ist mit HTTP {status} fehlgeschlagen.",
+  "error.provider.metadataHttp": "Der Download der Laufzeitmetadaten ist fehlgeschlagen.",
   "error.provider.metadataIntegrity": "Die Laufzeitmetadaten haben die Integritätsprüfung nicht bestanden.",
   "error.provider.diskSpace": "Für diesen Anbieter ist nicht genug freier Speicherplatz vorhanden.",
   "error.provider.unexpectedVersion": "Die Anbieterlaufzeit hat eine unerwartete Version zurückgegeben.",
@@ -127,7 +127,7 @@ export const messages = {
   "error.provider.releaseNoDownload": "Die Version von {name} hat keinen überprüfbaren Download.",
   "error.provider.releaseSizeUnknown": "Die Größe des Versionsdownloads ist unbekannt.",
   "error.provider.releaseMetadataNotObject": "Die Versionsmetadaten sind kein JSON-Objekt.",
-  "error.provider.releaseCheckHttp": "Die Versionsprüfung ist mit HTTP {status} fehlgeschlagen.",
+  "error.provider.releaseCheckHttp": "Die Versionsprüfung ist fehlgeschlagen.",
   "error.provider.releaseMetadataTooLarge": "Die Versionsmetadaten sind zu groß.",
   "error.provider.idInvalid": "Eine Anbieter-ID darf nur Kleinbuchstaben, Ziffern, `-` oder `_` enthalten.",
   "error.provider.baseUrlInvalid": "Die Basis-URL ist keine URL.",

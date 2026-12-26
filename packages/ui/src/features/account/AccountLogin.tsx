@@ -4,7 +4,7 @@ import { referralCodeFromInput } from "@dani-dex/contracts/referral";
 import { normalizeEmailAddress, normalizeOneTimeCode } from "@dani-dex/contracts/validation";
 import type { TranslatedLocale } from "@dani-dex/i18n";
 import { appLanguageOption } from "@dani-dex/i18n/languages";
-import { ArrowLeft, Button, Confetti, ErrorReference, Globe2, Input, Lock, RefreshCw } from "@dani-dex/ui";
+import { ArrowLeft, Button, Confetti, Globe2, Input, Lock, RefreshCw } from "@dani-dex/ui";
 import { errorReference, type UserErrorDetails } from "@dani-dex/user-errors";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
@@ -129,7 +129,6 @@ export function AccountLogin(props: AccountLoginProps) {
   };
   const displayedIssue = () => (issueVisible() ? currentIssue() : undefined);
   const unavailable = () => props.state.status === "error" && props.state.issue.code === "auth_api_unavailable";
-  const unavailableIssue = () => (unavailable() && props.state.status === "error" ? props.state.issue : undefined);
   const codeNeedsReplacement = () => {
     const issue = currentIssue();
     return Boolean(issue && NEW_CODE_ISSUES.has(issue.code));
@@ -504,32 +503,26 @@ export function AccountLogin(props: AccountLoginProps) {
             </div>
           </Show>
 
-          <Show when={unavailableIssue()}>
-            {(issue) => (
-              <>
-                <ErrorReference reference={issue().reference} />
-                <Show when={localError()}>
-                  {(failure) => (
-                    <p class="account-login-error" role="alert">
-                      {failure().message}
-                      <ErrorReference reference={failure().reference} />
-                    </p>
-                  )}
-                </Show>
-                <Button
-                  variant="default"
-                  type="button"
-                  class="account-login-primary"
-                  disabled={pendingAction() === "retry"}
-                  onClick={() => void retryConnection()}
-                >
-                  <Show when={pendingAction() === "retry"} fallback={t("common.tryAgain")}>
-                    <span class="account-login-button-spinner" aria-hidden="true" />
-                    {t("common.connecting")}
-                  </Show>
-                </Button>
-              </>
-            )}
+          <Show when={unavailable()}>
+            <Show when={localError()}>
+              {(failure) => (
+                <p class="account-login-error" role="alert">
+                  {failure().message}
+                </p>
+              )}
+            </Show>
+            <Button
+              variant="default"
+              type="button"
+              class="account-login-primary"
+              disabled={pendingAction() === "retry"}
+              onClick={() => void retryConnection()}
+            >
+              <Show when={pendingAction() === "retry"} fallback={t("common.tryAgain")}>
+                <span class="account-login-button-spinner" aria-hidden="true" />
+                {t("common.connecting")}
+              </Show>
+            </Button>
           </Show>
 
           <Show when={companySignIn()}>
@@ -546,7 +539,6 @@ export function AccountLogin(props: AccountLoginProps) {
                 {(issue) => (
                   <p class="account-login-error" role="alert">
                     {sourceText(issue().message)}
-                    <ErrorReference reference={issue().reference} />
                   </p>
                 )}
               </Show>
@@ -554,7 +546,6 @@ export function AccountLogin(props: AccountLoginProps) {
                 {(failure) => (
                   <p class="account-login-error" role="alert">
                     {failure().message}
-                    <ErrorReference reference={failure().reference} />
                   </p>
                 )}
               </Show>
@@ -676,9 +667,8 @@ export function AccountLogin(props: AccountLoginProps) {
                   </div>
                   <Show when={formIssue()}>
                     {(issue) => (
-                      <p class="account-login-error" role="alert">
+                      <p class={issue().retryAfterSeconds ? "account-login-wait" : "account-login-error"} role="alert">
                         {sourceText(issue().message)}
-                        <ErrorReference reference={issue().reference} />
                       </p>
                     )}
                   </Show>
@@ -686,7 +676,6 @@ export function AccountLogin(props: AccountLoginProps) {
                     {(failure) => (
                       <p class="account-login-error" role="alert">
                         {failure().message}
-                        <ErrorReference reference={failure().reference} />
                       </p>
                     )}
                   </Show>
@@ -734,9 +723,8 @@ export function AccountLogin(props: AccountLoginProps) {
                 </Show>
                 <Show when={formIssue()}>
                   {(issue) => (
-                    <p class="account-login-error" role="alert">
+                    <p class={issue().retryAfterSeconds ? "account-login-wait" : "account-login-error"} role="alert">
                       {sourceText(issue().message)}
-                      <ErrorReference reference={issue().reference} />
                     </p>
                   )}
                 </Show>
@@ -744,7 +732,6 @@ export function AccountLogin(props: AccountLoginProps) {
                   {(failure) => (
                     <p class="account-login-error" role="alert">
                       {failure().message}
-                      <ErrorReference reference={failure().reference} />
                     </p>
                   )}
                 </Show>

@@ -40,7 +40,6 @@ import {
   Dialog,
   DropdownMenu,
   Ellipsis,
-  ErrorReference,
   Eye,
   EyeOff,
   Field,
@@ -606,7 +605,6 @@ export function VaultPanel(props: VaultPanelProps) {
               {(failure) => (
                 <Text tone="danger" variant="caption" role="alert">
                   {failure().message}
-                  <ErrorReference reference={failure().reference} />
                 </Text>
               )}
             </Show>
@@ -785,12 +783,7 @@ export function VaultPanel(props: VaultPanelProps) {
 }
 
 function FailureText(props: { failure: UserErrorDetails }) {
-  return (
-    <>
-      {props.failure.message}
-      <ErrorReference reference={props.failure.reference} />
-    </>
-  );
+  return <>{props.failure.message}</>;
 }
 
 function KindIcon(props: { kind: VaultItemKind }) {
