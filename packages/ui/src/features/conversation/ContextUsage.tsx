@@ -19,12 +19,14 @@ import {
   TriangleAlert,
 } from "@dani-dex/ui";
 import { ContentExitMotion } from "@dani-dex/ui/menu-motion";
-import { createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
+import { createEffect, createSignal, For, Match, onCleanup, Show, Switch } from "solid-js";
 import type { AgentProfile } from "../../data";
 import { useText } from "../../text";
 import { AgentNewChatDialog } from "./AgentNewChatDialog";
 import { CloseIcon } from "./ConversationIcons";
 import { formatChatTimestamp } from "./chat-timestamp";
+import { watchComposerMenuGutter } from "./composer-menu-gutter";
+import { MODEL_PICKER_GUTTER } from "./model-picker-lift";
 
 export interface ContextUsageView {
   usedTokens: number;
@@ -113,6 +115,14 @@ export function ContextUsageMeter(props: {
   };
   const [confirming, setConfirming] = createSignal(false);
   const [trigger, setTrigger] = createSignal<HTMLElement>();
+  // The meter's panel opens upward from inside the composer, so it needs the same gap the model menu uses.
+  const [gutter, setGutter] = createSignal(MODEL_PICKER_GUTTER);
+  let stopWatching: (() => void) | undefined;
+  const startWatching = (element: HTMLElement) => {
+    stopWatching?.();
+    stopWatching = watchComposerMenuGutter(element, setGutter);
+  };
+  onCleanup(() => stopWatching?.());
   const percent = () => format.percent(usedShare(props.usage), { maximumFractionDigits: 0 });
   const level = () => meterLevel(props.usage);
   const ringTone = (): RadialProgressTone => {
@@ -129,10 +139,14 @@ export function ContextUsageMeter(props: {
           setOpen(next);
         }}
         placement="top-end"
-        gutter={8}
+        gutter={gutter()}
+        flip={false}
       >
         <Popover.Trigger
-          ref={setTrigger}
+          ref={(element) => {
+            setTrigger(element);
+            startWatching(element);
+          }}
           class="composer-button context-meter-trigger"
           aria-label={
             props.usage.compacting

@@ -15,7 +15,9 @@ import {
 } from "@dani-dex/ui";
 import { useText } from "@dani-dex/ui/text";
 import { Dynamic } from "@solidjs/web";
-import { createSignal, For, Show } from "solid-js";
+import { createSignal, For, onCleanup, Show } from "solid-js";
+import { watchComposerMenuGutter } from "./composer-menu-gutter";
+import { MODEL_PICKER_GUTTER } from "./model-picker-lift";
 
 export interface ComposerModeMenuProps {
   mode: AgentMode;
@@ -71,6 +73,15 @@ export function ComposerModeConfirm(props: {
 }
 
 export function ComposerModeMenu(props: ComposerModeMenuProps) {
+  // Same rule as the model menu: the panel opens upward from a control inside the composer and must not land on it.
+  const [gutter, setGutter] = createSignal(MODEL_PICKER_GUTTER);
+  let stopWatching: (() => void) | undefined;
+  const startWatching = (element: HTMLElement) => {
+    stopWatching?.();
+    stopWatching = watchComposerMenuGutter(element, setGutter);
+  };
+  onCleanup(() => stopWatching?.());
+
   const { t } = useText();
   const [confirming, setConfirming] = createSignal<ConfirmedMode | null>(null);
   const shown = () => (props.modes.includes(props.mode) ? props.mode : "ask");
@@ -92,8 +103,14 @@ export function ComposerModeMenu(props: ComposerModeMenuProps) {
   };
   return (
     <>
-      <DropdownMenu.Root placement="top-start" gutter={8} modal={false}>
-        <DropdownMenu.Trigger class="composer-mode" data-mode={shown()} aria-label={label()} title={label()}>
+      <DropdownMenu.Root placement="top-start" gutter={gutter()} flip={false} modal={false}>
+        <DropdownMenu.Trigger
+          ref={(element) => startWatching(element)}
+          class="composer-mode"
+          data-mode={shown()}
+          aria-label={label()}
+          title={label()}
+        >
           <Dynamic component={MODE_VIEW[shown()].icon} class="composer-mode-icon" aria-hidden="true" />
           <span class="composer-mode-name">{name()}</span>
         </DropdownMenu.Trigger>

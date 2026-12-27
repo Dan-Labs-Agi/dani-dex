@@ -9,9 +9,11 @@ import {
   Puzzle,
 } from "@dani-dex/ui";
 import { useText } from "@dani-dex/ui/text";
-import { createSignal, Show } from "solid-js";
+import { createSignal, onCleanup, Show } from "solid-js";
 import type { AgentProfile } from "../../data";
 import { AgentNewChatDialog } from "./AgentNewChatDialog";
+import { watchComposerMenuGutter } from "./composer-menu-gutter";
+import { MODEL_PICKER_GUTTER } from "./model-picker-lift";
 
 export interface ComposerAddMenuProps {
   open: boolean;
@@ -34,6 +36,15 @@ export interface ComposerAddMenuProps {
 }
 
 export function ComposerAddMenu(props: ComposerAddMenuProps) {
+  // The menu opens upward from a button inside the composer, so it has to clear the composer and any notice above it.
+  const [gutter, setGutter] = createSignal(MODEL_PICKER_GUTTER);
+  let stopWatching: (() => void) | undefined;
+  const startWatching = (element: HTMLElement) => {
+    stopWatching?.();
+    stopWatching = watchComposerMenuGutter(element, setGutter);
+  };
+  onCleanup(() => stopWatching?.());
+
   const { t } = useText();
   const [confirmingNewChat, setConfirmingNewChat] = createSignal(false);
   let skillPickerChosen = false;
@@ -56,10 +67,16 @@ export function ComposerAddMenu(props: ComposerAddMenuProps) {
           requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => props.onPickSkill?.())));
         }}
         placement="top-start"
-        gutter={8}
+        gutter={gutter()}
+        flip={false}
         modal={false}
       >
-        <DropdownMenu.Trigger class="composer-button" aria-label={t("composer.add.label")} disabled={props.disabled}>
+        <DropdownMenu.Trigger
+          ref={(element) => startWatching(element)}
+          class="composer-button"
+          aria-label={t("composer.add.label")}
+          disabled={props.disabled}
+        >
           <Plus aria-hidden="true" />
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
