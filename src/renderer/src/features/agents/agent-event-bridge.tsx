@@ -655,7 +655,6 @@ export function AgentEventBridge() {
   }
 
   onSettled(() => {
-    if (soundLevel(null) === "all" && !platform.chatWindow) prepareCompletionSound();
     const unsubscribe = agentsPort().agent.onEvent((event) => {
       rendererPerfCount(`agent.event ${event.type}`);
       if (event.type === "channels-changed") {
