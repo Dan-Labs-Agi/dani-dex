@@ -47,6 +47,7 @@ import {
 } from "../lib/network-address";
 import { withTimeout } from "../lib/with-timeout";
 import { McpOperationError, mcpCall, mcpFailure, mcpSync, toMcpOperationError } from "./mcp-effects";
+import { carriesCredential, movesToOwnWwwHost, neverConnected, redirected } from "./mcp-oauth-request-rules";
 
 const MCP_CLIENT_METADATA_URL = "https://dani.danlab.dev/oauth/mcp-client.json";
 
@@ -1698,13 +1699,6 @@ const OAUTH_BODY_LIMIT = 1024 * 1024;
 
 const OAUTH_REQUEST_TIMEOUT_MS = 25_000;
 
-const NEVER_CONNECTED_CODES = new Set(["UND_ERR_CONNECT_TIMEOUT", "EAI_AGAIN"]);
-
-function neverConnected(failure: McpOperationError): boolean {
-  const cause = failure.cause instanceof Error ? failure.cause.cause : undefined;
-  return cause instanceof Error && "code" in cause && NEVER_CONNECTED_CODES.has(String(cause.code));
-}
-
 const secureOAuthRequest = Effect.fn("McpOAuth.secureFetch")(function* (
   input: Parameters<FetchLike>[0],
   init: Parameters<FetchLike>[1],
@@ -1813,28 +1807,9 @@ function withoutHash(url: URL): string {
   return url.href.replace(/#.*$/, "");
 }
 
-function carriesCredential(request: RequestInit): boolean {
-  if (request.body !== undefined && request.body !== null) return true;
-  return new Headers(request.headers).has("authorization");
-}
-
-function movesToOwnWwwHost(from: URL, to: URL, status: number): boolean {
-  if (status !== 307 && status !== 308) return false;
-  if (from.protocol !== "https:" || to.protocol !== "https:" || from.port !== to.port) return false;
-  if (from.pathname !== to.pathname || from.search !== to.search) return false;
-  const ownWww = (bare: string, www: string) => www === `www.${bare}` && !bare.startsWith("www.");
-  return ownWww(from.hostname, to.hostname) || ownWww(to.hostname, from.hostname);
-}
-
 function isSecureEndpoint(url: URL): boolean {
   if (url.protocol === "https:") return true;
   return url.protocol === "http:" && isLoopback(url.hostname);
-}
-
-function redirected(request: RequestInit, status: number): RequestInit {
-  if (status === 307 || status === 308) return request;
-  const { body: _body, ...rest } = request;
-  return { ...rest, method: "GET" };
 }
 
 function revocationClient(record: McpOAuthRecord, issuer: string | undefined): OAuthClientInformationMixed | null {

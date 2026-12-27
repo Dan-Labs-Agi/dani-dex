@@ -106,7 +106,7 @@ describe("a route that carries tools", () => {
   it("uses takeover only at a required Gmail verification step and checks completion", () => {
     expect(ACCOUNT_SIGNUP_RULE).toContain("If the user asks for Gmail");
     expect(ACCOUNT_SIGNUP_RULE).toContain("https://accounts.google.com/signup");
-    expect(ACCOUNT_SIGNUP_RULE).toContain("only where the flow genuinely allows");
+    expect(ACCOUNT_SIGNUP_RULE).toContain("only where the flow allows");
     expect(ACCOUNT_SIGNUP_RULE).toContain(
       "At a required phone verification, CAPTCHA, or passkey step, stop there and call dani_browser.request_takeover.",
     );

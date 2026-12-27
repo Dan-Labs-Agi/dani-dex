@@ -34,7 +34,7 @@ import {
 } from "./features/servers/server-capabilities";
 import type { MarketplaceCalls } from "./features/settings/marketplace-calls";
 import { desktopMarketplaceCalls } from "./features/settings/marketplace-calls";
-import type { MarketplaceAgentRow } from "./features/settings/marketplace-controller";
+import type { MarketplaceAgentRow } from "./features/settings/marketplace-controller-types";
 import {
   loadMarketplacePlugins,
   marketplacePlugins,

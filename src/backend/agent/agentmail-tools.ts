@@ -34,7 +34,7 @@ const verifyInput = z.strictObject({
     .string()
     .trim()
     .regex(/^\d{6}$/u)
-    .describe("The 6-digit code the user received at their email address."),
+    .describe("The 6-digit code from the user's email."),
 });
 
 const listInput = z.strictObject({

@@ -62,7 +62,6 @@ import {
 import {
   antigravityStatePaths,
   COPILOT_CONFINED_ENV,
-  clineStatePaths,
   codexHomeDirectory,
   confineSpawnTarget,
   copilotHomeDirectory,
@@ -73,7 +72,6 @@ import {
   devinStatePaths,
   grokHomeDirectory,
   hermesHome,
-  hermesStatePaths,
   kilocodeStatePaths,
   kimiCodeStatePaths,
   kimiStatePaths,
@@ -83,10 +81,8 @@ import {
   OPENCODE_CONFINED_ENV,
   openCodeStatePaths,
   type ProcessConfinement,
-  type ProviderStatePaths,
   piAgentDirectory,
   piStatePaths,
-  type SpawnTarget,
 } from "../process/process-confinement";
 import type { ProcessLaunch } from "../process/process-launch";
 import { type AccountReadResult, isCodexLoginType, type ModelListResponse } from "../protocol";
@@ -159,6 +155,7 @@ import {
 import { openCodeWindowsShellEnv } from "./opencode/opencode-windows-shell";
 import { PiAgentClient } from "./pi/pi-client";
 import { type ProviderClientOperationError, providerCall, providerFailure } from "./provider-client-effects";
+import { confineClineTarget, confineHermesTarget, confineWithState } from "./provider-confined-targets";
 import { discoveryFolder } from "./provider-discovery-folder";
 
 interface ProviderCliCommand {
@@ -387,12 +384,6 @@ const CLINE_ENV: Readonly<Record<string, string>> = {
   CLINE_NO_AUTO_UPDATE: "1",
 };
 
-function confineClineTarget(target: SpawnTarget, confinement: ProcessConfinement): SpawnTarget {
-  const state = clineStatePaths();
-  for (const folder of state.writable) mkdirSync(folder, { recursive: true, mode: 0o700 });
-  return confineSpawnTarget(target, confinement, state);
-}
-
 const HERMES_ARGV: readonly string[] = ["acp"];
 
 const HERMES_NOUS_SIGN_IN: readonly string[] = ["auth", "add", "nous", "--type", "oauth"];
@@ -403,15 +394,6 @@ function requireHermesProvider(_connection: ClientSideConnection, initialization
   return methods.length > 0 && methods.every((method) => method.id === HERMES_SETUP_METHOD)
     ? Effect.fail(providerFailure(RequestError.authRequired()))
     : Effect.void;
-}
-
-function confineHermesTarget(
-  target: SpawnTarget,
-  confinement: ProcessConfinement,
-  env: NodeJS.ProcessEnv,
-): SpawnTarget {
-  mkdirSync(hermesHome(env), { recursive: true, mode: 0o700 });
-  return confineSpawnTarget(target, confinement, hermesStatePaths(env));
 }
 
 const KIMI_ENV: Readonly<Record<string, string>> = { KIMI_CLI_NO_AUTO_UPDATE: "1" };
@@ -436,17 +418,6 @@ function kimiProcessEnv(
 ): Record<string, string> {
   const region = isPythonKimiCli(cli) ? kimiPythonSavedRegionEnv({ ...process.env, ...agentEnvironment }) : {};
   return { ...region, ...agentEnvironment };
-}
-
-function confineWithState(
-  target: SpawnTarget,
-  confinement: ProcessConfinement,
-  statePaths: (env: NodeJS.ProcessEnv) => ProviderStatePaths,
-  agentEnvironment: Readonly<Record<string, string>> | undefined,
-): SpawnTarget {
-  const state = statePaths({ ...process.env, ...agentEnvironment });
-  for (const folder of state.writable) mkdirSync(folder, { recursive: true, mode: 0o700 });
-  return confineSpawnTarget(target, confinement, state);
 }
 
 const DEVIN_ARGV: readonly string[] = ["acp"];

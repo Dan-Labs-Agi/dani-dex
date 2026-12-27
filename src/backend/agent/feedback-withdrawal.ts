@@ -7,7 +7,7 @@ import type { AgentTasks } from "../agent-tasks/agent-tasks";
 import { type StoredStateFailure, storedSync } from "../database/stored-state-effects";
 import type { AgentStore } from "../stores/agent-store";
 import type { ConversationRuntime } from "./conversation/conversation-runtime";
-import type { AgentFeedback, FeedbackWithdrawResult } from "./tools/dani-dex-tool-router";
+import type { AgentFeedback, FeedbackWithdrawResult } from "./tools/dani-dex-tool-router-hooks";
 import type { ToolOperationFailed } from "./tools/tool-operation";
 
 export interface FeedbackWithdrawalOptions {

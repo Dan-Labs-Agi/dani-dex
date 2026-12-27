@@ -2,7 +2,9 @@ import type { ComposioStatus } from "@dani-dex/contracts/composio-apps";
 import type { FeedbackFacts } from "@dani-dex/contracts/feedback";
 import type {
   AgentAccessLevel,
+  AgentEvent,
   AgentModelId,
+  AgentReasoningEffort,
   AgentSummary,
   BusyMessageMode,
   MacPermissionId,
@@ -11,6 +13,8 @@ import type {
   PasswordManagerId,
   ResponseStyle,
   SkillLearningMode,
+  UpdateAgentInput,
+  VoiceLiveEvent,
 } from "@dani-dex/contracts/ipc";
 import type { Effect } from "effect";
 import type { AgentTables } from "../agent-data/agent-tables";
@@ -31,12 +35,15 @@ import type { PasswordVault } from "../vault/password-vault";
 import type { VaultItems } from "../vault/vault-items";
 import type { CreditMediaGateway } from "../workflows/credit-media";
 import type { WorkflowTools } from "../workflows/workflow-tools";
+import type { WorkflowRunEnd } from "../workflows/workflows";
 import type { AgentApiKeys } from "./agent-api-keys";
 import type { AgentLifecycleFailed } from "./agent-service";
 import type { AgentMailKeyStore } from "./agentmail-tools";
 import type { AgentBrowserProfiles } from "./browser/browser-profile-tool";
 import type { ClientBrowser } from "./browser/client-browser-tools";
 import type { ScreenCaptureHost } from "./browser/screen-capture";
+import type { ToolUsageSignal } from "./conversation/thread-items";
+import type { FailureSignal } from "./failure-signal";
 import type { ApprovalAutomationPolicy } from "./goals/approval-automation";
 import type { AgentHostedSites } from "./hosting/hosted-site-coordinator";
 import type { ChatVisualPreviewHost } from "./media/chat-visual-preview";
@@ -53,8 +60,8 @@ import type { SkillLearner } from "./skills/skill-learning";
 import type { SkillRouter } from "./skills/skill-router-service";
 import type { LocalSkillTools } from "./skills/skill-tools";
 import type { SetCommitCoAuthor } from "./tools/commit-co-author-tool";
-import type { CreditAsksPerson } from "./tools/credit-media-tools";
-import type { AgentFeedback, AgentServerClaims, McpServerOwnerHooks } from "./tools/dani-dex-tool-router";
+import type { CreditAsksPerson, CreditMediaReport } from "./tools/credit-media-tools";
+import type { AgentFeedback, AgentServerClaims, McpServerOwnerHooks } from "./tools/dani-dex-tool-router-hooks";
 import type { GitHubConnectorSource } from "./tools/mcp-gateway";
 import type { MarketplaceAppServer } from "./tools/mcp-tools";
 import type { AgentSidebar } from "./tools/sidebar-tools";
@@ -158,4 +165,26 @@ export interface AgentServiceOptions {
   computerUseMissingPermissions?: () => readonly MacPermissionId[];
   codexIdleSessions?: { releaseAfterMs: number; idleLimit: number };
   creditMedia?: CreditMediaGateway | null;
+}
+
+export interface AgentServiceEvents {
+  failure: [failure: FailureSignal];
+  event: [event: AgentEvent, memberId?: string];
+  toolUsage: [usage: ToolUsageSignal];
+  workflowRun: [end: WorkflowRunEnd];
+  creditMedia: [report: CreditMediaReport];
+  liveVoice: [event: VoiceLiveEvent, memberId: string | null];
+}
+
+export type AgentUpdate = UpdateAgentInput & {
+  ownBrowserSession?: boolean;
+  browserProfileId?: string | null;
+  additionalFolders?: string[];
+  excludedFolders?: string[];
+};
+
+export interface WorkflowModelInput {
+  provider: AgentProvider | null;
+  model: string | null;
+  effort: AgentReasoningEffort | null;
 }
