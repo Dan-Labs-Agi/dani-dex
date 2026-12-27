@@ -28,13 +28,21 @@ export function matches(query: string, text: string): boolean {
   return search === "" || text.toLowerCase().includes(search);
 }
 
+/**
+ * The skills an agent has. Built-in skills - the ones the app ships into every workspace - are left out by default,
+ * because a list of removable skills must not offer to remove them. The Marketplace shelf asks for them, because a
+ * fresh profile otherwise reads "no agent has a skill yet" on a machine that comes with four.
+ */
 export function userSkills(
   model: MarketplaceModel,
   catalog: readonly MarketplaceSkillSummary[],
+  options: { includeBuiltIn?: boolean } = {},
 ): readonly InstalledSkill[] {
   const seen = new Map<string, InstalledSkill>();
   const add = (skill: InstalledSkill | undefined) => {
-    if (skill && isRemovableSkill(skill) && !seen.has(skill.skillId)) seen.set(skill.skillId, skill);
+    if (!skill || seen.has(skill.skillId)) return;
+    if (!options.includeBuiltIn && !isRemovableSkill(skill)) return;
+    seen.set(skill.skillId, skill);
   };
   for (const agent of model.agents()) {
     const installed = model.installedSkills?.(agent.id);

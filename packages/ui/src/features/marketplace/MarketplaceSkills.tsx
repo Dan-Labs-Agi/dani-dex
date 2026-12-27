@@ -96,7 +96,9 @@ function createSkillRows(scope: MarketplaceScope, items: () => readonly Marketpl
     return listing !== undefined && (listing.verified === true) === (source === "verified");
   };
   const owned = (skillId: string) => agentsWith(model(), skillId).length > 0;
-  const all = createMemo(() => userSkills(model(), scope.skills.items()));
+  // The shelf lists the skills the app ships with beside the ones the person installed: an empty profile has
+  // those four and nothing else, and a shelf that reads "no agent has a skill yet" on a fresh install is the bug.
+  const all = createMemo(() => userSkills(model(), scope.skills.items(), { includeBuiltIn: true }));
   const asked = new Set<string>();
   createEffect(
     () => all().filter((skill) => skill.origin !== "local" && !asked.has(skill.skillId) && !listingOf(skill.skillId)),
