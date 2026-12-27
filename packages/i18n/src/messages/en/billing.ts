@@ -5,6 +5,7 @@ export const messages = defineMessages("billing", {
   "billing.description": "Each server has its own plan. Stripe handles the payment.",
   "billing.loading": "Loading billing…",
   "billing.unavailable": "Billing is not available on this account server.",
+  "billing.free.description": "Dani is free during the pilot. Nothing to pay.",
   "billing.loadFailed": "Could not load billing.",
   "billing.portalFailed": "Could not open billing management.",
   "billing.servers.title": "Server plans",

@@ -6,6 +6,7 @@ export const messages = {
   "billing.description": "서버마다 요금제가 따로 있어요. 결제는 Stripe가 처리해요.",
   "billing.loading": "결제 정보를 불러오는 중…",
   "billing.unavailable": "이 계정 서버에서는 결제를 사용할 수 없어요.",
+  "billing.free.description": "Dani는 파일럿 기간 동안 무료입니다. 결제할 것이 없습니다.",
   "billing.loadFailed": "결제 정보를 불러올 수 없어요.",
   "billing.portalFailed": "결제 관리를 열 수 없어요.",
   "billing.servers.title": "서버 요금제",

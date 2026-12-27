@@ -6,6 +6,7 @@ export const messages = {
   "billing.description": "لكل خادم خطته الخاصة. تتولى Stripe عملية الدفع.",
   "billing.loading": "جارٍ تحميل الفوترة…",
   "billing.unavailable": "الفوترة غير متاحة على خادم الحساب هذا.",
+  "billing.free.description": "Dani مجاني خلال التجربة. لا يوجد شيء للدفع.",
   "billing.loadFailed": "تعذّر تحميل الفوترة.",
   "billing.portalFailed": "تعذّر فتح إدارة الفوترة.",
   "billing.servers.title": "خطط الخوادم",

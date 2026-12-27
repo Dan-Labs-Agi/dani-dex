@@ -6,6 +6,7 @@ export const messages = {
   "billing.description": "У каждого сервера свой тариф. Платежи обрабатывает Stripe.",
   "billing.loading": "Загрузка данных об оплате…",
   "billing.unavailable": "Оплата недоступна на этом сервере аккаунтов.",
+  "billing.free.description": "Dani бесплатен во время пилота. Платить ничего не нужно.",
   "billing.loadFailed": "Не удалось загрузить данные об оплате.",
   "billing.portalFailed": "Не удалось открыть управление оплатой.",
   "billing.servers.title": "Тарифы серверов",

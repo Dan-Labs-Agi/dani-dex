@@ -6,6 +6,7 @@ import {
   type BillingSubscriptionStatus,
   serverStorageGb,
 } from "@dani-dex/contracts/billing";
+import { PILOT_IS_FREE } from "@dani-dex/contracts/pilot";
 import type { AppTextKey } from "@dani-dex/i18n";
 import {
   Alert,
@@ -80,6 +81,16 @@ export interface BillingPanelProps {
 
 export function BillingPanel(props: BillingPanelProps): JSX.Element {
   const { t } = useText();
+  // Dani is free during the pilot: no price, plan, seat count or checkout reaches the screen.
+  if (PILOT_IS_FREE) {
+    return (
+      <div class="billing-panel">
+        <SettingsSection class="billing-free" title={t("billing.title")}>
+          <Text tone="muted">{t("billing.free.description")}</Text>
+        </SettingsSection>
+      </div>
+    );
+  }
   const billing = () => props.store.state.billing;
   const unavailable = () => !props.available || billing()?.available === false;
   const managing = () => props.store.state.pending === "manage";

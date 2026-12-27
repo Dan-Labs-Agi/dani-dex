@@ -6,6 +6,7 @@ export const messages = {
   "billing.description": "Her sunucunun kendi planı vardır. Ödemeyi Stripe işler.",
   "billing.loading": "Faturalandırma yükleniyor…",
   "billing.unavailable": "Faturalandırma bu hesap sunucusunda kullanılamıyor.",
+  "billing.free.description": "Dani pilot süresince ücretsiz. Ödenecek bir şey yok.",
   "billing.loadFailed": "Faturalandırma yüklenemedi.",
   "billing.portalFailed": "Faturalandırma yönetimi açılamadı.",
   "billing.servers.title": "Sunucu planları",

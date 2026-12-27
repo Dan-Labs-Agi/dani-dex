@@ -6,6 +6,7 @@ export const messages = {
   "billing.description": "每个服务器有自己的套餐，付款由 Stripe 处理。",
   "billing.loading": "正在加载账单…",
   "billing.unavailable": "该账号服务器不支持账单功能。",
+  "billing.free.description": "Dani 在试点期间免费。无需付费。",
   "billing.loadFailed": "无法加载账单。",
   "billing.portalFailed": "无法打开账单管理。",
   "billing.servers.title": "服务器套餐",

@@ -6,6 +6,7 @@ import type {
   CustomServerPlan,
 } from "@dani-dex/contracts/custom-server-plans";
 import type { AgentStepActivity, AvatarHue, ServerSummary } from "@dani-dex/contracts/ipc";
+import { PILOT_IS_FREE } from "@dani-dex/contracts/pilot";
 import {
   Alert,
   AlertContent,
@@ -328,8 +329,10 @@ function PaywallOffer(props: {
         </Show>
         <div class="server-paywall-buy">
           <p class="server-paywall-price">
-            <strong>{formatMinorMoney(format, props.plan.amount, props.plan.currency)}</strong>
-            <span>{interval()}</span>
+            <Show when={!PILOT_IS_FREE} fallback={<span>{t("billing.free.description")}</span>}>
+              <strong>{formatMinorMoney(format, props.plan.amount, props.plan.currency)}</strong>
+              <span>{interval()}</span>
+            </Show>
           </p>
           <Button
             class="hosted-pricing-pill server-paywall-subscribe"

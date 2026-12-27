@@ -6,6 +6,7 @@ export const messages = {
   "billing.description": "サーバーごとにプランがあります。お支払いは Stripe が処理します。",
   "billing.loading": "お支払い情報を読み込んでいます…",
   "billing.unavailable": "このアカウントサーバーではお支払いを利用できません。",
+  "billing.free.description": "Dani はパイロット期間中は無料です。支払うものはありません。",
   "billing.loadFailed": "お支払い情報を読み込めませんでした。",
   "billing.portalFailed": "お支払いの管理画面を開けませんでした。",
   "billing.servers.title": "サーバーのプラン",

@@ -6,6 +6,7 @@ export const messages = {
   "billing.description": "Elke server heeft een eigen abonnement. Stripe verwerkt de betaling.",
   "billing.loading": "Facturering laden…",
   "billing.unavailable": "Facturering is niet beschikbaar op deze accountserver.",
+  "billing.free.description": "Dani is gratis tijdens de pilot. Niets te betalen.",
   "billing.loadFailed": "Kan de facturering niet laden.",
   "billing.portalFailed": "Kan het factuurbeheer niet openen.",
   "billing.servers.title": "Serverabonnementen",

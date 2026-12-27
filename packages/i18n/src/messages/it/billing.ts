@@ -6,6 +6,7 @@ export const messages = {
   "billing.description": "Ogni server ha il suo piano. Il pagamento è gestito da Stripe.",
   "billing.loading": "Caricamento della fatturazione…",
   "billing.unavailable": "La fatturazione non è disponibile su questo server account.",
+  "billing.free.description": "Dani è gratuito durante il pilota. Non c'è nulla da pagare.",
   "billing.loadFailed": "Impossibile caricare la fatturazione.",
   "billing.portalFailed": "Impossibile aprire la gestione della fatturazione.",
   "billing.servers.title": "Piani dei server",

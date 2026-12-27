@@ -19,6 +19,7 @@ import {
   creditTenths,
   creditTier,
 } from "@dani-dex/contracts/credits";
+import { PILOT_IS_FREE } from "@dani-dex/contracts/pilot";
 import type { AppTextKey } from "@dani-dex/i18n";
 import {
   Alert,
@@ -40,6 +41,7 @@ import { createEffect, createMemo, createSignal, For, Match, Show, Switch, untra
 import { RollingPrice } from "../../rolling-price";
 import { useText } from "../../text";
 import type { BillingDetailsCalls } from "../billing/BillingDetailsFields";
+import { FreeDuringPilot } from "../billing/FreeDuringPilot";
 import { formatMinorMoney } from "../billing/money";
 import {
   guessHostedCurrency,
@@ -408,6 +410,8 @@ function CreditsLoadError(props: { store: CreditsStore; message: string }) {
 
 export function BuyCreditsPage(props: BuyCreditsPageProps): JSX.Element {
   const { t } = useText();
+  // Dani is free during the pilot: no credit pack, price or checkout is shown here.
+  if (PILOT_IS_FREE) return <FreeDuringPilot title={t("billing.credits.title")} onClose={props.onClose} />;
   const [serverId, setServerId] = createSignal<string | null>(untrack(() => props.initialServerId ?? null));
   const [index, setIndex] = createSignal(CREDIT_POPULAR_INDEX);
   const [payButton, setPayButton] = createSignal<HTMLElement | undefined>();

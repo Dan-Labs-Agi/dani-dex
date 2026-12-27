@@ -1,3 +1,4 @@
+import { PILOT_IS_FREE } from "@dani-dex/contracts/pilot";
 import {
   REFERRAL_FILTERS,
   REFERRAL_PAGE_SIZE,
@@ -109,6 +110,13 @@ export function ReferralPanel(props: ReferralPanelProps): JSX.Element {
 function ReferralSplit(): JSX.Element {
   const { t, format } = useText();
   const percent = () => format.percent(REFERRAL_SHARE_PERCENT / 100);
+  if (PILOT_IS_FREE) {
+    return (
+      <div class="referral-split">
+        <span>{t("billing.free.description")}</span>
+      </div>
+    );
+  }
   return (
     <div class="referral-split">
       <span class="referral-fork" role="img" aria-label={t("billing.referral.split", { percent: percent() })}>

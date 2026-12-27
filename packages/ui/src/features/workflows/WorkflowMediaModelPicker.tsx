@@ -6,6 +6,7 @@ import {
   workflowMediaResolutions,
   workflowVideoDurations,
 } from "@dani-dex/contracts/ipc";
+import { PILOT_IS_FREE } from "@dani-dex/contracts/pilot";
 import {
   buttonVariants,
   ChevronDown,
@@ -83,7 +84,7 @@ export function MediaModelPicker(props: {
 
   const payerText = (model: WorkflowImageModel, accountId: string | null) => {
     if (accountId ? isApiKeyAccount(accountId) : model.apiKey) return t("workflow.media.apiKey", { name: model.maker });
-    if (model.credits) return t("workflow.media.credits", { name: model.subscription });
+    if (model.credits && !PILOT_IS_FREE) return t("workflow.media.credits", { name: model.subscription });
     return t("workflow.media.subscription", { name: model.subscription });
   };
   const entries = (): PayerEntry[] => {

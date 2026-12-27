@@ -2,6 +2,7 @@ import { BILLING_PLANS, type BillingCurrency, type BillingPlanId } from "@dani-d
 import { isWithdrawalConsumer } from "@dani-dex/contracts/billing-details";
 import type { HostedServerCatalogPlan } from "@dani-dex/contracts/hosted-servers";
 import { LICENSE_MAX_USERS, type LicenseTier, type PricingOrder } from "@dani-dex/contracts/license";
+import { PILOT_IS_FREE } from "@dani-dex/contracts/pilot";
 import {
   Alert,
   AlertActions,
@@ -21,6 +22,7 @@ import type { UserErrorDetails } from "@dani-dex/user-errors";
 import { type Accessor, createEffect, createSignal, createUniqueId, Show, untrack } from "solid-js";
 import { useText } from "../../text";
 import { type BillingDetailsDraft, BillingDetailsFields, billingDetailsRequest } from "../billing/BillingDetailsFields";
+import { FreeDuringPilot } from "../billing/FreeDuringPilot";
 import { OrderForm, type OrderFormOrder } from "../billing/OrderForm";
 import { PageHeader, type PageHeaderFrame } from "../window/PageHeader";
 import { AddServerOtherOptions } from "./AddServerDialog";
@@ -72,6 +74,8 @@ export interface OrderConsent {
 
 export function HostedPricingPage(props: HostedPricingPageProps) {
   const { t } = useText();
+  // Dani is free during the pilot: no plan, price or checkout is shown here.
+  if (PILOT_IS_FREE) return <FreeDuringPilot title={t("sitePage.pricing.heading")} onClose={props.onClose} />;
   const initialOrder = untrack(() => props.initialOrder);
   const initialServer = initialOrder ? initialOrder.server : FIRST_SERVER;
   const initialLicense = untrack(() =>

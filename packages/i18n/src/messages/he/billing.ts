@@ -6,6 +6,7 @@ export const messages = {
   "billing.description": "לכל שרת יש תוכנית משלו. התשלום מטופל על ידי Stripe.",
   "billing.loading": "טוען נתוני חיוב…",
   "billing.unavailable": "החיוב אינו זמין בשרת החשבונות הזה.",
+  "billing.free.description": "Dani בחינם במהלך הפיילוט. אין מה לשלם.",
   "billing.loadFailed": "לא ניתן היה לטעון את נתוני החיוב.",
   "billing.portalFailed": "לא ניתן היה לפתוח את ניהול החיוב.",
   "billing.servers.title": "תוכניות שרתים",

@@ -6,6 +6,7 @@ export const messages = {
   "billing.description": "Chaque serveur a sa propre offre. Stripe gère le paiement.",
   "billing.loading": "Chargement de la facturation…",
   "billing.unavailable": "La facturation n’est pas disponible sur ce serveur de comptes.",
+  "billing.free.description": "Dani est gratuit pendant le pilote. Rien à payer.",
   "billing.loadFailed": "Impossible de charger la facturation.",
   "billing.portalFailed": "Impossible d’ouvrir la gestion de la facturation.",
   "billing.servers.title": "Offres des serveurs",

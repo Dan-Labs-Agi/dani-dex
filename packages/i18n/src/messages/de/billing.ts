@@ -6,6 +6,7 @@ export const messages = {
   "billing.description": "Jeder Server hat einen eigenen Tarif. Stripe verarbeitet die Zahlung.",
   "billing.loading": "Abrechnung wird geladen…",
   "billing.unavailable": "Die Abrechnung ist auf diesem Kontoserver nicht verfügbar.",
+  "billing.free.description": "Dani ist während des Piloten kostenlos. Es gibt nichts zu bezahlen.",
   "billing.loadFailed": "Die Abrechnung konnte nicht geladen werden.",
   "billing.portalFailed": "Die Abrechnungsverwaltung konnte nicht geöffnet werden.",
   "billing.servers.title": "Servertarife",

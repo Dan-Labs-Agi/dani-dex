@@ -12,6 +12,7 @@ import type {
   MediaApprovalOffer,
   MediaApprovalRead,
 } from "@dani-dex/contracts/ipc";
+import { PILOT_IS_FREE } from "@dani-dex/contracts/pilot";
 import { classifyFailure } from "@dani-dex/telemetry";
 import {
   Button,
@@ -298,8 +299,10 @@ function ModelPicker(props: {
                     when={paidOnly(item.rawValue)}
                     fallback={
                       <span class="media-approval-row-price">
-                        <CreditAmount credits={priceOf(item.rawValue).credits} />
-                        <span class="media-approval-row-unit">{priceOf(item.rawValue).unit}</span>
+                        <Show when={!PILOT_IS_FREE}>
+                          <CreditAmount credits={priceOf(item.rawValue).credits} />
+                          <span class="media-approval-row-unit">{priceOf(item.rawValue).unit}</span>
+                        </Show>
                       </span>
                     }
                   >
@@ -308,10 +311,12 @@ function ModelPicker(props: {
                         <Lock aria-hidden="true" />
                         {t("prompt.mediaApproval.paidOnly")}
                       </span>
-                      <span class="media-approval-row-unit">
-                        <CreditAmount credits={priceOf(item.rawValue).credits} />
-                        {priceOf(item.rawValue).unit}
-                      </span>
+                      <Show when={!PILOT_IS_FREE}>
+                        <span class="media-approval-row-unit">
+                          <CreditAmount credits={priceOf(item.rawValue).credits} />
+                          {priceOf(item.rawValue).unit}
+                        </span>
+                      </Show>
                     </span>
                   </Show>
                 </Listbox.Item>
@@ -592,7 +597,9 @@ export function MediaApprovalCard(props: {
           </Show>
           <Button size="sm" type="button" class="media-approval-allow" disabled={allowDisabled()} onClick={allow}>
             {t("prompt.approval.allow")}
-            <CreditAmount credits={cost()} class="media-approval-price" />
+            <Show when={!PILOT_IS_FREE}>
+              <CreditAmount credits={cost()} class="media-approval-price" />
+            </Show>
           </Button>
         </>
       }

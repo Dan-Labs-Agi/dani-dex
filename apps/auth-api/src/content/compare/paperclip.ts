@@ -195,7 +195,7 @@ export const PAPERCLIP_COMPARISON: Comparison = {
     {
       question: "Is there a Paperclip cloud?",
       answer:
-        "Paperclip Cloud has a waitlist, with no published date or price. Until then, you run Paperclip on your own computer or server. If you do not want to keep a computer on for dani-dex, a hosted dani-dex server in the EU is available today, from €30 or $36 a month.",
+        "Paperclip Cloud has a waitlist, with no published date or price. Until then, you run Paperclip on your own computer or server. If you do not want to keep a computer on for dani-dex, a hosted dani-dex server in the EU is available today.",
     },
     {
       question: "Do agents keep working when my laptop is closed?",

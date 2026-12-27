@@ -212,7 +212,7 @@ export const HERMES_AGENT_COMPARISON: Comparison = {
     {
       question: "How much do dani-dex and Hermes Agent cost?",
       answer:
-        "Both apps are free. dani-dex is free for noncommercial use, and commercial use needs a separate license. Hermes Agent is free under the MIT License. With both, you pay your model provider. Hermes Cloud costs from $0.56 a day for a running Medium instance, plus the models and tools it uses.",
+        "Both apps are free. dani-dex is free during the pilot. Hermes Agent is free under the MIT License. With both, you pay your model provider. Hermes Cloud costs from $0.56 a day for a running Medium instance, plus the models and tools it uses.",
     },
   ],
   sources: [

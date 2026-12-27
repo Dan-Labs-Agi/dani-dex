@@ -4,6 +4,7 @@ import {
   type LicenseOrder,
   licenseOrderFor,
 } from "@dani-dex/contracts/license";
+import { PILOT_IS_FREE } from "@dani-dex/contracts/pilot";
 import type { AppTextKey } from "@dani-dex/i18n";
 import {
   Alert,
@@ -44,6 +45,7 @@ import {
   untrack,
 } from "solid-js";
 import { useText } from "../../text";
+import { FreeDuringPilot } from "../billing/FreeDuringPilot";
 import {
   guessHostedCurrency,
   HostedBillingSwitch,
@@ -137,6 +139,8 @@ const SETUP_ORDER: readonly HostedServerSetupStatus[] = ["creating", "starting",
 
 export function AddServerDialog(props: AddServerDialogProps) {
   const { t, errorDetails, format } = useText();
+  // Dani is free during the pilot: no plan, price or checkout is shown here.
+  if (PILOT_IS_FREE) return <FreeDuringPilot title={t("settings.hostedServers.add")} onClose={props.onClose} />;
   const [step, setStep] = createSignal<Step>(untrack(() => props.resume) ? "progress" : "pricing");
   const order = untrack(() => props.order);
   const [billing, setBilling] = createSignal<HostedServerBilling>(order?.billing ?? "yearly");

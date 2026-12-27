@@ -6,6 +6,7 @@ export const messages = {
   "billing.description": "Każdy serwer ma własny plan. Płatności obsługuje Stripe.",
   "billing.loading": "Wczytywanie rozliczeń…",
   "billing.unavailable": "Rozliczenia nie są dostępne na tym serwerze kont.",
+  "billing.free.description": "Dani jest bezpłatny w czasie pilotażu. Nie ma nic do zapłacenia.",
   "billing.loadFailed": "Nie udało się wczytać rozliczeń.",
   "billing.portalFailed": "Nie udało się otworzyć zarządzania rozliczeniami.",
   "billing.servers.title": "Plany serwerów",
