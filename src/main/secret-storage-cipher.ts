@@ -40,6 +40,36 @@ function isExistingFile(error: unknown): boolean {
   return error instanceof Error && "code" in error && error.code === "EEXIST";
 }
 
+let keychainAnswer: boolean | null = null;
+
+/**
+ * Ask the OS keychain whether it can hold secrets, off the main thread and with a deadline.
+ *
+ * The synchronous safeStorage check blocks until the keychain answers. On a Mac whose keychain wants an approval that
+ * cannot be shown, that never happens: securityd keeps a thread parked for every such request and, with enough of
+ * them, deadlocks the daemon for every process on the machine. Startup must never wait on that, so the answer is
+ * fetched asynchronously once, with a timeout, and cached for every later check.
+ */
+export async function warmSecretStorageKeychain(timeoutMs = 2_000): Promise<boolean> {
+  const asyncCheck = safeStorage.isAsyncEncryptionAvailable;
+  if (typeof asyncCheck !== "function") {
+    keychainAnswer = safeStorage.isEncryptionAvailable();
+    return keychainAnswer;
+  }
+  keychainAnswer = await Promise.race([
+    asyncCheck.call(safeStorage).catch(() => false),
+    new Promise<boolean>((resolve) => setTimeout(() => resolve(false), timeoutMs)),
+  ]);
+  if (!keychainAnswer)
+    logger.warn("The system keychain did not answer. dani-dex keeps new secrets in its own key file.", { timeoutMs });
+  return keychainAnswer;
+}
+
+/** The cached answer when the warm-up has run, and the plain check only when it has not. */
+function encryptionAvailable(): boolean {
+  return keychainAnswer ?? safeStorage.isEncryptionAvailable();
+}
+
 export function createSecretStorage(options: { keyPath: string; platform?: NodeJS.Platform }): SecretStorage {
   const platform = options.platform ?? process.platform;
   const linux = platform === "linux";
@@ -100,16 +130,16 @@ export function createSecretStorage(options: { keyPath: string; platform?: NodeJ
 
   function keyForWrite(): Buffer | null {
     if (!keyFileFallback) return null;
-    if (!linux && safeStorage.isEncryptionAvailable()) return null;
+    if (!linux && encryptionAvailable()) return null;
     const existing = readKey();
     if (existing) return existing;
-    if (!app.isReady() || safeStorage.isEncryptionAvailable()) return null;
+    if (!app.isReady() || encryptionAvailable()) return null;
     return createKey("unavailable");
   }
 
   const canPersist = () => {
     try {
-      return keyForWrite() !== null || safeStorage.isEncryptionAvailable();
+      return keyForWrite() !== null || encryptionAvailable();
     } catch (error) {
       logger.warn("The secret storage key file could not be used.", {
         error: error instanceof Error ? error.name : typeof error,
@@ -129,7 +159,7 @@ export function createSecretStorage(options: { keyPath: string; platform?: NodeJ
       throw new Error(unavailableMessage());
     }
     if (!fileKey) {
-      if (!safeStorage.isEncryptionAvailable()) throw new Error(unavailableMessage());
+      if (!encryptionAvailable()) throw new Error(unavailableMessage());
       return safeStorage.encryptString(value);
     }
     const iv = randomBytes(IV_BYTES);

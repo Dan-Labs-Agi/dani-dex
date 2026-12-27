@@ -442,6 +442,7 @@ import { RoutineFeedServer } from "./routines/routine-feed-server";
 import { clearRoutineHold, ROUTINE_HOLD_FILE, takeRoutineHold, writeRoutineHold } from "./routines/routine-hold-file";
 import type { UncleanExitProperties } from "./run-marker";
 import { ScreenCapturer } from "./screen-capture";
+import { warmSecretStorageKeychain } from "./secret-storage-cipher";
 import { SERVER_AUDIT_FILE, ServerAuditStore, serverAuditNames } from "./server-audit-store";
 import { AGENT_PROCESS_VARIABLE, agentProcessEnvironment, ServerMemory } from "./server-memory";
 import { ServerMode, type ServerModeEnvironment } from "./server-mode";
@@ -828,6 +829,7 @@ export async function createApplicationServices({
   prepareForUpdateInstall,
   quitting,
 }: ApplicationServiceContext): Promise<ApplicationServices> {
+  await warmSecretStorageKeychain();
   performance.mark("openbot:services.start");
   // Bind the Dani model route before the rest of the start. A first launch used to answer on the port only
   // after the whole bootstrap, which reads as a dead app for the first half minute. The token and the
