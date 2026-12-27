@@ -64,7 +64,7 @@ function column(values: readonly string[], index: number): string {
 }
 
 function isTrusted(login: string, association: string): boolean {
-  if (TRUSTED_ASSOCIATIONS.has(association)) return true;
+  if (TRUSTED_ASSOCIATIONS.has(association) || login === repository.split("/")[0]) return true;
   try {
     return TRUSTED_PERMISSIONS.has(read(`repos/${repository}/collaborators/${login}/permission`, ".permission"));
   } catch {

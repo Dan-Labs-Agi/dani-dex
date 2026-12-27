@@ -84,6 +84,9 @@ const root = await mkdtemp(join(tmpdir(), "dani-dex-provider-cli-canary-"));
 const report: Report = { passed: false, releases: {}, results: [], failure: null, notCovered: NOT_COVERED };
 const clients: AgentClient[] = [];
 
+const githubToken = process.env.GITHUB_TOKEN;
+delete process.env.GITHUB_TOKEN;
+
 const home = join(root, "home");
 Object.assign(process.env, {
   HOME: home,
@@ -170,14 +173,30 @@ const CANARY_CREDENTIALS = {
   ],
 };
 
+async function fetchRelease(url: string, init: RequestInit | undefined): Promise<Response> {
+  if (!githubToken || new URL(url).origin !== "https://api.github.com") return fetch(url, init);
+  const headers = new Headers(init?.headers);
+  headers.set("Authorization", `Bearer ${githubToken}`);
+  const response = await fetch(url, { ...init, headers });
+  if (response.status !== 403) return response;
+  process.stdout.write(`${url} refused the token: ${(await response.text()).slice(0, 300)}\n`);
+  return fetch(url, init);
+}
+
 async function readReleases(): Promise<string[]> {
   const failures: string[] = [];
-  const responses = new Map<string, Promise<Response>>();
-  const fetchOnce: LatestReleaseContext["fetch"] = (input, init) => {
+  const answers = new Map<string, Promise<() => Response>>();
+  const fetchOnce: LatestReleaseContext["fetch"] = async (input, init) => {
+    if (new Headers(init?.headers).has("range")) return fetch(input, init);
     const url = input instanceof Request ? input.url : String(input);
-    const response = responses.get(url) ?? fetch(input, init);
-    responses.set(url, response);
-    return response.then((answer) => answer.clone());
+    const answer =
+      answers.get(url) ??
+      fetchRelease(url, init).then(async (response) => {
+        const body = await response.arrayBuffer();
+        return () => new Response(body, { status: response.status, headers: response.headers });
+      });
+    answers.set(url, answer);
+    return (await answer)();
   };
   for (const provider of MANAGED_RUNTIME_PROVIDERS) {
     const versions: Record<string, string> = {};

@@ -154,7 +154,7 @@ run fails. See the `openpanel` skill.
 `check:api` ends with `api:build:check`, which is the preview build of the Worker, so the API job
 uploads that build as the `cloudflare-preview` artifact. The job has no secrets. After the CI run completes, the trusted
 [cloudflare-preview.yml](../.github/workflows/cloudflare-preview.yml) workflow runs its `main`
-version with the preview deploy token. It skips a closed pull request, a newer commit, and a fork. It
+version with the preview deploy token. The upload is off until the repository variable `CLOUDFLARE_PREVIEW_DEPLOY` is `true`; it needs `CLOUDFLARE_PREVIEW_DEPLOY_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the `cloudflare-preview` environment. It skips a closed pull request, a newer commit, and a fork. It
 builds the `main` Worker config, and `scripts/checks/check-preview-worker-config.ts` stops the upload when
 the pull request's generated `wrangler.json` differs from it in anything but the code entry and the
 compatibility settings. Thus a pull request that changes the preview Worker name, bindings, vars, or

@@ -1077,9 +1077,8 @@ to correct the links. The Windows test installs dani-dex for the user, so it run
 Actions runner.
 
 `Release upgrade history` (`.github/workflows/release-upgrade-history.yml`) runs the same script each
-week and on demand, outside the release time. It installs the newest public release over the oldest
-public release with a database (`v0.1.14`) and over the newest release that is at least 60 days old,
-on macOS ARM64. `--history` seeds only what the old release has, compares the row count of each table,
+week and on demand, outside the release time. It installs the newest Beta build over the oldest
+release that the download server has (0.76.1) and over a later release (0.81.10), on macOS ARM64. `--history` seeds only what the old release has, compares the row count of each table,
 and records a forced end of the old release as a warning. A red run means that an install that skipped
 releases cannot upgrade; fix it in the next release.
 
