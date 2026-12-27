@@ -65,7 +65,6 @@ export const messages = {
   "app.rail.showItem": "Показать {name}",
   "app.rail.itemHidden": "Скрыто: {name}",
   "app.rail.itemHiddenHint": "Щёлкните правой кнопкой мыши по панели, чтобы снова показать его.",
-  "app.rail.settingsNotice": "Настройки. {notice}",
   "app.rail.more": "Ещё",
   "app.rail.pinPage": "Закрепить «{name}» на панели",
   "app.page.serverFallback": "Сервер",

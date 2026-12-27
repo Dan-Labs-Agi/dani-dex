@@ -794,7 +794,7 @@ export function MarketplaceStory(props: StoryProps) {
   onSettled(() => start?.(nav));
   return (
     <>
-      <Marketplace model={model} nav={nav} open={open()} onOpenChange={setOpen} />
+      <Marketplace model={model} nav={nav} open={open()} onClose={() => setOpen(false)} />
       <Show when={dialogOpen() && dialogListing}>
         {(skill) => <AgentsDialog model={model} skill={skill()} onClose={() => setDialogOpen(false)} />}
       </Show>

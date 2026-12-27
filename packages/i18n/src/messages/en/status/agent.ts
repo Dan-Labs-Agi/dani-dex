@@ -276,7 +276,7 @@ export const messages = defineMessages("status.agent", {
   "status.agent.operatorNeedsComposio":
     "Autopilot works in your own apps. Open Apps, connect one app, then type /autopilot again.",
   "status.agent.operatorNeedsAnthropic":
-    "Autopilot needs an Anthropic API key. Open Settings, Local server settings, Providers, then Claude. Download Claude if the page asks, then add your key.",
+    "Autopilot is not ready yet. Open Settings, Local server settings, Providers, then Claude. Download Claude if the page asks, then add your key there.",
   "status.agent.operatorNeedsHermes":
     "Autopilot needs Dani, and Dani is not installed yet. The first install can take several minutes. To see its progress, open Settings, Local server settings, Providers, then Dani.",
   "status.agent.operatorNotInstalled": "Autopilot is not part of this build.",

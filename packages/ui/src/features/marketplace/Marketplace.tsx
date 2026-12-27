@@ -27,7 +27,7 @@ export interface MarketplaceProps {
   model: MarketplaceModel;
   nav: MarketplaceNavigation;
   open: boolean;
-  onOpenChange: (open: boolean) => void;
+  onClose: () => void;
 }
 
 type Translate = ReturnType<typeof useText>["t"];
@@ -262,7 +262,7 @@ function MarketplacePage(props: MarketplaceProps) {
         nav.set((draft) => {
           draft.query = "";
         });
-      else props.onOpenChange(false);
+      else props.onClose();
     };
     document.addEventListener("keydown", closeOnEscape);
     return () => {
@@ -278,7 +278,7 @@ function MarketplacePage(props: MarketplaceProps) {
   });
   return (
     <section ref={root} class="skills-marketplace skills-marketplace-page" aria-label={t("marketplace.title")}>
-      <MarketplaceWindow model={props.model} nav={nav} open={props.open} onOpenChange={props.onOpenChange} />
+      <MarketplaceWindow model={props.model} nav={nav} open={props.open} onClose={props.onClose} />
     </section>
   );
 }

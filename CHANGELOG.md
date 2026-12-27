@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.84.2] - 2026-12-27
+
+### Changed
+
+- The message box of the Threads page has the same controls as the message box of a chat: add files,
+  use a skill, choose the mode, the model and the effort, work in a folder, and connect apps. The
+  controls show and change the agent that you pick there. An unsent text stays when you leave the
+  page, and each server keeps its own. When you close the Marketplace after "Connect apps", the
+  Threads page opens again.
+- The foot of the icon rail has two buttons: your account and the server. Settings, Help, Send
+  feedback and Sign out are in the account menu, and Marketplace and the usage ring are in the top
+  group.
+- Autopilot tells you in plain words what to set up.
+- The Mac installer window shows the steps to open Dani Dex when macOS says "Not Opened".
+
+### Fixed
+
+- The Mac download page no longer says that Apple notarized the app.
+
 ## [0.84.1] - 2026-12-26
 
 ### Added

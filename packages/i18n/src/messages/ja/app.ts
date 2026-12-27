@@ -65,7 +65,6 @@ export const messages = {
   "app.rail.showItem": "{name} を表示",
   "app.rail.itemHidden": "{name} を非表示にしました",
   "app.rail.itemHiddenHint": "もう一度表示するには、レールを右クリックしてください。",
-  "app.rail.settingsNotice": "設定。{notice}",
   "app.rail.more": "その他",
   "app.rail.pinPage": "{name}をバーに固定",
   "app.page.serverFallback": "サーバー",

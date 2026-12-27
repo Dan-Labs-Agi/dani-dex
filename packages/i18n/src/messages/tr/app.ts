@@ -65,7 +65,6 @@ export const messages = {
   "app.rail.showItem": "{name} öğesini göster",
   "app.rail.itemHidden": "{name} gizlendi",
   "app.rail.itemHiddenHint": "Yeniden göstermek için çubuğa sağ tıklayın.",
-  "app.rail.settingsNotice": "Ayarlar. {notice}",
   "app.rail.more": "Daha fazla",
   "app.rail.pinPage": "{name} sayfasını çubuğa sabitle",
   "app.page.serverFallback": "Sunucu",

@@ -1,4 +1,4 @@
-import { HelpMenu, type HelpMenuNews, type HelpMenuProps } from "@dani-dex/ui/features/updates/HelpMenu";
+import type { HelpMenuNews, HelpMenuProps } from "@dani-dex/ui/features/updates/HelpMenu";
 import { whatsNewEntry } from "@dani-dex/ui/features/updates/whats-new";
 import { createSignal } from "solid-js";
 import { desktopAnalytics } from "../../analytics";
@@ -63,7 +63,6 @@ export function createRailHelp(props: RailHelpProps): HelpMenuProps {
     get creditModels() {
       return creditModels();
     },
-    triggerClass: "window-rail-button",
     onOpen: () => void loadNews(),
     onOpenWhatsNew: () => props.onOpenWhatsNew(),
     onOpenChangelog: () => openLink("changelog"),
@@ -73,8 +72,4 @@ export function createRailHelp(props: RailHelpProps): HelpMenuProps {
     onOpenCreditsExplainer: () => desktopAnalytics.track("help_link_opened", { destination: "credits-explainer" }),
     onOpenCreditPrices: () => openCreditPrices(props.onOpenUrl),
   };
-}
-
-export function RailHelpMenu(props: RailHelpProps) {
-  return <HelpMenu {...createRailHelp(props)} />;
 }

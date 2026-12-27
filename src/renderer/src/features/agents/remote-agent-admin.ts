@@ -22,12 +22,13 @@ import { AGENT_HOST_SETTINGS_CAPABILITY } from "@dani-dex/contracts/team-protoco
 import { AGENT_NEW_CHAT_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-new-chat-v1";
 import { AGENT_PLAN_CARD_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-plan-card-v1";
 import { AGENT_SPEED_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-speed-v1";
+import type { AgentProfile } from "@dani-dex/ui/data";
 import { currentText } from "@dani-dex/ui/text";
 import { createEffect, createMemo, createStore, untrack } from "solid-js";
 import { serverCanAdminister, serverSupportsCapability } from "../servers/server-capabilities";
 import { type AgentsPort, agentsPort } from "./agents-port";
 
-type RemoteAgentAdminCalls = Pick<
+export type RemoteAgentAdminCalls = Pick<
   AgentsPort["agent"],
   | "getAgentAdminSettings"
   | "updateAgentAdminSettings"
@@ -458,6 +459,33 @@ export async function updateRemoteAgent(
 }
 
 type RemoteAgentAdmin = ReturnType<typeof createRemoteAgentAdmin>;
+
+export function agentWithAdminSettings(agent: AgentProfile, admin: RemoteAgentAdmin): AgentProfile {
+  const settings = admin.settings();
+  const allowAutomation = admin.automation();
+  const busyMessageMode = admin.busyMessageMode();
+  const backupModels = admin.backupModels();
+  const usageLimitReturn = admin.usageLimitReturn();
+  const quickAcknowledgement = admin.quickAcknowledgement();
+  const memory = admin.memory();
+  const fastMode = admin.fastMode();
+  const ultrafast = admin.ultrafast();
+  const computerUse = admin.computerUse();
+  const allowNewChat = admin.allowNewChat();
+  return {
+    ...agent,
+    ...(settings ? { access: settings.access } : {}),
+    ...(allowAutomation === undefined ? {} : { allowAutomation }),
+    ...(busyMessageMode ? { busyMessageMode } : {}),
+    ...(backupModels ? { backupModels } : {}),
+    ...(usageLimitReturn ? { usageLimitReturn } : {}),
+    ...(quickAcknowledgement === undefined ? {} : { quickAcknowledgement }),
+    ...(memory === undefined ? {} : { memory }),
+    ...(typeof fastMode === "boolean" ? { fastMode, ultrafast } : {}),
+    ...(computerUse === undefined ? {} : { computerUse }),
+    ...(allowNewChat === undefined ? {} : { allowNewChat }),
+  };
+}
 
 function serverHasFastMode(server: Parameters<typeof serverSupportsCapability>[0]): boolean {
   return (

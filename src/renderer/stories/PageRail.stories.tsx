@@ -3,7 +3,6 @@ import { accountUsageProviderRows } from "@dani-dex/ui/features/account/account-
 import { creditsRailWallet } from "@dani-dex/ui/features/credits/credits-store";
 import { RailMoveCreditsDialog } from "@dani-dex/ui/features/credits/MoveCreditsDialog";
 import { ServerMenu } from "@dani-dex/ui/features/servers/ServerMenu";
-import { HelpMenu } from "@dani-dex/ui/features/updates/HelpMenu";
 import {
   type CustomAgentUsageRailRow,
   type MediaCreditsRailRow,
@@ -19,7 +18,7 @@ import { createSignal, Show } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { createMockCredits } from "../src/preview/mock-credits";
-import { STORY_SERVERS } from "./fixtures";
+import { STORY_ACCOUNT_MENU, STORY_SERVERS } from "./fixtures";
 
 const nowSeconds = Math.floor(Date.now() / 1_000);
 
@@ -234,17 +233,7 @@ function RailPreview(props: {
               onOpenSettings={fn()}
             />
           }
-          help={
-            <HelpMenu
-              news={[]}
-              triggerClass="window-rail-button"
-              onOpenWhatsNew={fn()}
-              onOpenChangelog={fn()}
-              onOpenGuides={fn()}
-              onReportProblem={fn()}
-              onSendFeedback={fn()}
-            />
-          }
+          accountMenu={STORY_ACCOUNT_MENU}
         />
       </div>
     </div>

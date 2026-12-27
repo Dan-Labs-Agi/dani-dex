@@ -65,7 +65,6 @@ export const messages = {
   "app.rail.showItem": "Mostra {name}",
   "app.rail.itemHidden": "Elemento nascosto: {name}",
   "app.rail.itemHiddenHint": "Fai clic destro sulla barra per mostrarlo di nuovo.",
-  "app.rail.settingsNotice": "Impostazioni. {notice}",
   "app.rail.more": "Altro",
   "app.rail.pinPage": "Fissa {name} nella barra",
   "app.page.serverFallback": "Server",

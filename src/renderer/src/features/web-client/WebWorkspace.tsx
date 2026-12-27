@@ -11,20 +11,12 @@ import {
   type AgentWaitsSnapshot,
   type AppInfo,
   type AvatarColor,
-  agentFastModeSettings,
   CHANNEL_CHATS_CAPABILITY,
   CHANNEL_TASK_CANCEL_CAPABILITY,
   type ChannelSummary,
   type ClientAgentModelOption,
   canAdministerServer,
-  decodeAgentBackupModelSettings,
-  decodeAgentBuiltinMemorySettings,
   decodeAgentDefaultsOverview,
-  decodeAgentFastModeSettings,
-  decodeAgentHostSettings,
-  decodeAgentNewChatSettings,
-  decodeAgentPlanCardSettings,
-  decodeAgentSpeedSettings,
   decodeHostSignalHomeSettings,
   decodeHostTurnLimits,
   decodeHostVoiceModel,
@@ -39,17 +31,10 @@ import {
 import type { PricingOrder } from "@dani-dex/contracts/license";
 import type { MarketplaceListingLink } from "@dani-dex/contracts/marketplace-links";
 import { AGENT_ACCESS_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-access-v1";
-import { AGENT_BACKUP_MODELS_ROUTES } from "@dani-dex/contracts/team-protocol/agent-backup-models-v1";
-import { AGENT_BUILTIN_MEMORY_ROUTES } from "@dani-dex/contracts/team-protocol/agent-builtin-memory-v1";
 import { AGENT_DEFAULTS_ROUTES } from "@dani-dex/contracts/team-protocol/agent-defaults-v1";
-import { AGENT_FAST_MODE_ROUTES } from "@dani-dex/contracts/team-protocol/agent-fast-mode-v1";
-import { AGENT_HOST_SETTINGS_ROUTES } from "@dani-dex/contracts/team-protocol/agent-host-settings-v1";
 import { AGENT_IMPORT_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-import-v1";
 import { AGENT_IMPORT_V2_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-import-v2";
-import { AGENT_NEW_CHAT_ROUTES } from "@dani-dex/contracts/team-protocol/agent-new-chat-v1";
 import { AGENT_NOTIFICATION_LEVELS_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-notification-levels-v1";
-import { AGENT_PLAN_CARD_ROUTES } from "@dani-dex/contracts/team-protocol/agent-plan-card-v1";
-import { AGENT_SPEED_CAPABILITY, AGENT_SPEED_ROUTES } from "@dani-dex/contracts/team-protocol/agent-speed-v1";
 import { AGENT_TASKS_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-tasks-v1";
 import { AGENT_THREAD_FILES_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-thread-files-v1";
 import { AGENT_USAGE_LIMIT_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-usage-limit-v1";
@@ -117,7 +102,6 @@ import {
   clearStorage,
   deleteHostedSite,
   deleteStoredFile,
-  getAgentAdminSettings,
   getHostAgentAccess,
   getHostAgentMemoryLimit,
   getHostAuditLog,
@@ -156,7 +140,6 @@ import {
   setHostUpdateSettings,
   startHostUpdate,
   stopHostBackgroundProcess,
-  updateAgentAdminSettings,
 } from "@dani-dex/team-client/team-admin-requests";
 import { clearAgentContext, type TeamApiRequest } from "@dani-dex/team-client/team-api-requests";
 import { classifyFailure } from "@dani-dex/telemetry";
@@ -268,7 +251,7 @@ import {
 } from "../agents/agent-error-text";
 import { agentTakeoverTabIds } from "../agents/agent-thread-attention";
 import { withHostAccountUsage, withHostProfileAccount } from "../agents/host-provider-accounts";
-import { createRemoteAgentAdmin, updateRemoteAgent } from "../agents/remote-agent-admin";
+import { agentWithAdminSettings, createRemoteAgentAdmin, updateRemoteAgent } from "../agents/remote-agent-admin";
 import type { ServerBrowserProfilesOptions } from "../browser/ServerBrowserProfilesPanel";
 import { createBrowserProfilesStore } from "../browser/stores/browser-profiles-store";
 import { ChannelErrorNotice } from "../channels/ChannelConversationParts";
@@ -281,11 +264,12 @@ import { createConnectorRegistry, createConnectorSet } from "../connectors/conne
 import { hostMessagingApi } from "../connectors/host-messaging-port";
 import { hostWhatsAppPort } from "../connectors/whatsapp-connector";
 import { Conversation, createConversationController } from "../conversation/Conversation";
-import { clearStoredQueueEdit } from "../conversation/composer-draft";
+import { clearStoredQueueEdit, withoutFiles } from "../conversation/composer-draft";
 import { ConversationControllerProvider } from "../conversation/conversation-controller-context";
-import { composerDraftKey } from "../conversation/conversation-keys";
+import { composerDraftKey, TASKS_DRAFT_OWNER_ID } from "../conversation/conversation-keys";
 import type {
   AgentSettingsRequest,
+  ComposerDraft,
   ConversationThreads,
   PromptAnswerOptions,
 } from "../conversation/conversation-types";
@@ -358,7 +342,7 @@ import { ServerUpgradeOffer } from "../sidebar/server-upgrade-offer";
 import { isReaderAuthor } from "../team/reader-identity";
 import type { ServerVaultOptions } from "../vault/ServerVaultPanel";
 import { createVaultStore } from "../vault/stores/vault-store";
-import { RailHelpMenu } from "../window/RailHelpMenu";
+import { createRailHelp } from "../window/RailHelpMenu";
 import {
   openFirstSettingsSection,
   PersonalSettingsLink,
@@ -380,6 +364,7 @@ import { WebServerOtherTab } from "./WebServerOtherTab";
 import { WebUsage } from "./WebUsage";
 import { createWebAccountCalls } from "./web-account";
 import { createWebAccountUsage } from "./web-account-usage";
+import { createWebAgentAdminCalls } from "./web-agent-admin-calls";
 import { createWebAgentImportCalls } from "./web-agent-import";
 import { createWebAgentThreads } from "./web-agent-threads";
 import { createWebAttachmentMedia } from "./web-attachment-media";
@@ -418,6 +403,7 @@ import { createWebAutopilotRequests, createWebRunningNow } from "./web-running-n
 import type { WebAdminRuntime } from "./web-runtime";
 import { webScheduleSource } from "./web-schedule";
 import { createWebServerSettings } from "./web-server-settings";
+import { createWebStartComposer, type SharedWebComposerProps } from "./web-start-composer";
 import { webTasksSource } from "./web-tasks";
 import { createWebUsageLimits } from "./web-usage-limits";
 import { createWebUsagePort } from "./web-usage-port";
@@ -590,6 +576,14 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
     ({ revocation }) => {
       const revoked = revocation !== resetRevocation;
       resetRevocation = revocation;
+      const threadsDrafts = (drafts: Record<string, ComposerDraft>): Record<string, ComposerDraft> =>
+        revoked
+          ? {}
+          : Object.fromEntries(
+              Object.entries(drafts)
+                .filter(([key]) => key.endsWith(`:${TASKS_DRAFT_OWNER_ID}`))
+                .map(([key, draft]) => [key, withoutFiles(draft)]),
+            );
       controller.setComposerErrors({});
       controller.setConversationErrors({});
       controller.setChannelDrafts({});
@@ -598,11 +592,11 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
       const editServerId = untrack(controller.editingServerId);
       if (!revoked && editAgentId && editServerId) {
         const key = composerDraftKey({ agentId: editAgentId, serverId: editServerId });
-        controller.setDrafts((drafts) => (drafts[key] ? { [key]: drafts[key] } : {}));
+        controller.setDrafts((drafts) => ({ ...threadsDrafts(drafts), ...(drafts[key] && { [key]: drafts[key] }) }));
         return;
       }
       clearStoredQueueEdit();
-      controller.setDrafts({});
+      controller.setDrafts(threadsDrafts);
       controller.setEditingDraftBackup(null);
       controller.setEditingOriginalAttachmentIds([]);
       controller.setEditingPendingSave(null);
@@ -647,6 +641,12 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
     avatarUrl: props.accountAvatarUrl ?? null,
     chatColor: props.accountChatColor ?? null,
   }));
+  const railHelp = createRailHelp({
+    version: null,
+    onOpenWhatsNew: () => void openWebDestination("changelog"),
+    onOpenLink: (destination) => void openWebDestination(destination),
+    onOpenUrl: openWebLink,
+  });
   const accountCalls = createWebAccountCalls(props.accountFetch, props.onSessionCheck);
   const [accountSettingsOpen, setAccountSettingsOpen] = createSignal(false);
   const [accountSettingsLoaded, setAccountSettingsLoaded] = createSignal(false);
@@ -1139,116 +1139,65 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
     void select(agentId);
     setSettingsRequest({ agentId, nonce: Date.now(), routine: { routineId: routine.id, name: routine.name } });
   }
+  const composerProps: SharedWebComposerProps = {
+    get runtime() {
+      return runtime;
+    },
+    get server() {
+      return server();
+    },
+    get agents() {
+      return workspace.profiles();
+    },
+    get mentionAgents() {
+      return mentionAgents();
+    },
+    get modelOptions() {
+      return models();
+    },
+    get accountUsage() {
+      return accountUsage();
+    },
+    get providerRuntimeStatuses() {
+      return providerSettings()?.providerRuntimeStatuses;
+    },
+    get customProviders() {
+      return providerSettings()?.customProviders;
+    },
+    get onDownloadProvider() {
+      return providerSettings()?.onDownloadProvider;
+    },
+    get onCancelProviderDownload() {
+      return providerSettings()?.onCancelProviderDownload;
+    },
+    get onConnectProvider() {
+      return providerSettings() ? connectFromComposer : undefined;
+    },
+    canConnectProvider: (provider) => (providerSettings()?.connection?.connectKind(provider) ?? null) !== null,
+    get onManageProviders() {
+      return providerSettings() ? openProviderSettings : undefined;
+    },
+    onOpenMarketplace: openMarketplace,
+    get skillsMarketplaceOpen() {
+      return marketplaceOpen();
+    },
+  };
+  const agentAdminCalls = createWebAgentAdminCalls(hostRequest, (capability) =>
+    workspace.state.capabilities.includes(capability),
+  );
   const remoteAgentAdmin = createRemoteAgentAdmin(
     () => {
       const current = server();
       const agent = workspace.selected();
       return current && agent ? { server: current, agentId: agent.id, updatedAt: agent.updatedAt ?? null } : null;
     },
-    () => ({
-      getAgentHostSettings: (agentId, serverId) =>
-        hostRequest(serverId)("POST", AGENT_HOST_SETTINGS_ROUTES.settings, decodeAgentHostSettings, { agentId }),
-      updateAgentHostSettings: (input, serverId) =>
-        hostRequest(serverId)("POST", AGENT_HOST_SETTINGS_ROUTES.update, decodeAgentHostSettings, { ...input }),
-      getAgentBackupModels: (agentId, serverId) =>
-        hostRequest(serverId)("POST", AGENT_BACKUP_MODELS_ROUTES.settings, decodeAgentBackupModelSettings, {
-          agentId,
-        }),
-      updateAgentBackupModels: ({ agentId, backupModels }, serverId) =>
-        hostRequest(serverId)("POST", AGENT_BACKUP_MODELS_ROUTES.update, decodeAgentBackupModelSettings, {
-          agentId,
-          backupModels: backupModels && {
-            automatic: backupModels.automatic,
-            order: backupModels.order.map(({ provider, model, providerAccountId }) => {
-              const choice: Record<string, string> = { provider, model };
-              if (providerAccountId !== undefined) choice.providerAccountId = providerAccountId;
-              return choice;
-            }),
-          },
-        }),
-      getAgentNewChat: (agentId, serverId) =>
-        hostRequest(serverId)("POST", AGENT_NEW_CHAT_ROUTES.settings, decodeAgentNewChatSettings, { agentId }),
-      updateAgentNewChat: ({ agentId, allowNewChat }, serverId) =>
-        hostRequest(serverId)("POST", AGENT_NEW_CHAT_ROUTES.update, decodeAgentNewChatSettings, {
-          agentId,
-          allowNewChat,
-        }),
-      getAgentPlanCard: (agentId, serverId) =>
-        hostRequest(serverId)("POST", AGENT_PLAN_CARD_ROUTES.settings, decodeAgentPlanCardSettings, { agentId }),
-      updateAgentPlanCard: ({ agentId, quickAcknowledgement }, serverId) =>
-        hostRequest(serverId)("POST", AGENT_PLAN_CARD_ROUTES.update, decodeAgentPlanCardSettings, {
-          agentId,
-          quickAcknowledgement,
-        }),
-      getAgentBuiltinMemory: (agentId, serverId) =>
-        hostRequest(serverId)("POST", AGENT_BUILTIN_MEMORY_ROUTES.settings, decodeAgentBuiltinMemorySettings, {
-          agentId,
-        }),
-      updateAgentBuiltinMemory: ({ agentId, memory }, serverId) =>
-        hostRequest(serverId)("POST", AGENT_BUILTIN_MEMORY_ROUTES.update, decodeAgentBuiltinMemorySettings, {
-          agentId,
-          memory,
-        }),
-      getAgentFastMode: async (agentId, serverId) =>
-        workspace.state.capabilities.includes(AGENT_SPEED_CAPABILITY)
-          ? agentFastModeSettings(
-              await hostRequest(serverId)("POST", AGENT_SPEED_ROUTES.settings, decodeAgentSpeedSettings, { agentId }),
-            )
-          : hostRequest(serverId)("POST", AGENT_FAST_MODE_ROUTES.settings, decodeAgentFastModeSettings, { agentId }),
-      updateAgentFastMode: async ({ agentId, fastMode, ultrafast }, serverId) => {
-        if (workspace.state.capabilities.includes(AGENT_SPEED_CAPABILITY))
-          return agentFastModeSettings(
-            await hostRequest(serverId)("POST", AGENT_SPEED_ROUTES.update, decodeAgentSpeedSettings, {
-              agentId,
-              speed: fastMode ? (ultrafast ? "ultrafast" : "fast") : "standard",
-            }),
-          );
-        if (ultrafast) throw new Error(t("error.agent.settingsLocalOnly"));
-        return hostRequest(serverId)("POST", AGENT_FAST_MODE_ROUTES.update, decodeAgentFastModeSettings, {
-          agentId,
-          fastMode,
-        });
-      },
-      getAgentAdminSettings: (agentId, serverId) =>
-        runTeamEffect(
-          getAgentAdminSettings(hostRequest(serverId), agentId).pipe(Effect.mapError((error) => error.cause)),
-        ),
-      updateAgentAdminSettings: (input, serverId) =>
-        runTeamEffect(
-          updateAgentAdminSettings(hostRequest(serverId), input).pipe(Effect.mapError((error) => error.cause)),
-        ),
-    }),
+    () => agentAdminCalls,
   );
   const conversationAgent = createMemo(() => {
     const selected = workspace.selected();
     const host = providerAdmin.hostAccounts.host();
     const agent = selected && host ? withHostProfileAccount(selected, host) : selected;
-    const settings = remoteAgentAdmin.settings();
-    const automation = remoteAgentAdmin.automation();
-    const busyMessageMode = remoteAgentAdmin.busyMessageMode();
-    const backupModels = remoteAgentAdmin.backupModels();
-    const usageLimitReturn = remoteAgentAdmin.usageLimitReturn();
-    const quickAcknowledgement = remoteAgentAdmin.quickAcknowledgement();
-    const memory = remoteAgentAdmin.memory();
-    const fastMode = remoteAgentAdmin.fastMode();
-    const ultrafast = remoteAgentAdmin.ultrafast();
-    const computerUse = remoteAgentAdmin.computerUse();
-    const allowNewChat = remoteAgentAdmin.allowNewChat();
-    return agent
-      ? {
-          ...agent,
-          ...(settings ? { access: settings.access } : {}),
-          ...(automation === undefined ? {} : { allowAutomation: automation }),
-          ...(busyMessageMode ? { busyMessageMode } : {}),
-          ...(backupModels ? { backupModels } : {}),
-          ...(usageLimitReturn ? { usageLimitReturn } : {}),
-          ...(quickAcknowledgement === undefined ? {} : { quickAcknowledgement }),
-          ...(memory === undefined ? {} : { memory }),
-          ...(typeof fastMode === "boolean" ? { fastMode, ultrafast } : {}),
-          ...(computerUse === undefined ? {} : { computerUse }),
-          ...(allowNewChat === undefined ? {} : { allowNewChat }),
-        }
-      : agent;
+    return agent && agentWithAdminSettings(agent, remoteAgentAdmin);
   });
   const serverSettings = createWebServerSettings({
     server,
@@ -1291,12 +1240,18 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
     setHostPage(null);
     setCreditsOpen({ serverId });
   }
+  let marketplaceOverTasks = false;
   function openMarketplace() {
+    if (!marketplaceOpen()) marketplaceOverTasks = tasksOpen();
     setMobilePane("conversation");
     setAccountSettingsOpen(false);
     serverSettings.setOpen(false);
     setHostPage(null);
     setMarketplaceOpen(true);
+  }
+  function closeMarketplace() {
+    setMarketplaceOpen(false);
+    if (marketplaceOverTasks) setHostPage({ view: "tasks", trigger: null });
   }
   function openMediaService(appId: "sunra" | "higgsfield") {
     setSuggestedApp({ appId, connect: false });
@@ -3180,14 +3135,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                   </Show>
                 </>
               }
-              help={
-                <RailHelpMenu
-                  version={null}
-                  onOpenWhatsNew={() => void openWebDestination("changelog")}
-                  onOpenLink={(destination) => void openWebDestination(destination)}
-                  onOpenUrl={openWebLink}
-                />
-              }
+              accountMenu={{ account: account(), help: railHelp, onSignOut: signOut }}
             />
             <WorkspaceFrame
               class="web-app-frame"
@@ -3250,6 +3198,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                             <MarketplaceOverlay
                               open={page() === "marketplace"}
                               onOpenChange={setMarketplaceOpen}
+                              onClose={closeMarketplace}
                               calls={marketplaceCalls}
                               browserRuntime={workspace.runtime.browser}
                               connectors={connectors}
@@ -3947,6 +3896,16 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                         discard: (id, serverId) => runtime.agent.discardDraftAttachment(id, serverId),
                       }}
                       agents={workspace.profiles()}
+                      composer={(start) =>
+                        createWebStartComposer(start, {
+                          shared: composerProps,
+                          workspace,
+                          accounts: providerAdmin.hostAccounts,
+                          calls: agentAdminCalls,
+                          agentStatus: () =>
+                            workspace.state.status === "online" ? providerAdmin.status() : CONNECTING_STATUS,
+                        })
+                      }
                       mediaApproval={mediaApproval}
                       onOpenLink={(url) => void openWebLink(url)}
                       onAttachmentAction={(attachment) =>
@@ -4178,8 +4137,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
               </Show>
               <Show when={agentChatOpen()}>
                 <Conversation
-                  runtime={runtime}
-                  onOpenMarketplace={openMarketplace}
+                  {...composerProps}
                   connectors={connectors}
                   onOpenMarketplaceApp={(request) => {
                     setSuggestedApp(request);
@@ -4191,17 +4149,7 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                       : CONNECTING_STATUS
                   }
                   agentsConnecting={conversationConnecting()}
-                  accountUsage={accountUsage()}
-                  providerRuntimeStatuses={providerSettings()?.providerRuntimeStatuses}
-                  customProviders={providerSettings()?.customProviders}
-                  onDownloadProvider={providerSettings()?.onDownloadProvider}
-                  onCancelProviderDownload={providerSettings()?.onCancelProviderDownload}
-                  onConnectProvider={providerSettings() ? connectFromComposer : undefined}
-                  canConnectProvider={(provider) =>
-                    (providerSettings()?.connection?.connectKind(provider) ?? null) !== null
-                  }
                   onSignInProvider={composerSignIn() ? connectFromComposer : undefined}
-                  onManageProviders={providerSettings() ? openProviderSettings : undefined}
                   onManageBrowserProfiles={browserProfiles() ? openBrowserProfileSettings : undefined}
                   onOpenNotificationSettings={(serverId) => openNotificationSettings(serverId)}
                   onOpenMcpSignIn={openMcpSignInFromChat()}
@@ -4209,11 +4157,8 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                   refreshMcpSignIns={refreshMcpSignInsFromChat}
                   onOpenUsage={openUsage}
                   agent={conversationAgent()}
-                  agents={workspace.profiles()}
-                  mentionAgents={mentionAgents()}
                   availableRoutineIds={availableRoutineIds()}
                   routines={routineSnapshot()?.routines}
-                  modelOptions={models()}
                   threads={threads()}
                   messages={view.messages}
                   messageReferences={view.messageReferences()}
@@ -4241,7 +4186,6 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                     return agentId ? workspace.state.backgroundWork[backgroundWorkKey(agentId, taskId)] : undefined;
                   }}
                   turnStepLines={workspace.stepLines()}
-                  skillsMarketplaceOpen={marketplaceOpen()}
                   mcpSettingsOpen={marketplaceOpen()}
                   globalOverlayOpen={joinOpen() || serverSettings.state.open || searchOpen() || marketplaceOpen()}
                   settingsRequest={settingsRequest()}
@@ -4255,7 +4199,6 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                   browserVisibilitySuspended={workspace.state.status !== "online" || pageCovered()}
                   workspaceCovered={pageCovered() || hostOffline()}
                   browserControlState={workspace.state.browserControlState}
-                  server={server()}
                   responseStyle={responseStyle()}
                   presence={workspace.state.presence ?? { serverId: server()?.id ?? null, members: [], updatedAt: "" }}
                   currentUserEmail={props.accountEmail ?? ""}
@@ -4355,8 +4298,8 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                       void workspace.run(() => workspace.runtime.stop(page.agentId, page.activeTurnId ?? ""));
                   }}
                 />
-                <ProviderSignInDialogs api={providerSettings()?.connection} opener="composer" />
               </Show>
+              <ProviderSignInDialogs api={providerSettings()?.connection} opener="composer" />
             </WorkspaceFrame>
             <Show when={loadingCover()}>{connectionNotice(true)}</Show>
           </div>

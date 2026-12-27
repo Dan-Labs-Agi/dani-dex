@@ -909,6 +909,21 @@ task that waits for an approval, a question or a browser takeover goes to Needs 
 question or takeover, so the panel links there. The Tasks page and the phone share the section and title
 rules in `@dani-dex/team-client/agent-tasks`.
 
+The message box of the Tasks page has the same controls as the message box of a new thread
+(`src/renderer/src/features/tasks/start-composer.tsx`): files, skills, mode, model, folders and apps. A change there
+changes the agent in the switcher, as in the chat of that agent, because `startTask` takes only a text and files. A
+new task waits until a change of the mode or the model is saved. A task that waits for "Undo" starts before a later
+change of the same agent is saved, so it runs with the model, effort and speed that the box showed at Send. The mode
+is different: the host reads it at each tool call (`tool-gate.ts`), so a later change also applies to a task that
+runs, as in the chat. The start holds a place in `runtimeSettingsSaveTails`, the queue of the model saves, so a model
+change in the chat waits for it too. Each server keeps its own unsent text and files. The web client keeps only the
+text, because `web-runtime.ts` discards the unsent files of a host when the user changes to another host. Voice mode
+stays in the chat.
+
+The Marketplace takes the place of the Tasks page. When the user closes the Marketplace, the Tasks page opens again
+(`closePage` in `window-page-context.tsx`, `closeMarketplace` in `WebWorkspace.tsx`). An action in the Marketplace
+that opens a chat still ends in that chat.
+
 The "Running now" pill shows how many jobs run and how many requests wait for the user. It is a row under the
 page rows of the one sidebar, or in the top bar when the sidebar is closed or the window has the icon rail. `runningWork` (`@dani-dex/team-client/running-work`) makes both lists from the state that
 the client holds, so the pill and the count of "Needs you" are the same number. A job that waits is a

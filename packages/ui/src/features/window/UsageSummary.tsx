@@ -37,7 +37,7 @@ export type UsageSummaryProps = Pick<
   | "onCreditMove"
   | "onCreditPrices"
   | "creditModels"
-> & { creditsCurrent: boolean };
+> & { creditsCurrent: boolean; placement?: "right-start" | undefined };
 
 function OverallRow(props: {
   provider: ProviderLogoVariant;
@@ -292,9 +292,9 @@ export function UsageSummary(props: UsageSummaryProps) {
   };
   return (
     <Show when={shown()}>
-      <Popover.Root open={open()} onOpenChange={setOpen} placement="top-start" gutter={8}>
+      <Popover.Root open={open()} onOpenChange={setOpen} placement={props.placement ?? "top-start"} gutter={8}>
         <MotionTooltip
-          placement="top"
+          placement={props.placement ? "right" : "top"}
           suppressed={open()}
           content={
             <>

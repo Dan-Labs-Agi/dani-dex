@@ -253,7 +253,7 @@ const Navigation = createSimpleContext({
     const goBack = () => {
       const pageBack = windowPage.pageBack();
       if (pageBack) pageBack.back();
-      else if (chatUnderPage()) windowPage.showAgents();
+      else if (chatUnderPage()) windowPage.closePage();
       else goInHistory(-1);
     };
     const goForward = () => goInHistory(1);

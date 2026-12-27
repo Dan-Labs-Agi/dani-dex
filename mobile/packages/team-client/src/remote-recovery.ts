@@ -122,6 +122,8 @@ const SAFE_CONNECTION_ERRORS = new Set(
       "error.remote.remoteNotConfigured",
       "error.remote.hostKeyMissing",
       "error.remote.connectionNotStarted",
+      "error.remote.hostRefused",
+      "error.remote.requestFailedStatus",
     ] as const satisfies readonly (keyof SourceMessages)[]
   ).map((key) => sourceText(key)),
 );
@@ -133,14 +135,10 @@ function numberTemplate(text: string): RegExp {
   return new RegExp(`^${literal(before)}\\d{1,6}${literal(after)}$`, "u");
 }
 
-const SAFE_NUMBER_CONNECTION_ERRORS = [
-  numberTemplate(sourceText("error.remote.signalRateLimited", { seconds: NUMBER_MARK })),
-  numberTemplate(sourceText("error.remote.hostRefused", { status: NUMBER_MARK })),
-  numberTemplate(sourceText("error.remote.requestFailedStatus", { status: NUMBER_MARK })),
-];
+const SIGNAL_RATE_LIMITED = numberTemplate(sourceText("error.remote.signalRateLimited", { seconds: NUMBER_MARK }));
 
 export function isSafeConnectionError(message: string): boolean {
-  return SAFE_CONNECTION_ERRORS.has(message) || SAFE_NUMBER_CONNECTION_ERRORS.some((pattern) => pattern.test(message));
+  return SAFE_CONNECTION_ERRORS.has(message) || SIGNAL_RATE_LIMITED.test(message);
 }
 
 export interface RemoteConnectionFailure {

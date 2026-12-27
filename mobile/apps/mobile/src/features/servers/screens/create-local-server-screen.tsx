@@ -13,7 +13,6 @@ import { useQueryScope } from "@/features/auth/context/mobile-session-context";
 import { useMobileWorkspace, useMobileWorkspaceActions } from "@/features/workspace/context/mobile-workspace-context";
 import { queryKeys } from "@/features/workspace/model/query-keys";
 import { showsOnline } from "@/features/workspace/model/server-status";
-import { ErrorReference } from "@/shared/components/error-reference";
 import { SheetFormField } from "@/shared/components/sheet-form-field";
 import { SheetSaveAction } from "@/shared/components/sheet-save-action";
 import { SheetScrollView } from "@/shared/components/sheet-scroll-view";
@@ -164,7 +163,6 @@ export function CreateLocalServerScreen() {
           <Typography.Paragraph accessibilityRole="alert" className="text-danger-text">
             {error.message}
           </Typography.Paragraph>
-          <ErrorReference reference={error.reference} />
         </View>
       ) : null}
     </SheetScrollView>

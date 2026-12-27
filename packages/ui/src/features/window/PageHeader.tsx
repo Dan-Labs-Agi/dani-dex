@@ -108,12 +108,16 @@ export function PageHeader(props: {
   );
 }
 
+export const popupOpen = () =>
+  document.querySelector("[data-popper-positioner] [data-expanded]:is([role=dialog], [role=menu], [role=listbox])") !==
+  null;
+
 function CloseOnEscape(props: { within: () => HTMLElement | undefined; onClose: () => void }) {
   onSettled(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
       const within = props.within();
-      if (!within?.isConnected || within.closest("[inert]")) return;
+      if (!within?.isConnected || within.closest("[inert]") || popupOpen()) return;
       const target = event.target instanceof Element ? event.target : null;
       if (target?.closest("[role=dialog], [role=alertdialog], [role=menu], [role=listbox]")) return;
       if (target?.closest("input, textarea, select, [contenteditable]")) return;

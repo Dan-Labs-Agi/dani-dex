@@ -65,7 +65,6 @@ export const messages = {
   "app.rail.showItem": "{name} tonen",
   "app.rail.itemHidden": "{name} is verborgen",
   "app.rail.itemHiddenHint": "Klik met de rechtermuisknop op de balk om het weer te tonen.",
-  "app.rail.settingsNotice": "Instellingen. {notice}",
   "app.rail.more": "Meer",
   "app.rail.pinPage": "{name} vastzetten in de balk",
   "app.page.serverFallback": "Server",

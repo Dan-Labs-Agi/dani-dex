@@ -103,6 +103,10 @@
   max-width: none;
 }
 
+.ui-action-menu.account-menu.account-menu-rail {
+  width: 272px;
+}
+
 .ui-action-menu.account-menu:not([data-menu-layout="grid"]) [role="menuitem"] {
   font-size: var(--dani-text-sm);
   line-height: var(--dani-leading-sm);

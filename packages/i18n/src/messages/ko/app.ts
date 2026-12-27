@@ -64,7 +64,6 @@ export const messages = {
   "app.rail.showItem": "{name} 표시",
   "app.rail.itemHidden": "{name}을(를) 숨겼어요",
   "app.rail.itemHiddenHint": "다시 표시하려면 레일을 마우스 오른쪽 버튼으로 클릭하세요.",
-  "app.rail.settingsNotice": "설정. {notice}",
   "app.rail.more": "더 보기",
   "app.rail.pinPage": "{name} 바에 고정",
   "app.page.serverFallback": "서버",

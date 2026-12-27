@@ -7,6 +7,7 @@ import {
   Coins,
   DropdownMenu,
   LogOut,
+  MotionTooltip,
   Settings,
   toast,
   UserAvatar,
@@ -19,6 +20,7 @@ import type { HelpMenuProps } from "../updates/HelpMenu";
 import { HelpMenuEntries, SendFeedbackEntry } from "../updates/HelpMenuEntries";
 import { limitState } from "../usage/usage-limit-view";
 import type { PageRailProps } from "./PageRail";
+import { RailName } from "./RailName";
 import { topUsageLimit, UsageLimitRing } from "./usage-top-limit";
 import "./account-row.css";
 
@@ -80,7 +82,7 @@ export function AccountRow(
     | "settingsNotice"
     | "onCredits"
     | "creditBalance"
-  > & { menu: AccountMenu; helpShown: boolean; children: JSX.Element },
+  > & { rail: boolean; menu: AccountMenu; helpShown: boolean; explainsCredits: boolean; children: JSX.Element },
 ) {
   const { t, format, errorMessage } = useText();
   const [open, setOpen] = createSignal(false);
@@ -91,7 +93,8 @@ export function AccountRow(
   let person: HTMLElement | undefined;
   const account = () => props.menu.account;
   const help = () => props.menu.help;
-  const name = () => account().name?.trim() || account().email.split("@")[0] || account().email;
+  const name = () =>
+    account().name?.trim() || account().email.split("@")[0] || account().email || t("settings.profile.account.title");
   const label = () =>
     props.settingsNotice
       ? t("account.menu.labelNotice", { name: name(), notice: props.settingsNotice })
@@ -124,38 +127,55 @@ export function AccountRow(
       if (!open()) toast.error(message);
     }
   }
+  const trigger = () => (
+    <DropdownMenu.Trigger
+      ref={(element: HTMLElement) => {
+        person = element;
+      }}
+      class={props.rail ? "window-rail-button" : "account-row-person"}
+      aria-label={label()}
+      aria-current={props.rail && props.current === "settings" ? "page" : undefined}
+    >
+      <span class="account-row-picture">
+        <UserAvatar user={account()} class="account-row-avatar" decorative />
+        {notice()}
+      </span>
+      <Show
+        when={props.rail}
+        fallback={
+          <>
+            <span class="account-row-name" dir="auto">
+              {name()}
+            </span>
+            <ChevronUp class="account-row-chevron" aria-hidden="true" />
+          </>
+        }
+      >
+        <RailName>{name()}</RailName>
+      </Show>
+    </DropdownMenu.Trigger>
+  );
   return (
     <div
-      class="window-rail-foot-usage account-row"
+      class={props.rail ? "window-rail-group" : "window-rail-foot-usage account-row"}
       ref={(element) => {
         row = element;
       }}
     >
       <DropdownMenu.Root
-        placement="top-start"
-        gutter={6}
+        placement={props.rail ? "right-end" : "top-start"}
+        gutter={props.rail ? 10 : 6}
         getAnchorRect={(element?: HTMLElement) => (row ?? element)?.getBoundingClientRect()}
         onOpenChange={changeOpen}
       >
-        <DropdownMenu.Trigger
-          ref={(element: HTMLElement) => {
-            person = element;
-          }}
-          class="account-row-person"
-          aria-label={label()}
-        >
-          <span class="account-row-picture">
-            <UserAvatar user={account()} class="account-row-avatar" decorative />
-            {notice()}
-          </span>
-          <span class="account-row-name" dir="auto">
-            {name()}
-          </span>
-          <ChevronUp class="account-row-chevron" aria-hidden="true" />
-        </DropdownMenu.Trigger>
+        <Show when={props.rail} fallback={trigger()}>
+          <MotionTooltip content={label()} placement="right" suppressed={open()}>
+            {trigger()}
+          </MotionTooltip>
+        </Show>
         <DropdownMenu.Portal>
           <DropdownMenu.Content
-            class="agent-context-menu account-menu"
+            class={`agent-context-menu account-menu${props.rail ? " account-menu-rail" : ""}`}
             aria-label={t("account.menu.label", { name: name() })}
           >
             <div class="account-menu-head">
@@ -219,7 +239,7 @@ export function AccountRow(
                     class="ui-action-menu agent-context-menu help-menu account-menu"
                     aria-label={t("app.help.label")}
                   >
-                    <HelpMenuEntries help={help()} onExplainCredits={props.onCredits ? explain : undefined} />
+                    <HelpMenuEntries help={help()} onExplainCredits={props.explainsCredits ? explain : undefined} />
                   </DropdownMenu.SubContent>
                 </DropdownMenu.Portal>
               </DropdownMenu.Sub>

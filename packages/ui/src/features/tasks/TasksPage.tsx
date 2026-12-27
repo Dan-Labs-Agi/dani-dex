@@ -7,12 +7,13 @@ import {
   taskSections,
   taskTone,
 } from "@dani-dex/team-client/agent-tasks";
-import { ArrowUp, Button, LoaderCircle, Mic, X } from "@dani-dex/ui";
+import { ArrowUp, Button, Input, LoaderCircle, Mic, X } from "@dani-dex/ui";
 import { PanelResizer } from "@dani-dex/ui/components/PanelResizer";
-import type { AgentProfile } from "@dani-dex/ui/data";
+import type { AgentProfile, ComposerSkill } from "@dani-dex/ui/data";
 import { AgentAvatar } from "@dani-dex/ui/features/agents/AgentAvatar";
 import { AgentSearchSelect, agentOf } from "@dani-dex/ui/features/agents/AgentSearchSelect";
 import { AgentTaskMark, type AgentTaskWait, agentTaskStatus } from "@dani-dex/ui/features/conversation/AgentTasks";
+import { ComposerAddMenu } from "@dani-dex/ui/features/conversation/ComposerAddMenu";
 import {
   ComposerAttachmentRow,
   type ComposerPendingImage,
@@ -30,11 +31,21 @@ import {
   VoiceRecordingMorph,
   voiceButtonLabel,
 } from "@dani-dex/ui/features/conversation/VoiceRecordingMorph";
-import { PageHeader, type PageHeaderFrame } from "@dani-dex/ui/features/window/PageHeader";
+import { PageHeader, type PageHeaderFrame, popupOpen } from "@dani-dex/ui/features/window/PageHeader";
 import { useText } from "@dani-dex/ui/text";
 import { prefersReducedMotion } from "@dani-dex/ui/utils";
 import type { JSX } from "@solidjs/web";
-import { createEffect, createStore, createUniqueId, For, onCleanup, onSettled, Show, untrack } from "solid-js";
+import {
+  createEffect,
+  createSignal,
+  createStore,
+  createUniqueId,
+  For,
+  onCleanup,
+  onSettled,
+  Show,
+  untrack,
+} from "solid-js";
 import { createComposerRowsResize } from "../conversation/createComposerRowsResize";
 import { TasksEmptyPitch } from "./TasksEmpty";
 
@@ -48,6 +59,14 @@ export interface TasksVoice {
   onCancel: () => void;
   onFinish: () => void;
   blocked?: boolean | undefined;
+}
+
+export interface TasksComposerSlots {
+  modeControl: () => JSX.Element;
+  modelControl: () => JSX.Element;
+  startStrip: () => JSX.Element;
+  skills: () => ComposerSkill[];
+  skillsLoadFailed: () => boolean;
 }
 
 interface TasksTook {
@@ -64,6 +83,7 @@ interface TasksPageProps {
   loaded?: boolean | undefined;
   agentId: string;
   onAgentChange: (agentId: string) => void;
+  composer: TasksComposerSlots;
   draft: string;
   onDraftChange: (text: string) => void;
   files?: readonly DraftAttachment[] | undefined;
@@ -73,6 +93,7 @@ interface TasksPageProps {
   onPasteFiles?:
     | ((files: File[], selection: ComposerSelection, text?: string) => Promise<ComposerPasteResult | undefined>)
     | undefined;
+  onAttachFiles?: ((files: File[]) => void) | undefined;
   focusRequest: number;
   startError: string | null;
   onDismissStartError: () => void;
@@ -99,7 +120,9 @@ function TasksComposer(props: TasksPageProps) {
   const phase = (): VoicePhase => props.voice?.phase ?? "idle";
   const busy = () => phase() === "requesting" || phase() === "preparing" || phase() === "transcribing";
   const draftRows = createComposerRowsResize();
-  const hasRow = () => (props.rowFiles?.length ?? 0) > 0 || (props.pendingImages?.length ?? 0) > 0;
+  const [addMenuOpen, setAddMenuOpen] = createSignal(false);
+  const [skillPickerRequest, setSkillPickerRequest] = createSignal(0);
+  let picker: HTMLInputElement | undefined;
   const canStart = () =>
     phase() === "recording" ||
     (phase() === "idle" && (plainTaskTitle(props.draft) !== "" || (props.files?.length ?? 0) > 0));
@@ -134,7 +157,6 @@ function TasksComposer(props: TasksPageProps) {
       <form
         ref={draftRows.form}
         class="composer"
-        data-compact={hasRow() ? undefined : ""}
         onSubmit={(event) => {
           event.preventDefault();
           start();
@@ -151,6 +173,9 @@ function TasksComposer(props: TasksPageProps) {
           <ComposerEditor
             agentId={undefined}
             agents={props.agents}
+            skills={props.composer.skills()}
+            skillsLoadFailed={props.composer.skillsLoadFailed()}
+            skillPickerRequest={skillPickerRequest()}
             value={props.draft}
             placeholder={t("conversation.tasks.page.ask")}
             ariaLabel={t("conversation.tasks.page.ask")}
@@ -165,6 +190,27 @@ function TasksComposer(props: TasksPageProps) {
           />
         </div>
         <div class="composer-toolbar">
+          <Input
+            ref={(element) => {
+              picker = element;
+            }}
+            type="file"
+            multiple
+            hidden
+            tabindex={-1}
+            onChange={(event) => {
+              const files = Array.from(event.currentTarget.files ?? []);
+              event.currentTarget.value = "";
+              if (files.length > 0) props.onAttachFiles?.(files);
+            }}
+          />
+          <ComposerAddMenu
+            open={addMenuOpen()}
+            onOpenChange={setAddMenuOpen}
+            disabled={phase() === "transcribing"}
+            onAttach={props.onAttachFiles ? () => picker?.click() : undefined}
+            onPickSkill={props.agentId ? () => setSkillPickerRequest((request) => request + 1) : undefined}
+          />
           <div class="tasks-page-composer-agent">
             <AgentSearchSelect
               agents={props.agents}
@@ -175,7 +221,9 @@ function TasksComposer(props: TasksPageProps) {
               onChange={props.onAgentChange}
             />
           </div>
+          {props.composer.modeControl()}
           <div class="composer-primary-actions">
+            {props.composer.modelControl()}
             <Show when={props.voice} fallback={send()}>
               {(voice) => (
                 <>
@@ -212,6 +260,9 @@ function TasksComposer(props: TasksPageProps) {
           </div>
         </div>
       </form>
+      <Show when={props.agentId} keyed>
+        {(_agentId) => <ComposerStackCard when={props.composer}>{(slots) => slots().startStrip()}</ComposerStackCard>}
+      </Show>
     </div>
   );
 }
@@ -432,7 +483,7 @@ function TasksSidePanel(props: {
         });
         onSettled(() => {
           const closeOnEscape = (event: KeyboardEvent) => {
-            if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
+            if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || popupOpen()) return;
             const target = event.target instanceof Element ? event.target : null;
             if (target?.closest("[role=dialog], [role=alertdialog], [role=menu], [role=listbox]")) return;
             if (

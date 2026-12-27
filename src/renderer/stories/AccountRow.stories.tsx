@@ -82,7 +82,6 @@ function FootPreview(
         onHiddenChange={(item, hide) =>
           setHidden((items) => (hide ? [...items, item] : items.filter((other) => other !== item)))
         }
-        help={null}
         accountMenu={accountMenu()}
       >
         {(parts) => (

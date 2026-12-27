@@ -65,7 +65,6 @@ export const messages = {
   "app.rail.showItem": "إظهار {name}",
   "app.rail.itemHidden": "تم إخفاء {name}",
   "app.rail.itemHiddenHint": "انقر بزر الماوس الأيمن على الشريط لإظهاره مرة أخرى.",
-  "app.rail.settingsNotice": "الإعدادات. {notice}",
   "app.rail.more": "المزيد",
   "app.rail.pinPage": "تثبيت {name} في الشريط",
   "app.page.serverFallback": "خادم",
