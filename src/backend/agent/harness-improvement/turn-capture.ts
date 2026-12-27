@@ -1,6 +1,7 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 import type { ConversationMessage, ConversationTraceStep, ConversationTurnTrace } from "@dani-dex/contracts/ipc";
+import type { ToolOutcome } from "../turns/turn-traces";
 import { RunRecorder } from "./recorder";
 import { TrajectoryStore } from "./trajectory-store";
 import type { RunStatus, RunStep } from "./types";
@@ -46,7 +47,10 @@ export interface CaptureTurnInput {
   turnId: string;
   status: string;
   model: string | null;
+  provider: string | null;
   trace: ConversationTurnTrace;
+  /** The tool name and result of each tool step, by step id. */
+  toolOutcomes: ReadonlyMap<string, ToolOutcome>;
   messages: readonly ConversationMessage[];
 }
 
@@ -58,18 +62,20 @@ export interface CaptureTurnInput {
 export function captureTurnTrace(input: CaptureTurnInput): string | null {
   if (!config.enabled) return null;
   try {
-    const taskText = lastUserText(input.messages) ?? "";
-    const answer = lastAnswerText(input.messages);
-    const steps = input.trace.steps.map((step, index) => toRunStep(step, index));
-    const failed = steps.some((step) => step.ok === false);
+    const ofTurn = input.messages.filter((message) => message.turnId === input.turnId);
+    const taskText = userText(ofTurn) || (lastUserText(input.messages) ?? "");
+    const answer = lastAnswerText(ofTurn);
+    const steps = input.trace.steps.map((step, index) => toRunStep(step, index, input.toolOutcomes.get(step.id)));
+    const failed = input.trace.steps.some((step) => step.failed && !step.retried && !step.declined);
     const status: RunStatus =
       input.status === "interrupted" ? "abandoned" : input.status === "failed" || failed ? "failure" : "success";
     const recorder = new RunRecorder(captureStore(), {
       agentId: input.agentId,
       taskText,
       model: input.model ?? "unknown",
-      route: "app",
+      route: input.provider ?? "unknown",
       taskId: null,
+      startedAt: input.trace.startedAt,
       meta: { turnId: input.turnId, source: "app" },
     });
     for (const step of steps) recorder.step({ ...step });
@@ -79,7 +85,7 @@ export function captureTurnTrace(input: CaptureTurnInput): string | null {
         passed: status === "success",
         reason:
           status === "success"
-            ? "the turn finished with no failed tool step"
+            ? "the turn finished and no tool step stayed failed"
             : status === "abandoned"
               ? "the turn was interrupted"
               : "the turn failed or a tool step failed",
@@ -92,18 +98,26 @@ export function captureTurnTrace(input: CaptureTurnInput): string | null {
   }
 }
 
-function toRunStep(step: ConversationTraceStep, index: number): RunStep {
+function toRunStep(step: ConversationTraceStep, index: number, outcome: ToolOutcome | undefined): RunStep {
   const isTool = step.kind === "tool";
   return {
     index,
     at: step.startedAt,
     kind: isTool ? "tool" : step.kind === "reasoning" ? "model" : "note",
-    tool: isTool ? (step.activity ?? step.app ?? undefined) : undefined,
+    tool: isTool ? (outcome?.tool ?? (outcome?.shell ? "shell" : (step.app ?? step.activity))) : undefined,
     args: step.command === undefined ? undefined : { command: step.command },
-    resultText: step.text,
+    resultText: isTool ? (outcome?.result ?? undefined) : step.text,
     ok: step.failed === true ? false : true,
     errorText: step.error,
+    ...(step.endedAt === null ? {} : { durationMs: Date.parse(step.endedAt) - Date.parse(step.startedAt) }),
   };
+}
+
+function userText(messages: readonly ConversationMessage[]): string {
+  return messages
+    .filter((message) => message.author === "user" && message.text.trim().length > 0)
+    .map((message) => message.text)
+    .join("\n");
 }
 
 function lastUserText(messages: readonly ConversationMessage[]): string | null {

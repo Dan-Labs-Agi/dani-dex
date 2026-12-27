@@ -62,6 +62,16 @@ describe("TrajectoryStore", () => {
     expect(written).toContain("sk-REDACTED");
   });
 
+  it("masks a credential in the arguments of a tool call", () => {
+    const root = mkdtempSync(join(tmpdir(), "store-"));
+    const args = { command: "curl -H 'Authorization: Bearer abcdefghijklmnop'", token: "short", path: "notes.md" };
+    new TrajectoryStore({ root }).save(record("run-a", { steps: [{ index: 0, at: "", kind: "tool", tool: "shell", args }] }));
+    const text = readFileSync(join(root, "runs", "run-a.json"), "utf8");
+    expect(text).not.toContain("abcdefghijklmnop");
+    expect(text).not.toContain("short");
+    expect(text).toContain("notes.md");
+  });
+
   it("trims a very long tool result but keeps both ends", () => {
     const root = mkdtempSync(join(tmpdir(), "store-"));
     const store = new TrajectoryStore({ root });

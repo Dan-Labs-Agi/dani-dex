@@ -2482,7 +2482,7 @@ export class TurnLifecycle {
               ),
             )
           : "";
-        if (trace) this.#attachTrace(snapshot.messages, agentId, turnId, trace, "interrupted");
+        if (trace) this.#attachTrace(snapshot.messages, agentId, turnId, trace, "interrupted", toolOutcomes);
         const traceSteps = trace
           ? trace.steps
               .filter((step) => step.kind === "tool")
@@ -2841,7 +2841,7 @@ export class TurnLifecycle {
           ? quietRunStepsMessage(turnId, trace, noUpdateSteps)
           : null;
       if (quietRunSteps) snapshot.messages.push(quietRunSteps);
-      if (trace) this.#attachTrace(snapshot.messages, agentId, turnId, trace, outcome);
+      if (trace) this.#attachTrace(snapshot.messages, agentId, turnId, trace, outcome, toolOutcomes);
       const memoryLine = memoryChangesMessage(turnId, memoryChanges, (text) => this.#hooks.redactMcp(text));
       if (memoryLine) snapshot.messages.push(memoryLine);
       if (instructionsChange) snapshot.messages.push(instructionsChangeMessage(turnId, instructionsChange));
@@ -2973,6 +2973,7 @@ export class TurnLifecycle {
     this.#clearQuietEnd(turnId);
     this.#markEnded(turnId);
     this.#instructions.dropTurn(agentId, turnId);
+    const toolOutcomes = this.#traces.toolOutcomes(turnId);
     const trace = this.#traces.take(turnId, new Date().toISOString());
     this.#noUpdateSteps.delete(turnId);
     const deliveries = yield* turnStep(() => this.#mailbox.findDeliveriesByTurn(agentId, turnId)).pipe(
@@ -3014,7 +3015,7 @@ export class TurnLifecycle {
         this.#mailboxSync.syncDeliveryMessage(closed, delivery.id);
         changedIds.add(delivery.id);
       }
-      const traced = trace && this.#attachTrace(closed.messages, agentId, turnId, trace, terminal);
+      const traced = trace && this.#attachTrace(closed.messages, agentId, turnId, trace, terminal, toolOutcomes);
       if (traced) changedIds.add(traced.id);
       if (closed.activeTurnId === turnId) closed.activeTurnId = null;
       closed.revision = this.#store.database.persistConversationChanges({
@@ -3740,7 +3741,7 @@ export class TurnLifecycle {
       end: step.end,
       error: step.error,
       ...toolTraceDetail(item),
-      ...(this.#hooks.checkFinish === undefined || !isToolItem(item)
+      ...(!isToolItem(item)
         ? {}
         : {
             tool: toolCallName(item),
@@ -3769,6 +3770,7 @@ export class TurnLifecycle {
     turnId: string,
     taken: ConversationTurnTrace,
     status: string,
+    toolOutcomes: ReadonlyMap<string, ToolOutcome>,
   ): ConversationMessage | undefined {
     const result = status === "failed" || status === "interrupted" ? status : "completed";
     const trace: ConversationTurnTrace = { ...taken, result };
@@ -3790,7 +3792,9 @@ export class TurnLifecycle {
         turnId,
         status,
         model: this.#hooks.turnModel(agentId, turnId),
+        provider: this.#store.get(agentId)?.provider ?? null,
         trace: message.trace,
+        toolOutcomes,
         messages,
       });
     } catch (error) {

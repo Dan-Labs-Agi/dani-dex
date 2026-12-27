@@ -8,6 +8,7 @@ export interface RunStart {
   model: string;
   route: string;
   taskId?: string | null;
+  startedAt?: string;
   artefacts?: RunArtefacts;
   meta?: Record<string, unknown>;
 }
@@ -35,7 +36,7 @@ export class RunRecorder {
   constructor(store: TrajectoryStore, start: RunStart, runId?: string) {
     this.#store = store;
     this.#start = start;
-    this.#startedAt = new Date().toISOString();
+    this.#startedAt = start.startedAt ?? new Date().toISOString();
     this.#runId = runId ?? `run-${randomUUID()}`;
   }
 

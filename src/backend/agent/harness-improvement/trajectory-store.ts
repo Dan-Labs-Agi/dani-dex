@@ -1,6 +1,6 @@
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { redact, trimText } from "./redact";
+import { redact, redactValue, trimText } from "./redact";
 import { RUN_RECORD_VERSION, type RunQuery, type RunRecord, type RunStatus } from "./types";
 
 const RUN_TEXT_LIMIT = 8_000;
@@ -41,7 +41,7 @@ export class TrajectoryStore {
 
   save(record: RunRecord): RunRecord {
     const stored = this.#bounded(record);
-    writeFileSync(join(this.#runs, `${stored.runId}.json`), `${JSON.stringify(stored, null, 2)}\n`, "utf8");
+    writeFileSync(join(this.#runs, `${stored.runId}.json`), `${JSON.stringify(stored, null, 2)}\n`, { encoding: "utf8", mode: 0o600 });
     const summary = {
       runId: stored.runId,
       agentId: stored.agentId,
@@ -54,7 +54,7 @@ export class TrajectoryStore {
       endedAt: stored.endedAt,
       steps: stored.steps.length,
     };
-    appendFileSync(this.#index, `${JSON.stringify(summary)}\n`, "utf8");
+    appendFileSync(this.#index, `${JSON.stringify(summary)}\n`, { encoding: "utf8", mode: 0o600 });
     this.#prune();
     return stored;
   }
@@ -120,6 +120,7 @@ export class TrajectoryStore {
       },
       steps: record.steps.map((step) => ({
         ...step,
+        args: redactValue(step.args, STEP_RESULT_LIMIT),
         resultText: step.resultText === undefined ? undefined : trimText(redact(step.resultText), STEP_RESULT_LIMIT),
         errorText: step.errorText === undefined ? undefined : trimText(redact(step.errorText), STEP_RESULT_LIMIT),
         raw: step.raw === undefined ? undefined : trimText(redact(step.raw), RAW_LIMIT),
