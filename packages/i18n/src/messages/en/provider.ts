@@ -227,7 +227,7 @@ export const messages = defineMessages("provider", {
   "provider.openrouterKey.label": "OpenRouter API key",
 
   "provider.openCodeKey.title": "Sign in to OpenCode Go",
-  "provider.openCodeKey.description": "Free models need no account. A key unlocks the paid Go models.",
+  "provider.openCodeKey.description": "Free models need no key. A key unlocks the paid Go models.",
   "provider.openCodeKey.unreadable": "Saved key is unreadable. Paste it again, or remove it.",
   "provider.openCodeKey.saved": "Key saved. Paste a new one to replace it.",
   "provider.openCodeKey.label": "OpenCode Go key",

@@ -13,7 +13,7 @@ export const OPENCODE_PROVIDER: ProviderPage = {
     {
       icon: "heart",
       title: "Free to start",
-      text: "OpenCode's free models need no account and no key, so a new agent works as soon as OpenCode is downloaded.",
+      text: "OpenCode's free models need no key, so a new agent works as soon as OpenCode is downloaded.",
     },
     {
       icon: "cpu",
@@ -54,7 +54,7 @@ export const OPENCODE_PROVIDER: ProviderPage = {
     {
       question: "Is OpenCode in dani-dex free?",
       answer:
-        "Yes, with OpenCode's free models: they need no account. OpenCode Go, at $10 a month, and Go Plus, at $40, give reliable use of open coding models. Both are optional.",
+        "Yes, with OpenCode's free models: they need no key. OpenCode Go, at $10 a month, and Go Plus, at $40, give reliable use of open coding models. Both are optional.",
     },
     {
       question: "Does OpenCode need WSL on Windows?",
