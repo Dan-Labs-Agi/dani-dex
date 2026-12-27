@@ -172,12 +172,18 @@ const CANARY_CREDENTIALS = {
 
 async function readReleases(): Promise<string[]> {
   const failures: string[] = [];
-  const responses = new Map<string, Promise<Response>>();
-  const fetchOnce: LatestReleaseContext["fetch"] = (input, init) => {
+  const answers = new Map<string, Promise<() => Response>>();
+  const fetchOnce: LatestReleaseContext["fetch"] = async (input, init) => {
+    if (new Headers(init?.headers).has("range")) return fetch(input, init);
     const url = input instanceof Request ? input.url : String(input);
-    const response = responses.get(url) ?? fetch(input, init);
-    responses.set(url, response);
-    return response.then((answer) => answer.clone());
+    const answer =
+      answers.get(url) ??
+      fetch(input, init).then(async (response) => {
+        const body = await response.arrayBuffer();
+        return () => new Response(body, { status: response.status, headers: response.headers });
+      });
+    answers.set(url, answer);
+    return (await answer)();
   };
   for (const provider of MANAGED_RUNTIME_PROVIDERS) {
     const versions: Record<string, string> = {};
