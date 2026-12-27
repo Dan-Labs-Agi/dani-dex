@@ -1,0 +1,182 @@
+/**
+ * CLI for the harness self-improvement loop.
+ *
+ *   bun run scripts/harness-improvement/cli.ts eval --split dev --route free
+ *   bun run scripts/harness-improvement/cli.ts report
+ *   bun run scripts/harness-improvement/cli.ts improve --route free
+ *   bun run scripts/harness-improvement/cli.ts rollback --artefact skill:task-craft
+ *
+ * State lives in DANI_HARNESS_ROOT, default ~/.dani/harness-improvement:
+ * runs/, artefacts.json, proposals.jsonl.
+ */
+import { homedir } from "node:os";
+import { appendFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { ArtefactStore, DEFAULT_ARTEFACTS } from "../../src/backend/agent/harness-improvement/artefacts";
+import { runEvalTask } from "../../src/backend/agent/harness-improvement/eval-runner";
+import { EVAL_TASKS, taskSignals, tasksFor } from "../../src/backend/agent/harness-improvement/eval-set";
+import { evaluateGate } from "../../src/backend/agent/harness-improvement/gate";
+import { freeRoute } from "../../src/backend/agent/harness-improvement/model-route";
+import { buildReport, renderReport } from "../../src/backend/agent/harness-improvement/report";
+import { artefactForCluster, proposeRewrite } from "../../src/backend/agent/harness-improvement/rewriter";
+import { ScriptedRoute } from "../../src/backend/agent/harness-improvement/scripted-route";
+import { TrajectoryStore } from "../../src/backend/agent/harness-improvement/trajectory-store";
+import type { ModelRoute } from "../../src/backend/agent/harness-improvement/model-route";
+import type { RewriteProposal } from "../../src/backend/agent/harness-improvement/types";
+
+const root = process.env.DANI_HARNESS_ROOT ?? join(homedir(), ".dani", "harness-improvement");
+mkdirSync(root, { recursive: true });
+
+const argv = process.argv.slice(2);
+const command = argv[0] ?? "report";
+
+function flag(name: string, fallback: string): string {
+  const index = argv.indexOf(`--${name}`);
+  return index >= 0 && argv[index + 1] ? (argv[index + 1] as string) : fallback;
+}
+
+function route(): ModelRoute {
+  return flag("route", "free") === "scripted" ? new ScriptedRoute() : freeRoute();
+}
+
+const store = new TrajectoryStore({ root: join(root, "runs-store") });
+const artefacts = new ArtefactStore(join(root, "artefacts"), DEFAULT_ARTEFACTS);
+const proposalsFile = join(root, "proposals.jsonl");
+
+async function evaluate(split: "dev" | "heldout", model: ModelRoute, label: string): Promise<void> {
+  const tasks = tasksFor(split);
+  const texts = artefacts.texts();
+  let passed = 0;
+  for (const [index, task] of tasks.entries()) {
+    const run = await runEvalTask({ task, artefacts: texts, route: model, store, agentId: `harness-${label}` });
+    if (run.outcome.passed) passed += 1;
+    process.stderr.write(`[${index + 1}/${tasks.length}] ${task.id}: ${run.outcome.passed ? "pass" : "fail"} — ${run.outcome.reason ?? ""}\n`);
+  }
+  const report = buildReport(store.query({ agentId: `harness-${label}`, limit: 500 }), taskSignals());
+  console.log(
+    JSON.stringify(
+      {
+        command: "eval",
+        split,
+        route: model.name,
+        model: model.model,
+        artefacts: texts.version,
+        passed,
+        total: tasks.length,
+        report: renderReport(report, `Runs for ${label}`),
+      },
+      null,
+      2,
+    ),
+  );
+}
+
+async function improve(model: ModelRoute): Promise<void> {
+  const texts = artefacts.texts();
+  const devRuns: string[] = [];
+  for (const task of tasksFor("dev")) {
+    const run = await runEvalTask({ task, artefacts: texts, route: model, store, agentId: "harness-dev" });
+    devRuns.push(run.runId);
+    process.stderr.write(`[dev] ${task.id}: ${run.outcome.passed ? "pass" : "fail"} — ${run.outcome.reason ?? ""}\n`);
+  }
+  const report = buildReport(store.query({ agentId: "harness-dev", limit: 200 }), taskSignals());
+  process.stderr.write(`${renderReport(report, "Dev runs")}\n`);
+  const cluster = report.clusters.find((candidate) => candidate.count >= 2) ?? report.clusters[0];
+  if (!cluster) {
+    console.log(JSON.stringify({ command: "improve", result: "nothing to fix: no failure cluster", report: renderReport(report) }, null, 2));
+    return;
+  }
+  const artefactId = artefactForCluster(cluster);
+  const proposal = await proposeRewrite({ cluster, artefactId, currentText: artefacts.current(artefactId), route: model }, artefacts);
+  const candidateTexts = candidateFor(texts, proposal);
+  const gate = await evaluateGate({
+    proposalId: proposal.id,
+    heldOutSetId: "heldout-v1",
+    tasks: tasksFor("heldout"),
+    baseline: texts,
+    candidate: candidateTexts,
+    route: model,
+    store,
+    onTask: (done, total, result) =>
+      process.stderr.write(`[gate ${done}/${total}] ${result.taskId}: ${result.passed ? "pass" : "fail"}\n`),
+  });
+  const decided: RewriteProposal = { ...proposal, decision: gate.adopted ? "adopted" : "rejected", eval: gate };
+  appendFileSync(proposalsFile, `${JSON.stringify(decided)}\n`, "utf8");
+  if (gate.adopted) {
+    artefacts.apply(artefactId, proposal.nextText, proposal.id, proposal.rationale);
+    writeFileSync(join(root, "last-adopted.json"), `${JSON.stringify(decided, null, 2)}\n`, "utf8");
+  }
+  console.log(
+    JSON.stringify(
+      {
+        command: "improve",
+        route: model.name,
+        cluster: { id: cluster.id, class: cluster.class, count: cluster.count, examples: cluster.examples },
+        artefactId,
+        rationale: proposal.rationale,
+        diff: proposal.diff,
+        gate: {
+          baseline: `${gate.baseline.passed}/${gate.baseline.total}`,
+          candidate: `${gate.candidate.passed}/${gate.candidate.total}`,
+          delta: gate.delta,
+          threshold: gate.threshold,
+          regressions: gate.regressions,
+          adopted: gate.adopted,
+          reason: gate.reason,
+        },
+        decision: decided.decision,
+      },
+      null,
+      2,
+    ),
+  );
+}
+
+function candidateFor(texts: ReturnType<ArtefactStore["texts"]>, proposal: RewriteProposal) {
+  if (proposal.artefactId === "system_prompt") return { ...texts, systemPrompt: proposal.nextText };
+  if (proposal.artefactId.startsWith("skill:")) {
+    return { ...texts, skill: { id: proposal.artefactId.slice("skill:".length), text: proposal.nextText } };
+  }
+  return { ...texts, toolHints: { ...texts.toolHints, [proposal.artefactId.replace(/^tool_hint:/, "")]: proposal.nextText } };
+}
+
+async function main(): Promise<void> {
+  if (command === "eval") {
+    await evaluate(flag("split", "dev") === "heldout" ? "heldout" : "dev", route(), flag("label", "dev"));
+    return;
+  }
+  if (command === "improve") {
+    await improve(route());
+    return;
+  }
+  if (command === "rollback") {
+    const id = flag("artefact", "skill:task-craft");
+    const result = artefacts.rollback(id);
+    console.log(JSON.stringify({ command: "rollback", artefact: id, ...result }, null, 2));
+    return;
+  }
+  if (command === "report") {
+    const runs = store.query({ limit: 1000 });
+    const report = buildReport(runs, taskSignals());
+    console.log(renderReport(report));
+    console.log(
+      JSON.stringify(
+        {
+          tasks: EVAL_TASKS.length,
+          artefacts: artefacts.texts().version,
+          root,
+          proposalsFileExists: existsSync(proposalsFile),
+        },
+        null,
+        2,
+      ),
+    );
+    return;
+  }
+  console.log(`unknown command ${command}. Use eval, improve, report or rollback.`);
+}
+
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exitCode = 1;
+});
