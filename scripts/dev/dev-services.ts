@@ -410,6 +410,10 @@ async function allocateDevelopmentPorts(
     sharedEnvironment.OPENBOT_API_PORT = String(apiPort);
     if (!sharedEnvironment.OPENBOT_AUTH_API_URL) {
       sharedEnvironment.OPENBOT_AUTH_API_URL = `http://127.0.0.1:${apiPort}`;
+      // The free route lives in the deployed account worker, not in the local dev API, which serves neither
+      // /v1/free-pool nor /v1/free-chat. Pointing it at the local API made every dev run answer 404 and report it as
+      // "This model is not available on the hosted route".
+      sharedEnvironment.OPENBOT_DANI_FREE_CLOUD_URL ??= "https://auth.dani.danlab.dev/v1/free-pool";
     }
     configureSiteHostingDevelopmentEnvironment(sharedEnvironment, apiPort);
     if (services.includes("remote")) {
