@@ -25,6 +25,7 @@ import { type AgentStore, DEFAULT_AGENT_PROVIDER } from "../../stores/agent-stor
 import type { MailboxStore } from "../../stores/mailbox-store";
 import type { ConversationRuntime } from "../conversation/conversation-runtime";
 import { providerForAgent } from "../conversation/thread-items";
+import { keepsAgentOnItsEndpoint } from "./custom-endpoint-guard";
 import { endpointOfAgentModel } from "./default-model";
 import { type ProviderPreference, startingModel } from "./model-choice";
 import { newestOfFamily } from "./provider-models";
@@ -119,10 +120,45 @@ export class CustomEndpoints {
 
   available(): AgentModelOption[] {
     const listed = this.#providers.listModels();
+    const saved = this.#savedEndpointOptions(listed);
+    const base = saved.length === 0 ? listed : [...listed, ...saved];
     const added = this.#addedEndpointModels(listed);
-    if (added.size === 0 && CUSTOM_PROVIDER_HARNESSES.every((harness) => this.#bucket(harness).size === 0))
-      return listed;
-    return listed.filter((option) => !added.has(option) && this.serves(option.id, option.provider));
+    if (added.size === 0 && CUSTOM_PROVIDER_HARNESSES.every((harness) => this.#bucket(harness).size === 0)) return base;
+    const kept = base.filter(
+      (option) => saved.includes(option) || (!added.has(option) && this.serves(option.id, option.provider)),
+    );
+    return kept;
+  }
+
+  // A saved endpoint is the person's own statement of which models they configured. Its harness may list
+  // none of them - a route that answers /v1/models is not the same thing as a harness that enumerates it -
+  // and while the picker only ever subtracted endpoint models, an endpoint whose harness was silent
+  // vanished from the picker and its agents looked unlisted to every later pass. Add them back from the
+  // saved config, deduped against whatever the harness did list.
+  #savedEndpointOptions(listed: readonly AgentModelOption[]): AgentModelOption[] {
+    const endpoints = this.#hooks.savedEndpoints();
+    if (endpoints.size === 0) return [];
+    const present = new Set(listed.map((option) => choiceKey(option.provider, option.id)));
+    const added: AgentModelOption[] = [];
+    for (const [endpointId, endpoint] of endpoints) {
+      const harness = endpoint.harness ?? DEFAULT_CUSTOM_PROVIDER_HARNESS;
+      const template = listed.find((option) => option.provider === harness);
+      for (const modelId of endpoint.modelIds) {
+        const id = savedCustomModelId(endpointId, harness, modelId);
+        const key = choiceKey(harness, id);
+        if (present.has(key)) continue;
+        present.add(key);
+        added.push({
+          provider: harness,
+          id,
+          name: modelId,
+          description: `${endpointId} saved endpoint`,
+          defaultReasoningEffort: template?.defaultReasoningEffort ?? "medium",
+          supportedReasoningEfforts: template ? [...template.supportedReasoningEfforts] : ["medium"],
+        });
+      }
+    }
+    return added;
   }
 
   #addedEndpointModels(listed: readonly AgentModelOption[]): ReadonlySet<AgentModelOption> {
@@ -533,13 +569,10 @@ export class CustomEndpoints {
       // A pass that runs before a custom endpoint has listed its models makes that endpoint's model look unlisted,
       // and moving the agent then drops its saved selection for good. An endpoint's own change names its agents,
       // so it is still free to move them.
-      if (
-        agentIds === undefined &&
-        this.#hooks.endpointHarness(agent.model.slice(0, agent.model.indexOf("/"))) !== null
-      )
-        return false;
+      if (keepsAgentOnItsEndpoint(agent, (id) => this.#hooks.endpointHarness(id))) return false;
       const listed = this.#agentModels(provider, agent, models);
-      return listed !== null && !listed.some((model) => model.id === agent.model) && this.#pendingMove(agent) === null;
+      const off = listed !== null && !listed.some((model) => model.id === agent.model);
+      return off && this.#pendingMove(agent) === null;
     });
   }
 
