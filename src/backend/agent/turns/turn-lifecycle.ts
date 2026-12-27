@@ -98,6 +98,7 @@ import {
 import { readAgentGoal } from "../goals/agent-goal";
 import { type FinishCheckMode, type PlanContinuation, promisesWork, waitsForUser } from "../goals/plan-continuation";
 import { PLAN_UPDATED_METHOD, planFromNotification } from "../goals/plan-updates";
+import { captureTurnTrace } from "../harness-improvement/turn-capture";
 import { type ContextCompaction, compactsOnRequest } from "../instructions/context-compaction";
 import { type InstructionsChanges, instructionsChangeMessage } from "../instructions/instructions-changes";
 import { codexAppNeedsAutoReview } from "../instructions/prompts";
@@ -3783,6 +3784,18 @@ export class TurnLifecycle {
     message.trace = usage
       ? { ...trace, tokens: usage.tokens, cachedInput: usage.cachedInput, costUsd: usage.costUsd }
       : trace;
+    try {
+      captureTurnTrace({
+        agentId,
+        turnId,
+        status,
+        model: this.#hooks.turnModel(agentId, turnId),
+        trace: message.trace,
+        messages,
+      });
+    } catch (error) {
+      logger.warn("A finished turn could not be recorded for harness improvement.", { error });
+    }
     return message;
   }
 

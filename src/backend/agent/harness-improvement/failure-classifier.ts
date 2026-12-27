@@ -145,8 +145,9 @@ function finding(
 export function argumentFamily(text: string): string {
   return text
     .toLowerCase()
-    .replace(/[0-9a-f]{8,}/g, "#")
-    .replace(/\d+/g, "#")
+    // A token with a digit in it is a name, a path or a number: drop it, so
+    // "no such file: budget_2026.txt" and "no such file: report_q3.txt" group.
+    .replace(/[a-z0-9_.-]*\d[a-z0-9_.-]*/g, "#")
     .replace(/"[^"]*"/g, '"x"')
     .replace(/'[^']*'/g, "'x'")
     .slice(0, 80);
