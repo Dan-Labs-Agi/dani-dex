@@ -2,9 +2,9 @@ import { Badge, Clock3 } from "@dani-dex/ui";
 import { ProviderModelPicker } from "@dani-dex/ui/components/ProviderModelPicker";
 import { useText } from "@dani-dex/ui/text";
 import type { ComponentProps } from "@solidjs/web";
-import { createSignal, onCleanup, Show } from "solid-js";
+import { createSignal, onCleanup, onSettled, Show } from "solid-js";
 import { modelPickerFit } from "./model-picker-fit";
-import { anchorTop, MODEL_PICKER_GUTTER, modelPickerGutter } from "./model-picker-lift";
+import { MODEL_PICKER_GUTTER, modelPickerGutter } from "./model-picker-lift";
 
 export interface ComposerPendingModel {
   running: string;
@@ -36,70 +36,47 @@ function fitComposerPicker(toolbar: HTMLElement) {
   };
 }
 
-const NOTICE_BOXES =
-  ".composer-stack, .composer-notice, .composer-stack-card, .agent-queue-panel, .awaiting-replies, .composer-reply-preview";
-
 export function ComposerModelPicker(props: ComposerModelPickerProps) {
   const { t } = useText();
   const [gutter, setGutter] = createSignal(MODEL_PICKER_GUTTER);
-  let stopMeasuring: (() => void) | undefined;
-
-  /**
-   * Started from the ref callback, not from a lifecycle hook. This used to run in onSettled behind two element
-   * lookups, and when either lookup came back empty the whole block returned early: no measurement, no cleanup,
-   * and the menu kept its default gap and sat on the composer. The only lookup allowed to matter now is the
-   * composer itself; without it the ordinary gap stands, which is the old behaviour rather than a zero gap.
-   */
-  const startMeasuring = (element: HTMLElement): void => {
-    stopMeasuring?.();
-    const composer = element.closest<HTMLElement>(".composer");
-    if (!composer) return;
-    const measure = () => {
-      const pill = element.querySelector<HTMLElement>(".provider-model-trigger");
+  let root: HTMLDivElement | undefined;
+  onSettled(() => {
+    const toolbar = root?.closest<HTMLElement>(".composer-toolbar");
+    const composer = toolbar?.closest<HTMLElement>(".composer");
+    if (!toolbar || !composer) return undefined;
+    // The panel opens upward from the pill, which sits inside the composer, so it has to clear everything above the
+    // composer: the composer itself and the notice stack. Those two are SIBLINGS inside .composer-wrap, not parent
+    // and child, so the stack is looked for beside the composer. Getting this wrong leaves the menu at its default
+    // gap, sitting on the composer and on the model button - which is the bug this code exists to fix.
+    const noticeStack = () => composer.parentElement?.querySelector<HTMLElement>(":scope > .composer-stack") ?? null;
+    const measureGutter = () => {
+      const pill = toolbar.querySelector<HTMLElement>(".provider-model-trigger");
       if (!pill) return;
-      const wrap = composer.parentElement ?? composer;
-      // Every notice box with real height counts, even when its wrapper reports none: on the real window the stack
-      // measures top 727 / bottom 727 while the banner is drawn above it. Being a little too high is harmless; being
-      // too low is the bug. So no box is discarded for where it sits, only for having no height.
-      const boxes = [composer, ...Array.from(wrap.querySelectorAll<HTMLElement>(NOTICE_BOXES))];
-      setGutter(
-        modelPickerGutter(
-          pill.getBoundingClientRect().top,
-          anchorTop(
-            composer.getBoundingClientRect().top,
-            boxes.map((box) => box.getBoundingClientRect()),
-          ),
-        ),
-      );
+      const composerTop = composer.getBoundingClientRect().top;
+      const stackTop = noticeStack()?.getBoundingClientRect().top;
+      const top = stackTop !== undefined && stackTop < composerTop ? stackTop : composerTop;
+      setGutter(modelPickerGutter(pill.getBoundingClientRect().top, top));
     };
-    // ResizeObserver delivers an initial callback, so this also covers the case where the pill has not rendered yet.
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(composer);
-    if (composer.parentElement) observer.observe(composer.parentElement);
-    const toolbar = element.closest<HTMLElement>(".composer-toolbar");
-    const stopFit = toolbar ? fitComposerPicker(toolbar) : undefined;
+    measureGutter();
+    const liftObserver = new ResizeObserver(measureGutter);
+    liftObserver.observe(composer);
+    const stack = noticeStack();
+    if (stack) liftObserver.observe(stack);
+    window.addEventListener("resize", measureGutter);
     // Positions move without a size change (the transcript growing pushes the composer down), so measure again on
-    // the interaction that opens the menu instead of trusting a measurement taken at mount.
-    composer.addEventListener("pointerdown", measure, true);
-    composer.addEventListener("focusin", measure, true);
-    window.addEventListener("resize", measure);
-    stopMeasuring = () => {
-      observer.disconnect();
-      stopFit?.();
-      composer.removeEventListener("pointerdown", measure, true);
-      composer.removeEventListener("focusin", measure, true);
-      window.removeEventListener("resize", measure);
-    };
-  };
-  onCleanup(() => stopMeasuring?.());
+    // the interaction that opens the menu rather than trusting a measurement taken at mount.
+    toolbar.addEventListener("pointerdown", measureGutter, true);
+    toolbar.addEventListener("focusin", measureGutter, true);
+    onCleanup(() => {
+      liftObserver.disconnect();
+      window.removeEventListener("resize", measureGutter);
+      toolbar.removeEventListener("pointerdown", measureGutter, true);
+      toolbar.removeEventListener("focusin", measureGutter, true);
+    });
+    return fitComposerPicker(toolbar);
+  });
   return (
-    <div
-      ref={(element) => {
-        startMeasuring(element);
-      }}
-      class="composer-model"
-    >
+    <div ref={root} class="composer-model">
       <Show when={props.pending}>
         {(change) => {
           const detail = () => t("conversation.header.modelNextTurnDetail", change());

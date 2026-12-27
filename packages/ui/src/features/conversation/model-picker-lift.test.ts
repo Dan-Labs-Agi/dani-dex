@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { anchorTop, MODEL_PICKER_GUTTER, modelPickerGutter, modelPickerLift } from "./model-picker-lift";
+import { MODEL_PICKER_GUTTER, modelPickerGutter, modelPickerLift } from "./model-picker-lift";
 
 // Measured from the window in the bug report: model pill top 746, composer top 696, notice banner 645 to 695.
 const PILL_TOP = 746;
@@ -28,42 +28,5 @@ describe("model picker lift", () => {
   it("keeps the ordinary gap when a measurement is missing", () => {
     expect(modelPickerGutter(Number.NaN, STACK_TOP_WITH_BANNER)).toBe(MODEL_PICKER_GUTTER);
     expect(modelPickerGutter(PILL_TOP, Number.POSITIVE_INFINITY)).toBe(MODEL_PICKER_GUTTER);
-  });
-});
-
-describe("anchorTop", () => {
-  it("skips a wrapper that reports no height", () => {
-    expect(anchorTop(COMPOSER_TOP, [{ top: COMPOSER_TOP, height: 0 }])).toBe(COMPOSER_TOP);
-  });
-
-  it("uses a banner drawn above a zero-height wrapper", () => {
-    expect(
-      anchorTop(COMPOSER_TOP, [
-        { top: COMPOSER_TOP, height: 0 },
-        { top: STACK_TOP_WITH_BANNER, height: 50 },
-      ]),
-    ).toBe(STACK_TOP_WITH_BANNER);
-  });
-
-  it("falls back to the composer when there is nothing above it", () => {
-    expect(anchorTop(COMPOSER_TOP, [])).toBe(COMPOSER_TOP);
-  });
-
-  it("ignores a box below the composer", () => {
-    expect(anchorTop(COMPOSER_TOP, [{ top: 800, height: 40 }])).toBe(COMPOSER_TOP);
-  });
-
-  it("takes the highest of several real boxes", () => {
-    expect(
-      anchorTop(COMPOSER_TOP, [
-        { top: 690, height: 20 },
-        { top: STACK_TOP_WITH_BANNER, height: 30 },
-        { top: 700, height: 10 },
-      ]),
-    ).toBe(STACK_TOP_WITH_BANNER);
-  });
-
-  it("ignores a box with an unmeasurable top", () => {
-    expect(anchorTop(COMPOSER_TOP, [{ top: Number.NaN, height: 40 }])).toBe(COMPOSER_TOP);
   });
 });

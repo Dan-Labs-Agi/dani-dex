@@ -16,17 +16,3 @@ export function modelPickerLift(pillTop: number, stackTop: number): number {
 export function modelPickerGutter(pillTop: number, stackTop: number): number {
   return MODEL_PICKER_GUTTER + modelPickerLift(pillTop, stackTop);
 }
-
-/**
- * The highest box the menu must clear: the smallest top among the boxes that actually occupy space. A wrapper with
- * no height (an empty notice stack reports top === bottom) says nothing about where content starts, so it is
- * skipped, and a banner drawn outside its wrapper is still found by its own box.
- */
-export function anchorTop(composerTop: number, boxes: readonly { top: number; height: number }[]): number {
-  let top = composerTop;
-  for (const box of boxes) {
-    if (!Number.isFinite(box.top) || !(box.height > 1)) continue;
-    if (box.top < top) top = box.top;
-  }
-  return top;
-}
