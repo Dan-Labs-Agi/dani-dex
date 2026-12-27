@@ -121,6 +121,9 @@ jobs:
           retention-days: 7
 
       # One permanent link that always serves the newest green build from main.
+      # Every object the download host serves for Android is written here, in one run: the APK, its
+      # .sha256 sidecar, the android entry in latest.json, and android/latest.json. Uploading only
+      # some of them by hand is how the sidecar and the feed once drifted to an older file.
       - name: Publish to the stable download link
         if: github.ref == 'refs/heads/main'
         working-directory: apps/mobile
@@ -128,6 +131,47 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          printf '{"sha":"%s","run":"%s","built":"%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$(date -u +%FT%TZ)" > "$RUNNER_TEMP/latest.json"
-          bunx wrangler@4 r2 object put dani-dex-releases/android/dani-dex.apk --file "$RUNNER_TEMP/dani-dex.apk" --content-type application/vnd.android.package-archive --cache-control "no-cache, max-age=0" --remote
-          bunx wrangler@4 r2 object put dani-dex-releases/android/latest.json --file "$RUNNER_TEMP/latest.json" --content-type application/json --cache-control "no-cache, max-age=0" --remote
+          set -euo pipefail
+          APK="$RUNNER_TEMP/dani-dex.apk"
+          SHA=$(sha256sum "$APK" | cut -d' ' -f1)
+          SIZE=$(stat -c%s "$APK")
+          BUILT=$(date -u +%FT%TZ)
+          VERSION=$(jq -r .expo.version app.json)
+          printf '%s  dani-dex.apk\n' "$SHA" > "$RUNNER_TEMP/dani-dex.apk.sha256"
+          printf '{"sha":"%s","run":"%s","built":"%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$BUILT" > "$RUNNER_TEMP/android-latest.json"
+
+          # Read the shared feed, replace only the android entry, write it back, so a desktop or
+          # Linux entry is never dropped by this job.
+          bunx wrangler@4 r2 object get dani-dex-releases/latest.json --file "$RUNNER_TEMP/latest.json" --remote \
+            || printf '{"platforms":{}}\n' > "$RUNNER_TEMP/latest.json"
+          jq --arg sha "$SHA" --argjson size "$SIZE" --arg version "$VERSION" --arg built "$BUILT" \
+            '.platforms.android = {version: $version, url: "https://dl.dani.danlab.dev/android/dani-dex.apk", sha256: $sha, size: $size, file: "dani-dex.apk"} | .updated = $built' \
+            "$RUNNER_TEMP/latest.json" > "$RUNNER_TEMP/latest.next.json"
+          mv "$RUNNER_TEMP/latest.next.json" "$RUNNER_TEMP/latest.json"
+
+          bunx wrangler@4 r2 object put dani-dex-releases/android/dani-dex.apk --file "$APK" --content-type application/vnd.android.package-archive --cache-control "no-cache, max-age=0" --remote
+          bunx wrangler@4 r2 object put dani-dex-releases/android/dani-dex.apk.sha256 --file "$RUNNER_TEMP/dani-dex.apk.sha256" --content-type text/plain --cache-control "no-cache, max-age=0" --remote
+          bunx wrangler@4 r2 object put dani-dex-releases/android/latest.json --file "$RUNNER_TEMP/android-latest.json" --content-type application/json --cache-control "no-cache, max-age=0" --remote
+          bunx wrangler@4 r2 object put dani-dex-releases/latest.json --file "$RUNNER_TEMP/latest.json" --content-type application/json --cache-control "no-cache" --remote
+
+      # Prove the four public objects agree, from outside the bucket.
+      - name: Verify the download host agrees with the build
+        if: github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          SHA=$(sha256sum "$RUNNER_TEMP/dani-dex.apk" | cut -d' ' -f1)
+          SIZE=$(stat -c%s "$RUNNER_TEMP/dani-dex.apk")
+          GOT=""
+          for i in 1 2 3 4 5 6; do
+            GOT=$(curl -fsS "https://dl.dani.danlab.dev/android/dani-dex.apk.sha256?t=$RANDOM" | cut -d' ' -f1)
+            if [ "$GOT" = "$SHA" ]; then break; fi
+            sleep 5
+          done
+          if [ "$GOT" != "$SHA" ]; then echo "sidecar says $GOT, the build is $SHA"; exit 1; fi
+          FEED=$(curl -fsS "https://dl.dani.danlab.dev/latest.json?t=$RANDOM")
+          if [ "$(echo "$FEED" | jq -r .platforms.android.sha256)" != "$SHA" ]; then echo "latest.json android sha disagrees"; exit 1; fi
+          if [ "$(echo "$FEED" | jq -r .platforms.android.size)" != "$SIZE" ]; then echo "latest.json android size disagrees"; exit 1; fi
+          if ! curl -fsS "https://dl.dani.danlab.dev/android/latest.json?t=$RANDOM" | jq -e --arg sha "$GITHUB_SHA" '.sha == $sha' > /dev/null; then echo "android/latest.json sha disagrees"; exit 1; fi
+          DL=$(curl -fsSL "https://dl.dani.danlab.dev/android/dani-dex.apk?t=$RANDOM" | sha256sum | cut -d' ' -f1)
+          if [ "$DL" != "$SHA" ]; then echo "the served APK hashes to $DL, the build is $SHA"; exit 1; fi
+          echo "APK, sidecar, latest.json and android/latest.json all agree on $SHA"

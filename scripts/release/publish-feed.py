@@ -50,7 +50,8 @@ feed.setdefault("platforms", {})[a.platform] = entry
 feed["updated"] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
 body = json.dumps(feed, indent=2).encode()
 s3.put_object(Bucket=BUCKET, Key="latest.json", Body=body, ContentType="application/json", CacheControl="no-cache")
-if False:  # android/latest.json removed: the expo-updates manifest lives at ota/manifest.json
-    s3.put_object(Bucket=BUCKET, Key="android/latest.json", Body=json.dumps(entry, indent=2).encode(),
-                  ContentType="application/json", CacheControl="no-cache")
+# android/latest.json is NOT written here. The Android app reads {"sha","run","built"} from it, and
+# this script has no build commit or run id to put there; writing this entry object would replace
+# that shape. mobile/.github/workflows/android-apk-direct.yml owns android/latest.json, the APK, its
+# .sha256 sidecar and the android entry in latest.json, and verifies all four after it publishes.
 print(json.dumps(entry))
