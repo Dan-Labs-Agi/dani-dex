@@ -415,6 +415,7 @@ import { SessionSettings } from "./turns/session-settings";
 import { recordFailedStop, threadToSteerAfterStart } from "./turns/steer-after-start";
 import { TurnContext } from "./turns/turn-context";
 import { type AgentBrowserHost, FAILOVER_CAUSES, isStreamingDelta, TurnLifecycle } from "./turns/turn-lifecycle";
+import { causeText, unappliedSteer } from "./turns/unapplied-steer";
 import { WarmGenerations } from "./turns/warm-generations";
 import { sideSessionUsageObserver, workflowUsageObserver } from "./usage/usage-collection";
 import { toUsageReadFailed, UsageLimitGate } from "./usage/usage-limit-gate";
@@ -7717,7 +7718,24 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
             agentId: agent.id,
             error: failure.cause,
           });
-          if (this.#conversation.ensureSnapshot(agent.id, threadId).activeTurnId !== turnId) return null;
+          const turnStillActive = this.#conversation.ensureSnapshot(agent.id, threadId).activeTurnId === turnId;
+          const recovery = unappliedSteer({
+            turnStillActive,
+            cause: causeText(failure.cause),
+            turnChangedText: sourceText("error.backend.steerTurnChanged"),
+          });
+          if (recovery === "drop") {
+            logger.warn("A steer failed after its turn had ended, so it was not re-queued.", {
+              agentId: agent.id,
+              error: failure.cause,
+            });
+            return null;
+          }
+          if (recovery === "requeue") {
+            yield* this.#markSteerFallback(agent.id, deliveryId, "steer-failed");
+            this.#mailboxSync.emitQueue(agent.id);
+            return "steer-failed" as const;
+          }
           if (explain) {
             yield* this.#markSteerFallback(agent.id, deliveryId, "steer-failed");
             this.#mailboxSync.emitQueue(agent.id);
