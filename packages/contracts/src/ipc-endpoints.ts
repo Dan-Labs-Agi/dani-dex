@@ -710,6 +710,7 @@ import type {
   WorkflowVersionInput,
   WorkflowWebhookSecret,
 } from "./ipc-workflows";
+import type { KeychainFallbackNotice } from "./keychain-fallback";
 import type { LaunchCatalogResult } from "./launch-catalog";
 import type {
   LicenseCheckoutRequest,
@@ -843,6 +844,7 @@ export const IPC_ENDPOINTS = {
       "app:set-language-preference",
     ),
     appLanguagePreference: event<AppLanguagePreference>()("app:language-preference"),
+    keychainFallbackNotice: event<KeychainFallbackNotice>()("app:keychain-fallback-notice"),
     getAppLogoColorPreference: request<undefined, AppLogoColorPreference>()("app:get-logo-color-preference"),
     setAppLogoColorPreference: request<SetAppLogoColorPreferenceInput, AppLogoColorPreference>()(
       "app:set-logo-color-preference",

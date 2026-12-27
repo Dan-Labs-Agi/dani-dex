@@ -1394,6 +1394,7 @@ export function createMockDaniDex(options: MockDaniDexOptions = {}): MockDaniDex
       return clone(appearancePreference);
     },
     listInstalledFonts: async () => [...STORY_INSTALLED_FONTS],
+    onKeychainFallbackNotice: () => () => {},
     onAppAppearancePreference: (listener) => {
       appearanceListeners.add(listener);
       return () => appearanceListeners.delete(listener);

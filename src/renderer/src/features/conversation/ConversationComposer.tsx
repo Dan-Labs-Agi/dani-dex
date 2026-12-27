@@ -81,6 +81,7 @@ import { useConversationController } from "./conversation-controller-context";
 import { composerDraftKey } from "./conversation-keys";
 import { conversationRuntime } from "./conversation-runtime";
 import { useConversationViewScope } from "./conversation-scope";
+import { dismissKeychainFallback, keychainFallbackNotice, watchKeychainFallback } from "./keychain-notice";
 import { conversationOwnerId, currentConversationTarget } from "./stores/composer-store";
 
 const [dismissedCompactions, setDismissedCompactions] = createSignal<Record<string, string>>({});
@@ -693,6 +694,10 @@ export function ConversationComposer() {
             {(notice) => <ComposerNotice title={notice().title} body={notice().body} />}
           </ComposerStackCard>
           <ConversationBrowserTabNotice />
+          {watchKeychainFallback()}
+          <ComposerStackCard when={keychainFallbackNotice()}>
+            {(shown) => <ComposerNotice body={shown()} onDismiss={dismissKeychainFallback} />}
+          </ComposerStackCard>
           <ComposerStackCard when={textOnlyCustomModel()}>
             {(shown) => (
               <ComposerNotice

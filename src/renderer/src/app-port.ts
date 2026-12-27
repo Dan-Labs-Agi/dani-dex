@@ -25,6 +25,7 @@ interface AppPort {
   onAppAppearancePreference: DaniDexDesktopApi["onAppAppearancePreference"];
   onAppInterfaceSizePreference: DaniDexDesktopApi["onAppInterfaceSizePreference"];
   onAppLanguagePreference: DaniDexDesktopApi["onAppLanguagePreference"];
+  onKeychainFallbackNotice: DaniDexDesktopApi["onKeychainFallbackNotice"];
   onAppLogoColorPreference: DaniDexDesktopApi["onAppLogoColorPreference"];
   openExternal: DaniDexDesktopApi["openExternal"];
   getSentMessageStats: DaniDexDesktopApi["getSentMessageStats"];

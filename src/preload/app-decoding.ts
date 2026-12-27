@@ -177,6 +177,7 @@ import {
   requiredNumber,
   requiredString,
 } from "@dani-dex/contracts/ipc-decoding";
+import type { KeychainFallbackNotice } from "@dani-dex/contracts/keychain-fallback";
 import { type LicenseState, parseLicenseState } from "@dani-dex/contracts/license";
 import {
   isMarketplaceAgentId,
@@ -288,6 +289,13 @@ export function decodeAgentMemoryLimitPreference(value: unknown): AgentMemoryLim
   const preference = decodeRecord(value, "agent memory limit preference");
   if (!isAgentMemoryLimit(preference.limit)) throw new Error("Invalid agent memory limit.");
   return { limit: preference.limit };
+}
+
+export function decodeKeychainFallbackNotice(value: unknown): KeychainFallbackNotice {
+  const notice = decodeRecord(value, "keychain fallback notice");
+  if (typeof notice.message !== "string" || notice.message.trim() === "")
+    throw new Error("Invalid keychain fallback notice.");
+  return { message: notice.message };
 }
 
 export function decodeAppLanguagePreference(value: unknown): AppLanguagePreference {
