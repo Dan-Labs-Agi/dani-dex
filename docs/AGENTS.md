@@ -381,3 +381,22 @@ They describe the enforced syntax, fixture behavior, and reasons for removed rul
   or `@ts-ignore`; disables rules through `biome.json` overrides or removes a GritQL plugin; widens
   a boundary to `any` or `unknown`; or uses an assertion to bypass a checker. Fix the domain issue,
   or explain why the rule is wrong and let the developer decide.
+
+## Launching the dev app: always pass --use-mock-keychain
+
+Any direct launch of the built app, outside `bun run dev`, must pass `--use-mock-keychain`:
+
+    ./node_modules/electron/dist/Electron.app/Contents/MacOS/Electron out/main/index.js --use-mock-keychain
+
+A dev build is not signed, so its keychain requests cannot be granted: securityd logs
+"code requirement check failed (-67050), client is not Apple-signed" and answers
+"MacOS error: -25337" (errSecInteractionNotAllowed) while it waits for an approval dialog
+that a launch from a terminal or an SSH session can never show. Each unanswered request
+holds one of securityd's threads. After enough of them securityd logs
+"securityd has reached its thread limit (100) - service deadlock is possible" and every
+keychain read on the machine hangs, including ones from healthy processes. The app then
+never reaches its first log line and shows no window.
+
+`--use-mock-keychain` keeps the dev app off the real keychain entirely, so a run cannot
+contribute to that pile-up. The interval can be short: a dozen launches without the flag
+inside an hour was enough to deadlock the daemon on 2026-12-27.
