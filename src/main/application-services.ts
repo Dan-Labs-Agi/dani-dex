@@ -830,10 +830,15 @@ export async function createApplicationServices({
   quitting,
 }: ApplicationServiceContext): Promise<ApplicationServices> {
   const keychainAnswered = await warmSecretStorageKeychain();
-  if (!keychainAnswered && !process.argv.includes("--use-mock-keychain"))
-    sendToRenderer(mainWindow, IPC_ENDPOINTS.app.keychainFallbackNotice, {
+  if (!keychainAnswered && !process.argv.includes("--use-mock-keychain")) {
+    const notice = {
       message: "The system keychain did not answer, so Dani is keeping its secrets in its own key file.",
-    });
+    };
+    const send = () => sendToRenderer(mainWindow, IPC_ENDPOINTS.app.keychainFallbackNotice, notice);
+    // The window exists before the services do, but its page may still be loading: send once it can listen.
+    if (mainWindow.webContents.isLoading()) mainWindow.webContents.once("did-finish-load", send);
+    else send();
+  }
   performance.mark("openbot:services.start");
   // Bind the Dani model route before the rest of the start. A first launch used to answer on the port only
   // after the whole bootstrap, which reads as a dead app for the first half minute. The token and the
