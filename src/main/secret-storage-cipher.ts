@@ -60,9 +60,22 @@ export async function warmSecretStorageKeychain(timeoutMs = 2_000): Promise<bool
     asyncCheck.call(safeStorage).catch(() => false),
     new Promise<boolean>((resolve) => setTimeout(() => resolve(false), timeoutMs)),
   ]);
-  if (!keychainAnswer)
+  if (!keychainAnswer) {
     logger.warn("The system keychain did not answer. dani-dex keeps new secrets in its own key file.", { timeoutMs });
+    if (!process.argv.includes("--use-mock-keychain"))
+      keychainFallback = "The system keychain did not answer, so Dani is keeping its secrets in its own key file.";
+  }
   return keychainAnswer;
+}
+
+let keychainFallback: string | null = null;
+
+/**
+ * The sentence the window shows when the keychain did not answer and the app fell back to its own key file, or null
+ * when the keychain answered. One source of truth: the same cached answer the cipher itself uses.
+ */
+export function keychainFallbackMessage(): string | null {
+  return keychainFallback;
 }
 
 /** The cached answer when the warm-up has run, and the plain check only when it has not. */

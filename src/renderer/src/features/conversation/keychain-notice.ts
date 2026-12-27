@@ -2,16 +2,22 @@ import { createSignal } from "solid-js";
 import { appPort } from "../../app-port";
 
 const [keychainFallbackNotice, setKeychainFallbackNotice] = createSignal<string | null>(null);
-let watching = false;
+let asked = false;
 
 /**
- * The line the main process sends when the system keychain did not answer and it fell back to its own key file. It is
- * held for this launch only: it describes this launch's keychain, so carrying it into another one would be a lie.
+ * Ask the main process whether the system keychain answered for this launch, and hold the sentence when it did not.
+ * Reading the answer when the composer mounts has no ordering to get wrong, unlike waiting for an event that may be
+ * sent before the page can listen. It is held for this launch only: it describes this launch's keychain.
  */
-export function watchKeychainFallback(): void {
-  if (watching) return;
-  watching = true;
-  appPort().onKeychainFallbackNotice((notice) => setKeychainFallbackNotice(notice.message));
+export async function readKeychainFallback(): Promise<void> {
+  if (asked) return;
+  asked = true;
+  try {
+    const info = await appPort().getAppInfo();
+    if (info.keychainFallback) setKeychainFallbackNotice(info.keychainFallback);
+  } catch {
+    // The app works without the notice; a failed read is not worth surfacing.
+  }
 }
 
 export { keychainFallbackNotice };

@@ -22,6 +22,8 @@ export interface AppInfo {
   aboveAppsSupport?: AboveAppsSupport;
   dynamicIslandUnavailable?: boolean;
   autopilot?: boolean;
+  /** Set when the system keychain did not answer and the app fell back to its own key file. */
+  keychainFallback?: string;
 }
 
 export const UPDATE_PHASES = [

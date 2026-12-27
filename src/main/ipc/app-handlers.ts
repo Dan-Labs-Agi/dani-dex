@@ -129,6 +129,7 @@ import type { ResourceMonitor } from "../lifecycle/resource-monitor";
 import type { StartupTiming } from "../lifecycle/startup-timing";
 import type { TraceFile } from "../lifecycle/trace-file";
 import { openHttpLink } from "../message-link-relay";
+import { keychainFallbackMessage } from "../secret-storage-cipher";
 import { teachTraces } from "../teach-traces";
 import { eventPayloadHandler, handler, type IpcGroupHandlers, payloadHandler } from "./define-ipc-group";
 
@@ -230,6 +231,7 @@ export function appIpcHandlers({
           ...(aboveAppsSupport ? { aboveAppsSupport } : {}),
           ...(dynamicIslandAvailable ? {} : { dynamicIslandUnavailable: true }),
           ...(operatorInstalled(process.resourcesPath) ? { autopilot: true } : {}),
+          ...(keychainFallbackMessage() ? { keychainFallback: keychainFallbackMessage() ?? undefined } : {}),
         };
       }),
       getSetupState: handler(() => runCauseEffect(readSetupState(setupFile))),
