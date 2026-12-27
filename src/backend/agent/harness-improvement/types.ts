@@ -22,15 +22,15 @@ export interface RunStep {
   at: string;
   /** A model turn, a tool call with its result, or a note the harness added. */
   kind: "model" | "tool" | "note";
-  tool?: string;
+  tool?: string | undefined;
   args?: unknown;
   /** What the tool returned, trimmed for storage. */
-  resultText?: string;
+  resultText?: string | undefined;
   ok?: boolean;
-  errorText?: string;
+  errorText?: string | undefined;
   durationMs?: number;
   /** The model's raw output for this step, when it produced a tool call. */
-  raw?: string;
+  raw?: string | undefined;
 }
 
 export interface RunOutcome {
@@ -61,8 +61,8 @@ export interface RunRecord {
   finalAnswer: string | null;
   steps: RunStep[];
   tokens?: number | null;
-  artefacts?: RunArtefacts;
-  meta?: JsonObject;
+  artefacts?: RunArtefacts | undefined;
+  meta?: JsonObject | undefined;
 }
 
 export interface RunQuery {
