@@ -15,6 +15,10 @@ const devWatch = { exclude: ["**/node_modules/**"] };
 const benchBuild = process.env.OPENBOT_BENCH_BUILD === "1";
 const perfProbesDefine = { __DANI_DEX_PERF_PROBES__: JSON.stringify(benchBuild) };
 
+const compactMainOutput = {
+  minify: { compress: false, mangle: false, codegen: { removeWhitespace: true } },
+} as const;
+
 const SIGNALS_CHUNK = "signals";
 
 const benchRendererOutput = {
@@ -48,6 +52,7 @@ export default defineConfig({
       watch: devWatch,
       rollupOptions: {
         external: ["jimp", "sharp", "audio-decode", "link-preview-js"],
+        output: compactMainOutput,
         input: {
           start: resolve("src/main/start.ts"),
           index: resolve("src/main/index.ts"),

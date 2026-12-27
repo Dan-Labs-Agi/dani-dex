@@ -37,7 +37,7 @@ export interface ChatVirtualizer<TItemElement extends Element> {
   drawAllRows: () => void;
 }
 
-const STATIC_CHAT_LIMIT = 100;
+const STATIC_CHAT_LIMIT = 30;
 const STATIC_CHAT_RETURN = 10;
 const LATEST_ROWS_FIRST = 10;
 const EARLIER_ROWS_PER_FRAME = 10;
