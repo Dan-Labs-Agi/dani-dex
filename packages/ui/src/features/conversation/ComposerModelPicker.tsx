@@ -2,8 +2,9 @@ import { Badge, Clock3 } from "@dani-dex/ui";
 import { ProviderModelPicker } from "@dani-dex/ui/components/ProviderModelPicker";
 import { useText } from "@dani-dex/ui/text";
 import type { ComponentProps } from "@solidjs/web";
-import { onSettled, Show } from "solid-js";
+import { createSignal, onCleanup, onSettled, Show } from "solid-js";
 import { modelPickerFit } from "./model-picker-fit";
+import { modelPickerGutter } from "./model-picker-lift";
 
 export interface ComposerPendingModel {
   running: string;
@@ -11,7 +12,7 @@ export interface ComposerPendingModel {
 }
 
 export interface ComposerModelPickerProps {
-  picker: Omit<ComponentProps<typeof ProviderModelPicker>, "placement" | "variant">;
+  picker: Omit<ComponentProps<typeof ProviderModelPicker>, "placement" | "variant" | "gutter" | "flip">;
   pending?: ComposerPendingModel | undefined;
 }
 
@@ -37,10 +38,31 @@ function fitComposerPicker(toolbar: HTMLElement) {
 
 export function ComposerModelPicker(props: ComposerModelPickerProps) {
   const { t } = useText();
+  const [gutter, setGutter] = createSignal(0);
   let root: HTMLDivElement | undefined;
   onSettled(() => {
     const toolbar = root?.closest<HTMLElement>(".composer-toolbar");
-    return toolbar ? fitComposerPicker(toolbar) : undefined;
+    if (!toolbar) return undefined;
+    // The panel opens upward from the pill, which sits inside the composer, so measure how far the pill is below
+    // the top of the composer stack and lift the panel by that much. Without it the menu covers the composer and
+    // any notice banner above it. Re-measured when the stack changes size (a banner appearing, a queue opening).
+    const measureGutter = () => {
+      const pill = toolbar.querySelector<HTMLElement>(".provider-model-trigger");
+      const stack = toolbar.closest<HTMLElement>(".composer-stack");
+      if (!pill || !stack) return;
+      setGutter(modelPickerGutter(pill.getBoundingClientRect().top, stack.getBoundingClientRect().top));
+    };
+    measureGutter();
+    const stack = toolbar.closest<HTMLElement>(".composer-stack");
+    const liftObserver = new ResizeObserver(measureGutter);
+    if (stack) liftObserver.observe(stack);
+    liftObserver.observe(toolbar);
+    window.addEventListener("resize", measureGutter);
+    onCleanup(() => {
+      liftObserver.disconnect();
+      window.removeEventListener("resize", measureGutter);
+    });
+    return fitComposerPicker(toolbar);
   });
   return (
     <div ref={root} class="composer-model">
@@ -56,7 +78,9 @@ export function ComposerModelPicker(props: ComposerModelPickerProps) {
           );
         }}
       </Show>
-      <ProviderModelPicker {...props.picker} placement="top-end" />
+      {/* Never flip: below the pill there is only the composer, so a flip under a tall stack would put the panel
+          back on top of it. The panel clamps its own height to the room above instead. */}
+      <ProviderModelPicker {...props.picker} placement="top-end" gutter={gutter()} flip={false} />
     </div>
   );
 }

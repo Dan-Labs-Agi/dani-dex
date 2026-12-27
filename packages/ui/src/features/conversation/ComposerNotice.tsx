@@ -6,6 +6,7 @@ import { createEffect, createSignal, Show } from "solid-js";
 import { createCodeSignInFallback } from "../../components/createCodeSignInFallback";
 import { useText } from "../../text";
 import { CloseIcon } from "./ConversationIcons";
+import { repeatedNoticeTitle } from "./notice-title";
 
 export function ComposerNotice(props: {
   tone?: "warning" | "danger" | "info";
@@ -80,13 +81,18 @@ function NoticeContent(props: {
   reference?: string | null | undefined;
   action?: JSX.Element;
 }) {
+  // A title the body already opens with says the name twice ("Dani Dani could not finish this turn.").
+  const shownTitle = () => {
+    const title = props.title?.trim();
+    return title && !repeatedNoticeTitle(title, props.body) ? title : undefined;
+  };
   return (
     <>
       <Show when={props.tone === "info"} fallback={<TriangleAlert class="composer-notice-icon" aria-hidden="true" />}>
         <Info class="composer-notice-icon" aria-hidden="true" />
       </Show>
       <div class="composer-notice-copy">
-        <Show when={props.title}>{(title) => <strong>{title()}</strong>}</Show>
+        <Show when={shownTitle()}>{(title) => <strong>{title()}</strong>}</Show>
         <p>{props.body}</p>
       </div>
       <Show when={props.action}>{props.action}</Show>

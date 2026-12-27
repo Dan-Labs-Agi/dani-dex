@@ -87,6 +87,11 @@ interface ProviderModelPickerProps {
   agentStatus: AgentStatus;
   variant?: "pill" | "field";
   placement?: "bottom-end" | "top-end" | undefined;
+  /** Distance between the trigger and the panel. The composer widens it so the menu clears the composer. */
+  gutter?: number | undefined;
+  /** Whether the panel may flip to the opposite side when it does not fit. The composer keeps it above, where a
+      flip would put it back on top of the composer and its notices. */
+  flip?: boolean | undefined;
   ariaLabel?: string;
   label?: string;
   icon?: JSX.Element;
@@ -493,7 +498,8 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
         open={open()}
         onOpenChange={setPickerOpen}
         placement={props.placement ?? "bottom-end"}
-        gutter={8}
+        gutter={props.gutter ?? 8}
+        flip={props.flip ?? true}
         sameWidth={field()}
       >
         <Popover.Trigger
