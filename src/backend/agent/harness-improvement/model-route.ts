@@ -91,7 +91,7 @@ export function freeRoute(overrides: { url?: string; model?: string } = {}): Mod
 }
 
 /** Reads an OpenAI-shaped chat completion, tolerating a plain text body. */
-export function readContent(payload: unknown): string | null {
+function readContent(payload: unknown): string | null {
   if (typeof payload === "string") return payload;
   if (!isDynamicRecord(payload) || !Array.isArray(payload.choices)) return null;
   const [first] = payload.choices;

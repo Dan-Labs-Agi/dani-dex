@@ -148,3 +148,10 @@ adds them to every agent that has tools. The file is checked in, so a rewrite
 reaches users only through a reviewed pull request. To take one back, run
 `rollback`, then `publish` again. `publish` refuses a text that came from the
 scripted model.
+
+## Two held-out sets
+
+`--heldout 12` is the first set and needs 2 extra passes. `--heldout 48` adds 36
+tasks and needs 5. Neither may lose a task. One `improve` run makes at most 257
+model calls with 12 tasks and 833 with 48, not counting retries of a failed
+request. `DANI_HARNESS_MAX_CALLS` sets a lower limit.

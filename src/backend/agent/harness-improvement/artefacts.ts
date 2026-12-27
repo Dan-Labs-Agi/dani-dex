@@ -5,7 +5,7 @@ import { unifiedDiff } from "./diff";
 import type { ArtefactTexts } from "./eval-runner";
 import type { RewriteTargetKind } from "./types";
 
-export interface ArtefactVersion {
+interface ArtefactVersion {
   version: number;
   text: string;
   at: string;

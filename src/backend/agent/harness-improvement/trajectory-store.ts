@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { redact, redactValue, trimText } from "./redact";
@@ -7,7 +7,7 @@ import { RUN_RECORD_VERSION, type RunQuery, type RunRecord, type RunStatus } fro
 const RUN_TEXT_LIMIT = 8_000;
 const STEP_RESULT_LIMIT = 2_000;
 const RAW_LIMIT = 1_500;
-export const DEFAULT_RETENTION_RUNS = 500;
+const DEFAULT_RETENTION_RUNS = 500;
 
 export interface StoreOptions {
   /** Directory holding one JSON file per run plus the index. */
@@ -164,7 +164,7 @@ function isRunSummary(value: unknown): value is RunSummary {
   return typeof v.runId === "string" && typeof v.agentId === "string" && typeof v.startedAt === "string";
 }
 
-export function isRunRecord(value: unknown): value is RunRecord {
+function isRunRecord(value: unknown): value is RunRecord {
   if (!isDynamicRecord(value)) return false;
   const v = value;
   return (
@@ -179,8 +179,4 @@ export function isRunRecord(value: unknown): value is RunRecord {
     (v.status === "success" || v.status === "failure" || v.status === "abandoned") &&
     Array.isArray(v.steps)
   );
-}
-
-export function runsPresent(root: string): boolean {
-  return existsSync(join(root, "index.jsonl")) && readdirSync(join(root, "runs")).length > 0;
 }

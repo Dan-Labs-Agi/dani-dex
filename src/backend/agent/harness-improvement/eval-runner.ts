@@ -1,5 +1,5 @@
 import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
-import type { EvalTask } from "./eval-set";
+import type { EvalTask } from "./eval-checks";
 import type { ModelRoute } from "./model-route";
 import { RunRecorder } from "./recorder";
 import { Sandbox } from "./sandbox";
@@ -34,7 +34,7 @@ export interface RunEvalOptions {
 }
 
 /** Builds the system prompt the model sees from the current artefacts. */
-export function composeSystemPrompt(artefacts: ArtefactTexts, toolSummaries: readonly string[]): string {
+function composeSystemPrompt(artefacts: ArtefactTexts, toolSummaries: readonly string[]): string {
   const parts = [
     artefacts.systemPrompt.trim(),
     ["## Tools", ...toolSummaries.map((line) => `- ${line}`)].join("\n"),
@@ -56,13 +56,13 @@ export function composeSystemPrompt(artefacts: ArtefactTexts, toolSummaries: rea
   return parts.join("\n\n");
 }
 
-export interface ParsedCall {
+interface ParsedCall {
   tool: string;
   args: unknown;
 }
 
 /** Reads the first JSON object in the model's reply that names a tool. */
-export function parseCall(text: string): ParsedCall | null {
+function parseCall(text: string): ParsedCall | null {
   for (const candidate of jsonObjects(text)) {
     try {
       const record = JSON.parse(candidate);

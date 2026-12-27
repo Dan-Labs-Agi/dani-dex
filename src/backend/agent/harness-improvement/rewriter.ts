@@ -85,7 +85,7 @@ export async function proposeRewrite(request: RewriteRequest, store: ArtefactSto
   };
 }
 
-export function parseRewrite(reply: string): { rationale: string; text: string } | null {
+function parseRewrite(reply: string): { rationale: string; text: string } | null {
   const start = reply.indexOf("{");
   const end = reply.lastIndexOf("}");
   if (start < 0 || end <= start) return null;

@@ -3,7 +3,7 @@
  *
  *   bun run scripts/harness-improvement/cli.ts eval --split dev --route free
  *   bun run scripts/harness-improvement/cli.ts report
- *   bun run scripts/harness-improvement/cli.ts improve --route free
+ *   bun run scripts/harness-improvement/cli.ts improve --route free --heldout 48
  *   bun run scripts/harness-improvement/cli.ts rollback --artefact skill:task-craft
  *   bun run scripts/harness-improvement/cli.ts publish
  *
@@ -15,8 +15,14 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { ArtefactStore, DEFAULT_ARTEFACTS } from "../../src/backend/agent/harness-improvement/artefacts";
-import { runEvalTask } from "../../src/backend/agent/harness-improvement/eval-runner";
-import { EVAL_TASKS, taskSignals, tasksFor } from "../../src/backend/agent/harness-improvement/eval-set";
+import { DEFAULT_MAX_STEPS, runEvalTask } from "../../src/backend/agent/harness-improvement/eval-runner";
+import {
+  EVAL_TASKS,
+  type HeldOutSet,
+  heldOutSet,
+  taskSignals,
+  tasksFor,
+} from "../../src/backend/agent/harness-improvement/eval-set";
 import { evaluateGate } from "../../src/backend/agent/harness-improvement/gate";
 import type { ModelRoute } from "../../src/backend/agent/harness-improvement/model-route";
 import { budgetRoute, freeRoute, RouteBudgetExhausted } from "../../src/backend/agent/harness-improvement/model-route";
@@ -42,11 +48,22 @@ function flag(name: string, fallback: string): string {
   return (index >= 0 && argv[index + 1]) || fallback;
 }
 
+function heldOut(): HeldOutSet {
+  const size = flag("heldout", "12");
+  if (size !== "12" && size !== "48") throw new Error("--heldout must be 12 or 48");
+  return heldOutSet(size === "12" ? 12 : 48);
+}
+
+/** The most calls one run can make: every step of every task, plus one rewrite. */
+function mostCalls(): number {
+  return (tasksFor("dev").length + 2 * heldOut().tasks.length) * DEFAULT_MAX_STEPS + 1;
+}
+
 function route(): ModelRoute {
   const inner = flag("route", "free") === "scripted" ? new ScriptedRoute() : freeRoute();
   // A free route has a daily cap. The budget stops a long loop from draining it
   // and turns the rest of the run into a coverage note.
-  const limit = Number(process.env.DANI_HARNESS_MAX_CALLS ?? (inner.name.startsWith("free") ? "80" : "0"));
+  const limit = Number(process.env.DANI_HARNESS_MAX_CALLS ?? (inner.name.startsWith("free") ? mostCalls() : 0));
   return Number.isFinite(limit) && limit > 0 ? budgetRoute(inner, limit) : inner;
 }
 
@@ -55,7 +72,7 @@ const artefacts = new ArtefactStore(join(root, "artefacts"), DEFAULT_ARTEFACTS);
 const proposalsFile = join(root, "proposals.jsonl");
 
 async function evaluate(split: "dev" | "heldout", model: ModelRoute, label: string): Promise<void> {
-  const tasks = tasksFor(split);
+  const tasks = split === "dev" ? tasksFor("dev") : heldOut().tasks;
   const texts = artefacts.texts();
   let passed = 0;
   for (const [index, task] of tasks.entries()) {
@@ -85,6 +102,7 @@ async function evaluate(split: "dev" | "heldout", model: ModelRoute, label: stri
 }
 
 async function improve(model: ModelRoute): Promise<void> {
+  const judged = heldOut();
   const texts = artefacts.texts();
   const devRuns: RunRecord[] = [];
   for (const task of tasksFor("dev")) {
@@ -111,12 +129,20 @@ async function improve(model: ModelRoute): Promise<void> {
   const proposal = await proposeRewrite(
     { cluster, artefactId, currentText: artefacts.current(artefactId), route: model },
     artefacts,
-  );
+  ).catch((error: Error) => {
+    if (error instanceof RouteBudgetExhausted) throw error;
+    return error;
+  });
+  if (proposal instanceof Error) {
+    print(JSON.stringify({ command: "improve", artefactId, decision: "rejected", reason: proposal.message }, null, 2));
+    return;
+  }
   const candidateTexts = candidateFor(texts, proposal);
   const gate = await evaluateGate({
     proposalId: proposal.id,
-    heldOutSetId: "heldout-v1",
-    tasks: tasksFor("heldout"),
+    heldOutSetId: judged.id,
+    tasks: judged.tasks,
+    threshold: judged.threshold,
     baseline: texts,
     candidate: candidateTexts,
     route: model,

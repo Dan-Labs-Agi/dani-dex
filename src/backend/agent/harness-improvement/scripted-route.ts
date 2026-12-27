@@ -111,7 +111,7 @@ export class ScriptedRoute implements ModelRoute {
   }
 }
 
-export const REWRITE_REPLY = JSON.stringify({
+const REWRITE_REPLY = JSON.stringify({
   rationale:
     "Most failing runs wrote a file without reading it, used a file name the task did not spell the same way, and answered from a guess instead of a tool result.",
   text: [

@@ -86,18 +86,6 @@ export type FailureClass =
   | "invalid_call"
   | "tool_error_unrecovered";
 
-export const FAILURE_CLASSES: readonly FailureClass[] = [
-  "wrong_tool",
-  "wrong_arguments",
-  "loop",
-  "refusal",
-  "hallucinated_tool",
-  "gave_up_early",
-  "bad_plan",
-  "invalid_call",
-  "tool_error_unrecovered",
-];
-
 export interface FailureFinding {
   class: FailureClass;
   /** The step the evidence sits on, or -1 for the run as a whole. */

@@ -1,27 +1,6 @@
-import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { allLines, answerMatches, type EvalTask, equalsText, jsonHas } from "./eval-checks";
+import { MORE_HELD_OUT_TASKS } from "./eval-set-more";
 import type { TaskSignals } from "./failure-classifier";
-
-export interface SandboxView {
-  read(path: string): string | null;
-  has(path: string): boolean;
-  answer: string;
-}
-
-export interface CheckResult {
-  passed: boolean;
-  detail: string;
-}
-
-export interface EvalTask {
-  id: string;
-  family: string;
-  /** "dev" tasks find the failures; "heldout" tasks only judge a rewrite. */
-  split: "dev" | "heldout";
-  prompt: string;
-  fixtures: Record<string, string>;
-  signals: TaskSignals;
-  check(view: SandboxView): CheckResult;
-}
 
 const JSON_TASKS: TaskSignals = {
   expectedTools: ["read_file", "write_file"],
@@ -221,53 +200,24 @@ export function tasksFor(split: "dev" | "heldout"): EvalTask[] {
   return EVAL_TASKS.filter((task) => task.split === split);
 }
 
+export interface HeldOutSet {
+  id: string;
+  tasks: readonly EvalTask[];
+  /** How many more tasks a rewrite must pass. */
+  threshold: number;
+}
+
+/**
+ * The fixed sets that judge a rewrite. With no regression, luck alone gives 2 extra passes about 1 time in 4,
+ * and 5 extra passes about 1 time in 32.
+ */
+export function heldOutSet(size: 12 | 48): HeldOutSet {
+  const first = tasksFor("heldout");
+  return size === 12
+    ? { id: "heldout-v1", tasks: first, threshold: 2 }
+    : { id: "heldout-v2", tasks: [...first, ...MORE_HELD_OUT_TASKS], threshold: 5 };
+}
+
 export function taskSignals(): Record<string, TaskSignals> {
-  return Object.fromEntries(EVAL_TASKS.map((task) => [task.id, task.signals]));
-}
-
-function normalizeLines(text: string): string[] {
-  return text
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0);
-}
-
-function allLines(view: SandboxView, path: string, expected: readonly string[]): CheckResult {
-  const text = view.read(path);
-  if (text === null) return { passed: false, detail: `${path} is missing` };
-  const lines = normalizeLines(text);
-  const missing = expected.filter((line) => !lines.includes(line));
-  return missing.length === 0
-    ? { passed: true, detail: `${path} has every expected line` }
-    : { passed: false, detail: `${path} is missing ${missing.join(", ")}; it has: ${lines.join(" | ")}` };
-}
-
-function equalsText(view: SandboxView, path: string, expected: string): CheckResult {
-  const text = view.read(path);
-  if (text === null) return { passed: false, detail: `${path} is missing` };
-  const actual = text.trim();
-  return actual === expected
-    ? { passed: true, detail: `${path} matches` }
-    : { passed: false, detail: `${path} holds "${actual.slice(0, 120)}", expected "${expected}"` };
-}
-
-function answerMatches(view: SandboxView, pattern: RegExp): CheckResult {
-  return pattern.test(view.answer)
-    ? { passed: true, detail: "the answer matches" }
-    : { passed: false, detail: `the answer was "${view.answer.slice(0, 200)}"` };
-}
-
-function jsonHas(view: SandboxView, path: string, expected: Record<string, string | number | boolean>): CheckResult {
-  const text = view.read(path);
-  if (text === null) return { passed: false, detail: `${path} is missing` };
-  try {
-    const record = JSON.parse(text);
-    if (!isDynamicRecord(record)) return { passed: false, detail: `${path} is not an object` };
-    const wrong = Object.entries(expected).filter(([key, value]) => record[key] !== value);
-    return wrong.length === 0
-      ? { passed: true, detail: `${path} has the expected values` }
-      : { passed: false, detail: `${path} has ${JSON.stringify(record)}, expected ${JSON.stringify(expected)}` };
-  } catch {
-    return { passed: false, detail: `${path} is not valid JSON: ${text.slice(0, 120)}` };
-  }
+  return Object.fromEntries([...EVAL_TASKS, ...MORE_HELD_OUT_TASKS].map((task) => [task.id, task.signals]));
 }

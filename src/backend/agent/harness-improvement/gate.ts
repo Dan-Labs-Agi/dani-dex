@@ -1,12 +1,12 @@
+import type { EvalTask } from "./eval-checks";
 import { type ArtefactTexts, runEvalTask } from "./eval-runner";
-import type { EvalTask } from "./eval-set";
 import type { ModelRoute } from "./model-route";
 import type { TrajectoryStore } from "./trajectory-store";
 import type { EvalOutcome, EvalTaskResult, GateResult } from "./types";
 
-export const DEFAULT_THRESHOLD = 2;
+const DEFAULT_THRESHOLD = 2;
 /** A gate on fewer scored tasks than this proves nothing, whatever the delta. */
-export const MIN_SCORED_TASKS = 6;
+const MIN_SCORED_TASKS = 6;
 
 export interface GateOptions {
   proposalId: string;

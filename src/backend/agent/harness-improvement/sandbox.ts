@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, normalize, sep } from "node:path";
 import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 
-export type ToolErrorKind = "unknown_tool" | "invalid_arguments" | "not_found" | "refused";
+type ToolErrorKind = "unknown_tool" | "invalid_arguments" | "not_found" | "refused";
 
 export interface ToolResult {
   ok: boolean;
