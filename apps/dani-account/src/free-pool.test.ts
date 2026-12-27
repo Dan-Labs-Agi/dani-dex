@@ -189,6 +189,30 @@ describe("the pool's members", () => {
     expect(members.slice(0, 2).map((entry) => entry.id)).toEqual(["freeai-1", "kilo-2"]);
     expect(members).toHaveLength(5);
   });
+
+  it("lets each lane carry its own host and model id", () => {
+    const members = poolMembers({
+      FREEAI_KEY_1: "a",
+      FREEAI_KEY_2: "b",
+      FREEA_URL_1: "https://tokenharbor.ai/v1/chat/completions",
+      FREEA_MODEL_1: "deepseek-v4.1-flash:free",
+      FREEAI_URL_2: "https://vaaya.ai/api/llm/v1/chat/completions",
+      FREEAI_MODEL_2: "deepseek/deepseek-v4.1-flash:free",
+    });
+    const first = members.find((entry) => entry.id === "freeai-1");
+    const second = members.find((entry) => entry.id === "freeai-2");
+    expect(first?.url).toBe("https://tokenharbor.ai/v1/chat/completions");
+    expect(first?.model).toBe("deepseek-v4.1-flash:free");
+    expect(second?.url).toBe("https://vaaya.ai/api/llm/v1/chat/completions");
+    expect(second?.model).toBe("deepseek/deepseek-v4.1-flash:free");
+  });
+
+  it("falls back to the shared relay for a lane with no override", () => {
+    const members = poolMembers({ FREEAI_KEY_1: "a", FREEAI_URL: "https://relay.test/v1/chat/completions" });
+    const first = members.find((entry) => entry.id === "freeai-1");
+    expect(first?.url).toBe("https://relay.test/v1/chat/completions");
+    expect(first?.model).toBe("auto/coding:free");
+  });
 });
 
 describe("reading a reply", () => {
