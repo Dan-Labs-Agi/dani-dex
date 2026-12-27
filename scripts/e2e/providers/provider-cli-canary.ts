@@ -84,6 +84,9 @@ const root = await mkdtemp(join(tmpdir(), "dani-dex-provider-cli-canary-"));
 const report: Report = { passed: false, releases: {}, results: [], failure: null, notCovered: NOT_COVERED };
 const clients: AgentClient[] = [];
 
+const githubToken = process.env.GITHUB_TOKEN;
+delete process.env.GITHUB_TOKEN;
+
 const home = join(root, "home");
 Object.assign(process.env, {
   HOME: home,
@@ -176,9 +179,12 @@ async function readReleases(): Promise<string[]> {
   const fetchOnce: LatestReleaseContext["fetch"] = async (input, init) => {
     if (new Headers(init?.headers).has("range")) return fetch(input, init);
     const url = input instanceof Request ? input.url : String(input);
+    const headers = new Headers(init?.headers);
+    if (githubToken && new URL(url).origin === "https://api.github.com")
+      headers.set("Authorization", `Bearer ${githubToken}`);
     const answer =
       answers.get(url) ??
-      fetch(input, init).then(async (response) => {
+      fetch(input, { ...init, headers }).then(async (response) => {
         const body = await response.arrayBuffer();
         return () => new Response(body, { status: response.status, headers: response.headers });
       });
