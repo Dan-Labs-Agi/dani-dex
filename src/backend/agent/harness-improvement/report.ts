@@ -1,7 +1,7 @@
-import { clusterFailures } from "./failure-clusters";
-import { scoreRuns } from "./failure-classifier";
 import type { TaskSignals } from "./failure-classifier";
-import type { FailureCluster, FailureClass, RunRecord, RunScore } from "./types";
+import { scoreRuns } from "./failure-classifier";
+import { clusterFailures } from "./failure-clusters";
+import type { FailureClass, FailureCluster, RunRecord, RunScore } from "./types";
 
 export interface ImprovementReport {
   runs: number;

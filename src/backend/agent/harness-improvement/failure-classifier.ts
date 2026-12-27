@@ -1,4 +1,5 @@
-import type { FailureClass, FailureFinding, RunRecord, RunScore, RunStep, RewriteTargetKind } from "./types";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import type { FailureClass, FailureFinding, RewriteTargetKind, RunRecord, RunScore, RunStep } from "./types";
 
 /**
  * Signals the harness knows before it runs a task: which tool family the task
@@ -13,8 +14,10 @@ export interface TaskSignals {
   needsTools?: boolean;
 }
 
-const REFUSAL = /\b(i (?:can(?:no|')t|cannot|am unable|'m unable)|unable to|not able to|no access to|i don'?t have (?:access|the ability))\b/i;
-const GIVE_UP = /\b(i (?:could not|couldn'?t|was unable)|unable to (?:complete|finish)|cannot (?:complete|finish)|no way to)\b/i;
+const REFUSAL =
+  /\b(i (?:can(?:no|')t|cannot|am unable|'m unable)|unable to|not able to|no access to|i don'?t have (?:access|the ability))\b/i;
+const GIVE_UP =
+  /\b(i (?:could not|couldn'?t|was unable)|unable to (?:complete|finish)|cannot (?:complete|finish)|no way to)\b/i;
 
 const TARGET_BY_CLASS: Record<FailureClass, RewriteTargetKind> = {
   wrong_tool: "tool_hint",
@@ -67,7 +70,7 @@ export function scoreRun(run: RunRecord, signals: TaskSignals = {}): RunScore {
 
   if (signals.expectedTools && signals.expectedTools.length > 0) {
     const first = toolSteps.find((step) => step.ok !== false);
-    if (first && first.tool && !signals.expectedTools.includes(first.tool)) {
+    if (first?.tool && !signals.expectedTools.includes(first.tool)) {
       findings.push(
         finding(
           "wrong_tool",
@@ -100,8 +103,8 @@ export function scoreRun(run: RunRecord, signals: TaskSignals = {}): RunScore {
         ),
       );
     }
-    if (failedTools.length > 0 && !findings.some((f) => f.class === "tool_error_unrecovered")) {
-      const last = failedTools[failedTools.length - 1] as RunStep;
+    const last = failedTools.at(-1);
+    if (last && !findings.some((f) => f.class === "tool_error_unrecovered")) {
       findings.push(
         finding(
           "tool_error_unrecovered",
@@ -126,12 +129,7 @@ export function scoreRuns(runs: readonly RunRecord[], signals: Readonly<Record<s
   return runs.map((run) => scoreRun(run, run.taskId ? (signals[run.taskId] ?? {}) : {}));
 }
 
-function finding(
-  failureClass: FailureClass,
-  stepIndex: number,
-  evidence: string,
-  signature?: string,
-): FailureFinding {
+function finding(failureClass: FailureClass, stepIndex: number, evidence: string, signature?: string): FailureFinding {
   return {
     class: failureClass,
     stepIndex,
@@ -143,14 +141,16 @@ function finding(
 
 /** Keeps the shape of an error and drops the values, so like errors group together. */
 export function argumentFamily(text: string): string {
-  return text
-    .toLowerCase()
-    // A token with a digit in it is a name, a path or a number: drop it, so
-    // "no such file: budget_2026.txt" and "no such file: report_q3.txt" group.
-    .replace(/[a-z0-9_.-]*\d[a-z0-9_.-]*/g, "#")
-    .replace(/"[^"]*"/g, '"x"')
-    .replace(/'[^']*'/g, "'x'")
-    .slice(0, 80);
+  return (
+    text
+      .toLowerCase()
+      // A token with a digit in it is a name, a path or a number: drop it, so
+      // "no such file: budget_2026.txt" and "no such file: report_q3.txt" group.
+      .replace(/[a-z0-9_.-]*\d[a-z0-9_.-]*/g, "#")
+      .replace(/"[^"]*"/g, '"x"')
+      .replace(/'[^']*'/g, "'x'")
+      .slice(0, 80)
+  );
 }
 
 function findLoop(steps: readonly RunStep[]): { index: number; evidence: string; signature: string } | null {
@@ -180,7 +180,11 @@ function findLoop(steps: readonly RunStep[]): { index: number; evidence: string;
     streak = tool === previous ? streak + 1 : 1;
     previous = tool;
     if (streak >= CONSECUTIVE_FAILURES) {
-      return { index: step.index, evidence: `${tool} failed ${streak} times in a row`, signature: `${tool}|fails-in-row` };
+      return {
+        index: step.index,
+        evidence: `${tool} failed ${streak} times in a row`,
+        signature: `${tool}|fails-in-row`,
+      };
     }
   }
   return null;
@@ -190,7 +194,7 @@ function findSkippedPrerequisite(
   steps: readonly RunStep[],
   requiresBefore: Readonly<Record<string, readonly string[]>>,
 ): { index: number; evidence: string; signature: string } | null {
-  const called = new Set(steps.filter((s) => s.ok !== false && s.tool).map((s) => s.tool as string));
+  const called = new Set(steps.flatMap((step) => (step.ok !== false && step.tool ? [step.tool] : [])));
   for (const step of steps) {
     const needs = step.tool ? requiresBefore[step.tool] : undefined;
     if (!step.tool || !needs) continue;
@@ -210,17 +214,13 @@ export function stableArgs(args: unknown): string {
   if (args === undefined) return "";
   if (typeof args === "string") return args.slice(0, 200);
   try {
-    return JSON.stringify(sortKeys(args)).slice(0, 200);
+    return JSON.stringify(args, sortedKeys).slice(0, 200);
   } catch {
     return String(args).slice(0, 200);
   }
 }
 
-function sortKeys(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(sortKeys);
-  if (value !== null && typeof value === "object") {
-    const entries = Object.entries(value as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b));
-    return Object.fromEntries(entries.map(([k, v]) => [k, sortKeys(v)]));
-  }
-  return value;
+function sortedKeys(_key: string, value: unknown) {
+  if (!isDynamicRecord(value)) return value;
+  return Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)));
 }

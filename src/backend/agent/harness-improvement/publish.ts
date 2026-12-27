@@ -24,7 +24,9 @@ export function publishableRules(
       const proposal = proposals.find((candidate) => candidate.id === version.proposalId);
       if (!proposal?.eval?.adopted) throw new Error(`${artefactId} version ${version.version} has no adopted proposal`);
       if (proposal.route.startsWith("scripted"))
-        throw new Error(`${artefactId} version ${version.version} comes from the scripted model, which is not evidence`);
+        throw new Error(
+          `${artefactId} version ${version.version} comes from the scripted model, which is not evidence`,
+        );
       return { proposal, gate: proposal.eval };
     });
     const latest = sources.at(-1);

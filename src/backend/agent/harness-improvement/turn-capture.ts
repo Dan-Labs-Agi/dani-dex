@@ -107,7 +107,7 @@ function toRunStep(step: ConversationTraceStep, index: number, outcome: ToolOutc
     tool: isTool ? (outcome?.tool ?? (outcome?.shell ? "shell" : (step.app ?? step.activity))) : undefined,
     args: step.command === undefined ? undefined : { command: step.command },
     resultText: isTool ? (outcome?.result ?? undefined) : step.text,
-    ok: step.failed === true ? false : true,
+    ok: step.failed !== true,
     errorText: step.error,
     ...(step.endedAt === null ? {} : { durationMs: Date.parse(step.endedAt) - Date.parse(step.startedAt) }),
   };

@@ -19,10 +19,12 @@ export function unifiedDiff(before: string, after: string, beforeLabel = "curren
 }
 
 function longestCommonSubsequence(a: readonly string[], b: readonly string[]): [number, number][] {
-  const table: number[][] = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0));
+  const width = b.length + 1;
+  const table = new Array<number>((a.length + 1) * width).fill(0);
+  const length = (i: number, j: number): number => table[i * width + j] ?? 0;
   for (let i = a.length - 1; i >= 0; i -= 1) {
     for (let j = b.length - 1; j >= 0; j -= 1) {
-      table[i]![j] = a[i] === b[j] ? (table[i + 1]![j + 1] ?? 0) + 1 : Math.max(table[i + 1]![j] ?? 0, table[i]![j + 1] ?? 0);
+      table[i * width + j] = a[i] === b[j] ? length(i + 1, j + 1) + 1 : Math.max(length(i + 1, j), length(i, j + 1));
     }
   }
   const pairs: [number, number][] = [];
@@ -33,7 +35,7 @@ function longestCommonSubsequence(a: readonly string[], b: readonly string[]): [
       pairs.push([i, j]);
       i += 1;
       j += 1;
-    } else if ((table[i + 1]![j] ?? 0) >= (table[i]![j + 1] ?? 0)) i += 1;
+    } else if (length(i + 1, j) >= length(i, j + 1)) i += 1;
     else j += 1;
   }
   return pairs;

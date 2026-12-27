@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { BASELINE_ARTEFACTS, type ArtefactTexts } from "./eval-runner";
+import { type ArtefactTexts, BASELINE_ARTEFACTS } from "./eval-runner";
 import { tasksFor } from "./eval-set";
 import { evaluateGate } from "./gate";
 import { ScriptedRoute } from "./scripted-route";

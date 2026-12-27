@@ -44,7 +44,11 @@ describe("scoreRun", () => {
 
   it("names wrong arguments from an argument error", () => {
     const score = scoreRun(
-      run([{ tool: "read_file", ok: false, errorText: 'invalid arguments: read_file needs a "path" string' }], null, false),
+      run(
+        [{ tool: "read_file", ok: false, errorText: 'invalid arguments: read_file needs a "path" string' }],
+        null,
+        false,
+      ),
     );
     expect(score.findings[0]?.class).toBe("wrong_arguments");
     expect(score.findings[0]?.target).toBe("tool_schema");

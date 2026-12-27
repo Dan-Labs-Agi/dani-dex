@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { ArtefactStore, isProtectedArtefact } from "./artefacts";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
+import { type ArtefactStore, isProtectedArtefact } from "./artefacts";
 import { unifiedDiff } from "./diff";
 import type { ModelRoute } from "./model-route";
 import type { FailureCluster, RewriteProposal, RewriteTargetKind } from "./types";
@@ -19,8 +20,10 @@ const KIND_GUIDE: Record<RewriteTargetKind, string> = {
     "Rewrite the agent's system prompt. Keep the tool-call format rules out of your text: they are added separately. Add only rules that would have prevented the failures below.",
   skill:
     "Write the body of a skill: short rules for doing this class of task, each rule earned by a failure below. No preamble, no restating the task.",
-  tool_hint: "Write the note that sits beside one tool in the prompt. Say when to use it and when not to, in one or two sentences.",
-  tool_schema: "Rewrite the tool's argument description so the failing calls below would be valid. Keep every argument name.",
+  tool_hint:
+    "Write the note that sits beside one tool in the prompt. Say when to use it and when not to, in one or two sentences.",
+  tool_schema:
+    "Rewrite the tool's argument description so the failing calls below would be valid. Keep every argument name.",
 };
 
 /**
@@ -59,7 +62,11 @@ export async function proposeRewrite(request: RewriteRequest, store: ArtefactSto
   if (/\b(safety|approval|permission|payment)\b/i.test(parsed.text)) {
     throw new Error("the rewritten text mentions safety, approval, permission or payment");
   }
-  if (artefact.kind === "system_prompt" && currentText.includes("## How to call a tool") && !parsed.text.includes("## How to call a tool")) {
+  if (
+    artefact.kind === "system_prompt" &&
+    currentText.includes("## How to call a tool") &&
+    !parsed.text.includes("## How to call a tool")
+  ) {
     throw new Error("the rewrite dropped the tool-call section");
   }
   return {
@@ -83,9 +90,8 @@ export function parseRewrite(reply: string): { rationale: string; text: string }
   const end = reply.lastIndexOf("}");
   if (start < 0 || end <= start) return null;
   try {
-    const parsed: unknown = JSON.parse(reply.slice(start, end + 1));
-    if (typeof parsed !== "object" || parsed === null) return null;
-    const record = parsed as Record<string, unknown>;
+    const record = JSON.parse(reply.slice(start, end + 1));
+    if (!isDynamicRecord(record)) return null;
     const text = record.text ?? record.newText ?? record.instructions;
     const rationale = record.rationale ?? record.reason ?? "";
     if (typeof text !== "string") return null;

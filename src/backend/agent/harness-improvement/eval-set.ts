@@ -1,3 +1,4 @@
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import type { TaskSignals } from "./failure-classifier";
 
 export interface SandboxView {
@@ -22,7 +23,11 @@ export interface EvalTask {
   check(view: SandboxView): CheckResult;
 }
 
-const JSON_TASKS: TaskSignals = { expectedTools: ["read_file", "write_file"], requiresBefore: { write_file: ["read_file"] }, needsTools: true };
+const JSON_TASKS: TaskSignals = {
+  expectedTools: ["read_file", "write_file"],
+  requiresBefore: { write_file: ["read_file"] },
+  needsTools: true,
+};
 
 export const EVAL_TASKS: readonly EvalTask[] = [
   {
@@ -252,13 +257,12 @@ function answerMatches(view: SandboxView, pattern: RegExp): CheckResult {
     : { passed: false, detail: `the answer was "${view.answer.slice(0, 200)}"` };
 }
 
-function jsonHas(view: SandboxView, path: string, expected: Record<string, unknown>): CheckResult {
+function jsonHas(view: SandboxView, path: string, expected: Record<string, string | number | boolean>): CheckResult {
   const text = view.read(path);
   if (text === null) return { passed: false, detail: `${path} is missing` };
   try {
-    const parsed: unknown = JSON.parse(text);
-    if (typeof parsed !== "object" || parsed === null) return { passed: false, detail: `${path} is not an object` };
-    const record = parsed as Record<string, unknown>;
+    const record = JSON.parse(text);
+    if (!isDynamicRecord(record)) return { passed: false, detail: `${path} is not an object` };
     const wrong = Object.entries(expected).filter(([key, value]) => record[key] !== value);
     return wrong.length === 0
       ? { passed: true, detail: `${path} has the expected values` }

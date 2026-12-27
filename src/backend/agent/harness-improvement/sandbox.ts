@@ -1,6 +1,16 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, normalize, sep } from "node:path";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 
 export type ToolErrorKind = "unknown_tool" | "invalid_arguments" | "not_found" | "refused";
 
@@ -161,8 +171,8 @@ export class Sandbox {
 }
 
 function stringArg(args: unknown, key: string): string | undefined {
-  if (typeof args !== "object" || args === null) return undefined;
-  const value = (args as Record<string, unknown>)[key];
+  if (!isDynamicRecord(args)) return undefined;
+  const value = args[key];
   return typeof value === "string" ? value : undefined;
 }
 

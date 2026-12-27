@@ -5,6 +5,7 @@
  * Pollinations OpenAI-compatible endpoint. Any other OpenAI-compatible free
  * endpoint can be pointed at with DANI_HARNESS_FREE_URL / DANI_HARNESS_FREE_MODEL.
  */
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 
 export interface ChatMessage {
   role: "system" | "user" | "assistant";
@@ -74,8 +75,7 @@ export function freeRoute(overrides: { url?: string; model?: string } = {}): Mod
             signal: AbortSignal.timeout(options.timeoutMs ?? 60_000),
           });
           if (!response.ok) throw new Error(`route returned ${response.status}`);
-          const payload: unknown = await response.json();
-          const text = readContent(payload);
+          const text = readContent(await response.json());
           if (text === null) throw new Error("route returned no message content");
           return text;
         } catch (error) {
@@ -93,16 +93,13 @@ export function freeRoute(overrides: { url?: string; model?: string } = {}): Mod
 /** Reads an OpenAI-shaped chat completion, tolerating a plain text body. */
 export function readContent(payload: unknown): string | null {
   if (typeof payload === "string") return payload;
-  if (typeof payload !== "object" || payload === null) return null;
-  const choices = (payload as { choices?: unknown }).choices;
-  if (!Array.isArray(choices) || choices.length === 0) return null;
-  const first = choices[0] as { message?: { content?: unknown } };
-  const content = first.message?.content;
+  if (!isDynamicRecord(payload) || !Array.isArray(payload.choices)) return null;
+  const [first] = payload.choices;
+  if (!isDynamicRecord(first) || !isDynamicRecord(first.message)) return null;
+  const { content } = first.message;
   if (typeof content === "string") return content;
   if (Array.isArray(content)) {
-    return content
-      .map((part) => (typeof part === "object" && part !== null && typeof (part as { text?: unknown }).text === "string" ? (part as { text: string }).text : ""))
-      .join("");
+    return content.map((part) => (isDynamicRecord(part) && typeof part.text === "string" ? part.text : "")).join("");
   }
   return null;
 }

@@ -9,6 +9,12 @@
 
 export const RUN_RECORD_VERSION = 1;
 
+export type JsonValue = string | number | boolean | null | JsonValue[] | JsonObject;
+
+export interface JsonObject {
+  [key: string]: JsonValue;
+}
+
 export type RunStatus = "success" | "failure" | "abandoned";
 
 export interface RunStep {
@@ -56,7 +62,7 @@ export interface RunRecord {
   steps: RunStep[];
   tokens?: number | null;
   artefacts?: RunArtefacts;
-  meta?: Record<string, unknown>;
+  meta?: JsonObject;
 }
 
 export interface RunQuery {

@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { unifiedDiff } from "./diff";
 import type { ArtefactTexts } from "./eval-runner";
 import type { RewriteTargetKind } from "./types";
@@ -70,7 +71,13 @@ export class ArtefactStore {
     const before = this.current(id);
     if (before.trim() === text.trim()) throw new Error("the proposed text is identical to the current text");
     const diff = unifiedDiff(before, text);
-    artefact.versions.push({ version: artefact.versions.length + 1, text, at: new Date().toISOString(), proposalId, reason });
+    artefact.versions.push({
+      version: artefact.versions.length + 1,
+      text,
+      at: new Date().toISOString(),
+      proposalId,
+      reason,
+    });
     this.#save();
     return { version: artefact.versions.length, diff };
   }
@@ -107,8 +114,8 @@ export class ArtefactStore {
   #load(seed: Record<string, { kind: RewriteTargetKind; text: string }>): Record<string, StoredArtefact> {
     if (existsSync(this.#file)) {
       try {
-        const parsed: unknown = JSON.parse(readFileSync(this.#file, "utf8"));
-        if (parsed && typeof parsed === "object") return { ...seeded(seed), ...(parsed as Record<string, StoredArtefact>) };
+        const saved: Record<string, StoredArtefact> | null = JSON.parse(readFileSync(this.#file, "utf8"));
+        if (isDynamicRecord(saved)) return { ...seeded(seed), ...saved };
       } catch {
         // A corrupt file is rebuilt from the seed rather than blocking the loop.
       }

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { TrajectoryStore } from "./trajectory-store";
-import type { RunArtefacts, RunOutcome, RunRecord, RunStatus, RunStep } from "./types";
+import type { TrajectoryStore } from "./trajectory-store";
+import type { JsonObject, RunArtefacts, RunOutcome, RunRecord, RunStatus, RunStep } from "./types";
 
 export interface RunStart {
   agentId: string;
@@ -10,7 +10,7 @@ export interface RunStart {
   taskId?: string | null;
   startedAt?: string;
   artefacts?: RunArtefacts;
-  meta?: Record<string, unknown>;
+  meta?: JsonObject;
 }
 
 export interface RunFinish {

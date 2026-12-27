@@ -44,7 +44,9 @@ export async function evaluateGate(options: GateOptions): Promise<GateResult> {
   });
   const baselinePassed = comparable.filter((taskId) => before.get(taskId)?.passed === true).length;
   const candidatePassed = comparable.filter((taskId) => after.get(taskId)?.passed === true).length;
-  const regressions = comparable.filter((taskId) => after.get(taskId)?.passed === false && before.get(taskId)?.passed === true);
+  const regressions = comparable.filter(
+    (taskId) => after.get(taskId)?.passed === false && before.get(taskId)?.passed === true,
+  );
   const delta = candidatePassed - baselinePassed;
 
   const coverageShort = comparable.length < MIN_SCORED_TASKS;

@@ -23,7 +23,8 @@ export function clusterFailures(runs: readonly RunRecord[], scores: readonly Run
       const existing = byId.get(id);
       if (existing) {
         existing.count += 1;
-        if (!existing.runIds.includes(run.runId) && existing.runIds.length < RUN_ID_LIMIT) existing.runIds.push(run.runId);
+        if (!existing.runIds.includes(run.runId) && existing.runIds.length < RUN_ID_LIMIT)
+          existing.runIds.push(run.runId);
         if (run.taskId && !existing.taskIds.includes(run.taskId)) existing.taskIds.push(run.taskId);
         if (run.startedAt > existing.lastSeen) existing.lastSeen = run.startedAt;
         if (run.startedAt < existing.firstSeen) existing.firstSeen = run.startedAt;

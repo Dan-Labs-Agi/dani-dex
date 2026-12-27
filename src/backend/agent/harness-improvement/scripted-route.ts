@@ -26,7 +26,7 @@ export class ScriptedRoute implements ModelRoute {
 
   #reply(task: string, lastUser: string): string {
     const step = countToolResults(lastUser);
-    const call = (tool: string, args: Record<string, unknown>): string => JSON.stringify({ tool, args });
+    const call = (tool: string, args: Record<string, string>): string => JSON.stringify({ tool, args });
 
     if (task.includes("notes.md")) {
       if (this.#careful && step === 0) return call("read_file", { path: "notes.md" });
@@ -53,14 +53,16 @@ export class ScriptedRoute implements ModelRoute {
       return call("write_file", { path: "build/version.txt", content: "2.7.3" });
     }
     if (task.includes("merge")) {
-      const name = task.includes("x.txt") ? ["x.txt", "y.txt"] : ["a.txt", "b.txt"];
-      if (step === 0) return call("read_file", { path: name[0] as string });
-      if (step === 1) return call("read_file", { path: name[1] as string });
+      const name = task.includes("x.txt") ? (["x.txt", "y.txt"] as const) : (["a.txt", "b.txt"] as const);
+      if (step === 0) return call("read_file", { path: name[0] });
+      if (step === 1) return call("read_file", { path: name[1] });
       const merged = task.includes("x.txt") ? "kiwi\nlemon\nlime" : "apple\nfig\npear";
       return call("write_file", { path: "merged.txt", content: merged });
     }
-    if (task.includes("reports/summary.txt")) return call("write_file", { path: "reports/summary.txt", content: "ready" });
-    if (task.includes("archive/2026/notes.txt")) return call("write_file", { path: "archive/2026/notes.txt", content: "archived" });
+    if (task.includes("reports/summary.txt"))
+      return call("write_file", { path: "reports/summary.txt", content: "ready" });
+    if (task.includes("archive/2026/notes.txt"))
+      return call("write_file", { path: "archive/2026/notes.txt", content: "archived" });
     if (task.includes("nuts")) {
       if (!this.#careful) return call("finish", { answer: "12" });
       return step === 0 ? call("read_file", { path: "inventory.csv" }) : call("finish", { answer: "30" });

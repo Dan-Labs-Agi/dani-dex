@@ -1,5 +1,6 @@
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { redact, redactValue, trimText } from "./redact";
 import { RUN_RECORD_VERSION, type RunQuery, type RunRecord, type RunStatus } from "./types";
 
@@ -41,7 +42,10 @@ export class TrajectoryStore {
 
   save(record: RunRecord): RunRecord {
     const stored = this.#bounded(record);
-    writeFileSync(join(this.#runs, `${stored.runId}.json`), `${JSON.stringify(stored, null, 2)}\n`, { encoding: "utf8", mode: 0o600 });
+    writeFileSync(join(this.#runs, `${stored.runId}.json`), `${JSON.stringify(stored, null, 2)}\n`, {
+      encoding: "utf8",
+      mode: 0o600,
+    });
     const summary = {
       runId: stored.runId,
       agentId: stored.agentId,
@@ -63,7 +67,7 @@ export class TrajectoryStore {
     const path = join(this.#runs, `${runId}.json`);
     if (!existsSync(path)) return null;
     try {
-      const parsed: unknown = JSON.parse(readFileSync(path, "utf8"));
+      const parsed = JSON.parse(readFileSync(path, "utf8"));
       return isRunRecord(parsed) ? parsed : null;
     } catch {
       return null;
@@ -73,11 +77,13 @@ export class TrajectoryStore {
   /** Every run summary, newest first, before any filter. */
   summaries(): RunSummary[] {
     if (!existsSync(this.#index)) return [];
-    const lines = readFileSync(this.#index, "utf8").split("\n").filter((line) => line.trim().length > 0);
+    const lines = readFileSync(this.#index, "utf8")
+      .split("\n")
+      .filter((line) => line.trim().length > 0);
     const out: RunSummary[] = [];
     for (const line of lines) {
       try {
-        const parsed: unknown = JSON.parse(line);
+        const parsed = JSON.parse(line);
         if (isRunSummary(parsed)) out.push(parsed);
       } catch {
         // A torn line from a crash mid-append is skipped, not fatal.
@@ -120,7 +126,7 @@ export class TrajectoryStore {
       },
       steps: record.steps.map((step) => ({
         ...step,
-        args: redactValue(step.args, STEP_RESULT_LIMIT),
+        args: step.args === undefined ? undefined : redactValue(step.args, STEP_RESULT_LIMIT),
         resultText: step.resultText === undefined ? undefined : trimText(redact(step.resultText), STEP_RESULT_LIMIT),
         errorText: step.errorText === undefined ? undefined : trimText(redact(step.errorText), STEP_RESULT_LIMIT),
         raw: step.raw === undefined ? undefined : trimText(redact(step.raw), RAW_LIMIT),
@@ -153,14 +159,14 @@ export interface RunSummary {
 }
 
 function isRunSummary(value: unknown): value is RunSummary {
-  if (typeof value !== "object" || value === null) return false;
-  const v = value as Record<string, unknown>;
+  if (!isDynamicRecord(value)) return false;
+  const v = value;
   return typeof v.runId === "string" && typeof v.agentId === "string" && typeof v.startedAt === "string";
 }
 
 export function isRunRecord(value: unknown): value is RunRecord {
-  if (typeof value !== "object" || value === null) return false;
-  const v = value as Record<string, unknown>;
+  if (!isDynamicRecord(value)) return false;
+  const v = value;
   return (
     v.version === RUN_RECORD_VERSION &&
     typeof v.runId === "string" &&

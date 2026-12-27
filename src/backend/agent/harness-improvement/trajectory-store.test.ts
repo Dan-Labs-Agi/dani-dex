@@ -65,7 +65,9 @@ describe("TrajectoryStore", () => {
   it("masks a credential in the arguments of a tool call", () => {
     const root = mkdtempSync(join(tmpdir(), "store-"));
     const args = { command: "curl -H 'Authorization: Bearer abcdefghijklmnop'", token: "short", path: "notes.md" };
-    new TrajectoryStore({ root }).save(record("run-a", { steps: [{ index: 0, at: "", kind: "tool", tool: "shell", args }] }));
+    new TrajectoryStore({ root }).save(
+      record("run-a", { steps: [{ index: 0, at: "", kind: "tool", tool: "shell", args }] }),
+    );
     const text = readFileSync(join(root, "runs", "run-a.json"), "utf8");
     expect(text).not.toContain("abcdefghijklmnop");
     expect(text).not.toContain("short");
@@ -78,7 +80,9 @@ describe("TrajectoryStore", () => {
     const long = `${"a".repeat(3_000)}END`;
     store.save(
       record("run-a", {
-        steps: [{ index: 0, at: "2026-12-27T00:00:00.000Z", kind: "tool", tool: "read_file", ok: true, resultText: long }],
+        steps: [
+          { index: 0, at: "2026-12-27T00:00:00.000Z", kind: "tool", tool: "read_file", ok: true, resultText: long },
+        ],
       }),
     );
     const stored = store.read("run-a")?.steps[0]?.resultText ?? "";

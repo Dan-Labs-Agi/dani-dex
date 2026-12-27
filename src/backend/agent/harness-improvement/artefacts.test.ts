@@ -15,7 +15,12 @@ describe("ArtefactStore", () => {
   it("starts at version 1 and applies a new version with a diff", () => {
     const store = fresh();
     expect(store.version("system_prompt")).toBe(1);
-    const applied = store.apply("system_prompt", "Read a file before you change it.", "rewrite-1", "writes without reads");
+    const applied = store.apply(
+      "system_prompt",
+      "Read a file before you change it.",
+      "rewrite-1",
+      "writes without reads",
+    );
     expect(applied.version).toBe(2);
     expect(applied.diff).toContain("+Read a file before you change it.");
     expect(store.current("system_prompt")).toBe("Read a file before you change it.");
@@ -72,7 +77,10 @@ describe("ArtefactStore", () => {
         steps: [{ index: 0, at: "2026-01-01T00:00:00.000Z", kind: "tool", tool, ok: true }],
       };
       const finding = { class: "wrong_tool", stepIndex: 0, evidence: "e", target: "tool_hint" } as const;
-      const [cluster] = clusterFailures([run], [{ runId: "run-1", taskId: "t", passed: false, findings: [finding], primary: "wrong_tool" }]);
+      const [cluster] = clusterFailures(
+        [run],
+        [{ runId: "run-1", taskId: "t", passed: false, findings: [finding], primary: "wrong_tool" }],
+      );
       return cluster && artefactForCluster(cluster, store);
     };
     expect(targetFor("list_files")).toBe("tool_hint:list_files");

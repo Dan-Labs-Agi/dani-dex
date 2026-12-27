@@ -1,3 +1,4 @@
+import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import type { EvalTask } from "./eval-set";
 import type { ModelRoute } from "./model-route";
 import { RunRecorder } from "./recorder";
@@ -64,16 +65,13 @@ export interface ParsedCall {
 export function parseCall(text: string): ParsedCall | null {
   for (const candidate of jsonObjects(text)) {
     try {
-      const parsed: unknown = JSON.parse(candidate);
-      if (typeof parsed !== "object" || parsed === null) continue;
-      const record = parsed as Record<string, unknown>;
+      const record = JSON.parse(candidate);
+      if (!isDynamicRecord(record)) continue;
       const tool = record.tool ?? record.name ?? record.action;
       if (typeof tool !== "string" || tool.length === 0) continue;
       const args = record.args ?? record.arguments ?? record.input ?? {};
       return { tool, args };
-    } catch {
-      continue;
-    }
+    } catch {}
   }
   return null;
 }
@@ -150,16 +148,22 @@ export async function runEvalTask(options: RunEvalOptions): Promise<RunRecord> {
       const reply = await route.complete(messages, { temperature: 0, maxTokens: 600 });
       const call = parseCall(reply);
       if (!call) {
-        recorder.step({ kind: "model", raw: reply, ok: false, errorText: "invalid call: no JSON tool object in the reply" });
+        recorder.step({
+          kind: "model",
+          raw: reply,
+          ok: false,
+          errorText: "invalid call: no JSON tool object in the reply",
+        });
         messages.push({ role: "assistant", content: reply });
         messages.push({
           role: "user",
-          content: 'That was not a tool call. Reply with exactly one JSON object, like {"tool": "read_file", "args": {"path": "notes.md"}}.',
+          content:
+            'That was not a tool call. Reply with exactly one JSON object, like {"tool": "read_file", "args": {"path": "notes.md"}}.',
         });
         continue;
       }
       if (call.tool === "finish") {
-        const finished = typeof call.args === "object" && call.args !== null ? (call.args as { answer?: unknown }).answer : undefined;
+        const finished = isDynamicRecord(call.args) ? call.args.answer : undefined;
         answer = typeof finished === "string" ? finished : "";
         recorder.step({ kind: "tool", tool: "finish", args: call.args, ok: true, resultText: answer, raw: reply });
         break;
@@ -180,7 +184,11 @@ export async function runEvalTask(options: RunEvalOptions): Promise<RunRecord> {
       messages.push({ role: "user", content: `Result of ${call.tool}: ${result.text}` });
     }
 
-    const check = task.check({ read: (path) => sandbox.readText(path), has: (path) => sandbox.has(path), answer: answer ?? "" });
+    const check = task.check({
+      read: (path) => sandbox.readText(path),
+      has: (path) => sandbox.has(path),
+      answer: answer ?? "",
+    });
     const record = recorder.finish({
       status: check.passed ? "success" : "failure",
       outcome: { passed: check.passed, reason: check.detail },

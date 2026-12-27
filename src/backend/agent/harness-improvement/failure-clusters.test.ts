@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { clusterFailures } from "./failure-clusters";
 import { scoreRuns } from "./failure-classifier";
+import { clusterFailures } from "./failure-clusters";
 import type { RunRecord } from "./types";
 
 function failingRun(runId: string, taskId: string, seconds: number): RunRecord {

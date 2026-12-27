@@ -6,8 +6,15 @@ import { describe, expect, it } from "vitest";
 import { TrajectoryStore } from "./trajectory-store";
 import { captureTurnTrace, configureHarnessCapture, harnessCaptureRoot } from "./turn-capture";
 
-function message(author: string, text: string): ConversationMessage {
-  return { id: `m-${author}-${text.length}`, turnId: "turn-1", author, text, createdAt: "2026-12-27T00:00:00.000Z", status: "completed" } as unknown as ConversationMessage;
+function message(author: ConversationMessage["author"], text: string): ConversationMessage {
+  return {
+    id: `m-${author}-${text.length}`,
+    turnId: "turn-1",
+    author,
+    text,
+    createdAt: "2026-12-27T00:00:00.000Z",
+    status: "completed",
+  };
 }
 
 const TRACE: ConversationTurnTrace = {
@@ -15,7 +22,14 @@ const TRACE: ConversationTurnTrace = {
   endedAt: "2026-12-27T00:00:05.000Z",
   result: "completed",
   steps: [
-    { id: "s1", kind: "tool", activity: "reading", text: "notes.md contents", startedAt: "2026-12-27T00:00:01.000Z", endedAt: "2026-12-27T00:00:02.000Z" },
+    {
+      id: "s1",
+      kind: "tool",
+      activity: "reading",
+      text: "notes.md contents",
+      startedAt: "2026-12-27T00:00:01.000Z",
+      endedAt: "2026-12-27T00:00:02.000Z",
+    },
     {
       id: "s2",
       kind: "tool",
@@ -46,8 +60,7 @@ describe("captureTurnTrace", () => {
       trace: TRACE,
       messages: [message("user", "add a line to notes.md"), message("assistant", "done")],
     });
-    expect(runId).not.toBeNull();
-    const run = new TrajectoryStore({ root }).read(runId as string);
+    const run = new TrajectoryStore({ root }).read(runId ?? "");
     expect(run?.taskText).toBe("add a line to notes.md");
     expect(run?.finalAnswer).toBe("done");
     expect(run?.model).toBe("dani-free-auto");
@@ -62,15 +75,37 @@ describe("captureTurnTrace", () => {
   it("writes nothing when capture is off", () => {
     const root = mkdtempSync(join(tmpdir(), "capture-"));
     configureHarnessCapture({ root, enabled: false });
-    expect(captureTurnTrace({ agentId: "a", turnId: "t", status: "completed", model: null, provider: null, toolOutcomes: new Map(), trace: TRACE, messages: [] })).toBeNull();
+    expect(
+      captureTurnTrace({
+        agentId: "a",
+        turnId: "t",
+        status: "completed",
+        model: null,
+        provider: null,
+        toolOutcomes: new Map(),
+        trace: TRACE,
+        messages: [],
+      }),
+    ).toBeNull();
     configureHarnessCapture({ enabled: true });
   });
 
   it("never throws, even with an unreadable trace", () => {
     const root = mkdtempSync(join(tmpdir(), "capture-"));
     configureHarnessCapture({ root, enabled: true });
-    const broken = { startedAt: "x", endedAt: null, steps: null } as unknown as ConversationTurnTrace;
-    expect(captureTurnTrace({ agentId: "a", turnId: "t", status: "completed", model: null, provider: null, toolOutcomes: new Map(), trace: broken, messages: [] })).toBeNull();
+    const broken: ConversationTurnTrace = JSON.parse('{"startedAt":"x","endedAt":null,"steps":null}');
+    expect(
+      captureTurnTrace({
+        agentId: "a",
+        turnId: "t",
+        status: "completed",
+        model: null,
+        provider: null,
+        toolOutcomes: new Map(),
+        trace: broken,
+        messages: [],
+      }),
+    ).toBeNull();
     expect(harnessCaptureRoot()).toBe(root);
   });
 });
