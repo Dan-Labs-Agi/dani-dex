@@ -1057,7 +1057,7 @@ export class ProviderRuntimeManager extends EventEmitter<ProviderRuntimeManagerE
       }
       if (!response.ok || (offset > 0 && response.status !== 206)) {
         return yield* new ProviderRuntimeFailure({
-          cause: new Error(sourceText("error.provider.downloadHttp", { status: response.status })),
+          cause: new Error(sourceText("error.provider.downloadHttp")),
         });
       }
       if (!response.body)
@@ -1254,7 +1254,7 @@ export class ProviderRuntimeManager extends EventEmitter<ProviderRuntimeManagerE
       ).pipe(Effect.mapError(({ cause }) => requestFailure(url, cause)));
       if (!response.ok)
         return yield* new ProviderRuntimeFailure({
-          cause: new Error(sourceText("error.provider.metadataHttp", { status: response.status })),
+          cause: new Error(sourceText("error.provider.metadataHttp")),
         });
       const value = yield* readLimitedBody(response, sourceText("error.provider.metadataTooLarge"));
       if (!value)

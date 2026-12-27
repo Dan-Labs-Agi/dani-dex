@@ -9,6 +9,7 @@ import { sourceText } from "@dani-dex/i18n/source";
 import { createDaniDexLogger } from "@dani-dex/logging";
 import { Effect } from "effect";
 import type { DynamicToolCallParams } from "../../protocol";
+import type { ToolApprovalDecision } from "../attention-registry";
 import {
   profileToolErrorMessage,
   restrictionInput,
@@ -59,6 +60,10 @@ export const handleUpdateAgentsTool = Effect.fn("UpdateAgentsTool.handle")(
       | "updateAgent"
       | "redactMcp"
     >,
+    owner: {
+      requestedByPerson: boolean;
+      approve(reason: string): Effect.Effect<ToolApprovalDecision, ToolOperationFailed>;
+    },
   ): Effect.fn.Return<DaniDexToolResponse, ToolOperationFailed> {
     const { agentIds, provider, model, reasoningEffort, access, computerUse, notifications } =
       updateAgentsToolSchema.parse(params.arguments, { reportInput: true });
@@ -75,6 +80,28 @@ export const handleUpdateAgentsTool = Effect.fn("UpdateAgentsTool.handle")(
       );
       requestedToolModel(runtimeRequest, [...hooks.listModels(), ...accountOnly]);
     }
+    const granted = new Set<string>();
+    if (computerUse === true && owner.requestedByPerson) {
+      const agents = hooks.listAgents();
+      const off = [...new Set(agentIds)].flatMap((id) =>
+        agents.filter((agent) => agent.id === id && widensAgentSettings(agent, undefined, true)),
+      );
+      if (off.length > 0) {
+        const decision = yield* owner.approve(
+          sourceText("status.agent.computerUseOn", { names: off.map(({ name }) => JSON.stringify(name)).join(", ") }),
+        );
+        if (decision !== "accept") {
+          return daniDexToolResult({
+            status: decision === "cancel" ? "cancelled" : "declined",
+            next:
+              decision === "cancel"
+                ? "Nobody answered the card, so no setting changed."
+                : "The user selected Deny, so no setting changed. Do not ask again for this request.",
+          });
+        }
+        for (const { id } of off) granted.add(id);
+      }
+    }
     const failed = (agentId: string, message: string): AgentResult => ({ agentId, ok: false, error: message });
     const failure = (agentId: string, cause: unknown) =>
       Effect.sync(() => {
@@ -88,7 +115,7 @@ export const handleUpdateAgentsTool = Effect.fn("UpdateAgentsTool.handle")(
         const agents = hooks.listAgents();
         const target = agents.find((agent) => agent.id === agentId);
         if (!target) return failed(agentId, unknownAgentMessage(agentId, agents));
-        if (widensAgentSettings(target, access, computerUse)) {
+        if (widensAgentSettings(target, access, granted.has(agentId) ? undefined : computerUse)) {
           return failed(agentId, sourceText("error.agent.onlyUserWidensSettings"));
         }
         const ownProvider = provider ?? target.provider;
@@ -104,6 +131,7 @@ export const handleUpdateAgentsTool = Effect.fn("UpdateAgentsTool.handle")(
             ...(notifications === undefined ? {} : { notifications }),
             ...runtime,
             ...restrictionInput(access, computerUse),
+            ...(granted.has(agentId) ? { computerUse: true } : {}),
           },
           senderAgentId,
         );

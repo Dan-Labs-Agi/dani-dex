@@ -18,7 +18,7 @@ export const messages = {
   "error.auth.serviceUnreachable":
     "Dani Dex nie może połączyć się z usługą kont. Sprawdź połączenie i spróbuj ponownie.",
   "error.auth.serviceTimeout": "Usługa kont nie odpowiedziała na czas. Spróbuj ponownie.",
-  "error.auth.serviceStatus": "Usługa kont zwróciła błąd ({status}). Spróbuj ponownie później.",
+  "error.auth.serviceStatus": "Usługa kont zwróciła błąd. Spróbuj ponownie później.",
   "error.auth.invalidHostedServer": "Usługa kont zwróciła nieprawidłowy serwer hostowany.",
   "error.auth.invalidServerClaim": "Usługa kont zwróciła nieprawidłowy kod serwera.",
   "error.auth.codeNotSent": "Dani Dex nie mógł wysłać kodu logowania.",

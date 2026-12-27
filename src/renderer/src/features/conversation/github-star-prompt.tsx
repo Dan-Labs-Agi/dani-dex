@@ -9,6 +9,12 @@ const SENDS_BEFORE_PROMPT = 3;
 const QUIET_START_MS = 10 * 60_000;
 const TOAST_ID = "github-star-prompt";
 
+let shownThisSession = false;
+
+export function githubStarPromptShownThisSession(): boolean {
+  return shownThisSession;
+}
+
 export function noteAgentMessageSent(): void {
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY) ?? "";
@@ -22,6 +28,7 @@ export function noteAgentMessageSent(): void {
   } catch {
     return;
   }
+  shownThisSession = true;
 
   const [thanked, setThanked] = createSignal(false);
   const close = () => toast.dismiss(TOAST_ID);

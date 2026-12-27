@@ -16,8 +16,8 @@ import { findModelOption, providerAccountName } from "@dani-dex/ui/components/pr
 import { ComposerModelPicker } from "@dani-dex/ui/features/conversation/ComposerModelPicker";
 import { ComposerModeMenu } from "@dani-dex/ui/features/conversation/ComposerModeMenu";
 import { useText } from "@dani-dex/ui/text";
-import { Show } from "solid-js";
-import { useConversationViewScope } from "./conversation-scope";
+import { Show, untrack } from "solid-js";
+import { type ComposerControlsScope, useConversationViewScope } from "./conversation-scope";
 
 interface BadgeRuntime {
   provider: AgentProviderRef;
@@ -26,8 +26,13 @@ interface BadgeRuntime {
   providerAccountId?: string | undefined;
 }
 
-export function ComposerModelControl() {
+interface ComposerControlProps {
+  scope?: ComposerControlsScope | undefined;
+}
+
+export function ComposerModelControl(input: ComposerControlProps) {
   const { t } = useText();
+  const scope: ComposerControlsScope = untrack(() => input.scope) ?? useConversationViewScope();
   const {
     agentActivity,
     fastMode,
@@ -40,7 +45,7 @@ export function ComposerModelControl() {
     settingsModel,
     settingsProvider,
     settingsReasoning,
-  } = useConversationViewScope();
+  } = scope;
   const runningThreads = () => props.threads?.running ?? 0;
   const working = () => agentActivity() === "Working";
   const providerName = (provider: AgentProviderRef) =>
@@ -119,8 +124,8 @@ export function ComposerModelControl() {
   );
 }
 
-export function ComposerModeControl() {
-  const { props } = useConversationViewScope();
+export function ComposerModeControl(input: ComposerControlProps) {
+  const { props }: ComposerControlsScope = untrack(() => input.scope) ?? useConversationViewScope();
   const provider = () => (props.agent && isKnownAgentProvider(props.agent.provider) ? props.agent.provider : undefined);
   return (
     <Show when={props.onUpdateAgentPermissions && props.agentMode}>

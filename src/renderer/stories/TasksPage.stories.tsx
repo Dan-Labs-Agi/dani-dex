@@ -1,11 +1,14 @@
 import type { AgentApproval, AgentTask, ConversationSnapshot } from "@dani-dex/contracts/ipc";
 import type { AgentProfile } from "@dani-dex/ui/data";
-import { onCleanup } from "solid-js";
+import { merge, onCleanup } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
+import { createConversationController } from "../src/features/conversation/conversation-controller";
+import { ConversationControllerProvider } from "../src/features/conversation/conversation-controller-context";
+import { createStartComposer } from "../src/features/tasks/start-composer";
 import { TasksView } from "../src/features/tasks/TasksView";
 import { desktopTasksSource } from "../src/features/tasks/tasks-port";
-import { PlatformProvider } from "../src/platform";
+import { CONVERSATION_STORY_ARGS, StoryAppProviders } from "./conversation-story-support";
 import { requireFixture, STORY_AGENTS } from "./fixtures";
 import { createMockDaniDex } from "./mock-dani-dex";
 
@@ -197,28 +200,44 @@ function TasksPageStory(props: {
     };
   }
   window.daniDex = mock.api;
+  const controller = createConversationController({ onTypingChange: () => {} });
   onCleanup(() => {
     mock.dispose();
     window.daniDex = previousApi;
   });
   return (
-    <PlatformProvider>
-      <div style={{ height: "100vh" }}>
-        <TasksView
-          serverId="local"
-          hostName="This computer"
-          onBack={fn()}
-          source={desktopTasksSource()}
-          agents={props.agents ?? TASK_AGENTS}
-          onOpenLink={fn()}
-          onAttachmentAction={fn()}
-          approvals={props.approvals ?? []}
-          onRespondApproval={fn(async () => true)}
-          waitsForAnswer={props.waitsForAnswer}
-          onOpenInChat={fn()}
-        />
-      </div>
-    </PlatformProvider>
+    <StoryAppProviders>
+      <ConversationControllerProvider controller={controller}>
+        <div style={{ height: "100vh" }}>
+          <TasksView
+            serverId="local"
+            hostName="This computer"
+            onBack={fn()}
+            source={desktopTasksSource()}
+            agents={props.agents ?? TASK_AGENTS}
+            composer={(target) =>
+              createStartComposer(
+                merge(CONVERSATION_STORY_ARGS, {
+                  get agent() {
+                    return (props.agents ?? TASK_AGENTS).find((agent) => agent.id === target.agentId());
+                  },
+                  get threads() {
+                    return { running: target.runningThreads() };
+                  },
+                }),
+                target,
+              )
+            }
+            onOpenLink={fn()}
+            onAttachmentAction={fn()}
+            approvals={props.approvals ?? []}
+            onRespondApproval={fn(async () => true)}
+            waitsForAnswer={props.waitsForAnswer}
+            onOpenInChat={fn()}
+          />
+        </div>
+      </ConversationControllerProvider>
+    </StoryAppProviders>
   );
 }
 

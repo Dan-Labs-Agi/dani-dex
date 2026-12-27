@@ -56,7 +56,7 @@ const FREEAI_URL = "https://www.freeai.com/api/v1/chat/completions";
 const FREEAI_MODEL = "auto/coding:free";
 const GATEWAY_URL = "https://api.kilo.ai/api/gateway/chat/completions";
 const GATEWAY_MODELS = [
-  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "kilo-auto/free",
   "nvidia/nemotron-3.5-super-vl:free",
   "nvidia/nemotron-3.5-lightning:free",
   "openrouter/free",

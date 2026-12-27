@@ -1,4 +1,4 @@
-import { isKnownAgentProvider, providerDisplayName } from "@dani-dex/contracts/agent-providers";
+import { providerDisplayName } from "@dani-dex/contracts/agent-providers";
 import {
   type FileQuoteTarget,
   fileQuoteId,
@@ -16,9 +16,7 @@ import {
   relayableSignInLink,
   type UpdateAgentInput,
 } from "@dani-dex/contracts/ipc";
-import { AGENT_FAST_MODE_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-fast-mode-v1";
 import { AGENT_PERSONAS_CAPABILITY, requestedPersonaRole } from "@dani-dex/contracts/team-protocol/agent-personas-v1";
-import { AGENT_SPEED_CAPABILITY } from "@dani-dex/contracts/team-protocol/agent-speed-v1";
 import { dialogShown, toast } from "@dani-dex/ui";
 import type { QuestionPromptComposerAnswer } from "@dani-dex/ui/components/QuestionPromptBubble";
 import { awaitingReplyEnded } from "@dani-dex/ui/features/conversation/AwaitingReplies";
@@ -60,6 +58,7 @@ import { conversationPort } from "./conversation-port";
 import { conversationRuntime } from "./conversation-runtime";
 import type {
   AgentSettingsRequest,
+  ComposerControlsProps,
   ComposerDraft,
   ConversationProps,
   ConversationTarget,
@@ -75,7 +74,7 @@ import {
   workspaceAgentOfPath,
 } from "./quoted-text";
 import type { SkillSuggestionSaveResult } from "./SkillSuggestionChatCard";
-import { createActivityStore } from "./stores/activity-store";
+import { createActivityStore, type TurnRuntime } from "./stores/activity-store";
 import { createBrowserStore } from "./stores/browser-store";
 import { createComposerActions } from "./stores/composer-actions";
 import { conversationOwnerId, createComposerStore, currentConversationTarget } from "./stores/composer-store";
@@ -88,7 +87,7 @@ import { createQueueStore } from "./stores/queue-store";
 import { createReplyJumpStore } from "./stores/reply-jump-store";
 import { createScrollStore } from "./stores/scroll-store";
 import { createSearchStore } from "./stores/search-store";
-import { createSettingsStore, runtimeSettingsEqual } from "./stores/settings-store";
+import { createSettingsStore } from "./stores/settings-store";
 import { createSideQuestionStore } from "./stores/side-question-store";
 import { createSkillsStore } from "./stores/skills-store";
 import { createThreadComposerActions } from "./stores/thread-composer-actions";
@@ -1392,7 +1391,18 @@ export function createConversationViewScope(props: ConversationProps) {
     viewIsMounted,
     saveAgentPatch,
   });
-  const { updateRuntimeSettings, selectAndConfirmModel, selectAndConfirmReasoning } = settings;
+  const {
+    updateRuntimeSettings,
+    selectAndConfirmModel,
+    selectAndConfirmReasoning,
+    changeFastMode,
+    fastMode,
+    ultrafast,
+    fastModeChange,
+    fastModeConfirmationOpen,
+    confirmFastMode,
+    cancelFastModeConfirmation,
+  } = settings;
   let scrollElement: HTMLDivElement | undefined;
   let virtualRoot: HTMLDivElement | undefined;
   let liveBlock: HTMLDivElement | undefined;
@@ -1562,7 +1572,6 @@ export function createConversationViewScope(props: ConversationProps) {
   onCleanup(stopChatGlides);
   let lastPanelAgentId: string | undefined;
   const [quoteRequest, setQuoteRequest] = createSignal<QuoteRequest | undefined>(undefined);
-  let lastRuntimeSettingsSignature: string | undefined;
   async function saveAgentPatch(
     updates: Omit<UpdateAgentInput, "agentId">,
     targetAgentId = props.agent?.id,
@@ -1571,66 +1580,6 @@ export function createConversationViewScope(props: ConversationProps) {
     if (!agentId) return false;
     await props.onUpdateAgent(agentId, updates);
     return true;
-  }
-  const [fastModeDraft, setFastModeDraft] = createSignal<{ agentId: string; fastMode: boolean; ultrafast: boolean }>();
-  const fastMode = () => {
-    const draft = fastModeDraft();
-    return draft && draft.agentId === props.agent?.id ? draft.fastMode : props.agent?.fastMode === true;
-  };
-  const ultrafast = () => {
-    const draft = fastModeDraft();
-    return draft && draft.agentId === props.agent?.id ? draft.ultrafast : props.agent?.ultrafast === true;
-  };
-  const fastModeChange = () =>
-    props.server?.kind === "local" ||
-    serverSupportsCapability(props.server, AGENT_SPEED_CAPABILITY) ||
-    serverSupportsCapability(props.server, AGENT_FAST_MODE_CAPABILITY)
-      ? (next: boolean, nextUltrafast: boolean) => requestFastMode(next, nextUltrafast)
-      : undefined;
-  const [fastModeConfirmation, setFastModeConfirmation] = createSignal<string>();
-  function requestFastMode(next: boolean, nextUltrafast: boolean): void {
-    const agentId = props.agent?.id;
-    if (next && agentId && settingsProvider() === "claude") {
-      setFastModeConfirmation(agentId);
-      return;
-    }
-    void changeFastMode(next, nextUltrafast);
-  }
-  createEffect(
-    () => props.agent?.id,
-    (agentId) => {
-      if (agentId !== untrack(fastModeConfirmation)) setFastModeConfirmation(undefined);
-    },
-  );
-  const fastModeConfirmationOpen = () => {
-    const agentId = fastModeConfirmation();
-    return agentId !== undefined && agentId === props.agent?.id;
-  };
-  function confirmFastMode(): void {
-    if (!fastModeConfirmationOpen()) return;
-    setFastModeConfirmation(undefined);
-    void changeFastMode(true, false);
-  }
-  function cancelFastModeConfirmation(): void {
-    setFastModeConfirmation(undefined);
-  }
-  async function changeFastMode(next: boolean, nextUltrafast: boolean): Promise<void> {
-    const agentId = props.agent?.id;
-    if (!agentId) return;
-    const draft = { agentId, fastMode: next, ultrafast: next && nextUltrafast };
-    setFastModeDraft(draft);
-    setScopedComposerError(null);
-    const { t, errorMessage } = currentText();
-    let saved = false;
-    let failure = t("composer.error.changeFastMode");
-    try {
-      saved = await saveAgentPatch({ fastMode: next, ...(draft.ultrafast ? { ultrafast: true } : {}) }, agentId);
-    } catch (error) {
-      failure = errorMessage(error, failure);
-    }
-    if (fastModeDraft() !== draft) return;
-    setFastModeDraft(undefined);
-    if (!saved && props.agent?.id === agentId) setScopedComposerError(failure);
   }
 
   onSettled(() => {
@@ -2191,55 +2140,6 @@ export function createConversationViewScope(props: ConversationProps) {
     if (latestScrollFrame !== undefined) cancelAnimationFrame(latestScrollFrame);
     if (latestScrollSettleFrame !== undefined) cancelAnimationFrame(latestScrollSettleFrame);
   });
-
-  createEffect(
-    () => {
-      const agent = props.agent;
-      if (!agent) return null;
-      const queued = agent.pendingRuntime;
-      return {
-        signature: [
-          agent.id,
-          agent.provider,
-          agent.model,
-          agent.reasoningEffort,
-          queued?.provider,
-          queued?.model,
-          queued?.reasoningEffort,
-          queued?.providerAccountId,
-        ].join("\u0000"),
-        provider: queued?.provider ?? agent.provider,
-        model: queued?.model ?? agent.model,
-        reasoningEffort: queued?.reasoningEffort ?? agent.reasoningEffort,
-      };
-    },
-    (agent) => {
-      if (!agent) return;
-      const pendingSettings = resources.runtimeSettingsAttempts.get(
-        untrack(() => agentConversationKey(props.server?.id ?? "local", props.agent?.id ?? "")),
-      );
-      const provider = agent.provider;
-      if (
-        pendingSettings?.pending &&
-        (!isKnownAgentProvider(provider) ||
-          !runtimeSettingsEqual(pendingSettings.settings, {
-            provider,
-            model: agent.model,
-            reasoningEffort: agent.reasoningEffort,
-          }))
-      ) {
-        setSettingsProvider(pendingSettings.settings.provider);
-        setSettingsModel(pendingSettings.settings.model);
-        setSettingsReasoning(pendingSettings.settings.reasoningEffort);
-        return;
-      }
-      if (agent.signature === lastRuntimeSettingsSignature) return;
-      lastRuntimeSettingsSignature = agent.signature;
-      if (isKnownAgentProvider(provider)) setSettingsProvider(provider);
-      setSettingsModel(agent.model);
-      setSettingsReasoning(agent.reasoningEffort);
-    },
-  );
 
   function resetPanelsForAgent(agentId: string | undefined, panel: RightPanelMode | undefined): RightPanelMode {
     const previousAgentId = lastPanelAgentId;
@@ -3034,6 +2934,22 @@ export function createConversationViewScope(props: ConversationProps) {
 }
 
 type ConversationViewScope = ReturnType<typeof createConversationViewScope>;
+
+export type ComposerControlsScope = {
+  props: ComposerControlsProps;
+  agentActivity: () => string | null;
+  runningTurnRuntime: () => TurnRuntime | null;
+} & Pick<
+  ConversationViewScope,
+  | "fastMode"
+  | "ultrafast"
+  | "fastModeChange"
+  | "selectAndConfirmModel"
+  | "selectAndConfirmReasoning"
+  | "settingsModel"
+  | "settingsProvider"
+  | "settingsReasoning"
+>;
 
 export const ConversationViewScopeContext = createContext<ConversationViewScope>();
 

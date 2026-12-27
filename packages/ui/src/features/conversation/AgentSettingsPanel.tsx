@@ -49,7 +49,6 @@ import {
   Button,
   ConfirmDialog,
   Cpu,
-  ErrorReference,
   Input,
   Pencil,
   Popover,
@@ -1514,7 +1513,6 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
               {(message) => (
                 <p class="agent-settings-save-error" role="alert">
                   {message()}
-                  <ErrorReference reference={draft.saveErrorReference} />
                 </p>
               )}
             </Show>

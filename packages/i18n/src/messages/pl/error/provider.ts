@@ -95,7 +95,7 @@ export const messages = {
   "error.provider.removeDownloadsFailed": "Nie udało się usunąć pobranych CLI: {providers}.",
   "error.provider.cliOverride": "Usuń jawnie ustawioną ścieżkę CLI, zanim zaktualizujesz CLI w Dani Dex.",
   "error.provider.runtimeUpdateIncomplete": "Aktualizacja środowiska uruchomieniowego nie została ukończona.",
-  "error.provider.downloadHttp": "Pobieranie środowiska uruchomieniowego nie powiodło się (HTTP {status}).",
+  "error.provider.downloadHttp": "Pobieranie środowiska uruchomieniowego nie powiodło się.",
   "error.provider.downloadNoData": "Pobieranie środowiska uruchomieniowego nie zwróciło danych.",
   "error.provider.downloadStalled":
     "Pobieranie zatrzymało się, ponieważ przez minutę nie dotarły żadne dane. Sprawdź połączenie z internetem, a potem spróbuj ponownie.",
@@ -105,7 +105,7 @@ export const messages = {
     "Nie udało się zainstalować środowiska uruchomieniowego, ponieważ inna instancja je zastępuje.",
   "error.provider.runtimeFilesInUse":
     "Nie udało się zainstalować środowiska uruchomieniowego, ponieważ inny program ma otwarte jego pliki. Zamknij go i spróbuj ponownie.",
-  "error.provider.metadataHttp": "Pobieranie metadanych środowiska uruchomieniowego nie powiodło się (HTTP {status}).",
+  "error.provider.metadataHttp": "Pobieranie metadanych środowiska uruchomieniowego nie powiodło się.",
   "error.provider.metadataIntegrity": "Metadane środowiska uruchomieniowego nie przeszły kontroli integralności.",
   "error.provider.diskSpace": "Za mało wolnego miejsca na dysku dla tego dostawcy.",
   "error.provider.unexpectedVersion": "Środowisko uruchomieniowe dostawcy zwróciło nieoczekiwaną wersję.",
@@ -122,7 +122,7 @@ export const messages = {
   "error.provider.releaseNoDownload": "Wydanie {name} nie ma weryfikowalnego pliku do pobrania.",
   "error.provider.releaseSizeUnknown": "Rozmiar pliku wydania jest nieznany.",
   "error.provider.releaseMetadataNotObject": "Metadane wydania nie są obiektem JSON.",
-  "error.provider.releaseCheckHttp": "Sprawdzanie wydania nie powiodło się (HTTP {status}).",
+  "error.provider.releaseCheckHttp": "Sprawdzanie wydania nie powiodło się.",
   "error.provider.releaseMetadataTooLarge": "Metadane wydania są za duże.",
   "error.provider.idInvalid": "ID dostawcy może zawierać tylko małe litery, cyfry, `-` lub `_`.",
   "error.provider.baseUrlInvalid": "Bazowy URL nie jest adresem URL.",

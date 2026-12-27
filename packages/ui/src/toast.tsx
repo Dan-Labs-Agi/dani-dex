@@ -1,5 +1,4 @@
 import { classifyFailure, type FailureProperties, type NotificationMetadata } from "@dani-dex/telemetry";
-import { errorReference } from "@dani-dex/user-errors";
 import type { ComponentProps, JSX } from "@solidjs/web";
 import { createEffect, omit, onSettled } from "solid-js";
 import {
@@ -9,7 +8,6 @@ import {
   useSonner,
 } from "solid-sonner";
 import { documentColorScheme } from "./document-color-scheme";
-import { ErrorReference } from "./error-reference";
 import { CircleCheck, Info, LoaderCircle, OctagonX, TriangleAlert } from "./icons";
 import { currentText } from "./text";
 import { cx } from "./utils";
@@ -37,28 +35,13 @@ function rememberReport(id: string | number, report: NotificationMetadata): void
 function outcomeToast(kind: "error" | "warning") {
   return (message: Parameters<typeof sonnerToast>[0], options?: ExternalToast) => {
     const { report, error, fallback, ...data } = options ?? {};
-    if (error !== undefined) data.description = withReference(error, data.description, fallback);
+    if (error !== undefined)
+      data.description ??= fallback === undefined ? undefined : currentText().errorMessage(error, fallback);
     const id = sonnerToast[kind](message, data);
     if (report) rememberReport(id, report);
     return id;
   };
 }
-function withReference(
-  error: unknown,
-  description: SonnerExternalToast["description"],
-  fallback: string | undefined,
-): SonnerExternalToast["description"] {
-  const reference = errorReference(error);
-  const text = description ?? (fallback === undefined ? undefined : currentText().errorMessage(error, fallback));
-  if (!reference) return text;
-  return () => (
-    <>
-      {typeof text === "function" ? text() : text}
-      <ErrorReference reference={reference} />
-    </>
-  );
-}
-
 function promiseToast<T>(
   promise: Parameters<typeof sonnerToast.promise<T>>[0],
   data?: Parameters<typeof sonnerToast.promise<T>>[1] & { report?: NotificationMetadata },

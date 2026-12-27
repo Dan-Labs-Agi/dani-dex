@@ -9,23 +9,14 @@ import { moveToHermes } from "../../stores/agent-store";
 
 describe("Hermes is the only harness", () => {
   it("blocks every standalone provider and keeps Hermes", () => {
-    const blocked: AgentProviderId[] = [
-      "opencode",
-      "kilocode",
-      "grok",
-      "cursor",
-      "openrouter",
-      "pi",
-      "hermes",
-      "openinstinct",
-    ];
-    const allowed: AgentProviderId[] = ["dani", "acp", "codex", "claude"];
+    const blocked: AgentProviderId[] = ["grok", "cursor", "openrouter", "pi", "hermes", "openinstinct"];
+    const allowed: AgentProviderId[] = ["dani", "acp", "codex", "claude", "opencode", "kilocode"];
     for (const provider of blocked) expect(isStandaloneBlockedProvider(provider)).toBe(true);
     for (const provider of allowed) expect(isStandaloneBlockedProvider(provider)).toBe(false);
   });
 
   it("moves an agent on a standalone harness to Hermes and says where it came from", () => {
-    for (const provider of ["opencode", "kilocode"] as const) {
+    for (const provider of ["grok", "cursor"] as const) {
       const agent: Parameters<typeof moveToHermes>[0] = { provider, model: "legacy-model" };
       moveToHermes(agent);
       expect(agent.provider).toBe("dani");
@@ -45,8 +36,8 @@ describe("Hermes is the only harness", () => {
     expect(agentProviderName("dani")).toBe("Dani");
   });
 
-  it("leaves an agent on a connected Claude or ChatGPT account alone", () => {
-    for (const provider of ["codex", "claude"] as const) {
+  it("leaves an agent on a connected account alone", () => {
+    for (const provider of ["codex", "claude", "opencode", "kilocode"] as const) {
       const agent: Parameters<typeof moveToHermes>[0] = { provider, model: "chosen-model" };
       moveToHermes(agent);
       expect(agent).toEqual({ provider, model: "chosen-model" });

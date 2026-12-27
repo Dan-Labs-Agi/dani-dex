@@ -1,17 +1,6 @@
 import type { MarketplaceSkillSummary } from "@dani-dex/contracts/ipc";
 import type { MarketplaceListingLink } from "@dani-dex/contracts/marketplace-links";
-import {
-  ArrowRight,
-  Button,
-  Check,
-  ErrorReference,
-  IconButton,
-  Link2,
-  Plug,
-  Skeleton,
-  Sparkles,
-  Text,
-} from "@dani-dex/ui";
+import { ArrowRight, Button, Check, IconButton, Link2, Plug, Skeleton, Sparkles, Text } from "@dani-dex/ui";
 import { ReferenceChip } from "@dani-dex/ui/reference-chip";
 import { SkillGradient } from "@dani-dex/ui/skill-gradient";
 import { useText } from "@dani-dex/ui/text";
@@ -43,7 +32,6 @@ export function DetailState(props: {
           <Text as="p" variant="body-sm" tone="muted">
             {t("marketplace.loadFailed")}
           </Text>
-          <ErrorReference reference={props.reference} />
           <Button type="button" variant="outline" size="sm" onClick={props.onRetry}>
             {t("common.retry")}
           </Button>

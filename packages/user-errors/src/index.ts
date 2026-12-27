@@ -53,7 +53,10 @@ const NETWORK_CODES = [
 const AUTH_SIGNALS =
   /\b401\s+unauthorized\b|\bunauthorized\s*\(\s*401\s*\)|\bhttp\s*401\b|"status"\s*:\s*401\b|\bunauthorized_unknown\b|could not parse your authentication token|please try signing in again|please log out and sign in again|\binvalid_api_key\b|\bnot authenticated\b/iu;
 
-const RATE_LIMIT_SIGNALS = /\b429\s+too many requests\b|\blast status:\s*429\b|"status"\s*:\s*429\b/iu;
+const RATE_LIMIT_SIGNALS =
+  /\b429\s+too many requests\b|\blast status:\s*429\b|"status"\s*:\s*429\b|\bhttp\s*429\b|\berror code:\s*429\b|\brate_limit(?:ed|_error|_exceeded)\b/iu;
+
+const SERVICE_SIGNALS = /\bhttp\s*5\d\d\b|\berror code:\s*5\d\d\b|"status"\s*:\s*5\d\d\b|\boverloaded_error\b/iu;
 
 const CLOCK_SIGNALS = /\bCERT_NOT_YET_VALID\b|\bcertificate is not yet valid\b/iu;
 
@@ -88,6 +91,7 @@ export function classifyUserError(error: unknown): UserErrorKind {
   if (RATE_LIMIT_SIGNALS.test(message)) return "rate-limit";
   if (CLOCK_SIGNALS.test(message)) return "clock";
   if (AUTH_SIGNALS.test(message)) return "auth";
+  if (SERVICE_SIGNALS.test(message)) return "service";
   if (INTERRUPTED_ANSWER.test(message) && !CONTENT_FILTER_STOP.test(message)) return "interrupted";
   return "unknown";
 }

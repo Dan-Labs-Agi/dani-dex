@@ -43,6 +43,16 @@ export class CuaDriverDaemonClient {
     }).pipe(Effect.map((result) => (isDynamicRecord(result) ? result.structuredContent : null)));
   }
 
+  readWindow(args: DynamicRecord): Effect.Effect<unknown, CuaDriverFailure> {
+    return this.#request({
+      method: "call",
+      name: "get_window_state",
+      args,
+      session_id: SESSION_ID,
+      client_kind: "cli",
+    });
+  }
+
   /** Runs one driver tool for a taught-workflow replay. Actions get a longer budget than the highlight reads. */
   callTool(name: string, args: DynamicRecord): Effect.Effect<unknown, CuaDriverFailure> {
     return this.#request(

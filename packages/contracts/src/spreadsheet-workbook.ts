@@ -100,7 +100,7 @@ function parseNumberFormats(bytes: Uint8Array | undefined): string[] {
 function formatExcelDate(value: number, format: string, date1904: boolean): string {
   const epoch = date1904 ? Date.UTC(1904, 0, 1) : Date.UTC(1899, 11, 30);
   const adjustedValue = !date1904 && value > 0 && value < 60 ? value + 1 : value;
-  const date = new Date(epoch + adjustedValue * 86_400_000);
+  const date = new Date(Math.round(epoch + adjustedValue * 86_400_000));
   if (Number.isNaN(date.getTime())) return String(value);
   const pad = (part: number) => String(part).padStart(2, "0");
   const day =

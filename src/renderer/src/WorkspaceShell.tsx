@@ -439,7 +439,7 @@ export function WorkspaceShell(props: {
             </Show>
           }
           page={<WindowPageView />}
-          onClosePage={chatWindow ? undefined : windowPage.showAgents}
+          onClosePage={chatWindow ? undefined : windowPage.closePage}
           after={
             <>
               <WorkspaceOverlays account={props.account} />

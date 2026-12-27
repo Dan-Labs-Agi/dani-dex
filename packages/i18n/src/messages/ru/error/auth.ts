@@ -19,7 +19,7 @@ export const messages = {
   "error.auth.serviceUnreachable":
     "Dani Dex не смог связаться со службой аккаунтов. Проверьте подключение и повторите попытку.",
   "error.auth.serviceTimeout": "Служба аккаунтов не ответила вовремя. Повторите попытку.",
-  "error.auth.serviceStatus": "Служба аккаунтов вернула ошибку ({status}). Повторите попытку позже.",
+  "error.auth.serviceStatus": "Служба аккаунтов вернула ошибку. Повторите попытку позже.",
   "error.auth.invalidHostedServer": "Служба аккаунтов вернула некорректный облачный сервер.",
   "error.auth.invalidServerClaim": "Служба аккаунтов вернула некорректный код сервера.",
   "error.auth.codeNotSent": "Dani Dex не смог отправить код входа.",

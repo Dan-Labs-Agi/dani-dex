@@ -6,6 +6,7 @@ import { createDaniDexLogger } from "@dani-dex/logging";
 import type { Locator } from "playwright-core";
 import { assertMutationAllowed, connectToDevApp } from "../../dev-automation/cdp-client";
 import { readDevInstanceRecords } from "../../dev-automation/instance-registry";
+import { accountButton, openSettings } from "../../dev-automation/open-settings";
 
 const OUT = resolve(".dani-build/page-card-e2e");
 const DRAFT = "Text that waits below the card";
@@ -35,23 +36,28 @@ const veil = page.locator(".window-page-veil");
 const chatList = page.getByRole("navigation", { name: t("sidebar.nav.label"), exact: true });
 const pageButton = (name: RegExp) =>
   page.locator(".window-rail-button").and(page.getByRole("button", { name })).first();
+const usageButton = pageButton(/^Usage$|Open usage$/u);
+const marketplaceButton = pageButton(new RegExp(`^${t("app.rail.marketplace")}$`, "u"));
 const pages = [
   {
     name: "settings",
     title: t("app.settingsPage.title"),
-    button: new RegExp(`^${t("app.rail.settings")}(?:\\.|$)`, "u"),
+    trigger: accountButton(page),
+    open: () => openSettings(page),
     heading: page.getByRole("heading", { level: 1, name: t("app.settingsPage.title"), exact: true }),
   },
   {
     name: "usage",
-    title: t("usage.panel.title"),
-    button: /^Usage$|Open usage$/u,
+    title: t("app.settingsPage.title"),
+    trigger: usageButton,
+    open: () => usageButton.click(),
     heading: page.getByRole("region", { name: t("usage.panel.label"), exact: true }),
   },
   {
     name: "marketplace",
     title: t("marketplace.title"),
-    button: new RegExp(`^${t("app.rail.marketplace")}$`, "u"),
+    trigger: marketplaceButton,
+    open: () => marketplaceButton.click(),
     heading: page.getByRole("region", { name: t("marketplace.title"), exact: true }),
   },
 ] as const;
@@ -75,6 +81,7 @@ async function clickBehind(target: Locator): Promise<void> {
 }
 
 async function cardIsCentred(name: string): Promise<void> {
+  await card.evaluate((node) => Promise.all(node.getAnimations().map((animation) => animation.finished)));
   const [inner, outer, size] = [
     await card.boundingBox(),
     await veil.boundingBox(),
@@ -135,11 +142,10 @@ try {
   await field.fill(DRAFT);
   composer = field;
 
-  for (const { name, title, button, heading } of pages) {
-    const trigger = pageButton(button);
+  for (const { name, title, trigger, open, heading } of pages) {
     assert.ok(await trigger.isVisible(), `Pin the ${name} page first.`);
     for (const { name: closer, close } of closers) {
-      await trigger.click();
+      await open();
       await heading.waitFor();
       await dialog(title).waitFor();
       assert.equal(await card.getAttribute("aria-modal"), "true");
@@ -158,7 +164,7 @@ try {
   }
 
   const [settings, usage, marketplace] = pages;
-  await pageButton(settings.button).click();
+  await settings.open();
   const search = page.getByRole("searchbox", { name: t("app.settingsPage.search") });
   await search.fill("theme");
   await page.keyboard.press("Escape");
@@ -168,7 +174,7 @@ try {
   await card.waitFor({ state: "detached" });
   results.push("Escape clears the search text first and closes settings after that.");
 
-  await pageButton(usage.button).click();
+  await usage.open();
   await usage.heading.waitFor();
   assert.equal(
     await card.getByRole("tab", { name: t("usage.panel.title"), exact: true }).getAttribute("aria-current"),
@@ -204,7 +210,7 @@ try {
   await card.waitFor({ state: "detached" });
   results.push("Escape closes an open list first and closes usage after that.");
 
-  await pageButton(usage.button).click();
+  await usage.open();
   await period.click();
   await list.waitFor();
   await clickVeil();
@@ -216,8 +222,8 @@ try {
   results.push("A click outside closes an open list first and closes usage after that.");
 
   await page.setViewportSize({ width: 1600, height: 900 });
-  for (const behind of [pageButton(usage.button), chatRow(agent.name)]) {
-    await pageButton(settings.button).click();
+  for (const behind of [usage.trigger, chatRow(agent.name)]) {
+    await settings.open();
     await settings.heading.waitFor();
     await clickBehind(behind);
     await card.waitFor({ state: "detached" });
@@ -226,7 +232,7 @@ try {
   assert.equal((await field.innerText()).trim(), DRAFT);
   results.push("A click on the rail or on a chat below the veil closes the card and does nothing else.");
 
-  await pageButton(settings.button).click();
+  await settings.open();
   await settings.heading.waitFor();
   const groups = card.getByRole("tablist", { name: t("settings.sections.label"), exact: true });
   const general = groups.getByRole("tab", { name: t("settings.tab.general.title"), exact: true });
@@ -262,7 +268,7 @@ try {
   results.push("Settings shows one list with your groups and the server groups, and each group opens beside it.");
 
   await page.setViewportSize({ width: 960, height: 640 });
-  await pageButton(settings.button).click();
+  await settings.open();
   await settings.heading.waitFor();
   await cardIsCentred("settings in the smallest window");
   assert.equal(await looks.isVisible(), true, "The smallest window hides the list of groups.");
@@ -272,7 +278,7 @@ try {
   results.push("The smallest window shows the list of groups in the centred card.");
 
   await page.setViewportSize({ width: 740, height: 640 });
-  await pageButton(marketplace.button).click();
+  await marketplace.open();
   await marketplace.heading.waitFor();
   const title = card.getByRole("heading", { level: 2, name: t("marketplace.title"), exact: true });
   const kinds = card.getByRole("navigation", { name: t("marketplace.kinds"), exact: true });

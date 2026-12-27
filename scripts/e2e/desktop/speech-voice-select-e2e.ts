@@ -7,6 +7,7 @@ import { createDaniDexLogger } from "@dani-dex/logging";
 import type { Page } from "playwright-core";
 import { assertMutationAllowed, connectToDevApp } from "../../dev-automation/cdp-client";
 import { readDevInstanceRecords } from "../../dev-automation/instance-registry";
+import { openSettings } from "../../dev-automation/open-settings";
 
 declare global {
   interface Window {
@@ -56,11 +57,7 @@ function voiceRow(page: Page) {
 async function openVoiceSelect(page: Page) {
   const title = settingsTitle(page);
   if (!(await voiceRow(page).isVisible())) {
-    if (!(await title.isVisible()))
-      await page
-        .locator(".window-rail-button")
-        .and(page.getByRole("button", { name: t("app.rail.settings"), exact: true }))
-        .click();
+    if (!(await title.isVisible())) await openSettings(page);
     await title.waitFor();
     await page.getByRole("button", { name: t("settings.home.all"), exact: true }).click();
     await page.getByRole("tab", { name: t("settings.tab.voice.title"), exact: true }).click();

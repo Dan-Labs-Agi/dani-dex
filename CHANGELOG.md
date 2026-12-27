@@ -1,5 +1,75 @@
 # Changelog
 
+## [0.84.2] - 2026-12-27
+
+### Changed
+
+- The message box of the Threads page has the same controls as the message box of a chat: add files,
+  use a skill, choose the mode, the model and the effort, work in a folder, and connect apps. The
+  controls show and change the agent that you pick there. An unsent text stays when you leave the
+  page, and each server keeps its own. When you close the Marketplace after "Connect apps", the
+  Threads page opens again.
+- The foot of the icon rail has two buttons: your account and the server. Settings, Help, Send
+  feedback and Sign out are in the account menu, and Marketplace and the usage ring are in the top
+  group.
+- Autopilot tells you in plain words what to set up.
+- The Mac installer window shows the steps to open Dani Dex when macOS says "Not Opened".
+
+### Fixed
+
+- The Mac download page no longer says that Apple notarized the app.
+
+## [0.84.1] - 2026-12-26
+
+### Added
+
+- OpenCode and KiloCode are in the model menu again, with their free models. An agent can use one of
+  them directly.
+- The card that asks you to share Dani Dex is back. It has X and LinkedIn.
+
+### Changed
+
+- The free Dani model has the name Model 1 again.
+- Error messages no longer show codes, such as `auth/http/429/rate_limited` or `HTTP 503`. They say in
+  plain words what happened and what to do.
+- When you ask for too many sign-in codes, the app shows a calm message and the time to wait.
+
+### Fixed
+
+- The free OpenCode and KiloCode lists no longer show models that stopped.
+
+## [0.84.0] - 2026-12-26
+
+### Added
+
+- One message can put a team of agents on the screen at the same time. When some of the agents have
+  Computer Use off, the agent that leads the work asks you on one card. The card names each agent.
+  Before, you opened the settings of each agent.
+
+### Fixed
+
+- File sizes no longer show 1024 KB or 1000 KB. They change to the next unit.
+- Times in a spreadsheet preview no longer show one second early.
+- A step of 59.7 seconds in a trace shows as 1m 0s, not 60s.
+- The status page shows 100% only when the uptime is 100%.
+
+## [0.83.0] - 2026-12-26
+
+### Added
+
+- Each agent that uses the computer now has its own cursor, with the name and the color of the
+  agent. Two or more agents can work at the same time, and you see which agent acts and where. A
+  cursor stays while its agent works and leaves when the agent stops.
+- The cursor now also shows where an agent clicks when the agent chooses a button by its number and
+  not by a point.
+
+### Changed
+
+- Agents can no longer click, type, scroll or drag in the windows of Dani Dex. An agent that tries
+  gets a refusal, so an agent cannot press Allow on an approval card.
+- Each agent has its own connection to Computer Use. Codex chats that you started before this update
+  restart their session one time.
+
 ## [0.82.0] - 2026-12-25
 
 ### Added

@@ -1,3 +1,5 @@
+import type { PageRailProps } from "@dani-dex/ui/features/window/PageRail";
+
 export * from "../src/preview/fixtures";
 
 export const STORY_REPLY_QUOTE_BODY = [
@@ -12,3 +14,16 @@ export const STORY_REPLY_QUOTE_BODY = [
   "bun run check",
   "```",
 ].join("\n");
+
+export const STORY_ACCOUNT_MENU: PageRailProps["accountMenu"] = {
+  account: { id: "person", email: "person@example.com", name: "Dani", avatarUrl: null },
+  onSignOut: async () => undefined,
+  help: {
+    news: [],
+    onOpenWhatsNew: () => undefined,
+    onOpenChangelog: () => undefined,
+    onOpenGuides: () => undefined,
+    onReportProblem: () => undefined,
+    onSendFeedback: () => undefined,
+  },
+};

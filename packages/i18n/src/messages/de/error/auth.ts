@@ -20,7 +20,7 @@ export const messages = {
   "error.auth.serviceUnreachable":
     "Dani Dex konnte den Kontodienst nicht erreichen. Prüfe deine Verbindung und versuche es erneut.",
   "error.auth.serviceTimeout": "Der Kontodienst hat nicht rechtzeitig geantwortet. Versuche es erneut.",
-  "error.auth.serviceStatus": "Der Kontodienst hat einen Fehler zurückgegeben ({status}). Versuche es später erneut.",
+  "error.auth.serviceStatus": "Der Kontodienst hat einen Fehler zurückgegeben. Versuche es später erneut.",
   "error.auth.invalidHostedServer": "Der Kontodienst hat einen ungültigen gehosteten Server zurückgegeben.",
   "error.auth.invalidServerClaim": "Der Kontodienst hat einen ungültigen Server-Code zurückgegeben.",
   "error.auth.codeNotSent": "Dani Dex konnte den Anmeldecode nicht senden.",

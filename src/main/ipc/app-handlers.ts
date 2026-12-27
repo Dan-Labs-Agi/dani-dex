@@ -14,6 +14,7 @@ import {
   externalLinkAppName,
   GROK_BOT_EXPORT_URL,
 } from "@dani-dex/contracts/ipc";
+import type { AppTranslate } from "@dani-dex/i18n";
 import { analyticsOnByDefault } from "@dani-dex/telemetry";
 import { Effect } from "effect";
 import { app, type BrowserWindow, dialog, type OpenDialogOptions, type WebContents } from "electron";
@@ -87,7 +88,13 @@ setTeamSkillInstaller(async (slugs) => {
   return { installed: result.installed, existing: result.existing, issues: result.issues };
 });
 
-const EXTERNAL_DESTINATIONS: Record<ExternalDestination, string | (() => string)> = {
+const DANI_DEX_SITE = "https://dani.danlab.dev";
+
+function draftPost(translate: AppTranslate): string {
+  return encodeURIComponent(translate("app.socialFollow.draftPost", { site: "dani.danlab.dev" }));
+}
+
+const EXTERNAL_DESTINATIONS: Record<ExternalDestination, string | ((translate: AppTranslate) => string)> = {
   "agent-setup": "https://github.com/Dan-Labs-Agi/dani-dex/blob/main/docs/TROUBLESHOOTING.md",
   "opencode-install": "https://opencode.ai/docs/",
   "opencode-auth": "https://opencode.ai/auth",
@@ -99,6 +106,10 @@ const EXTERNAL_DESTINATIONS: Record<ExternalDestination, string | (() => string)
   changelog: "https://dani.danlab.dev/changelog",
   guides: "https://dani.danlab.dev/guides",
   github: "https://github.com/Dan-Labs-Agi/dani-dex",
+  x: "https://x.com/dan2agi",
+  linkedin: "https://www.linkedin.com/company/dan-lab",
+  "x-post": (translate) => `https://x.com/intent/post?text=${draftPost(translate)}`,
+  "linkedin-post": `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(DANI_DEX_SITE)}`,
   "grok-bot-export": GROK_BOT_EXPORT_URL,
   "hosted-server-contact": HOSTED_SERVER_CONTACT_URL,
   download: DOWNLOAD_URL,
@@ -316,7 +327,7 @@ export function appIpcHandlers({
       }),
       openExternal: payloadHandler(parseExternalDestination, (parsed) => {
         const target = EXTERNAL_DESTINATIONS[parsed];
-        return openLink(typeof target === "string" ? target : target());
+        return openLink(typeof target === "string" ? target : target(language.translate));
       }),
       getSentMessageStats: handler(() => service.readSentMessageStats()),
       openUrl: payloadHandler(stringPayload("URL", INPUT_LIMITS.browserUrl), (url) => openHttpLink(url, openLink)),

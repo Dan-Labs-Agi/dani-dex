@@ -5,11 +5,10 @@ import type {
   LocalBrowserSecretResponse,
 } from "@dani-dex/contracts/ipc";
 import type { AppTextKey } from "@dani-dex/i18n";
-import { Button, Checkbox, ErrorReference, Input, Lock, Maximize2, Monitor, ShieldCheck, X } from "@dani-dex/ui";
+import { Button, Checkbox, Input, Lock, Maximize2, Monitor, ShieldCheck, X } from "@dani-dex/ui";
 import { OtpInput } from "@dani-dex/ui/features/account/OtpInput";
 import { BrowserTakeoverPreview } from "@dani-dex/ui/features/conversation/BrowserTakeoverPreview";
 import { useText } from "@dani-dex/ui/text";
-import { errorReference } from "@dani-dex/user-errors";
 import { createEffect, createMemo, createSignal, createUniqueId, onCleanup, Show } from "solid-js";
 import { UiBlockCard } from "./ui-blocks/UiBlockCard";
 
@@ -46,8 +45,6 @@ export function BrowserSecretCard(props: {
   const [value, setValue] = createSignal("");
   const [pending, setPending] = createSignal(false);
   const [error, setError] = createSignal("");
-  const [failureCode, setFailureCode] = createSignal<string | null>(null);
-  const shownCode = () => (error() ? failureCode() : null);
   const variant = () => props.variant ?? "card";
   const method = () => props.request.secret?.method;
   const digits = () => props.request.secret?.digits ?? 6;
@@ -133,7 +130,6 @@ export function BrowserSecretCard(props: {
       await props.onRespond(input);
     } catch (cause) {
       const ended = errorMessage(cause, t("browser.secret.failed")) === t("error.backend.authRequestInactive");
-      setFailureCode(ended ? null : errorReference(cause));
       setError(ended ? t("browser.secret.ended") : t("browser.secret.failed"));
     } finally {
       if (input.decision === "submit") input.secret = "";
@@ -167,7 +163,6 @@ export function BrowserSecretCard(props: {
               setError("");
             }}
           />
-          <ErrorReference reference={shownCode()} />
         </div>
       }
     >
@@ -189,7 +184,6 @@ export function BrowserSecretCard(props: {
         <Show when={error()}>
           <p class="browser-secret-error" role="alert">
             {error()}
-            <ErrorReference reference={shownCode()} />
           </p>
         </Show>
         <Show when={props.vault}>

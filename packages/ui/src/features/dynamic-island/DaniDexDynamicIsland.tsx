@@ -28,7 +28,6 @@ import {
   type DynamicIslandNotchSize,
   type DynamicIslandStateChangeReason,
   type DynamicIslandViewState,
-  ErrorReference,
   ExternalLink,
   IconButton,
   Input,
@@ -1569,7 +1568,6 @@ function IslandActionError(props: { message: UserErrorDetails | undefined }): JS
       {(failure) => (
         <p class="dynamic-island-surface-action-error" role="alert">
           {failure().message}
-          <ErrorReference reference={failure().reference} />
         </p>
       )}
     </Show>

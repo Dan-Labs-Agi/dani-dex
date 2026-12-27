@@ -9,7 +9,7 @@ import type {
 } from "@dani-dex/contracts/ipc";
 import { agentProviderDescriptor, PICKER_PROVIDERS } from "@dani-dex/contracts/ipc";
 import { DEFAULT_STARTER_TEAM_ID } from "@dani-dex/contracts/team-templates";
-import { Button, ErrorReference } from "@dani-dex/ui";
+import { Button } from "@dani-dex/ui";
 import { useText } from "@dani-dex/ui/text";
 import { createEffect, createSignal, createStore, createUniqueId, For, Match, Show, Switch, untrack } from "solid-js";
 import { desktopAnalytics } from "../../analytics";
@@ -515,7 +515,6 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
           <Show when={providers.error()}>
             <p class="onboarding-error" role="alert">
               {providers.error()}
-              <ErrorReference reference={providers.errorReference()} />
             </p>
           </Show>
 

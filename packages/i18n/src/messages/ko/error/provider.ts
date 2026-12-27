@@ -95,7 +95,7 @@ export const messages = {
   "error.provider.removeDownloadsFailed": "{providers}의 CLI 다운로드를 제거할 수 없었어요.",
   "error.provider.cliOverride": "Dani Dex에서 업데이트하기 전에 명시적인 CLI 경로 재정의를 제거하세요.",
   "error.provider.runtimeUpdateIncomplete": "런타임 업데이트가 완료되지 않았어요.",
-  "error.provider.downloadHttp": "런타임 다운로드가 HTTP {status}(으)로 실패했어요.",
+  "error.provider.downloadHttp": "런타임 다운로드에 실패했어요.",
   "error.provider.downloadNoData": "런타임 다운로드에서 데이터가 반환되지 않았어요.",
   "error.provider.downloadStalled":
     "1분 동안 데이터가 도착하지 않아 다운로드가 중지되었습니다. 인터넷 연결을 확인한 다음 다시 시도하세요.",
@@ -104,7 +104,7 @@ export const messages = {
   "error.provider.runtimeReplacing": "다른 인스턴스가 런타임을 교체하는 중이어서 설치할 수 없었어요.",
   "error.provider.runtimeFilesInUse":
     "다른 프로그램이 런타임 파일을 열고 있어서 설치할 수 없었어요. 해당 프로그램을 닫은 후 다시 시도해 주세요.",
-  "error.provider.metadataHttp": "런타임 메타데이터 다운로드가 HTTP {status}(으)로 실패했어요.",
+  "error.provider.metadataHttp": "런타임 메타데이터 다운로드에 실패했어요.",
   "error.provider.metadataIntegrity": "런타임 메타데이터가 무결성 검사에 실패했어요.",
   "error.provider.diskSpace": "이 제공자를 설치할 디스크 공간이 부족해요.",
   "error.provider.unexpectedVersion": "제공자 런타임이 예상하지 못한 버전을 반환했어요.",
@@ -121,7 +121,7 @@ export const messages = {
   "error.provider.releaseNoDownload": "{name} 릴리스에 검증할 수 있는 다운로드가 없어요.",
   "error.provider.releaseSizeUnknown": "릴리스 다운로드의 크기를 알 수 없어요.",
   "error.provider.releaseMetadataNotObject": "릴리스 메타데이터가 JSON 객체가 아니에요.",
-  "error.provider.releaseCheckHttp": "릴리스 확인이 HTTP {status}(으)로 실패했어요.",
+  "error.provider.releaseCheckHttp": "릴리스 확인에 실패했어요.",
   "error.provider.releaseMetadataTooLarge": "릴리스 메타데이터가 너무 커요.",
   "error.provider.idInvalid": "제공자 ID는 소문자, 숫자, `-` 또는 `_`만 사용할 수 있어요.",
   "error.provider.baseUrlInvalid": "기본 URL이 올바른 URL이 아니에요.",

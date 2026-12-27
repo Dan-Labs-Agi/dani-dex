@@ -1,7 +1,6 @@
 import {
   Button,
   ConfirmDialog,
-  ErrorReference,
   Item,
   ItemActions,
   ItemContent,
@@ -140,7 +139,6 @@ export function ChannelContextActions(props: {
         {(failure) => (
           <Text as="p" variant="caption" tone="danger" role="alert">
             {failure().message}
-            <ErrorReference reference={failure().reference} />
           </Text>
         )}
       </Show>
@@ -151,14 +149,7 @@ export function ChannelContextActions(props: {
         title={t("channel.settings.newConversation.confirmTitle", { name: props.channelName })}
         description={t("channel.settings.newConversation.confirmDescription")}
         confirmLabel={t("channel.settings.newConversation.confirm")}
-        error={
-          confirmFailure() ? (
-            <>
-              {confirmFailure()?.message}
-              <ErrorReference reference={confirmFailure()?.reference} />
-            </>
-          ) : undefined
-        }
+        error={confirmFailure() ? confirmFailure()?.message : undefined}
         restoreFocusTarget={newConversationButton}
         onCancel={() => {
           setConfirmFailure(null);
@@ -174,14 +165,7 @@ export function ChannelContextActions(props: {
             title={t("channel.settings.deleteHistory.confirmTitle", { name: props.channelName })}
             description={t("channel.settings.deleteHistory.confirmDescription")}
             confirmLabel={t("channel.settings.deleteHistory.confirm")}
-            error={
-              deleteFailure() ? (
-                <>
-                  {deleteFailure()?.message}
-                  <ErrorReference reference={deleteFailure()?.reference} />
-                </>
-              ) : undefined
-            }
+            error={deleteFailure() ? deleteFailure()?.message : undefined}
             restoreFocusTarget={deleteHistoryButton}
             onCancel={() => {
               setDeleteFailure(null);

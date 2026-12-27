@@ -167,15 +167,38 @@
   position: absolute;
   left: 0;
   top: 0;
+  pointer-events: none;
+}
+
+.computer-use-agent-cursor-arrow {
+  display: block;
   width: 22px;
   height: 24px;
   overflow: visible;
-  fill: var(--dani-accent);
+  fill: var(--agent-cursor-color);
   stroke: var(--dani-text-on-accent);
   stroke-width: 5;
   paint-order: stroke fill;
-  filter: drop-shadow(0 0 6px var(--dani-accent-strong));
-  pointer-events: none;
+  filter: drop-shadow(0 0 6px var(--agent-cursor-color));
+}
+
+.computer-use-agent-cursor-name {
+  position: absolute;
+  left: 16px;
+  top: 24px;
+  max-width: 160px;
+  overflow: hidden;
+  padding: var(--dani-space-0-5) var(--dani-space-2);
+  border: 1px solid var(--agent-cursor-color);
+  border-radius: var(--dani-radius-sm);
+  background: var(--dani-bg-surface-raised);
+  box-shadow: var(--dani-shadow-raised);
+  color: var(--dani-text-primary);
+  font-family: var(--dani-font-sans);
+  font-size: var(--dani-text-sm);
+  line-height: var(--dani-leading-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .computer-use-grant:is(.ui-button) {

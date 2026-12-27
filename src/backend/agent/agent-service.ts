@@ -2868,9 +2868,10 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     return this.#mcpServersFor(this.#mcp.enabled(), agentId);
   }
 
-  #mcpServersFor(configs: readonly McpServerConfig[], agentId: string | null | undefined): McpServerConfig[] {
+  #mcpServersFor(shared: readonly McpServerConfig[], agentId: string | null | undefined): McpServerConfig[] {
+    const configs = this.#mcp.forAgent(shared, agentId ? this.#store.get(agentId) : null);
     const allows = this.#mcpAgentAccess;
-    if (agentId === undefined || !allows) return [...configs];
+    if (agentId === undefined || !allows) return configs;
     const saved = new Set(this.#mcp.list().map((server) => server.id));
     return configs.filter((config) => !saved.has(config.id) || allows(config.id, agentId));
   }

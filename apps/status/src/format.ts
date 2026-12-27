@@ -44,7 +44,7 @@ export const formatDayTime = (iso: string) => `${formatDay(iso)}, ${formatTime(i
 
 export const formatUptime = (percent: number | null) => {
   if (percent === null) return "No data";
-  return `${Number(percent.toFixed(2))}%`;
+  return `${Math.floor(percent * 100 + 1e-7) / 100}%`;
 };
 
 export const formatMinutes = (minutes: number) => {

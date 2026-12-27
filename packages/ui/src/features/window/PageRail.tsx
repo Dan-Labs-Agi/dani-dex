@@ -18,7 +18,6 @@ import {
   Pin,
   PinOff,
   Plug,
-  Settings,
   Sparkles,
   Store,
   toast,
@@ -212,8 +211,7 @@ export interface PageRailProps {
   onHiddenChange?: ((item: PageRailHideableItem, hidden: boolean) => void) | undefined;
   onSettings: (button: HTMLElement) => void;
   settingsNotice?: string | undefined;
-  help: JSX.Element;
-  accountMenu?: AccountMenu | undefined;
+  accountMenu: AccountMenu | undefined;
   server?: JSX.Element;
   logo?: { variant: AppLogoVariant; href?: string | undefined } | undefined;
   children?: ((parts: PageRailParts) => JSX.Element) | undefined;
@@ -477,9 +475,10 @@ export function PageRail(props: PageRailProps) {
     </>
   );
   const shownCredits = () => (shown("credits") ? props.onCredits : undefined);
-  const usageSummary = () => (
+  const usageSummary = (placement?: "right-start") => (
     <UsageSummary
       {...props}
+      placement={placement}
       onCredits={shownCredits()}
       creditsCurrent={shown("credits") && props.current === "credits"}
     />
@@ -498,23 +497,27 @@ export function PageRail(props: PageRailProps) {
       )}
     </Show>
   );
-  const helpAndSettings = () => (
-    <>
-      <Show when={shown("help")}>{props.help}</Show>
-      <RailButton
-        label={
-          props.settingsNotice ? t("app.rail.settingsNotice", { notice: props.settingsNotice }) : t("app.rail.settings")
-        }
-        name={t("app.rail.settings")}
-        current={props.current === "settings"}
-        onClick={props.onSettings}
-      >
-        <Settings aria-hidden="true" />
-        <Show when={props.settingsNotice}>
-          <span class="window-rail-notice" aria-hidden="true" />
-        </Show>
-      </RailButton>
-    </>
+  const accountRow = (rail: boolean) => (
+    <Show when={props.accountMenu}>
+      {(menu) => (
+        <AccountRow
+          rail={rail}
+          menu={menu()}
+          helpShown={shown("help")}
+          explainsCredits={rail ? shown("credits") : shownCredits() !== undefined}
+          current={props.current}
+          usageRows={props.usageRows}
+          mediaCredits={props.mediaCredits}
+          onUsage={props.onUsage}
+          onSettings={props.onSettings}
+          settingsNotice={props.settingsNotice}
+          onCredits={shownCredits()}
+          creditBalance={props.creditBalance}
+        >
+          {rail ? undefined : usageSummary()}
+        </AccountRow>
+      )}
+    </Show>
   );
   const itemsMenu = () => (
     <Show when={props.onHiddenChange}>
@@ -548,24 +551,7 @@ export function PageRail(props: PageRailProps) {
       foot: () => (
         <ContextMenu.Root modal={false}>
           <ContextMenu.Trigger class="window-rail-foot account-foot" disabled={!props.onHiddenChange}>
-            <Show when={props.accountMenu}>
-              {(menu) => (
-                <AccountRow
-                  menu={menu()}
-                  helpShown={shown("help")}
-                  current={props.current}
-                  usageRows={props.usageRows}
-                  mediaCredits={props.mediaCredits}
-                  onUsage={props.onUsage}
-                  onSettings={props.onSettings}
-                  settingsNotice={props.settingsNotice}
-                  onCredits={shownCredits()}
-                  creditBalance={props.creditBalance}
-                >
-                  {usageSummary()}
-                </AccountRow>
-              )}
-            </Show>
+            {accountRow(false)}
           </ContextMenu.Trigger>
           {itemsMenu()}
         </ContextMenu.Root>
@@ -600,7 +586,9 @@ export function PageRail(props: PageRailProps) {
           >
             <Bot aria-hidden="true" />
           </RailButton>
+          {marketplaceButton()}
           {pageButtons()}
+          <div class="window-rail-usage">{usageSummary("right-start")}</div>
         </div>
         <div
           class="window-rail-end"
@@ -614,9 +602,7 @@ export function PageRail(props: PageRailProps) {
               endGroup = element;
             }}
           >
-            <div class="window-rail-usage">{usageSummary()}</div>
-            {marketplaceButton()}
-            {helpAndSettings()}
+            {accountRow(true)}
           </div>
           <div class="window-rail-server-slot">{props.server}</div>
         </div>

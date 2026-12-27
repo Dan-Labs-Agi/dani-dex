@@ -100,7 +100,7 @@ export const messages = {
   "error.provider.removeDownloadsFailed": "Impossible de supprimer les téléchargements de la CLI de {providers}.",
   "error.provider.cliOverride": "Supprimez le chemin CLI explicite avant de mettre à jour dans Dani Dex.",
   "error.provider.runtimeUpdateIncomplete": "La mise à jour de l’environnement d’exécution ne s’est pas terminée.",
-  "error.provider.downloadHttp": "Le téléchargement de l’environnement d’exécution a échoué avec HTTP {status}.",
+  "error.provider.downloadHttp": "Le téléchargement de l’environnement d’exécution a échoué.",
   "error.provider.downloadNoData": "Le téléchargement de l’environnement d’exécution n’a renvoyé aucune donnée.",
   "error.provider.downloadStalled":
     "Le téléchargement s'est arrêté, car aucune donnée n'est arrivée pendant une minute. Vérifiez la connexion Internet, puis réessayez.",
@@ -111,8 +111,7 @@ export const messages = {
     "Impossible d’installer l’environnement d’exécution, car une autre instance le remplace.",
   "error.provider.runtimeFilesInUse":
     "Impossible d’installer l’environnement d’exécution, car un autre programme a ses fichiers ouverts. Fermez-le et réessayez.",
-  "error.provider.metadataHttp":
-    "Le téléchargement des métadonnées de l’environnement d’exécution a échoué avec HTTP {status}.",
+  "error.provider.metadataHttp": "Le téléchargement des métadonnées de l’environnement d’exécution a échoué.",
   "error.provider.metadataIntegrity":
     "Les métadonnées de l’environnement d’exécution ont échoué au contrôle d’intégrité.",
   "error.provider.diskSpace": "L’espace disque libre est insuffisant pour ce fournisseur.",
@@ -133,7 +132,7 @@ export const messages = {
   "error.provider.releaseNoDownload": "La version {name} n’a aucun téléchargement vérifiable.",
   "error.provider.releaseSizeUnknown": "Le téléchargement de la version n’a pas de taille connue.",
   "error.provider.releaseMetadataNotObject": "Les métadonnées de la version ne sont pas un objet JSON.",
-  "error.provider.releaseCheckHttp": "La vérification des versions a échoué avec HTTP {status}.",
+  "error.provider.releaseCheckHttp": "La vérification des versions a échoué.",
   "error.provider.releaseMetadataTooLarge": "Les métadonnées de la version sont trop volumineuses.",
   "error.provider.idInvalid":
     "Un ID de fournisseur ne peut contenir que des lettres minuscules, des chiffres, `-` ou `_`.",

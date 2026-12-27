@@ -1,4 +1,4 @@
-import { ErrorReference, IconButton, Pencil, RotateCcw, TriangleAlert, X } from "@dani-dex/ui";
+import { IconButton, Pencil, RotateCcw, TriangleAlert, X } from "@dani-dex/ui";
 import { useText } from "@dani-dex/ui/text";
 import type { JSX } from "@solidjs/web";
 import { Show } from "solid-js";
@@ -25,7 +25,6 @@ export function PendingSendStatus(props: PendingSendStatusProps): JSX.Element {
           <TriangleAlert aria-hidden="true" />
           {props.retrySafe ? t("chat.send.failed") : t("chat.send.unconfirmed")}
           <Show when={props.error}>{(error) => <span class="pending-send-error">{error()}</span>}</Show>
-          <ErrorReference reference={props.errorReference ?? null} />
         </Show>
       </span>
       <Show when={failed()}>

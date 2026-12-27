@@ -3,7 +3,6 @@ import type { AppTextKey } from "@dani-dex/i18n";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import { ConfirmDialog } from "../../confirm-dialog";
-import { ErrorReference } from "../../error-reference";
 import { CircleCheck, CircleDot, Download, Moon, RefreshCw, TriangleAlert } from "../../icons";
 import { Spinner } from "../../surface";
 import { useText } from "../../text";
@@ -148,7 +147,6 @@ export function ServerStatusDialog(props: ServerStatusDialogProps) {
       </ol>
       <p class="server-status-meta">
         <span>{t("server.status.elapsed", { time: elapsed() })}</span>
-        <ErrorReference reference={props.reference} />
       </p>
     </ConfirmDialog>
   );

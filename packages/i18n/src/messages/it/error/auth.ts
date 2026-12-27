@@ -18,7 +18,7 @@ export const messages = {
   "error.auth.serviceUnreachable":
     "Dani Dex non è riuscito a raggiungere il servizio account. Controlla la connessione, poi riprova.",
   "error.auth.serviceTimeout": "Il servizio account non ha risposto in tempo. Riprova.",
-  "error.auth.serviceStatus": "Il servizio account ha restituito un errore ({status}). Riprova più tardi.",
+  "error.auth.serviceStatus": "Il servizio account ha restituito un errore. Riprova più tardi.",
   "error.auth.invalidHostedServer": "Il servizio account ha restituito un server ospitato non valido.",
   "error.auth.invalidServerClaim": "Il servizio account ha restituito un codice server non valido.",
   "error.auth.codeNotSent": "Dani Dex non è riuscito a inviare il codice di accesso.",

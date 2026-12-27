@@ -12,7 +12,6 @@ import {
   ArrowRight,
   Button,
   Checkbox,
-  ErrorReference,
   MessageSquare,
   Monitor,
   OctagonX,
@@ -193,7 +192,6 @@ export function HostedPricingPage(props: HostedPricingPageProps) {
                 <AlertContent>
                   <AlertTitle>{props.errorTitle ?? t("settings.hostedServers.createFailed")}</AlertTitle>
                   <AlertDescription>{failure().message}</AlertDescription>
-                  <ErrorReference reference={failure().reference} />
                 </AlertContent>
               </Alert>
             )}

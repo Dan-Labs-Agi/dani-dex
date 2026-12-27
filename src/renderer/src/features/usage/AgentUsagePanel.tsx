@@ -8,7 +8,6 @@ import {
 import type { AppTextKey } from "@dani-dex/i18n";
 import {
   Button,
-  ErrorReference,
   IconButton,
   RefreshCw,
   Select,
@@ -267,10 +266,7 @@ export function AgentUsagePanel(props: AgentUsagePanelProps) {
         </Show>
         <Show when={state.phase === "error"}>
           <div class="agent-usage-notice">
-            <p role="alert">
-              {t("usage.panel.loadFailed")}
-              <ErrorReference reference={state.errorReference} />
-            </p>
+            <p role="alert">{t("usage.panel.loadFailed")}</p>
             <Button variant="secondary" onClick={() => void load()}>
               {t("common.retry")}
             </Button>

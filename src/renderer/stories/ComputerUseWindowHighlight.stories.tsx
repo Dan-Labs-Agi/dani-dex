@@ -1,8 +1,11 @@
+import { avatarHeadColor } from "@dani-dex/brand/bloub-avatar";
 import type { JSX } from "@solidjs/web";
 import { createSignal, onSettled } from "solid-js";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { ComputerUseAgentCursor } from "../src/features/computer-use/ComputerUseAgentCursor";
 import { ComputerUseWindowHighlight } from "../src/features/computer-use/ComputerUseWindowHighlight";
+
+const ADA_COLOR = avatarHeadColor("ada", null);
 
 function MockWindow(props: { children?: JSX.Element; dark?: boolean; title?: string }) {
   return (
@@ -74,7 +77,7 @@ export const WithAgentCursor: Story = {
     <main class="foundation-story">
       <MockWindow>
         <ComputerUseWindowHighlight windowTitle="Notes" />
-        <ComputerUseAgentCursor x={64} y={150} />
+        <ComputerUseAgentCursor name="Ada" color={ADA_COLOR} x={64} y={150} />
       </MockWindow>
     </main>
   ),
@@ -94,7 +97,7 @@ function TravellingCursor() {
     return () => clearInterval(timer);
   });
   const point = () => CURSOR_STOPS[stop()] ?? { x: 64, y: 150 };
-  return <ComputerUseAgentCursor x={point().x} y={point().y} />;
+  return <ComputerUseAgentCursor name="Ada" color={ADA_COLOR} x={point().x} y={point().y} />;
 }
 
 export const AgentCursorMoving: Story = {
@@ -113,7 +116,7 @@ export const AgentCursorOnDark: Story = {
     <main class="foundation-story">
       <MockWindow dark title="Terminal">
         <ComputerUseWindowHighlight windowTitle="Terminal" />
-        <ComputerUseAgentCursor x={64} y={150} />
+        <ComputerUseAgentCursor name="Ada" color={ADA_COLOR} x={64} y={150} />
       </MockWindow>
     </main>
   ),

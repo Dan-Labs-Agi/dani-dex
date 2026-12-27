@@ -2397,10 +2397,7 @@ export class RemoteServerManager extends EventEmitter<RemoteServerEvents> {
         const response = yield* this.#client.fetch(server, url);
         if (!response.ok)
           return yield* new RemoteWorkflowError({
-            cause: new RemoteRequestError(
-              response.status,
-              sourceText("error.remote.requestFailedStatus", { status: response.status }),
-            ),
+            cause: new RemoteRequestError(response.status, sourceText("error.remote.requestFailedStatus")),
           });
         return {
           bytes: new Uint8Array(yield* remoteCall(() => response.arrayBuffer())),
@@ -2467,11 +2464,7 @@ export class RemoteServerManager extends EventEmitter<RemoteServerEvents> {
         const error = isDynamicRecord(value) && isString(value.error) ? value.error : null;
         const code = isDynamicRecord(value) && isString(value.code) ? value.code : null;
         return yield* new RemoteWorkflowError({
-          cause: new RemoteRequestError(
-            response.status,
-            error ?? sourceText("error.remote.requestFailedStatus", { status: response.status }),
-            code,
-          ),
+          cause: new RemoteRequestError(response.status, error ?? sourceText("error.remote.requestFailedStatus"), code),
         });
       }
       return addRemotePreviewUrls(yield* remoteDecode(() => decodeChannel(value)), server.id);
@@ -2495,10 +2488,7 @@ export class RemoteServerManager extends EventEmitter<RemoteServerEvents> {
         const response = yield* this.#client.fetch(server, url);
         if (!response.ok)
           return yield* new RemoteWorkflowError({
-            cause: new RemoteRequestError(
-              response.status,
-              sourceText("error.remote.requestFailedStatus", { status: response.status }),
-            ),
+            cause: new RemoteRequestError(response.status, sourceText("error.remote.requestFailedStatus")),
           });
         const picture = {
           bytes: new Uint8Array(yield* remoteCall(() => response.arrayBuffer())),
