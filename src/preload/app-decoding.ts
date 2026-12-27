@@ -210,6 +210,7 @@ export function decodeAppInfo(value: unknown): AppInfo {
     aboveAppsSupport,
     dynamicIslandUnavailable,
     autopilot,
+    keychainFallback,
   } = info;
   if (!isOneOf(["darwin", "win32", "linux"] as const, platform)) throw new Error("Invalid platform.");
   if (!isOneOf(["production", "dev", "preview"] as const, variant)) throw new Error("Invalid variant.");
@@ -228,6 +229,8 @@ export function decodeAppInfo(value: unknown): AppInfo {
   if (dynamicIslandUnavailable !== undefined && !isBoolean(dynamicIslandUnavailable))
     throw new Error("Invalid Dynamic Island availability.");
   if (autopilot !== undefined && !isBoolean(autopilot)) throw new Error("Invalid Autopilot availability.");
+  if (keychainFallback !== undefined && !isString(keychainFallback))
+    throw new Error("Invalid keychain fallback message.");
   return {
     name: requiredString(info, "name"),
     version: requiredString(info, "version"),
@@ -240,6 +243,7 @@ export function decodeAppInfo(value: unknown): AppInfo {
     ...(aboveAppsSupport === undefined ? {} : { aboveAppsSupport }),
     ...(dynamicIslandUnavailable === undefined ? {} : { dynamicIslandUnavailable }),
     ...(autopilot === undefined ? {} : { autopilot }),
+    ...(keychainFallback === undefined ? {} : { keychainFallback }),
   };
 }
 
