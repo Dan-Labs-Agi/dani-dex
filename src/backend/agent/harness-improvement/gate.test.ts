@@ -55,6 +55,27 @@ describe("evaluateGate", () => {
     expect(gate.reason).toContain("below the 20 the gate needs");
   });
 
+  it("rejects when the route died and too few tasks could be scored", async () => {
+    const dead = {
+      name: "dead",
+      model: "dead",
+      complete: () => Promise.reject(new Error("route returned 402")),
+    };
+    const gate = await evaluateGate({
+      proposalId: "rewrite-4",
+      heldOutSetId: "heldout-v1",
+      tasks: tasksFor("heldout").slice(0, 8),
+      baseline: BASELINE_ARTEFACTS,
+      candidate: CAREFUL,
+      route: dead,
+      store: store(),
+      threshold: 1,
+    });
+    expect(gate.adopted).toBe(false);
+    expect(gate.reason).toContain("below the");
+    expect(gate.baseline.scored).toBe(0);
+  });
+
   it("rejects a candidate that breaks a task the current text passes", async () => {
     const broken: ArtefactTexts = {
       ...BASELINE_ARTEFACTS,

@@ -16,7 +16,7 @@ import { ArtefactStore, DEFAULT_ARTEFACTS } from "../../src/backend/agent/harnes
 import { runEvalTask } from "../../src/backend/agent/harness-improvement/eval-runner";
 import { EVAL_TASKS, taskSignals, tasksFor } from "../../src/backend/agent/harness-improvement/eval-set";
 import { evaluateGate } from "../../src/backend/agent/harness-improvement/gate";
-import { freeRoute } from "../../src/backend/agent/harness-improvement/model-route";
+import { budgetRoute, freeRoute, RouteBudgetExhausted } from "../../src/backend/agent/harness-improvement/model-route";
 import { buildReport, renderReport } from "../../src/backend/agent/harness-improvement/report";
 import { artefactForCluster, proposeRewrite } from "../../src/backend/agent/harness-improvement/rewriter";
 import { ScriptedRoute } from "../../src/backend/agent/harness-improvement/scripted-route";
@@ -36,7 +36,11 @@ function flag(name: string, fallback: string): string {
 }
 
 function route(): ModelRoute {
-  return flag("route", "free") === "scripted" ? new ScriptedRoute() : freeRoute();
+  const inner = flag("route", "free") === "scripted" ? new ScriptedRoute() : freeRoute();
+  // A free route has a daily cap. The budget stops a long loop from draining it
+  // and turns the rest of the run into a coverage note.
+  const limit = Number(process.env.DANI_HARNESS_MAX_CALLS ?? (inner.name.startsWith("free") ? "80" : "0"));
+  return Number.isFinite(limit) && limit > 0 ? budgetRoute(inner, limit) : inner;
 }
 
 const store = new TrajectoryStore({ root: join(root, "runs-store") });
@@ -177,6 +181,11 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
+  if (error instanceof RouteBudgetExhausted) {
+    console.log(JSON.stringify({ command, result: "route budget exhausted", reason: error.message }, null, 2));
+    process.exitCode = 2;
+    return;
+  }
   console.error(error instanceof Error ? error.message : String(error));
   process.exitCode = 1;
 });

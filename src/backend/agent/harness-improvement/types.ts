@@ -153,12 +153,15 @@ export interface EvalTaskResult {
   passed: boolean;
   runId: string;
   detail: string;
+  /** False when a run was abandoned (route failure), so the task cannot judge anything. */
+  scored: boolean;
 }
 
 export interface EvalOutcome {
   artefactVersion: string;
   passed: number;
   total: number;
+  scored: number;
   results: EvalTaskResult[];
 }
 

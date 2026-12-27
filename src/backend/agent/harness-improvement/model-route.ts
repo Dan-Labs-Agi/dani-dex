@@ -27,6 +27,30 @@ const DEFAULT_URL = "https://text.pollinations.ai/openai";
 const DEFAULT_MODEL = "openai";
 const RETRY_DELAYS_MS = [1_000, 3_000, 8_000];
 
+export class RouteBudgetExhausted extends Error {
+  constructor(readonly limit: number) {
+    super(`the route budget of ${limit} calls is used up`);
+    this.name = "RouteBudgetExhausted";
+  }
+}
+
+/**
+ * Counts calls and stops at a limit, so a free route with a daily cap cannot be
+ * drained by one long run. The loop reports what it covered instead.
+ */
+export function budgetRoute(inner: ModelRoute, limit: number): ModelRoute {
+  let calls = 0;
+  return {
+    name: `${inner.name}+budget`,
+    model: inner.model,
+    complete(messages, options) {
+      if (calls >= limit) return Promise.reject(new RouteBudgetExhausted(limit));
+      calls += 1;
+      return inner.complete(messages, options);
+    },
+  };
+}
+
 export function freeRoute(overrides: { url?: string; model?: string } = {}): ModelRoute {
   const url = overrides.url ?? process.env.DANI_HARNESS_FREE_URL ?? DEFAULT_URL;
   const model = overrides.model ?? process.env.DANI_HARNESS_FREE_MODEL ?? DEFAULT_MODEL;
