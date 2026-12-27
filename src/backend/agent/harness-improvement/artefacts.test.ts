@@ -3,6 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ArtefactStore, DEFAULT_ARTEFACTS, isProtectedArtefact } from "./artefacts";
+import { clusterFailures } from "./failure-clusters";
+import { artefactForCluster } from "./rewriter";
+import type { RunRecord } from "./types";
 
 function fresh(): ArtefactStore {
   return new ArtefactStore(mkdtempSync(join(tmpdir(), "artefacts-")), DEFAULT_ARTEFACTS);
@@ -48,5 +51,31 @@ describe("ArtefactStore", () => {
     const root = mkdtempSync(join(tmpdir(), "artefacts-"));
     new ArtefactStore(root, DEFAULT_ARTEFACTS).apply("skill:task-craft", "keep the header", "rewrite-1", "because");
     expect(new ArtefactStore(root, DEFAULT_ARTEFACTS).current("skill:task-craft")).toBe("keep the header");
+  });
+
+  it("fixes a tool it has a hint for in that hint, and an invented tool in the prompt", () => {
+    const store = fresh();
+    const targetFor = (tool: string) => {
+      const run: RunRecord = {
+        version: 1,
+        runId: "run-1",
+        agentId: "a",
+        taskId: "t",
+        taskText: "",
+        model: "m",
+        route: "r",
+        startedAt: "2026-01-01T00:00:00.000Z",
+        endedAt: "2026-01-01T00:00:01.000Z",
+        status: "failure",
+        outcome: { passed: false, reason: null },
+        finalAnswer: null,
+        steps: [{ index: 0, at: "2026-01-01T00:00:00.000Z", kind: "tool", tool, ok: true }],
+      };
+      const finding = { class: "wrong_tool", stepIndex: 0, evidence: "e", target: "tool_hint" } as const;
+      const [cluster] = clusterFailures([run], [{ runId: "run-1", taskId: "t", passed: false, findings: [finding], primary: "wrong_tool" }]);
+      return cluster && artefactForCluster(cluster, store);
+    };
+    expect(targetFor("list_files")).toBe("tool_hint:list_files");
+    expect(targetFor("open_browser")).toBe("system_prompt");
   });
 });

@@ -95,9 +95,10 @@ export function parseRewrite(reply: string): { rationale: string; text: string }
   }
 }
 
-/** Which artefact a cluster should be fixed in. */
-export function artefactForCluster(cluster: FailureCluster): string {
-  if (cluster.target === "tool_hint" && cluster.tool) return `tool_hint:${cluster.tool}`;
+/** Which artefact a cluster should be fixed in. A tool the store has no hint for, such as an invented one, is fixed in the prompt. */
+export function artefactForCluster(cluster: FailureCluster, store: ArtefactStore): string {
+  const hint = `tool_hint:${cluster.tool ?? ""}`;
+  if (cluster.target === "tool_hint" && store.get(hint)) return hint;
   if (cluster.target === "skill") return "skill:task-craft";
   return "system_prompt";
 }

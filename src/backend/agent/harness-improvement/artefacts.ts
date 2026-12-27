@@ -108,15 +108,12 @@ export class ArtefactStore {
     if (existsSync(this.#file)) {
       try {
         const parsed: unknown = JSON.parse(readFileSync(this.#file, "utf8"));
-        if (parsed && typeof parsed === "object") return parsed as Record<string, StoredArtefact>;
+        if (parsed && typeof parsed === "object") return { ...seeded(seed), ...(parsed as Record<string, StoredArtefact>) };
       } catch {
         // A corrupt file is rebuilt from the seed rather than blocking the loop.
       }
     }
-    const fresh: Record<string, StoredArtefact> = {};
-    for (const [id, artefact] of Object.entries(seed)) {
-      fresh[id] = { id, kind: artefact.kind, versions: [{ version: 1, text: artefact.text, at: new Date().toISOString(), proposalId: null, reason: "starting text" }] };
-    }
+    const fresh = seeded(seed);
     this.#artefacts = fresh;
     this.#save();
     return fresh;
@@ -128,6 +125,16 @@ export class ArtefactStore {
   }
 }
 
+function seeded(seed: Record<string, { kind: RewriteTargetKind; text: string }>): Record<string, StoredArtefact> {
+  const at = new Date().toISOString();
+  return Object.fromEntries(
+    Object.entries(seed).map(([id, { kind, text }]) => [
+      id,
+      { id, kind, versions: [{ version: 1, text, at, proposalId: null, reason: "starting text" }] },
+    ]),
+  );
+}
+
 export const DEFAULT_ARTEFACTS: Record<string, { kind: RewriteTargetKind; text: string }> = {
   system_prompt: {
     kind: "system_prompt",
@@ -136,4 +143,6 @@ export const DEFAULT_ARTEFACTS: Record<string, { kind: RewriteTargetKind; text: 
   "skill:task-craft": { kind: "skill", text: "" },
   "tool_hint:write_file": { kind: "tool_hint", text: "" },
   "tool_hint:read_file": { kind: "tool_hint", text: "" },
+  "tool_hint:list_files": { kind: "tool_hint", text: "" },
+  "tool_hint:search_files": { kind: "tool_hint", text: "" },
 };

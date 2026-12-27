@@ -45,7 +45,7 @@ export function composeSystemPrompt(artefacts: ArtefactTexts, toolSummaries: rea
       "You get each result back as the next message.",
     ].join("\n"),
   ];
-  const hints = Object.entries(artefacts.toolHints);
+  const hints = Object.entries(artefacts.toolHints).filter(([, text]) => text.trim().length > 0);
   if (hints.length > 0) {
     parts.push(["## Tool notes", ...hints.map(([tool, text]) => `- ${tool}: ${text}`)].join("\n"));
   }

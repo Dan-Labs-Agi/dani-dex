@@ -22,7 +22,7 @@ import { artefactForCluster, proposeRewrite } from "../../src/backend/agent/harn
 import { ScriptedRoute } from "../../src/backend/agent/harness-improvement/scripted-route";
 import { TrajectoryStore } from "../../src/backend/agent/harness-improvement/trajectory-store";
 import type { ModelRoute } from "../../src/backend/agent/harness-improvement/model-route";
-import type { RewriteProposal } from "../../src/backend/agent/harness-improvement/types";
+import type { RewriteProposal, RunRecord } from "../../src/backend/agent/harness-improvement/types";
 
 const root = process.env.DANI_HARNESS_ROOT ?? join(homedir(), ".dani", "harness-improvement");
 mkdirSync(root, { recursive: true });
@@ -77,20 +77,22 @@ async function evaluate(split: "dev" | "heldout", model: ModelRoute, label: stri
 
 async function improve(model: ModelRoute): Promise<void> {
   const texts = artefacts.texts();
-  const devRuns: string[] = [];
+  const devRuns: RunRecord[] = [];
   for (const task of tasksFor("dev")) {
     const run = await runEvalTask({ task, artefacts: texts, route: model, store, agentId: "harness-dev" });
-    devRuns.push(run.runId);
+    devRuns.push(run);
     process.stderr.write(`[dev] ${task.id}: ${run.outcome.passed ? "pass" : "fail"} — ${run.outcome.reason ?? ""}\n`);
   }
-  const report = buildReport(store.query({ agentId: "harness-dev", limit: 200 }), taskSignals());
+  const report = buildReport(devRuns, taskSignals());
   process.stderr.write(`${renderReport(report, "Dev runs")}\n`);
-  const cluster = report.clusters.find((candidate) => candidate.count >= 2) ?? report.clusters[0];
+  const failedRuns = devRuns.filter((run) => run.status === "failure");
+  const clusters = buildReport(failedRuns, taskSignals()).clusters;
+  const cluster = clusters.find((candidate) => candidate.count >= 2) ?? clusters[0];
   if (!cluster) {
     console.log(JSON.stringify({ command: "improve", result: "nothing to fix: no failure cluster", report: renderReport(report) }, null, 2));
     return;
   }
-  const artefactId = artefactForCluster(cluster);
+  const artefactId = artefactForCluster(cluster, artefacts);
   const proposal = await proposeRewrite({ cluster, artefactId, currentText: artefacts.current(artefactId), route: model }, artefacts);
   const candidateTexts = candidateFor(texts, proposal);
   const gate = await evaluateGate({
