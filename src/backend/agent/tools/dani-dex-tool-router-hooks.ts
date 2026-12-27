@@ -92,3 +92,28 @@ export interface DaniDexToolRouterHooks {
   searchWeb(agentId: string, query: string): Effect.Effect<string, ToolOperationFailed>;
   providerVersion(provider: AgentProvider): string | null;
 }
+
+export const API_KEY_TOOLS: ReadonlySet<string> = new Set([
+  "request_api_key",
+  "list_api_keys",
+  "remove_api_key",
+  "save_api_key",
+]);
+
+export const VAULT_ITEM_TOOLS: ReadonlySet<string> = new Set([
+  "list_logins",
+  "submit_secret",
+  "request_takeover",
+  "list_vault_items",
+  "request_vault_item",
+  "save_vault_item",
+  "delete_vault_item",
+]);
+
+export const AGENT_MEMORY_TOOLS: ReadonlySet<string> = new Set([
+  "search_memories",
+  "list_memories",
+  "set_memory_inclusion",
+  "remember",
+  "forget_memory",
+]);

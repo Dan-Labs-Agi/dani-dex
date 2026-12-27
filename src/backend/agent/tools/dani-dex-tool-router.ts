@@ -250,6 +250,7 @@ import type {
   DaniDexToolRouterHooks,
   McpServerOwnerHooks,
 } from "./dani-dex-tool-router-hooks";
+import { AGENT_MEMORY_TOOLS, API_KEY_TOOLS, VAULT_ITEM_TOOLS } from "./dani-dex-tool-router-hooks";
 import { handleDataTool } from "./data-tools";
 import { handleDeleteAgentTool } from "./delete-agent-tool";
 import { HistoryTools, historyCursorThread, isHistoryBrowse, MAIN_CHAT_TASK_ID } from "./history-tools";
@@ -296,23 +297,6 @@ const logger = createDaniDexLogger("dani-dex-tool-router");
 
 const secretKeyArgument = z.object({ key: z.string() });
 
-const API_KEY_TOOLS: ReadonlySet<string> = new Set([
-  "request_api_key",
-  "list_api_keys",
-  "remove_api_key",
-  "save_api_key",
-]);
-
-const VAULT_ITEM_TOOLS: ReadonlySet<string> = new Set([
-  "list_logins",
-  "submit_secret",
-  "request_takeover",
-  "list_vault_items",
-  "request_vault_item",
-  "save_vault_item",
-  "delete_vault_item",
-]);
-
 function lowerCaseColor(color: string): AvatarColor {
   return `#${color.slice(1).toLowerCase()}`;
 }
@@ -325,14 +309,6 @@ function requestAborted(signal: AbortSignal | undefined) {
     return Effect.sync(() => signal?.removeEventListener("abort", abort));
   });
 }
-
-const AGENT_MEMORY_TOOLS: ReadonlySet<string> = new Set([
-  "search_memories",
-  "list_memories",
-  "set_memory_inclusion",
-  "remember",
-  "forget_memory",
-]);
 
 const LISTED_DESCRIPTION_LENGTH = 300;
 
