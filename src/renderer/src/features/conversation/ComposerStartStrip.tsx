@@ -1,5 +1,5 @@
 import { type AgentTask, LOCAL_SERVER_ID } from "@dani-dex/contracts/ipc";
-import { createAgentFolders } from "@dani-dex/ui/features/conversation/AgentFolders";
+import { type AgentFolderCalls, createAgentFolders } from "@dani-dex/ui/features/conversation/AgentFolders";
 import { ComposerConnectApps } from "@dani-dex/ui/features/conversation/ComposerConnectApps";
 import { ComposerFolderMenu } from "@dani-dex/ui/features/conversation/ComposerFolderMenu";
 import { ComposerStackCard } from "@dani-dex/ui/features/conversation/ComposerStackCard";
@@ -11,6 +11,7 @@ import { serverCanManageMcp } from "../servers/server-capabilities";
 import { createAgentFolderAccess, wideFolderAccess } from "./agent-folder-access";
 import { chatAtStart, chatIsIdle, type ThreadChat, threadAtStart } from "./chat-start";
 import { useConversationViewScope } from "./conversation-scope";
+import type { ComposerControlsProps } from "./conversation-types";
 
 export function ComposerStartStrip() {
   const platform = usePlatform();
@@ -52,13 +53,17 @@ export function useThreadStartStrip(
   return () => (shown() ? startStrip : undefined);
 }
 
-function StartStrip() {
+export function StartStrip(input: {
+  view?: ComposerControlsProps | undefined;
+  folderCalls?: ((calls: AgentFolderCalls) => AgentFolderCalls) | undefined;
+}) {
   const { t } = useText();
-  const { props } = useConversationViewScope();
+  const props: ComposerControlsProps = untrack(() => input.view) ?? useConversationViewScope().props;
   const access = createAgentFolderAccess(props);
   const folderSource = () => {
     const calls = access.calls();
-    return calls && props.agent ? { agentId: props.agent.id, agentName: props.agent.name, calls } : undefined;
+    if (!calls || !props.agent) return undefined;
+    return { agentId: props.agent.id, agentName: props.agent.name, calls: input.folderCalls?.(calls) ?? calls };
   };
   const folders = createAgentFolders(folderSource);
   const loadKey = createMemo(() =>
@@ -108,19 +113,18 @@ function StartStrip() {
               }}
             />
           </Show>
-          <Show when={openAppList()}>{(open) => <ConnectApps onOpen={() => open()()} />}</Show>
+          <Show when={openAppList()}>{(open) => <ConnectApps view={props} onOpen={() => open()()} />}</Show>
         </div>
       </Show>
     </>
   );
 }
 
-function ConnectApps(props: { onOpen: () => void }) {
-  const { props: view } = useConversationViewScope();
-  const connected = createMemo(() => (view.server?.id === LOCAL_SERVER_ID ? connectedApps().connected : []));
+function ConnectApps(props: { view: Pick<ComposerControlsProps, "server" | "runtime">; onOpen: () => void }) {
+  const connected = createMemo(() => (props.view.server?.id === LOCAL_SERVER_ID ? connectedApps().connected : []));
   const apps = () => (connected().length > 0 ? connected() : connectedApps().offered);
   onSettled(() => {
-    if (view.runtime) return;
+    if (props.view.runtime) return;
     void readConnectedApps();
     const refresh = () => void readConnectedApps(true);
     window.addEventListener("focus", refresh);

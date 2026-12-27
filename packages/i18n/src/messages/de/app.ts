@@ -65,7 +65,6 @@ export const messages = {
   "app.rail.showItem": "{name} einblenden",
   "app.rail.itemHidden": "{name} ausgeblendet",
   "app.rail.itemHiddenHint": "Klicke mit der rechten Maustaste auf die Leiste, um es wieder einzublenden.",
-  "app.rail.settingsNotice": "Einstellungen. {notice}",
   "app.rail.more": "Mehr",
   "app.rail.pinPage": "{name} an die Leiste anheften",
   "app.page.serverFallback": "Server",

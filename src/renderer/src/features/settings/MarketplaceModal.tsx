@@ -18,6 +18,7 @@ import {
 } from "./marketplace-controller";
 
 interface MarketplaceModalProps extends MarketplaceControllerProps {
+  onClose: () => void;
   initialPluginSlug?: string | undefined;
   initialPluginConnect?: boolean | undefined;
   onInitialPluginSlugConsumed?: (() => void) | undefined;
@@ -160,7 +161,7 @@ export function MarketplaceModal(props: MarketplaceModalProps) {
 
   return (
     <>
-      <Marketplace model={controller.model} nav={nav} open={props.open} onOpenChange={props.onOpenChange} />
+      <Marketplace model={controller.model} nav={nav} open={props.open} onClose={props.onClose} />
       <Show when={controller.uninstalling()} keyed>
         {(plugin) => (
           <PluginUninstallDialog

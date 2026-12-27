@@ -1,3 +1,5 @@
+export const TASKS_DRAFT_OWNER_ID = "tasks";
+
 export function agentConversationKey(serverId: string, agentId: string): string {
   return `${serverId}\0${agentId}`;
 }

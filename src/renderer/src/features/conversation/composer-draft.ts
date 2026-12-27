@@ -1,4 +1,4 @@
-import { attachmentReferenceIds } from "@dani-dex/contracts/attachment-references";
+import { attachmentReferenceIds, removeAttachmentReferences } from "@dani-dex/contracts/attachment-references";
 import { serializeChatTagReference } from "@dani-dex/contracts/chat-tag-references";
 import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
@@ -18,6 +18,11 @@ export const EMPTY_DRAFT: ComposerDraft = {
   attachments: [],
   replyToMessageId: null,
 };
+
+export function withoutFiles(draft: ComposerDraft): ComposerDraft {
+  const text = draft.attachments.reduce((rest, file) => removeAttachmentReferences(rest, file.id), draft.text);
+  return { ...draft, text: text.trimEnd(), attachments: [] };
+}
 
 export function copyComposerDraft(draft: ComposerDraft): ComposerDraft {
   return {

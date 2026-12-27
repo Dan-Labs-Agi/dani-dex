@@ -199,6 +199,7 @@ export function SkillsMarketplace() {
   const { activeServer } = useServers();
   const { openInstalledMarketplaceAgent } = useServerSelection();
   const connectors = useConnectors();
+  const { closePage } = useWindowPage();
   const platform = usePlatform();
   const { remoteDesktopWorkspaceVisible, hideRemoteDesktopWorkspace } = useRemoteDesktop();
   const mcpRuntimeNote = () => {
@@ -217,6 +218,7 @@ export function SkillsMarketplace() {
     <MarketplaceOverlay
       open={skillsMarketplaceOpen()}
       onOpenChange={setSkillsMarketplaceOpen}
+      onClose={closePage}
       server={activeServer()}
       agents={agentList()}
       activeAgentId={activeAgent()?.id ?? ""}

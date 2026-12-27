@@ -263,6 +263,34 @@ export interface ConversationProps {
   onStop: () => void;
 }
 
+export type ComposerControlsProps = Pick<
+  ConversationProps,
+  | "runtime"
+  | "server"
+  | "agent"
+  | "agents"
+  | "channel"
+  | "mentionAgents"
+  | "activeTurnId"
+  | "agentStatus"
+  | "modelOptions"
+  | "accountUsage"
+  | "providerRuntimeStatuses"
+  | "customProviders"
+  | "customAgents"
+  | "onDownloadProvider"
+  | "onCancelProviderDownload"
+  | "onConnectProvider"
+  | "canConnectProvider"
+  | "onManageProviders"
+  | "agentMode"
+  | "agentAutoApproves"
+  | "onUpdateAgent"
+  | "onUpdateAgentPermissions"
+  | "onOpenMarketplace"
+  | "skillsMarketplaceOpen"
+> & { threads?: Pick<ConversationThreads, "running"> | undefined };
+
 export type AgentSendMessageResult = { messageId: string } | { error: string; reference?: string | null };
 
 export type SendMessageResult = AgentSendMessageResult | { unconfirmed: true };

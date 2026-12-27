@@ -65,7 +65,6 @@ export const messages = {
   "app.rail.showItem": "Pokaż {name}",
   "app.rail.itemHidden": "Ukryto: {name}",
   "app.rail.itemHiddenHint": "Kliknij pasek prawym przyciskiem myszy, aby pokazać go ponownie.",
-  "app.rail.settingsNotice": "Ustawienia. {notice}",
   "app.rail.more": "Więcej",
   "app.rail.pinPage": "Przypnij {name} do paska",
   "app.page.serverFallback": "Serwer",

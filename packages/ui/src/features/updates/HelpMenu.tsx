@@ -1,10 +1,4 @@
 import type { CreditMediaModel } from "@dani-dex/contracts/credit-media";
-import { CircleQuestionMark, DropdownMenu, MotionTooltip } from "@dani-dex/ui";
-import { createSignal } from "solid-js";
-import { useText } from "../../text";
-import { CreditsExplainerDialog } from "../credits/CreditsExplainerDialog";
-import { RailName } from "../window/RailName";
-import { HelpMenuEntries, SendFeedbackEntry } from "./HelpMenuEntries";
 
 export interface HelpMenuNews {
   headline: string;
@@ -13,7 +7,6 @@ export interface HelpMenuNews {
 
 export interface HelpMenuProps {
   news: readonly HelpMenuNews[];
-  triggerClass?: string;
   onOpen?: () => void;
   onOpenWhatsNew: () => void;
   onOpenChangelog: () => void;
@@ -23,46 +16,4 @@ export interface HelpMenuProps {
   onOpenCreditsExplainer?: () => void;
   onOpenCreditPrices?: () => void;
   creditModels?: readonly CreditMediaModel[] | undefined;
-  creditsHidden?: boolean | undefined;
-}
-
-export function HelpMenu(props: HelpMenuProps) {
-  const { t } = useText();
-  const [open, setOpen] = createSignal(false);
-  const [explaining, setExplaining] = createSignal(false);
-  const explain = () => {
-    props.onOpenCreditsExplainer?.();
-    setExplaining(true);
-  };
-  return (
-    <>
-      <DropdownMenu.Root
-        placement="right-end"
-        gutter={10}
-        onOpenChange={(next) => {
-          setOpen(next);
-          if (next) props.onOpen?.();
-        }}
-      >
-        <MotionTooltip content={t("app.help.label")} placement="right" suppressed={open()}>
-          <DropdownMenu.Trigger class={props.triggerClass} aria-label={t("app.help.label")}>
-            <CircleQuestionMark aria-hidden="true" />
-            <RailName>{t("app.help.label")}</RailName>
-          </DropdownMenu.Trigger>
-        </MotionTooltip>
-        <DropdownMenu.Portal>
-          <DropdownMenu.Content class="agent-context-menu help-menu" aria-label={t("app.help.label")}>
-            <HelpMenuEntries help={props} onExplainCredits={props.creditsHidden ? undefined : explain} />
-            <SendFeedbackEntry help={props} />
-          </DropdownMenu.Content>
-        </DropdownMenu.Portal>
-      </DropdownMenu.Root>
-      <CreditsExplainerDialog
-        open={explaining()}
-        onOpenChange={setExplaining}
-        onOpenPrices={props.onOpenCreditPrices}
-        models={props.creditModels}
-      />
-    </>
-  );
 }

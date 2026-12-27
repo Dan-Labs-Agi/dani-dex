@@ -9,7 +9,6 @@ import {
 } from "@dani-dex/contracts/ipc";
 import { accountUsageProviderRows } from "@dani-dex/ui/features/account/account-usage-view";
 import { Sidebar } from "@dani-dex/ui/features/sidebar/Sidebar";
-import { HelpMenu } from "@dani-dex/ui/features/updates/HelpMenu";
 import { PageRail, type PageRailPage } from "@dani-dex/ui/features/window/PageRail";
 import { WorkflowCanvas } from "@dani-dex/ui/features/workflows/WorkflowCanvas";
 import {
@@ -27,7 +26,7 @@ import { createWorkflowsController } from "../src/features/workflows/workflows-c
 import { keptPicture, type WorkflowHost } from "../src/features/workflows/workflows-port";
 import { createMockGitHubConnector } from "../src/preview/mock-github-connector";
 import { mockWorkflows } from "../src/preview/mock-workflows";
-import { STORY_AGENTS } from "./fixtures";
+import { STORY_ACCOUNT_MENU, STORY_AGENTS } from "./fixtures";
 import { STORY_CATALOGS, type StoryWorkflow } from "./workflow-story-data";
 
 export const STORY_ALL_FEATURES: WorkflowFeatures = {
@@ -225,17 +224,7 @@ function WorkflowAppWindow(props: { children: JSX.Element }) {
         onUsage={() => setPage("usage")}
         onMarketplace={fn()}
         onSettings={() => setPage("settings")}
-        help={
-          <HelpMenu
-            news={[]}
-            triggerClass="window-rail-button"
-            onOpenWhatsNew={fn()}
-            onOpenChangelog={fn()}
-            onOpenGuides={fn()}
-            onReportProblem={fn()}
-            onSendFeedback={fn()}
-          />
-        }
+        accountMenu={STORY_ACCOUNT_MENU}
       />
       <div
         class="app-frame app-frame-edge app-frame-platform-darwin"

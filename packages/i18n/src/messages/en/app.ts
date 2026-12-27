@@ -78,7 +78,6 @@ export const messages = defineMessages("app", {
   "app.rail.showItem": "Show {name}",
   "app.rail.itemHidden": "{name} is hidden",
   "app.rail.itemHiddenHint": "Right-click the sidebar to show it again.",
-  "app.rail.settingsNotice": "Settings. {notice}",
   "app.rail.more": "More",
   "app.rail.pinPage": "Pin {name} to the sidebar",
   "app.page.serverFallback": "Server",

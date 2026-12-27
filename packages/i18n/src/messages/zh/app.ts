@@ -65,7 +65,6 @@ export const messages = {
   "app.rail.showItem": "显示{name}",
   "app.rail.itemHidden": "已隐藏{name}",
   "app.rail.itemHiddenHint": "右键点击侧栏即可重新显示。",
-  "app.rail.settingsNotice": "设置。{notice}",
   "app.rail.more": "更多",
   "app.rail.pinPage": "将{name}固定到侧栏",
   "app.page.serverFallback": "服务器",

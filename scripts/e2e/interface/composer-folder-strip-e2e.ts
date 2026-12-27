@@ -41,9 +41,15 @@ async function run(): Promise<void> {
   page.setDefaultTimeout(15_000);
 
   const strip = page.locator(".composer-strip").filter({ visible: true });
-  const menu = page.getByRole("menu", { name: "Work in a folder", exact: true });
+  const menu = page.getByRole("menu", { name: /^Work in a folder/u });
   const trigger = strip.getByRole("button", { name: /^Work in a folder/u });
   const row = (name: string) => menu.getByRole("menuitemcheckbox", { name, exact: true });
+
+  async function openMenu(): Promise<void> {
+    await menu.waitFor({ state: "detached" });
+    await trigger.click();
+    await menu.waitFor();
+  }
 
   async function agents() {
     return page.evaluate(() => window.daniDex.agent.listAgents());
@@ -113,7 +119,7 @@ async function run(): Promise<void> {
     exact: true,
   });
   const chatList = page.getByRole("navigation", { name: "Chat list", exact: true });
-  const agentRow = chatList.getByRole("button", { name: new RegExp(`^${AGENT_NAME},`, "u") });
+  const agentRow = chatList.getByRole("button", { name: new RegExp(`^${AGENT_NAME}(?:,|\\.|$)`, "u") });
 
   try {
     const other = (await agents()).find((agent) => (agent.additionalFolders ?? []).length === 0);
@@ -159,7 +165,7 @@ async function run(): Promise<void> {
       results.push("With no connected app, the Connect apps button names the first apps of the Composio list.");
     } else
       results.push("Not checked: the names on the Connect apps button. An app is connected, or there is no app list.");
-    await trigger.click();
+    await openMenu();
     assert.equal(await row("No folder").getAttribute("aria-checked"), "true");
     assert.equal(await menu.getByRole("menuitem").last().textContent(), "New folder…");
     const menuBox = await menu.boundingBox();
@@ -174,11 +180,11 @@ async function run(): Promise<void> {
     results.push("The menu says that the agent can change all files, and says it only while that is true.");
     await page.keyboard.press("Escape");
     await menu.waitFor({ state: "detached" });
-    assert.equal(await trigger.evaluate((element) => element === document.activeElement), true);
+    await strip.locator(":focus").and(trigger).waitFor();
     results.push("The menu opens upward, marks No folder, and gives the focus back after Escape.");
 
     await change("addAgentFolder", otherId, website);
-    await trigger.click();
+    await openMenu();
     assert.equal(await row("Website").getAttribute("aria-checked"), "false");
     await row("Website").focus();
     await change("addAgentFolder", otherId, invoices);
@@ -190,10 +196,10 @@ async function run(): Promise<void> {
     assert.deepEqual(await folders(agentId), [website]);
     results.push("A folder of another agent is in the menu. A click adds it, and the button shows its name.");
 
-    await trigger.click();
+    await openMenu();
     await row("Invoices").click();
     await buttonShows("2 folders");
-    await trigger.click();
+    await openMenu();
     await page.screenshot({ path: resolve(out, "two-folders.png") });
     await row("Invoices").click();
     await buttonShows("Website");
@@ -202,13 +208,13 @@ async function run(): Promise<void> {
 
     await change("addAgentFolder", agentId, invoices);
     await buttonShows("2 folders");
-    await trigger.click();
+    await openMenu();
     await row("No folder").click();
     const question = page.getByRole("alertdialog", { name: `Remove 2 folders from ${AGENT_NAME}?`, exact: true });
     await question.getByRole("button", { name: "Cancel", exact: true }).click();
     await question.waitFor({ state: "hidden" });
     assert.deepEqual((await folders(agentId)).map((path) => basename(path)).sort(), ["Invoices", "Website"]);
-    await trigger.click();
+    await openMenu();
     await row("No folder").click();
     await question.getByRole("button", { name: "Remove", exact: true }).click();
     await buttonShows("Work in a folder");
@@ -244,7 +250,7 @@ async function run(): Promise<void> {
     await buttonShows("Connect apps");
     await page.screenshot({ path: resolve(out, "new-thread.png") });
     results.push("The row shows in a new thread of an agent that has messages in its chat.");
-    await trigger.click();
+    await openMenu();
     await menu.getByText(english("composer.folders.scope", { agent: AGENT_NAME }), { exact: true }).waitFor();
     await row("Invoices").click();
     await buttonShows("Website");

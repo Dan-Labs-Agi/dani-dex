@@ -62,6 +62,7 @@ export function JoinServerOverlay(props: { open: boolean } & ComponentProps<type
 export function MarketplaceOverlay(props: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onClose: () => void;
   server: ServerSummary | undefined;
   agents: readonly MarketplaceAgentRow[];
   activeAgentId: string;
@@ -170,6 +171,11 @@ export function MarketplaceOverlay(props: {
               props.onMarketplaceListingConsumed?.();
             }
             props.onOpenChange(open);
+          }}
+          onClose={() => {
+            props.onPluginSlugConsumed();
+            props.onMarketplaceListingConsumed?.();
+            props.onClose();
           }}
           onTrySkill={
             composerFree()

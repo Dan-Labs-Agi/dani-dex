@@ -65,7 +65,6 @@ export const messages = {
   "app.rail.showItem": "הצגת {name}",
   "app.rail.itemHidden": "הפריט {name} הוסתר",
   "app.rail.itemHiddenHint": "אפשר ללחוץ לחיצה ימנית על הסרגל כדי להציג אותו שוב.",
-  "app.rail.settingsNotice": "הגדרות. {notice}",
   "app.rail.more": "עוד",
   "app.rail.pinPage": "הצמדת {name} לסרגל",
   "app.page.serverFallback": "שרת",

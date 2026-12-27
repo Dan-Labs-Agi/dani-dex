@@ -173,8 +173,10 @@ const context = createSimpleContext({
       },
     );
 
+    let marketplaceOverTasks = false;
     createEffect(settings.skillsMarketplaceOpen, (open) => {
       if (!open) return;
+      marketplaceOverTasks = untrack(() => usage.state.serverId !== null && usage.state.view === "tasks");
       closeCredits();
       usage.dismissUsage();
       if (untrack(settings.appSettingsOpen)) settings.setAppSettingsOpen(false);
@@ -236,6 +238,21 @@ const context = createSimpleContext({
       setCreditsOpen({ serverId });
     }
 
+    function showAgents() {
+      leavePricing();
+      closeCredits();
+      settings.setAppSettingsOpen(false);
+      serverSettings.setServerSettingsOpen(false);
+      settings.setSkillsMarketplaceOpen(false);
+      usage.dismissUsage();
+    }
+
+    function openTasks(source: HTMLElement | null) {
+      leavePricing();
+      const serverId = activeServerId();
+      if (serverId) usage.openTasks(serverId, source);
+    }
+
     return {
       page,
       conversationCovered: () => page() !== "agents",
@@ -258,19 +275,13 @@ const context = createSimpleContext({
       }),
       openCredits,
       closeCredits,
-      showAgents() {
-        leavePricing();
-        closeCredits();
-        settings.setAppSettingsOpen(false);
-        serverSettings.setServerSettingsOpen(false);
-        settings.setSkillsMarketplaceOpen(false);
-        usage.dismissUsage();
+      showAgents,
+      closePage() {
+        const backToTasks = marketplaceOverTasks && page() === "marketplace";
+        showAgents();
+        if (backToTasks) openTasks(null);
       },
-      openTasks(source: HTMLElement | null) {
-        leavePricing();
-        const serverId = activeServerId();
-        if (serverId) usage.openTasks(serverId, source);
-      },
+      openTasks,
       openSchedule(source: HTMLElement | null) {
         leavePricing();
         const serverId = activeServerId();
