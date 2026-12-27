@@ -4,6 +4,7 @@ import {
   DANI_DEX_ACP_CLIENT_CAPABILITIES,
   DANI_DEX_ACP_CLIENT_INFO,
   isDynamicToolNamespace,
+  toolContentText,
   withStartModels,
 } from "./acp-client";
 
@@ -38,5 +39,13 @@ describe("ACP client contract", () => {
     ).toBe(false);
     expect(isDynamicToolNamespace({ type: "tool", name: "browser", tools: [] })).toBe(false);
     expect(isDynamicToolNamespace(null)).toBe(false);
+  });
+
+  it("reads a tool's output from its text blocks", () => {
+    const output = "terminal result\n- **output:** 6.8.0-generic\n- **exit_code:** 0";
+    expect(toolContentText([{ type: "content", content: { type: "text", text: output } }])).toBe(output);
+    expect(toolContentText([{ type: "diff", path: "/work/a.txt", oldText: "a", newText: "b" }])).toBeUndefined();
+    expect(toolContentText([{ type: "content", content: { type: "text", text: " " } }])).toBeUndefined();
+    expect(toolContentText(null)).toBeUndefined();
   });
 });
