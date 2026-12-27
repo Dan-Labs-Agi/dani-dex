@@ -35,7 +35,7 @@ export const messages = {
   "onboarding.setup.chooseProvider": "选择服务商",
   "onboarding.setup.providerList": "{providers} 或 {last}",
   "onboarding.setup.providerSeparator": "、",
-  "onboarding.provider.freeModels": "免费模型，无需账号",
+  "onboarding.provider.freeModels": "免费模型，无需密钥",
   "onboarding.provider.googlePlan": "Google AI Pro 或 Ultra 套餐",
   "onboarding.provider.cursorPlan": "Cursor 套餐或 API 密钥",
   "onboarding.provider.clineAccount": "使用 Cline 账号的免费模型",

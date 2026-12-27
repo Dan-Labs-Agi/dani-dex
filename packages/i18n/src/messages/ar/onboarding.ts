@@ -36,7 +36,7 @@ export const messages = {
   "onboarding.setup.chooseProvider": "اختر مزوّدًا",
   "onboarding.setup.providerList": "{providers}، أو {last}",
   "onboarding.setup.providerSeparator": "، ",
-  "onboarding.provider.freeModels": "نماذج مجانية، دون الحاجة إلى حساب",
+  "onboarding.provider.freeModels": "نماذج مجانية، دون الحاجة إلى مفتاح",
   "onboarding.provider.googlePlan": "خطة Google AI Pro أو Ultra",
   "onboarding.provider.cursorPlan": "خطة Cursor أو مفتاح API",
   "onboarding.provider.clineAccount": "نماذج مجانية مع حساب Cline",

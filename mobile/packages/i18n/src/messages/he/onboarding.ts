@@ -36,7 +36,7 @@ export const messages = {
   "onboarding.setup.chooseProvider": "בחירת ספק",
   "onboarding.setup.providerList": "{providers} או {last}",
   "onboarding.setup.providerSeparator": ", ",
-  "onboarding.provider.freeModels": "מודלים חינמיים, בלי צורך בחשבון",
+  "onboarding.provider.freeModels": "מודלים חינמיים, בלי צורך במפתח",
   "onboarding.provider.googlePlan": "תוכנית Google AI Pro או Ultra",
   "onboarding.provider.cursorPlan": "תוכנית Cursor או מפתח API",
   "onboarding.provider.clineAccount": "מודלים חינמיים עם חשבון Cline",

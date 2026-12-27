@@ -39,7 +39,7 @@ export const messages = {
   "onboarding.setup.chooseProvider": "プロバイダーを選択",
   "onboarding.setup.providerList": "{providers}、または {last}",
   "onboarding.setup.providerSeparator": "、",
-  "onboarding.provider.freeModels": "無料のモデル、アカウント不要",
+  "onboarding.provider.freeModels": "無料のモデル、キー不要",
   "onboarding.provider.googlePlan": "Google AI Pro または Ultra プラン",
   "onboarding.provider.cursorPlan": "Cursor プランまたは API キー",
   "onboarding.provider.clineAccount": "Cline アカウントで無料モデル",

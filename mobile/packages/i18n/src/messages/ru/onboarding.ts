@@ -39,7 +39,7 @@ export const messages = {
   "onboarding.setup.chooseProvider": "Выберите провайдера",
   "onboarding.setup.providerList": "{providers} или {last}",
   "onboarding.setup.providerSeparator": ", ",
-  "onboarding.provider.freeModels": "Бесплатные модели, аккаунт не нужен",
+  "onboarding.provider.freeModels": "Бесплатные модели, ключ не нужен",
   "onboarding.provider.googlePlan": "Тариф Google AI Pro или Ultra",
   "onboarding.provider.cursorPlan": "Тариф Cursor или API-ключ",
   "onboarding.provider.clineAccount": "Бесплатные модели с аккаунтом Cline",

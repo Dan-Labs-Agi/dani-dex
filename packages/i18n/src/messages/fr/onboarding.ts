@@ -39,7 +39,7 @@ export const messages = {
   "onboarding.setup.chooseProvider": "Choisir un fournisseur",
   "onboarding.setup.providerList": "{providers} ou {last}",
   "onboarding.setup.providerSeparator": ", ",
-  "onboarding.provider.freeModels": "Modèles gratuits, aucun compte requis",
+  "onboarding.provider.freeModels": "Modèles gratuits, aucune clé requise",
   "onboarding.provider.googlePlan": "Forfait Google AI Pro ou Ultra",
   "onboarding.provider.cursorPlan": "Forfait Cursor ou clé API",
   "onboarding.provider.clineAccount": "Modèles gratuits avec un compte Cline",

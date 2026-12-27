@@ -40,7 +40,7 @@ export const messages = {
   "onboarding.setup.chooseProvider": "Bir sağlayıcı seçin",
   "onboarding.setup.providerList": "{providers} veya {last}",
   "onboarding.setup.providerSeparator": ", ",
-  "onboarding.provider.freeModels": "Ücretsiz modeller, hesap gerekmez",
+  "onboarding.provider.freeModels": "Ücretsiz modeller, anahtar gerekmez",
   "onboarding.provider.googlePlan": "Google AI Pro veya Ultra planı",
   "onboarding.provider.cursorPlan": "Cursor planı veya API anahtarı",
   "onboarding.provider.clineAccount": "Cline hesabıyla ücretsiz modeller",

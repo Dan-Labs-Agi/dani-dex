@@ -36,7 +36,7 @@ export const messages = {
   "onboarding.setup.chooseProvider": "제공자 선택",
   "onboarding.setup.providerList": "{providers}, {last}",
   "onboarding.setup.providerSeparator": ", ",
-  "onboarding.provider.freeModels": "계정 없이 쓰는 무료 모델",
+  "onboarding.provider.freeModels": "키 없이 쓰는 무료 모델",
   "onboarding.provider.googlePlan": "Google AI Pro 또는 Ultra 요금제",
   "onboarding.provider.cursorPlan": "Cursor 요금제 또는 API 키",
   "onboarding.provider.clineAccount": "Cline 계정으로 쓰는 무료 모델",
