@@ -3,8 +3,9 @@ import { ProviderModelPicker } from "@dani-dex/ui/components/ProviderModelPicker
 import { useText } from "@dani-dex/ui/text";
 import type { ComponentProps } from "@solidjs/web";
 import { createSignal, onCleanup, onSettled, Show } from "solid-js";
+import { watchComposerMenuGutter } from "./composer-menu-gutter";
 import { modelPickerFit } from "./model-picker-fit";
-import { MODEL_PICKER_GUTTER, modelPickerGutter } from "./model-picker-lift";
+import { MODEL_PICKER_GUTTER } from "./model-picker-lift";
 
 export interface ComposerPendingModel {
   running: string;
@@ -42,38 +43,29 @@ export function ComposerModelPicker(props: ComposerModelPickerProps) {
   let root: HTMLDivElement | undefined;
   onSettled(() => {
     const toolbar = root?.closest<HTMLElement>(".composer-toolbar");
-    const composer = toolbar?.closest<HTMLElement>(".composer");
-    if (!toolbar || !composer) return undefined;
-    // The panel opens upward from the pill, which sits inside the composer, so it has to clear everything above the
-    // composer: the composer itself and the notice stack. Those two are SIBLINGS inside .composer-wrap, not parent
-    // and child, so the stack is looked for beside the composer. Getting this wrong leaves the menu at its default
-    // gap, sitting on the composer and on the model button - which is the bug this code exists to fix.
-    const noticeStack = () => composer.parentElement?.querySelector<HTMLElement>(":scope > .composer-stack") ?? null;
-    const measureGutter = () => {
-      const pill = toolbar.querySelector<HTMLElement>(".provider-model-trigger");
-      if (!pill) return;
-      const composerTop = composer.getBoundingClientRect().top;
-      const stackTop = noticeStack()?.getBoundingClientRect().top;
-      const top = stackTop !== undefined && stackTop < composerTop ? stackTop : composerTop;
-      setGutter(modelPickerGutter(pill.getBoundingClientRect().top, top));
+    // The gap and its re-measurement live in one place now, shared with the add menu, the mode menu and the context
+    // meter: measured against the composer and every notice box that has real height, so the panel clears a banner
+    // drawn above a zero-height stack instead of landing on it. Nothing here may skip that measurement - the toolbar
+    // is only needed for the width fit, so a missing toolbar no longer returns early.
+    let stopGutter: () => void = () => undefined;
+    let frame = 0;
+    const start = (attempt = 0): void => {
+      const pill = root?.querySelector<HTMLElement>(".provider-model-trigger");
+      if (pill) {
+        stopGutter = watchComposerMenuGutter(pill, setGutter);
+        return;
+      }
+      // The pill is a child component and can appear a frame after this runs.
+      if (attempt < 10) frame = requestAnimationFrame(() => start(attempt + 1));
     };
-    measureGutter();
-    const liftObserver = new ResizeObserver(measureGutter);
-    liftObserver.observe(composer);
-    const stack = noticeStack();
-    if (stack) liftObserver.observe(stack);
-    window.addEventListener("resize", measureGutter);
-    // Positions move without a size change (the transcript growing pushes the composer down), so measure again on
-    // the interaction that opens the menu rather than trusting a measurement taken at mount.
-    toolbar.addEventListener("pointerdown", measureGutter, true);
-    toolbar.addEventListener("focusin", measureGutter, true);
+    start();
+    const stopFit = toolbar ? fitComposerPicker(toolbar) : undefined;
     onCleanup(() => {
-      liftObserver.disconnect();
-      window.removeEventListener("resize", measureGutter);
-      toolbar.removeEventListener("pointerdown", measureGutter, true);
-      toolbar.removeEventListener("focusin", measureGutter, true);
+      cancelAnimationFrame(frame);
+      stopGutter();
+      stopFit?.();
     });
-    return fitComposerPicker(toolbar);
+    return stopFit;
   });
   return (
     <div ref={root} class="composer-model">
