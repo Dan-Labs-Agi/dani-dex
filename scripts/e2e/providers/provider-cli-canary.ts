@@ -173,18 +173,25 @@ const CANARY_CREDENTIALS = {
   ],
 };
 
+async function fetchRelease(url: string, init: RequestInit | undefined): Promise<Response> {
+  if (!githubToken || new URL(url).origin !== "https://api.github.com") return fetch(url, init);
+  const headers = new Headers(init?.headers);
+  headers.set("Authorization", `Bearer ${githubToken}`);
+  const response = await fetch(url, { ...init, headers });
+  if (response.status !== 403) return response;
+  process.stdout.write(`${url} refused the token: ${(await response.text()).slice(0, 300)}\n`);
+  return fetch(url, init);
+}
+
 async function readReleases(): Promise<string[]> {
   const failures: string[] = [];
   const answers = new Map<string, Promise<() => Response>>();
   const fetchOnce: LatestReleaseContext["fetch"] = async (input, init) => {
     if (new Headers(init?.headers).has("range")) return fetch(input, init);
     const url = input instanceof Request ? input.url : String(input);
-    const headers = new Headers(init?.headers);
-    if (githubToken && new URL(url).origin === "https://api.github.com")
-      headers.set("Authorization", `Bearer ${githubToken}`);
     const answer =
       answers.get(url) ??
-      fetch(input, { ...init, headers }).then(async (response) => {
+      fetchRelease(url, init).then(async (response) => {
         const body = await response.arrayBuffer();
         return () => new Response(body, { status: response.status, headers: response.headers });
       });
