@@ -5,18 +5,20 @@
  *   bun run scripts/harness-improvement/cli.ts report
  *   bun run scripts/harness-improvement/cli.ts improve --route free
  *   bun run scripts/harness-improvement/cli.ts rollback --artefact skill:task-craft
+ *   bun run scripts/harness-improvement/cli.ts publish
  *
  * State lives in DANI_HARNESS_ROOT, default ~/.dani/harness-improvement:
  * runs/, artefacts.json, proposals.jsonl.
  */
 import { homedir } from "node:os";
-import { appendFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ArtefactStore, DEFAULT_ARTEFACTS } from "../../src/backend/agent/harness-improvement/artefacts";
 import { runEvalTask } from "../../src/backend/agent/harness-improvement/eval-runner";
 import { EVAL_TASKS, taskSignals, tasksFor } from "../../src/backend/agent/harness-improvement/eval-set";
 import { evaluateGate } from "../../src/backend/agent/harness-improvement/gate";
 import { budgetRoute, freeRoute, RouteBudgetExhausted } from "../../src/backend/agent/harness-improvement/model-route";
+import { publishableRules } from "../../src/backend/agent/harness-improvement/publish";
 import { buildReport, renderReport } from "../../src/backend/agent/harness-improvement/report";
 import { artefactForCluster, proposeRewrite } from "../../src/backend/agent/harness-improvement/rewriter";
 import { ScriptedRoute } from "../../src/backend/agent/harness-improvement/scripted-route";
@@ -161,6 +163,16 @@ async function main(): Promise<void> {
     console.log(JSON.stringify({ command: "rollback", artefact: id, ...result }, null, 2));
     return;
   }
+  if (command === "publish") {
+    const proposals: RewriteProposal[] = existsSync(proposalsFile)
+      ? readFileSync(proposalsFile, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line))
+      : [];
+    const rules = publishableRules(artefacts, DEFAULT_ARTEFACTS, proposals);
+    const file = join(import.meta.dirname, "../../src/backend/agent/instructions/learned-rules.json");
+    writeFileSync(file, `${JSON.stringify(rules, null, 2)}\n`, "utf8");
+    console.log(JSON.stringify({ command: "publish", file, rules }, null, 2));
+    return;
+  }
   if (command === "report") {
     const runs = store.query({ limit: 1000 });
     const report = buildReport(runs, taskSignals());
@@ -179,7 +191,7 @@ async function main(): Promise<void> {
     );
     return;
   }
-  console.log(`unknown command ${command}. Use eval, improve, report or rollback.`);
+  console.log(`unknown command ${command}. Use eval, improve, publish, report or rollback.`);
 }
 
 main().catch((error: unknown) => {

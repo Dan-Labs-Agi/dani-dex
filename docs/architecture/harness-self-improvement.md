@@ -139,3 +139,12 @@ diagnose, patch, validate, deploy loop, with small modular updates behind
 validation gates beating full rewrites. This loop takes that shape and keeps
 the gate, the protected-artefact refusal and the provenance as hard rules. It
 does not copy their code, and it does not implement their code-patching step.
+
+## Getting an adopted rewrite into the app
+
+`cli.ts publish` writes the adopted texts to
+`src/backend/agent/instructions/learned-rules.json`, and `developerInstructions()`
+adds them to every agent that has tools. The file is checked in, so a rewrite
+reaches users only through a reviewed pull request. To take one back, run
+`rollback`, then `publish` again. `publish` refuses a text that came from the
+scripted model.

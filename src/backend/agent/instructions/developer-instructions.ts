@@ -27,6 +27,7 @@ import { COMPUTER_USE_GUIDE_URI, piComputerUseGuideStep } from "../../providers/
 import type { HomeSkill } from "../../skills/home-skills";
 import { PASSWORD_MANAGER_BRAND_NAMES } from "../../vault/password-vault";
 import { ROUTINE_NO_UPDATE_MARKER, ROUTINE_NO_UPDATE_TOOL } from "../routines/routine-quiet-runs";
+import { learnedRulesSection } from "./learned-rules";
 import type { PromptInstructionsFile } from "./workspace-instructions";
 import { existingAgentFolders, workspaceExcludedFolders } from "./workspace-sandbox";
 
@@ -576,6 +577,7 @@ export function developerInstructions(
         ]
       : []),
     ...homeSkillInstructions(options.homeSkills ?? []),
+    ...learnedRulesSection(),
     agentComputerUseEnabled(agent) && options.computerUseNotReady
       ? computerUseNotReadyRule(options.serverHost === true)
       : agentComputerUseEnabled(agent)
