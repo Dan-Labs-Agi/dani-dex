@@ -24,10 +24,10 @@ const startup: { properties: FailureProperties; timestamp: number }[] = [];
 let profileId: string | null = null;
 let installId: string | null = null;
 let webInstallId: string | null | undefined;
-export const WEB_PREFERENCE = "openbot:web:error-reports-enabled";
-const WEB_ACCOUNT_PENDING = "openbot:web:analytics-account-pending";
-const WEB_KEEP_OFF = "openbot:web:analytics-keep-off";
-const WEB_INSTALL_ID = "openbot:web:analytics-install-id";
+export const WEB_PREFERENCE = "dani-dex:web:error-reports-enabled";
+const WEB_ACCOUNT_PENDING = "dani-dex:web:analytics-account-pending";
+const WEB_KEEP_OFF = "dani-dex:web:analytics-keep-off";
+const WEB_INSTALL_ID = "dani-dex:web:analytics-install-id";
 
 export function configureDesktopReports(
   info: AppInfo,

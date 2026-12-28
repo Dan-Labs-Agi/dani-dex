@@ -38,7 +38,7 @@ const STOPPED_MESSAGE = "Gemini stopped because of an error.";
 
 process.env.HOME = home;
 process.env.GEMINI_HOME = join(home, ".gemini");
-process.env.OPENBOT_ANTIGRAVITY_PATH = fakeAgy;
+process.env.DANI_DEX_ANTIGRAVITY_PATH = fakeAgy;
 
 const FAKE_AGY = `#!/usr/bin/env node
 const NL = String.fromCharCode(10);

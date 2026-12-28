@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readdir, readFile, rename, rm, stat, writeFile } from "
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, parse, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   type AvatarHue,
   isAgentTemplateRoutine,
@@ -11,13 +11,13 @@ import {
   isSkillCategory,
   type MarketplaceAgentRoutine,
   type SkillCategory,
-} from "@openbot/contracts/ipc";
-import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { unzipSync, zipSync } from "fflate";
 import { parse as parseYaml } from "yaml";
 
-const logger = createOpenBotLogger("build-production-catalog");
+const logger = createDaniDexLogger("build-production-catalog");
 
 const scriptRoot = dirname(fileURLToPath(import.meta.url));
 const projectRoot = resolve(scriptRoot, "..");
@@ -107,8 +107,8 @@ export async function buildProductionCatalog(outputArgument?: string): Promise<s
   validateOutputTarget(output);
   const version = catalogVersionNumber(spec.catalogVersion);
   const license = await readFile(join(sourceRoot, "licenses", "APACHE-2.0.txt"), "utf8");
-  const openbotLicense = await readFile(join(projectRoot, "LICENSE"), "utf8");
-  const staging = await mkdtemp(join(tmpdir(), "openbot-production-catalog-"));
+  const daniDexLicense = await readFile(join(projectRoot, "LICENSE"), "utf8");
+  const staging = await mkdtemp(join(tmpdir(), "dani-dex-production-catalog-"));
 
   try {
     const skillOutput = join(staging, "skills");
@@ -120,7 +120,7 @@ export async function buildProductionCatalog(outputArgument?: string): Promise<s
       const archive =
         skill.source !== "openbot" && pack
           ? await packArchive(pack, spec.sources[skill.source])
-          : await promptArchive(skill, skill.source === "openbot" ? openbotLicense : license, spec.sources);
+          : await promptArchive(skill, skill.source === "openbot" ? daniDexLicense : license, spec.sources);
       const preview = inspectGeneratedArchive(archive, pack !== undefined);
       if (preview.slug !== skill.slug) {
         throw new Error(`Skill folder ${skill.slug} does not match its SKILL.md name (${preview.slug}).`);
@@ -363,7 +363,7 @@ function installedPackPath(path: string, pack: Pack): string | null {
 
 function packNotice(notice: string, pack: Pack, upstream: UpstreamSource): string {
   const prefix = pack.spec.slug;
-  return `${notice.trimEnd()}\n\nOpenBot publishes that plugin at commit \`${upstream.commit}\` as the skill \`${prefix}\`, which installs\neach folder of its \`skills/\` as the skill \`${prefix}-<folder>\`. The changes are: names of other ${prefix}\nskills in links, commands and mentions start with \`${prefix}-\`, \`disable-model-invocation\` is removed, the\n\`${prefix} in dani-dex\` section is added to each \`SKILL.md\`, a skill that names a subagent gets \`agents/\`, links\nto files outside the skills go to the upstream commit, and the index \`SKILL.md\` is added.\n`;
+  return `${notice.trimEnd()}\n\nDani Dex publishes that plugin at commit \`${upstream.commit}\` as the skill \`${prefix}\`, which installs\neach folder of its \`skills/\` as the skill \`${prefix}-<folder>\`. The changes are: names of other ${prefix}\nskills in links, commands and mentions start with \`${prefix}-\`, \`disable-model-invocation\` is removed, the\n\`${prefix} in dani-dex\` section is added to each \`SKILL.md\`, a skill that names a subagent gets \`agents/\`, links\nto files outside the skills go to the upstream commit, and the index \`SKILL.md\` is added.\n`;
 }
 
 function escapeRegExp(value: string): string {
@@ -609,7 +609,7 @@ function parseAgentSpec(value: unknown): AgentSpec {
 }
 
 function createSkillNotice(skill: Extract<SkillSpec, { upstreamSkill: string }>, upstream: UpstreamSource): string {
-  return `dani-dex production catalog\n\nThis skill is an dani-dex-authored derivative of ${skill.upstreamSkill}\nfrom ${upstream.repository} at commit ${upstream.commit}.\n\nThe instructions were modified for brand-neutral use, reduced to prompt-only content,\nand stripped of external service, connector, executable, and package requirements.\n\nUpstream source: ${upstreamSkillUrl(skill, upstream)}\nLicense: Apache License 2.0 (included as LICENSE.txt)\n`;
+  return `dani-dex production catalog\n\nThis skill is a dani-dex-authored derivative of ${skill.upstreamSkill}\nfrom ${upstream.repository} at commit ${upstream.commit}.\n\nThe instructions were modified for brand-neutral use, reduced to prompt-only content,\nand stripped of external service, connector, executable, and package requirements.\n\nUpstream source: ${upstreamSkillUrl(skill, upstream)}\nLicense: Apache License 2.0 (included as LICENSE.txt)\n`;
 }
 
 function createUpstreamNotices(spec: CatalogSpec, skills: BuiltSkill[]): string {

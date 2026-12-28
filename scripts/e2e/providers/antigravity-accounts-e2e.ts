@@ -184,7 +184,7 @@ process.env.FAKE_AGY_LOG = log;
 process.env.FAKE_AGY_APPROVE = approve;
 process.env.FAKE_AGY_FREE_HOME = defaultHome;
 process.env.GEMINI_HOME = defaultHome;
-delete process.env.OPENBOT_ANTIGRAVITY_PATH;
+delete process.env.DANI_DEX_ANTIGRAVITY_PATH;
 
 const googleRequests: string[] = [];
 const sendRequest = globalThis.fetch;

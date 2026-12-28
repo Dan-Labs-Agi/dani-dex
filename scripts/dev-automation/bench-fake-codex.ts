@@ -101,14 +101,14 @@ if (process.argv.includes("--version")) {
   process.stdout.write("codex-cli 0.160.1\\n");
   process.exit(0);
 }
-const LOG = process.env.OPENBOT_BENCH_CODEX_LOG;
-const DELTA_MS = Number(process.env.OPENBOT_BENCH_CODEX_DELTA_MS || "50");
-const DELTAS = Number(process.env.OPENBOT_BENCH_CODEX_DELTAS || "400");
-const MARKDOWN = process.env.OPENBOT_BENCH_CODEX_CORPUS === "markdown";
-const REASONING = process.env.OPENBOT_BENCH_CODEX_REASONING === "1";
-const COMMANDS = process.env.OPENBOT_BENCH_CODEX_COMMANDS === "1";
-const APPROVAL = process.env.OPENBOT_BENCH_CODEX_APPROVAL === "1";
-const MODELS = ["gpt-5.5", process.env.OPENBOT_BENCH_CODEX_SECOND_MODEL].filter(Boolean);
+const LOG = process.env.DANI_DEX_BENCH_CODEX_LOG;
+const DELTA_MS = Number(process.env.DANI_DEX_BENCH_CODEX_DELTA_MS || "50");
+const DELTAS = Number(process.env.DANI_DEX_BENCH_CODEX_DELTAS || "400");
+const MARKDOWN = process.env.DANI_DEX_BENCH_CODEX_CORPUS === "markdown";
+const REASONING = process.env.DANI_DEX_BENCH_CODEX_REASONING === "1";
+const COMMANDS = process.env.DANI_DEX_BENCH_CODEX_COMMANDS === "1";
+const APPROVAL = process.env.DANI_DEX_BENCH_CODEX_APPROVAL === "1";
+const MODELS = ["gpt-5.5", process.env.DANI_DEX_BENCH_CODEX_SECOND_MODEL].filter(Boolean);
 const REASONING_DELTAS = 40;
 const COMMAND_COUNT = 5;
 const COMMAND_OUTPUT_DELTAS = 4;
@@ -313,16 +313,16 @@ export async function writeFakeCodex(directory: string, options: FakeCodexOption
   return {
     logPath,
     environment: {
-      OPENBOT_CODEX_PATH: path,
+      DANI_DEX_CODEX_PATH: path,
       CODEX_HOME: join(directory, "codex-home"),
-      OPENBOT_BENCH_CODEX_LOG: logPath,
-      OPENBOT_BENCH_CODEX_DELTA_MS: String(options.deltaMs),
-      OPENBOT_BENCH_CODEX_DELTAS: String(options.deltas),
-      OPENBOT_BENCH_CODEX_CORPUS: options.corpus ?? "words",
-      OPENBOT_BENCH_CODEX_REASONING: options.reasoning ? "1" : "0",
-      OPENBOT_BENCH_CODEX_COMMANDS: options.commands ? "1" : "0",
-      OPENBOT_BENCH_CODEX_APPROVAL: options.approval ? "1" : "0",
-      OPENBOT_BENCH_CODEX_SECOND_MODEL: options.secondModel ?? "",
+      DANI_DEX_BENCH_CODEX_LOG: logPath,
+      DANI_DEX_BENCH_CODEX_DELTA_MS: String(options.deltaMs),
+      DANI_DEX_BENCH_CODEX_DELTAS: String(options.deltas),
+      DANI_DEX_BENCH_CODEX_CORPUS: options.corpus ?? "words",
+      DANI_DEX_BENCH_CODEX_REASONING: options.reasoning ? "1" : "0",
+      DANI_DEX_BENCH_CODEX_COMMANDS: options.commands ? "1" : "0",
+      DANI_DEX_BENCH_CODEX_APPROVAL: options.approval ? "1" : "0",
+      DANI_DEX_BENCH_CODEX_SECOND_MODEL: options.secondModel ?? "",
     },
   };
 }

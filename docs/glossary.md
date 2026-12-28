@@ -58,7 +58,7 @@ table, IPC channel or product string, or when a term in the code disagrees with 
   copy of another thread through one finished turn (`AgentTaskBranch`, `branch_*` columns). It is
   not a git branch.
 - **role**: a custom role of a server that sets which agents its members can use, and at which
-  level (`AgentAccessRole`, `agent-access-v1`, `openbot-agent-access-v1.json`). The **Everyone** role
+  level (`AgentAccessRole`, `agent-access-v1`, `dani-dex-agent-access-v1.json`). The **Everyone** role
   applies to every member. It is not the team role (`TeamRole`: owner, admin, member), which the UI
   calls the server role. **agent access** in the agent settings is the agent's own runtime access;
   the `agent-access-v1` levels are the access of members to agents.
@@ -81,7 +81,7 @@ table, IPC channel or product string, or when a term in the code disagrees with 
   (`workflow_versions`). A **workflow webhook trigger** is a trigger node with a webhook route of
   the `workflow` owner kind (`workflow_trigger_webhooks`).
 - **shared table**: a table an agent created in the one file every agent shares
-  (`~/dani-dex/Shared/Data/agent-data.db`, `SharedTable`, `AgentTables`). `openbot.db` is the
+  (`~/dani-dex/Shared/Data/agent-data.db`, `SharedTable`, `AgentTables`). `dani-dex.db` is the
   application's database and holds none of these. **owner**: the agent whose id
   `openbot_metadata` records for a table, and the only agent that can drop or alter it; every other
   agent can still read and write its rows, and the user can delete any table in agent settings.

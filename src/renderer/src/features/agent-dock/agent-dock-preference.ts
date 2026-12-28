@@ -39,8 +39,8 @@ export const DEFAULT_AGENT_DOCK_PREFERENCE: AgentDockPreference = {
 };
 
 const DISPLAY_EXTENT = AGENT_DOCK_LIMITS.inputExtent;
-const PREFERENCE_KEY = "openbot:agent-dock-preference";
-const SEATS_PREFIX = "openbot:agent-dock:";
+const PREFERENCE_KEY = "dani-dex:agent-dock-preference";
+const SEATS_PREFIX = "dani-dex:agent-dock:";
 
 const preferenceSchema = z
   .object({

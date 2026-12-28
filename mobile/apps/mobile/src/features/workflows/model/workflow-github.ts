@@ -17,9 +17,9 @@ import {
   workflowGitHubEventItemKind,
   workflowGitHubTriggerRepositories,
   workflowListField,
-} from "@openbot/contracts/ipc";
-import { isOneOf } from "@openbot/contracts/runtime-values";
-import type { MobileTextKey } from "@openbot/i18n/mobile";
+} from "@dani-dex/contracts/ipc";
+import { isOneOf } from "@dani-dex/contracts/runtime-values";
+import type { MobileTextKey } from "@dani-dex/i18n/mobile";
 import { fieldOneOf, fieldText } from "./workflow-node-fields";
 
 export const GITHUB_TRIGGER_DEFAULTS = { event: "issue.opened", filters: "notBot" } as const;

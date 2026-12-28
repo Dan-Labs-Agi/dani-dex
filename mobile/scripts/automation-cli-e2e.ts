@@ -9,14 +9,14 @@ import {
   type QueueDelivery,
   type QueuedMessageReceipt,
   type UpdateAgentInput,
-} from "@openbot/contracts/ipc";
-import { ContextResetBusyError } from "@openbot/contracts/team-protocol/context-reset-v1";
-import { registerSecretValue } from "@openbot/logging";
+} from "@dani-dex/contracts/ipc";
+import { ContextResetBusyError } from "@dani-dex/contracts/team-protocol/context-reset-v1";
+import { registerSecretValue } from "@dani-dex/logging";
 import { Effect } from "effect";
 import { AgentSettingsRefused } from "../src/backend/agent/agent-settings-refused";
 import { AutomationServer, type UpdatedAgent } from "../src/main/automation-server";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/automation-cli-e2e");
+const OUT = resolve(import.meta.dirname, "../.dani-build/automation-cli-e2e");
 const CLI = resolve(import.meta.dirname, "../resources/cli/openbot-cli.mjs");
 
 interface Check {
@@ -86,7 +86,7 @@ function deliveryState(
   return { ...base, status: "completed", error: null };
 }
 
-const root = mkdtempSync(join(tmpdir(), "openbot-cli-e2e-"));
+const root = mkdtempSync(join(tmpdir(), "dani-dex-cli-e2e-"));
 const options: ConstructorParameters<typeof AutomationServer>[0] = {
   root,
   listAgents: () => agents,

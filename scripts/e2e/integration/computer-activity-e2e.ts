@@ -194,7 +194,7 @@ const database = new DaniDexDatabase(userData);
 const agentStore = new AgentStore(userData, join(root, "home"), database);
 const mailbox = new MailboxStore(userData, agentStore.sharedRoot, agentStore.database);
 const sidebar = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));
-const team = new TeamStore(join(userData, "openbot-team-server-v2.json"));
+const team = new TeamStore(join(userData, "dani-dex-team-server-v2.json"));
 let agents: AgentService | undefined;
 let server: InstanceType<typeof TeamApiServer> | undefined;
 let phones: InstanceType<typeof PushNotificationService> | undefined;

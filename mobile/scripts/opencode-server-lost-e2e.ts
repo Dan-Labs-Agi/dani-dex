@@ -2,19 +2,19 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { AGENT_PROVIDERS } from "@openbot/contracts/ipc";
+import { AGENT_PROVIDERS } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/opencode-server-lost-e2e");
-const root = await mkdtemp(join(tmpdir(), "openbot-opencode-server-lost-"));
+const OUT = resolve(import.meta.dirname, "../.dani-build/opencode-server-lost-e2e");
+const root = await mkdtemp(join(tmpdir(), "dani-dex-opencode-server-lost-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 const logPath = join(root, "protocol.jsonl");
 const fakeOpenCode = join(root, "opencode");
 
 process.env.HOME = home;
-process.env.OPENBOT_OPENCODE_PATH = fakeOpenCode;
+process.env.DANI_DEX_OPENCODE_PATH = fakeOpenCode;
 process.env.OPENBOT_FAKE_OPENCODE_LOG = logPath;
 process.env.OPENBOT_FAKE_OPENCODE_LOST = join(root, "server-lost");
 mkdirSync(home, { recursive: true });
@@ -23,7 +23,7 @@ const { AgentService } = await import("../src/backend/agent-service");
 const { AgentStore } = await import("../src/backend/agent-store");
 const { runCauseEffect } = await import("../src/backend/effect-boundary");
 const { MailboxStore } = await import("../src/backend/mailbox-store");
-const { OpenBotDatabase } = await import("../src/backend/openbot-database");
+const { DaniDexDatabase } = await import("../src/backend/dani-dex-database");
 
 const FAKE_OPENCODE = `#!/usr/bin/env node
 const fs = require("node:fs");
@@ -139,7 +139,7 @@ async function waitFor<T>(label: string, read: () => T | null | undefined | fals
 }
 
 await writeFile(fakeOpenCode, FAKE_OPENCODE, { mode: 0o755 });
-const database = new OpenBotDatabase(userData);
+const database = new DaniDexDatabase(userData);
 const store = new AgentStore(userData, home, database);
 const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
 const agents = new AgentService({

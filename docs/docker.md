@@ -120,7 +120,7 @@ that user and keep everything there:
 
 | Path | Contents |
 | --- | --- |
-| `/data/.config/dani-dex` | The database `openbot.db`, logs, the downloaded provider runtimes and the browser data. |
+| `/data/.config/dani-dex` | The database `dani-dex.db`, logs, the downloaded provider runtimes and the browser data. |
 | `/data/dani-dex` | The agent workspaces (`Agents`), `Shared` and `Downloads`. |
 | `/data/.local/share/keyrings`, `/data/.config/openbot-container` | The keyring and its password. The keyring has the key of the encrypted data in `/data`. |
 | `/data/.local/bin` | Programs that you or agents install, for example with `uv` or `pipx`. The image puts this folder on `PATH`. |
@@ -316,7 +316,7 @@ show how long. A running turn stops, as on a restart. Each backup is a folder `<
 | --- | --- |
 | `data.tar.zst` | `/data` without `lost+found`. With `gzip` (`data.tar.gz`) when the host has no `zstd`. |
 | `manifest.json` | The dani-dex version and image, the size, the checksum of the archive, the folders in `/data`, the stop and the time offline. |
-| `required.sha256` | The checksums of `openbot.db`, the keyring, its password and `agent-data.db`. |
+| `required.sha256` | The checksums of `dani-dex.db`, the keyring, its password and `agent-data.db`. |
 | `instance.env` | A copy of the env file of the instance. |
 | `SHA256SUMS` | The checksums of the other files. |
 | `verified.json` | The result of the last verification, when there is one. |

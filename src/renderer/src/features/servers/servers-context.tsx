@@ -20,7 +20,7 @@ import {
 import { checkServerUpdate, offerServerUpdate, type ServerUpdateTarget } from "./server-update-flow";
 import { serversPort } from "./servers-port";
 
-const LOCAL_SERVER_HIDDEN_STORAGE_KEY = "openbot:local-server-hidden";
+const LOCAL_SERVER_HIDDEN_STORAGE_KEY = "dani-dex:local-server-hidden";
 
 function readLocalServerHidden(): boolean {
   try {

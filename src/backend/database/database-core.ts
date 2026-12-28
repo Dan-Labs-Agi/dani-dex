@@ -9,6 +9,7 @@ import {
   daniDexDatabaseNeedsMigration,
   migrateDaniDexDatabase,
 } from "../dani-dex-database-schema";
+import { dataFilePath } from "../files/data-file-path";
 import { databaseRow, errorCode, requiredNumberColumn, requiredStringColumn } from "./database-rows";
 import { withTransaction } from "./sqlite-transaction";
 import { cachedStatement, forgetStatements } from "./statement-cache";
@@ -29,9 +30,9 @@ interface ReceiptRow {
   result_json: string;
 }
 
-export const COLLAPSE_WHITESPACE_FUNCTION = "openbot_collapse_whitespace";
+export const COLLAPSE_WHITESPACE_FUNCTION = "dani_dex_collapse_whitespace";
 
-export const LOWERCASE_FUNCTION = "openbot_lowercase";
+export const LOWERCASE_FUNCTION = "dani_dex_lowercase";
 
 export interface DatabaseCoreOptions {
   userDataPath: string;
@@ -45,7 +46,7 @@ export class DatabaseCore {
   #db: DatabaseSync | null = null;
 
   constructor(options: DatabaseCoreOptions) {
-    this.path = join(options.userDataPath, "openbot.db");
+    this.path = dataFilePath(options.userDataPath, "dani-dex.db");
     this.#legacyBackupRoot = join(options.userDataPath, "legacy-backup-v1");
     this.#checkIntegrity = options.checkIntegrity;
   }

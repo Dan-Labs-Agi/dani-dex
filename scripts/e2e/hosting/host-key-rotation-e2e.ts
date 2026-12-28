@@ -138,8 +138,8 @@ function hostFingerprint(publicKey: string): string {
 
 async function main(): Promise<void> {
   mkdirSync(OUT, { recursive: true });
-  const root = await mkdtemp(join(tmpdir(), "openbot-host-key-rotation-"));
-  const file = join(root, "openbot-team-server-v2.json");
+  const root = await mkdtemp(join(tmpdir(), "dani-dex-host-key-rotation-"));
+  const file = join(root, "dani-dex-team-server-v2.json");
   const checks: Record<string, boolean> = {};
   try {
     const begun = await hostStep(file, "begin");

@@ -14,7 +14,7 @@ class NoFilesException : CodedException("No files to share")
 /** One share sheet with many files. `expo-sharing` takes one file only. */
 class ShareFilesModule : Module() {
   override fun definition() = ModuleDefinition {
-    Name("OpenBotShareFiles")
+    Name("DaniDexShareFiles")
 
     AsyncFunction("shareAsync") { urls: List<String>, mimeType: String ->
       if (urls.isEmpty()) throw NoFilesException()

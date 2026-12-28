@@ -545,7 +545,7 @@ secret that it encrypted then cannot be read, and you must sign in again or save
 
 The desktop app also keeps, for each joined server, the ID of its logical remote session and the
 Signal address, so that the next start asks only for a new ticket. The file
-(`openbot-remote-sessions-v1.bin`) is encrypted with the same storage protection and is not written
+(`dani-dex-remote-sessions-v1.bin`) is encrypted with the same storage protection and is not written
 when that protection is unavailable. It names only the account that signed in. A session ID gives no
 access without that account's session token. The app removes the file at sign-out or when another
 account signs in, when it starts with no account signed in, and forgets a server's session when it
@@ -554,7 +554,7 @@ service for the next start; signing out or disconnecting the device's sign-in en
 Settings → General → Fast connection to servers turns this off. Off, the app removes the file at
 once, keeps nothing on disk, and ends each session when it quits. Turned on during a run, it keeps the
 sessions that are open at that time. The setting is on by default and is stored
-in `openbot-remote-session-reuse-preference-v1.json`.
+in `dani-dex-remote-session-reuse-preference-v1.json`.
 
 The desktop app and the web client keep a copy of the agent and channel pictures that they loaded
 from a joined server, so that the agent pictures show while the server is offline, for example during its
@@ -971,7 +971,7 @@ and the path, without the query or the hash, and with each path part that looks 
 replaced), its title, and the kind and the label of each control
 you click. It does not record what you type, field values, password fields, card or one-time code
 fields, secret tabs, or private sign-ins. The steps stay on this computer in
-`openbot-browsing-steps-v1.json`. The next memory review of that agent sends them, with secrets
+`dani-dex-browsing-steps-v1.json`. The next memory review of that agent sends them, with secrets
 redacted, to the agent's own provider, as part of the review above, and then deletes them. Steps that
 no review reads are deleted after 30 days. Turning the setting off deletes all recorded steps.
 
@@ -998,9 +998,9 @@ no review reads are deleted after 30 days. Turning the setting off deletes all r
   the client registration and the access and refresh tokens. Removing the server in settings, or
   choosing Sign out on it, deletes its record. These values are redacted from logs, exports and diagnostics.
   The port and secret of the local MCP sign-in server are kept in
-  `~/Library/Application Support/dani-dex/openbot-mcp-oauth-proxy-v1.json`, encrypted in the same way.
+  `~/Library/Application Support/dani-dex/dani-dex-mcp-oauth-proxy-v1.json`, encrypted in the same way.
 - The GitHub connection (Marketplace › Apps › GitHub) is kept in
-  `~/Library/Application Support/dani-dex/openbot-github-connector-v1.json`, encrypted by the operating
+  `~/Library/Application Support/dani-dex/dani-dex-github-connector-v1.json`, encrypted by the operating
   system's secret storage. It holds the GitHub access and refresh tokens, the account name, ID and
   avatar address, and the port and secret of the local GitHub MCP server.
   While the connection is on, `provider-state/github` in the same folder holds the access token and
@@ -1008,7 +1008,7 @@ no review reads are deleted after 30 days. Turning the setting off deletes all r
   agent tools. dani-dex deletes that folder when you disconnect and when the app closes; after a crash
   it stays until the next start. The tokens are redacted from logs, exports and diagnostics.
 - The Link payment account (Server settings › Vault › Cards) is kept in
-  `~/Library/Application Support/dani-dex/openbot-link-account-v1.json`, encrypted by the operating
+  `~/Library/Application Support/dani-dex/dani-dex-link-account-v1.json`, encrypted by the operating
   system's secret storage. It holds the Link access and refresh tokens and the account email.
   Disconnect deletes the file and asks Link to revoke the sign-in. A one-time Link card is not
   stored: dani-dex reads it from Link for each fill and types it into the page. The tokens and the
@@ -1025,7 +1025,7 @@ no review reads are deleted after 30 days. Turning the setting off deletes all r
   `~/Library/Application Support/dani-dex/crm-stripe-key.json` on the computer that runs dani-dex (on a
   joined server, on that server), encrypted by the operating system's secret storage. The app window
   receives only its last four characters. The customers, plans and payments that the sync copies from
-  Stripe go in the CRM tables of `openbot.db`, as rows that a person adds. Disconnect on the CRM page
+  Stripe go in the CRM tables of `dani-dex.db`, as rows that a person adds. Disconnect on the CRM page
   deletes the key file; the copied rows stay until a person deletes them. The key is redacted from
   logs, exports and diagnostics.
 - The xAI API key for spoken replies is kept in
@@ -1047,14 +1047,14 @@ no review reads are deleted after 30 days. Turning the setting off deletes all r
   An owner or admin of a joined server can connect that server's Bitwarden or Vaultwarden in
   Marketplace › Apps › Bitwarden with the server address, the personal API key and the master password. They
   go once, over the encrypted connection, to the server, which keeps them in
-  `openbot-bitwarden-connector-v1.json` in its application data folder, encrypted by its operating
+  `dani-dex-bitwarden-connector-v1.json` in its application data folder, encrypted by its operating
   system's secret storage, so it can unlock again after a restart. Its CLI keeps its own encrypted
   vault cache in `provider-state/bitwarden-host` in the same folder. The computer that sent them does
   not keep them, and no answer from the server carries them. Disconnect deletes the file and the
   cache. The API key and the master password can open the whole vault, not only the shared folder.
   They are redacted from logs, exports and diagnostics.
 - The 1Password connection (Marketplace > 1Password) is kept in
-  `~/Library/Application Support/dani-dex/openbot-onepassword-connector-v1.json`, encrypted by the
+  `~/Library/Application Support/dani-dex/dani-dex-onepassword-connector-v1.json`, encrypted by the
   operating system's secret storage. It holds the service account token and the account ID only.
   dani-dex keeps the list of logins (titles and web addresses) in memory, never on disk. A password
   or a one-time code is read from 1Password when the browser fills it, goes only to that page, and
@@ -1067,7 +1067,7 @@ no review reads are deleted after 30 days. Turning the setting off deletes all r
   dani-dex downloads from proton.me and checks against a pinned SHA-256. The computer or server talks
   to Proton directly. A sign-in on Proton's web page makes an agent access key that reads only the
   vault `Shared with dani-dex`; you can also paste an agent access key that you made. dani-dex keeps
-  only that access key, in `openbot-protonpass-connector-v1.json` in its application data folder,
+  only that access key, in `dani-dex-protonpass-connector-v1.json` in its application data folder,
   encrypted by the operating system's secret storage, and the CLI's session in
   `provider-state/protonpass-host` in the same folder. An extra password goes to the CLI once,
   through a pipe, and is not saved. dani-dex keeps the list of logins (titles, user names and web
@@ -1081,7 +1081,7 @@ no review reads are deleted after 30 days. Turning the setting off deletes all r
   the session; the agent access key stays on your Proton account until it ends after one year or
   you remove it in Proton Pass.
 - The Vault (Server settings › Vault) is kept in
-  `~/Library/Application Support/dani-dex/openbot-vault-v1.json`, encrypted by the operating system's
+  `~/Library/Application Support/dani-dex/dani-dex-vault-v1.json`, encrypted by the operating system's
   secret storage. It holds the logins, payment cards (number, expiry, security code, name), contact
   info and API keys (variable name, key, notes) that the user saves. A login can also keep a two-step
   (authenticator) setup key. dani-dex makes its sign-in codes on this computer; the key itself never
@@ -1151,7 +1151,7 @@ no review reads are deleted after 30 days. Turning the setting off deletes all r
   Do not attach a dump to a public issue. At the next start, dani-dex counts the dumps that a run
   left after its last sign of life, by file name and time only, and the analytics event below sends
   that count, never a dump, a name or a path.
-- `~/Library/Application Support/dani-dex/openbot-run-marker-v1.json` holds the app version, the
+- `~/Library/Application Support/dani-dex/dani-dex-run-marker-v1.json` holds the app version, the
   start time and the last sign of life of the current run, written once a minute, whether the
   computer slept, and whether a quit started or ended. At the next start, a run that did not quit
   cleanly sends one product analytics event: the phase, the previous app version, a coarse uptime
@@ -1161,7 +1161,7 @@ no review reads are deleted after 30 days. Turning the setting off deletes all r
   the app windows, the main process delay and its phase, the number of
   agent database statements, active turns and browser tabs. It holds no process IDs, program names,
   command lines or paths. It is kept to two files of 1 MB each and is never sent.
-  `~/Library/Application Support/dani-dex/openbot-resource-summary-v1.json` holds the totals of
+  `~/Library/Application Support/dani-dex/dani-dex-resource-summary-v1.json` holds the totals of
   today and of the previous day for the daily analytics summary and the diagnostics export.
 - `~/Library/Application Support/dani-dex/logs/stall-profiles.ndjson` holds one line for a minute in
   which the main process froze for 2 seconds or more, twice in a row: the functions of dani-dex's code
@@ -1169,19 +1169,19 @@ no review reads are deleted after 30 days. Turning the setting off deletes all r
   file, package names and Node module names. It holds no directories, arguments, values, queries or
   text of the user. It is kept to two files of 256 KB each. The five heaviest functions of a line
   also go out as one product analytics event, at most once in 6 hours.
-- `~/Library/Application Support/dani-dex/openbot-push-notifications-v1.json` holds, for each member
+- `~/Library/Application Support/dani-dex/dani-dex-push-notifications-v1.json` holds, for each member
   phone that gets notifications from this host, the session ID, the member ID, the Apple or Firebase
   push token, the secret that seals the notifications, the interface language, and the notification
   choices. Only the user can read the file, and it is not in the diagnostics export or the data
   export. See [iPhone notifications](#iphone-notifications) and
   [Android notifications](#android-notifications).
-- `~/Library/Application Support/dani-dex/openbot-agent-notification-levels-v1.json` holds the
+- `~/Library/Application Support/dani-dex/dani-dex-agent-notification-levels-v1.json` holds the
   notification level that the owner and each member of this host chose for the whole server and for
   each agent ("All activity", "Only when it needs me" or "Nothing"), by member ID and agent ID. Each member reads and
   sets only their own levels, and the host applies them to the desktop notifications of this computer
   and to the notifications that it sends to that member's phones. A removed member's levels are
   deleted. It is never sent to the dani-dex account service.
-- `~/Library/Application Support/dani-dex/openbot-sidebar-pins-v1.json` holds the agents and channels
+- `~/Library/Application Support/dani-dex/dani-dex-sidebar-pins-v1.json` holds the agents and channels
   that the owner and each member of this host pinned, in their order, by member ID, with agent and
   channel IDs only. Each member reads and sets only their own list, so their desktop app, web client
   and phones show the same pins. A removed member's list is deleted. It is never sent to the dani-dex
@@ -2184,7 +2184,7 @@ first 90 seconds while the server does not answer. When the server is Ollama, da
 `POST <origin>/api/show` with the model ID for each such model, to learn if the model can reason.
 These requests contain the stored key and headers and no conversation or file data. dani-dex does not
 follow a redirect and does not save the answers. Local detection can be turned off in Settings. Its switch, addresses, folders and hidden
-rows are in `openbot-provider-detection-v1.json` in the app profile.
+rows are in `dani-dex-provider-detection-v1.json` in the app profile.
 
 ### Provider variables
 
@@ -2192,7 +2192,7 @@ An owner or admin can give Claude, Codex and Gemini environment variables on eac
 Server settings → Providers. When the variables name another address, such as a proxy like
 CLIProxyAPI, the model requests of that provider, with the conversation, attachments and tool results
 that they carry, go to that address and not to Anthropic, OpenAI or Google. What that address sends
-on is its own choice. Names and plain values are in `openbot-provider-environment-v1.json` in the app
+on is its own choice. Names and plain values are in `dani-dex-provider-environment-v1.json` in the app
 profile. A value marked sensitive is in the encrypted provider key file, goes only to that provider's
 processes, and is not in a screen, log, export, or diagnostics report. The commands that agents run
 can read the variables.

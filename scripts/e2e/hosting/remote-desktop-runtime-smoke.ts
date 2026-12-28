@@ -24,14 +24,14 @@ const paths = await Effect.runPromise(
   }),
 );
 if (!paths) throw new Error("Build or install the remote desktop runtime before the smoke test.");
-const stateDirectory = await mkdtemp(join(tmpdir(), "openbot-remote-runtime-smoke-"));
+const stateDirectory = await mkdtemp(join(tmpdir(), "dani-dex-remote-runtime-smoke-"));
 const runtime = new SunshineMoonlightRuntime({
   paths,
   stateDirectory,
   platform: process.platform,
   credentials: {
-    username: process.env.OPENBOT_SMOKE_USERNAME ?? `dani-dex-${randomBytes(8).toString("hex")}`,
-    password: process.env.OPENBOT_SMOKE_PASSWORD ?? randomBytes(24).toString("base64url"),
+    username: process.env.DANI_DEX_SMOKE_USERNAME ?? `dani-dex-${randomBytes(8).toString("hex")}`,
+    password: process.env.DANI_DEX_SMOKE_PASSWORD ?? randomBytes(24).toString("base64url"),
   },
   getDisplays: () => [{ id: "1", label: "Primary display", width: 1920, height: 1080, primary: true }],
   getIceServers: () => Effect.succeed([{ urls: "stun:127.0.0.1:3478" }]),

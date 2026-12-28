@@ -149,7 +149,7 @@
     "dev:reset": "tsx scripts/dev/reset-dev-state.ts",
     "analytics:backfill": "bun scripts/operations/backfill-openpanel-identities.ts",
     "build": "electron-vite build",
-    "build:bench": "OPENBOT_BENCH_BUILD=1 electron-vite build",
+    "build:bench": "DANI_DEX_BENCH_BUILD=1 electron-vite build",
     "voice:prepare": "bun scripts/build/prepare-voice.ts",
     "voice:prepare-runtime": "bun scripts/build/prepare-voice.ts --runtime-only",
     "build:remote-desktop-runtime": "bun scripts/build/build-remote-desktop-runtime.ts",

@@ -15,9 +15,9 @@ interface ProfileAvatarProps {
 
 export function ProfileAvatar({ name, imageUrl, accent, size = 48, neutral = false }: ProfileAvatarProps) {
   const brandBackground = "#f4f4f5";
-  const brandForeground = String(useCSSVariable("--openbot-text-on-light"));
-  const neutralBackground = String(useCSSVariable("--openbot-border-grouped"));
-  const neutralForeground = String(useCSSVariable("--openbot-text-grouped-secondary"));
+  const brandForeground = String(useCSSVariable("--dani-text-on-light"));
+  const neutralBackground = String(useCSSVariable("--dani-border-grouped"));
+  const neutralForeground = String(useCSSVariable("--dani-text-grouped-secondary"));
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
   const imageFailed = imageUrl === failedImageUrl;
 

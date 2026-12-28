@@ -158,7 +158,7 @@ async function step<T>(name: string, run: () => Promise<T>, summarize: (value: T
 
 const base64url = (bytes: ArrayBuffer | Uint8Array) => Buffer.from(new Uint8Array(bytes)).toString("base64url");
 
-const root = await mkdtemp(join(tmpdir(), "openbot-watch-relay-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-watch-relay-"));
 const userData = join(root, "user-data");
 const unused = () => Effect.die(new Error("Not used by this check."));
 const agentBrowser: AgentBrowserHost = {
@@ -215,7 +215,7 @@ const agentStore = new AgentStore(userData, join(root, "home"), database);
 const mailbox = new MailboxStore(userData, agentStore.sharedRoot, agentStore.database);
 const sidebar = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));
 const sidebarPins = new SidebarPinStore(join(userData, "sidebar-pins.json"));
-const team = new TeamStore(join(userData, "openbot-team-server-v2.json"));
+const team = new TeamStore(join(userData, "dani-dex-team-server-v2.json"));
 const cipher = {
   encrypt: (value: string) => Buffer.from(value, "utf8").reverse(),
   decrypt: (value: Buffer) => Buffer.from(value).reverse().toString("utf8"),

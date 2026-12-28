@@ -4,8 +4,8 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { MANAGED_RUNTIME_PROVIDERS } from "@openbot/contracts/agent-providers";
-import { createOpenBotLogger } from "@openbot/logging";
+import { MANAGED_RUNTIME_PROVIDERS } from "@dani-dex/contracts/agent-providers";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { z } from "zod";
 import {
   abortUpload,
@@ -25,7 +25,7 @@ import {
 } from "./pool-archive";
 import { hostingCopy, MACHINE_HOSTING, prepareScript } from "./pool-machine";
 
-const logger = createOpenBotLogger("pool-archive-e2e");
+const logger = createDaniDexLogger("pool-archive-e2e");
 const LEASEWEB_API = "https://api.leaseweb.com/publicCloud/v1/vps";
 const LEASEWEB_ACCOUNTS = ["NL", "DE", "US", "AU", "SG"];
 const IMAGE = "UBUNTU_26_04_64BIT";
@@ -33,7 +33,7 @@ const AUTH_API = "https://openbot-auth-api-test.internal9671.workers.dev";
 const TEST_REFERENCE = /^pool-test-\d{2}$/u;
 const WAIT_MS = 15 * 60_000;
 const DOWNLOAD_URL_SECONDS = 60 * 60;
-const LEFT_BEHIND = "ls -d /var/tmp/openbot-restore.* /run/openbot-restore-key.* 2>/dev/null | wc -l";
+const LEFT_BEHIND = "ls -d /var/tmp/dani-dex-restore.* /run/dani-dex-restore-key.* 2>/dev/null | wc -l";
 
 const SEEDED_CACHES = [
   ".cache/e2e/models.json",
@@ -191,7 +191,7 @@ function remote(machine: Vps, command: string, options: { input?: string; passwo
   const env = { ...process.env };
   let askpass: string | undefined;
   if (options.password !== undefined) {
-    askpass = mkdtempSync(join(tmpdir(), "openbot-askpass-"));
+    askpass = mkdtempSync(join(tmpdir(), "dani-dex-askpass-"));
     writeFileSync(join(askpass, "password"), options.password, { mode: 0o600 });
     writeFileSync(join(askpass, "askpass"), `#!/bin/sh\nexec cat '${join(askpass, "password")}'\n`, { mode: 0o700 });
     Object.assign(env, { SSH_ASKPASS: join(askpass, "askpass"), SSH_ASKPASS_REQUIRE: "force", DISPLAY: "none" });
@@ -332,7 +332,7 @@ async function main() {
     );
   }
   const release = await newestRelease();
-  const report = join(process.cwd(), ".openbot-build", `pool-archive-e2e-${extraGb}gb.json`);
+  const report = join(process.cwd(), ".dani-build", `pool-archive-e2e-${extraGb}gb.json`);
   const steps: Step[] = [];
   const checks: Check[] = [];
   const step = async <T>(name: string, run: () => Promise<T> | T) => {

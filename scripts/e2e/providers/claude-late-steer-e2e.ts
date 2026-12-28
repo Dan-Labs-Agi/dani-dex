@@ -34,7 +34,7 @@ const STEERED_MESSAGE = "Steered message.";
 const SHOWN_ORDER = [OLD_ANSWER, STEERED_MESSAGE, STEERED_ANSWER];
 
 process.env.HOME = home;
-process.env.OPENBOT_CLAUDE_PATH = claudeExecutable;
+process.env.DANI_DEX_CLAUDE_PATH = claudeExecutable;
 process.env.CLAUDE_CONFIG_DIR = claudeConfig;
 mkdirSync(projectsDir, { recursive: true });
 

@@ -16,7 +16,7 @@ const fakeOpenCode = join(root, "opencode");
 const logPath = join(root, "opencode.jsonl");
 
 process.env.HOME = home;
-process.env.OPENBOT_OPENCODE_PATH = fakeOpenCode;
+process.env.DANI_DEX_OPENCODE_PATH = fakeOpenCode;
 process.env.FAKE_OPENCODE_LOG = logPath;
 mkdirSync(home, { recursive: true });
 

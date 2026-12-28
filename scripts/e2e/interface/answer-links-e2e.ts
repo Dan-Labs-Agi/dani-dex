@@ -327,8 +327,8 @@ async function main(): Promise<void> {
       HERMES_HOME: join(HOME, ".hermes"),
       DANI_HERMES_ROOT: join(HOME, "hermes"),
       CODEX_HOME: join(HOME, ".codex"),
-      OPENBOT_CODEX_PATH: codex,
-      OPENBOT_AUTH_API_URL: auth.url,
+      DANI_DEX_CODEX_PATH: codex,
+      DANI_DEX_AUTH_API_URL: auth.url,
     });
     await run(session.page);
   } catch (error) {

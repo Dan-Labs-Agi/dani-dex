@@ -31,7 +31,7 @@ const fakeLog = join(root, "codex.jsonl");
 
 process.env.HOME = home;
 process.env.CODEX_HOME = join(home, ".codex");
-process.env.OPENBOT_CODEX_PATH = fakeCodex;
+process.env.DANI_DEX_CODEX_PATH = fakeCodex;
 mkdirSync(home, { recursive: true });
 
 const { AgentService } = await import("../../../src/backend/agent/agent-service");
@@ -250,7 +250,7 @@ function pass(name: string, condition: boolean, detail?: string) {
 }
 
 await writeFile(fakeCodex, FAKE_CODEX, { mode: 0o755 });
-const accounts = new ProviderAccountStore(join(userData, "openbot-provider-accounts-v1.json"), accountsRoot);
+const accounts = new ProviderAccountStore(join(userData, "dani-dex-provider-accounts-v1.json"), accountsRoot);
 await runCauseEffect(accounts.load());
 const second = await runCauseEffect(accounts.create("codex"));
 assert.ok(second, "The second Codex account was not created.");
@@ -660,7 +660,7 @@ try {
   await runCauseEffect(accounts.setPool("codex", null));
 
   await runCauseEffect(accounts.setLiveVoiceAccount(second.id));
-  const reloaded = new ProviderAccountStore(join(userData, "openbot-provider-accounts-v1.json"), accountsRoot);
+  const reloaded = new ProviderAccountStore(join(userData, "dani-dex-provider-accounts-v1.json"), accountsRoot);
   await runCauseEffect(reloaded.load());
   const saved = reloaded.liveVoiceAccount();
   const removable = await runCauseEffect(accounts.create("codex"));

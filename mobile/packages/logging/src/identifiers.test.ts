@@ -14,7 +14,7 @@ describe("maskIdentifiers", () => {
     expect(maskIdentifiers("dani-dex 1.4.0 (212), 999.1.1.1")).toBe("dani-dex 1.4.0 (212), 999.1.1.1");
   });
 
-  it("masks each host name that is not an dani-dex service", () => {
+  it("masks each host name that is not a dani-dex service", () => {
     expect(maskIdentifiers("GET https://anna.example.com:8443/v1/me -> failed")).toBe(
       "GET https://[host]:8443/v1/me -> failed",
     );

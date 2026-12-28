@@ -21,7 +21,7 @@ import { type DynamicRecord, isDynamicRecord, isOneOf, isString } from "./runtim
 
 export const WORKFLOW_FILE_FORMAT = "openbot.workflow";
 export const WORKFLOW_FILE_VERSION = 1;
-export const WORKFLOW_FILE_EXTENSION = "openbot-workflow.json";
+export const WORKFLOW_FILE_EXTENSION = "dani-dex-workflow.json";
 export const WORKFLOW_FILE_MAX_BYTES =
   2 * INPUT_LIMITS.workflowGraphBytes + Math.ceil((ATTACHMENT_LIMITS.totalBytes * 4) / 3) + 64 * 1024;
 

@@ -208,7 +208,7 @@ export const messages = {
   "sitePage.marketplace.emptySkillsQuery": "Нет навыков по запросу «{query}».",
   "sitePage.marketplace.emptyApps": "Нет подходящих приложений.",
   "sitePage.marketplace.breadcrumb": "Навигационная цепочка",
-  "sitePage.marketplace.addToOpenBot": "Добавить в dani-dex",
+  "sitePage.marketplace.addToDaniDex": "Добавить в dani-dex",
   "sitePage.marketplace.addFromApp":
     "{name} добавляется в самом dani-dex. Установите приложение и снова откройте эту ссылку.",
   "sitePage.marketplace.downloadFor": "Скачать для {platform}",
@@ -458,7 +458,7 @@ export const messages = {
   "sitePage.site.cta.title": "Знакомьтесь с первым коллегой",
   "sitePage.site.cta.description":
     "Запускайте Codex, Claude, Gemini, Grok или свою модель по подпискам, за которые вы уже платите, — у каждого агента своё рабочее пространство и контекст. Ваша работа остаётся на вашем компьютере.",
-  "sitePage.site.downloadOpenBot": "Скачать dani-dex",
+  "sitePage.site.downloadDaniDex": "Скачать dani-dex",
   "sitePage.site.contact": "Контакты",
   "sitePage.site.footer.description":
     "Постоянные ИИ-коллеги на вашем компьютере. Запускайте Codex, Claude, Gemini, Grok, Muse Code, Pi или свою модель по подпискам, за которые вы уже платите.",

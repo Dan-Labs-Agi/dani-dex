@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { isValidSemver } from "@dani-dex/contracts/release-version";
 import { Effect, Schema } from "effect";
+import { dataFilePath } from "../backend/files/data-file-path";
 import { RELEASED_SCHEMA_VERSIONS } from "./released-schema-versions";
 import type { StartAttemptsSummary } from "./start-attempts";
 
@@ -11,7 +11,7 @@ class DatabaseSchemaReadFailure extends Schema.TaggedError<DatabaseSchemaReadFai
 }) {}
 
 export function readDatabaseSchemaVersion(userDataPath: string): number | null {
-  const path = join(userDataPath, "openbot.db");
+  const path = dataFilePath(userDataPath, "dani-dex.db");
   return Effect.runSync(
     Effect.try({
       try: () => {

@@ -117,7 +117,7 @@ export const messages = {
   "settings.externalLinks.description":
     "Links in Chats, Anmeldeseiten und Abrechnungsseiten öffnen sich hier. Mit Dani Dex öffnen sich nur Links aus Chats im Hauptfenster mit Agenten auf diesem Computer in Dani Dex. Andere Links öffnen sich im Standardbrowser.",
   "settings.externalLinks.defaultBrowser": "Standardbrowser",
-  "settings.externalLinks.openbot": "Dani Dex",
+  "settings.externalLinks.daniDex": "Dani Dex",
   "settings.externalLinks.defaultBrowserNamed": "Standardbrowser ({name})",
   "settings.externalLinks.otherApp": "Andere App…",
   "settings.externalLinks.command": "Befehl…",
@@ -464,9 +464,9 @@ export const messages = {
   "settings.mobileConnect.route.description":
     "Für Telefone, andere Computer und Teammitglieder, die sich mit diesem Computer verbinden.",
   "settings.mobileConnect.route.chipLabel": "Wie Geräte sich verbinden: {route}",
-  "settings.mobileConnect.route.openbot.title": "Über Dani Dex",
-  "settings.mobileConnect.route.openbot.badge": "Empfohlen",
-  "settings.mobileConnect.route.openbot.description":
+  "settings.mobileConnect.route.daniDex.title": "Über Dani Dex",
+  "settings.mobileConnect.route.daniDex.badge": "Empfohlen",
+  "settings.mobileConnect.route.daniDex.description":
     "Funktioniert in jedem Netzwerk. Chats und Dateien sind zwischen deinen Geräten verschlüsselt.",
   "settings.mobileConnect.route.private.title": "Privates Netzwerk",
   "settings.mobileConnect.route.private.tailscale": "Tailscale gefunden",

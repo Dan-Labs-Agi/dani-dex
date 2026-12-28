@@ -200,7 +200,7 @@ five requests when the agent saved the memory itself.
 The number of turns is a setting of the server that runs the agents: Server settings > Memory >
 Memory review, with 10, 20 (the default) or 40 turns, or Off. An owner or admin of a joined server sets
 it through `memory-review-v1` (see [servers.md](servers.md)). Main owns
-`openbot-memory-review-v1.json` (`MemoryReviewPreferenceStore`) and passes
+`dani-dex-memory-review-v1.json` (`MemoryReviewPreferenceStore`) and passes
 `memoryReviewInterval()` to the agent service, which reads it at each use, so a change applies from
 the next turn. Off starts no review of any kind: not after turns, a pause, a clear or a closed side
 thread. The counts continue while it is off, so the first turn after it is on again can start a
@@ -253,7 +253,7 @@ the save fails. Update suggestions stay. When the read fails, the review can sti
 Skill learning is a setting of the server that runs the agents: Server settings > Memory >
 Skill learning, with Automatic (the default), Ask first, or Off. An owner or admin of a joined server
 sets it through `skill-learning-v1` (see [servers.md](servers.md)). Main owns
-`openbot-skill-learning-v1.json` (`SkillLearningPreferenceStore`) and passes `skillLearning()` to
+`dani-dex-skill-learning-v1.json` (`SkillLearningPreferenceStore`) and passes `skillLearning()` to
 the agent service, which reads it at each review. Off sends no skill rules, skills or work steps to
 the review. Ask first shows the suggestion as a question, as below. Automatic saves the skill
 without a question, as Hermes does.
@@ -476,7 +476,7 @@ downloads the managed copy once per process when an agent uses ChatGPT, the prov
 managed copy is not downloaded, and the user did not choose "Use installed version". It checks
 again at each provider status and each change to the agent list, so a server's first ChatGPT agent
 starts the download without a restart. An explicit
-`OPENBOT_CODEX_PATH` is never `incomplete`. The download replaces the CLI as Download in Settings
+`DANI_DEX_CODEX_PATH` is never `incomplete`. The download replaces the CLI as Download in Settings
 does. `bun run test:server-incomplete-codex` (CI runs it in `test:provider-update-busy`) checks
 these decisions with the real runtime manager and resolver. It calls the tracker directly, so it
 does not cover the agent-list event or the server kinds.
@@ -615,7 +615,7 @@ is; when the user's CLI catches up, the user's CLI runs again. The user's CLI ca
 sets up its own environment, such as a `pi` script that picks `PI_CODING_AGENT_DIR` (#6327). The
 status row therefore names the other CLI in `otherCliVersion`, and the Runtime section offers "Use
 installed version". `chooseInstalledCli` saves the choice in the `installed` list of
-`openbot-provider-use-v1.json`, and `chooseInstalledFirst` then runs the user's CLI also when the copy
+`dani-dex-provider-use-v1.json`, and `chooseInstalledFirst` then runs the user's CLI also when the copy
 is newer. The row then offers "Use dani-dex's version", and an update clears the choice. The offer
 compares the release with the newer of the two CLIs, so a copy that is already the newest offers no
 update. When the user's CLI goes away, main calls
@@ -627,7 +627,7 @@ install rather than reading as the managed copy. A failure keeps the reason the 
 in one error that goes to the provider row and to the caller - and on, through the Team API, to the
 team's connected clients.
 
-A hosted server (`OPENBOT_HOSTED_SERVER=1`, packaged Linux) has system Claude and Codex CLIs from its image, and the
+A hosted server (`DANI_DEX_HOSTED_SERVER=1`, packaged Linux) has system Claude and Codex CLIs from its image, and the
 image updates them at boot. That update can fail with no error, and the user cannot install a CLI
 there. When a row is `outdated`, main calls `download` for the provider once per start, so the
 managed copy replaces the old CLI with no offer (#4995). The row has no `cliSource`, because the
@@ -1067,7 +1067,7 @@ error takes priority over runtime readiness.
 
 #### External runtime
 
-Set `OPENBOT_ANTIGRAVITY_PATH` to an Antigravity CLI executable, 1.5.3 or later, that the dani-dex host
+Set `DANI_DEX_ANTIGRAVITY_PATH` to an Antigravity CLI executable, 1.5.3 or later, that the dani-dex host
 user can run, and restart dani-dex. The variable names the executable, not the directory. dani-dex reads
 the version with `--version`. An invalid override remains an error: dani-dex does not replace it with
 the managed runtime. Managed updates do not change the explicit override.
@@ -1260,7 +1260,7 @@ reads `static.devin.ai/cli/current/manifest.json` and downloads
 archives hold only `bin/` and `share/`. Staging keeps both, because Devin CLI 3000.11.234 has a
 skill that reads its documentation in `share/devin/docs`, and refuses links and other special files.
 The manifest gives a SHA-256 for each target and no size, so a `GET` with `Range: bytes=0-0` gives
-the download size. `OPENBOT_DEVIN_PATH` selects another executable.
+the download size. `DANI_DEX_DEVIN_PATH` selects another executable.
 
 Sign in calls the ACP `authenticate` method `devin-browser`, which opens Devin's page in the system
 browser. Devin CLI 3000.11.234 keeps the sign-in in `credentials.toml` of its XDG data folder
@@ -1295,7 +1295,7 @@ The GitHub Copilot provider (id `copilot`, issue #4637) starts GitHub's Copilot 
 `copilot --acp --no-auto-update`. The runtime manager reads `releases/latest` of
 `github/copilot-cli` and downloads `copilot-<target>.tar.gz` (`.zip` on Windows). Each archive holds
 only `copilot` (`copilot.exe`). The licence lets an app include the CLI only unchanged, so dani-dex
-downloads it and does not ship it. `OPENBOT_COPILOT_PATH` selects another executable. Every Copilot
+downloads it and does not ship it. `DANI_DEX_COPILOT_PATH` selects another executable. Every Copilot
 process gets `COPILOT_AUTO_UPDATE=false`, because `copilot login` refuses `--no-auto-update`. The
 install check runs `copilot --version` with it too: without it, the CLI runs the newest package in its
 cache and reports that version, so a newer cached package failed the check (#9888).
@@ -1335,7 +1335,7 @@ manager reads `releases/latest` of `mistralai/mistral-vibe` and downloads
 `vibe-acp` and its `_internal` folder both go to `bin/`, and the macOS and Linux links stay links, as
 for Kimi. The licence is Apache-2.0. The archive holds it in
 `_internal/mistral_vibe-<version>.dist-info/licenses/LICENSE`, so the lock pins its hash in `files`.
-`OPENBOT_MISTRAL_PATH` selects another executable. The `vibe` command is the terminal app, not the
+`DANI_DEX_MISTRAL_PATH` selects another executable. The `vibe` command is the terminal app, not the
 ACP server, so the system search looks for `vibe-acp`.
 
 Every Mistral process gets `VIBE_ENABLE_TELEMETRY=false` (`MISTRAL_ENV` in `provider-drivers.ts`).
@@ -1495,7 +1495,7 @@ On Windows, `where.exe` for each provider CLI also searches the User and Machine
 holds now, after the `PATH` that dani-dex got at start, so a check finds a CLI that was installed or
 repaired while dani-dex was open.
 
-A missing CLI is `not-installed`. On macOS and Linux, with no `OPENBOT_HERMES_PATH`, its row has a
+A missing CLI is `not-installed`. On macOS and Linux, with no `DANI_DEX_HERMES_PATH`, its row has a
 Download: `HermesInstaller` (`src/main/providers/hermes-installer.ts`) runs the official installer as the
 dani-dex user. The script is pinned to the commit of one release (`HERMES_INSTALLER`), and dani-dex
 checks its SHA-256 before it runs. It runs one `--stage <name> --json` at a time, with no browser,
@@ -1505,7 +1505,7 @@ dani-dex does not update or remove it. The installer status is an optional `prov
 runtime snapshot: `not-downloaded`, `downloading`, `finishing`, `download-error`, and `ready` when
 Hermes is installed, so that a server's row offers its Connect. Team API protocols below 8 never
 carry it; `providers-v8` adds the row, and an older client drops it. On Windows and with
-`OPENBOT_HERMES_PATH`, the row opens the `hermes-install` guide. The process keeps
+`DANI_DEX_HERMES_PATH`, the row opens the `hermes-install` guide. The process keeps
 the user's `HERMES_HOME` (or `~/.hermes`, `%LOCALAPPDATA%\hermes` on Windows), so the user's memories,
 skills, sign-ins and `SOUL.md` apply. `hermesStatePaths` lets a confined process write that folder
 and protects the Hermes code, `config.yaml`, `.env`, `SOUL.md`, skills, hooks, cron, plugins and
@@ -1520,7 +1520,7 @@ earlier form of it (`earlier/`), gets it at the first use of Hermes after the ap
 `resolveHermesCli` waits for `HermesInstaller.prepareInstalledHarness` one time, so no Hermes process
 of that app starts from a half-patched checkout. A repair does the same before `hermes pm repair`. The app
 changes the checkout only when it made the install (its installer script is in the download folder), no
-`OPENBOT_HERMES_PATH` is set, and the checkout is at the pinned commit. The patch must apply fully. If not, the app
+`DANI_DEX_HERMES_PATH` is set, and the checkout is at the pinned commit. The patch must apply fully. If not, the app
 changes nothing, writes one warning with the reason, and starts Hermes as it is. The gateway of Hermes can
 live after the app closes. The app asks an idle gateway of its own home to stop first, and waits up to
 20 seconds more for its process to end. It does not kill the process. While a gateway still works, the app
@@ -1652,7 +1652,7 @@ saved, and a joined host gets no detection and no Edit.
 ### Local provider switches
 
 The Providers section can turn each built-in provider off on this computer.
-`ProviderUseSettingsStore` saves the choices in `openbot-provider-use-v1.json`.
+`ProviderUseSettingsStore` saves the choices in `dani-dex-provider-use-v1.json`.
 A missing file leaves all providers on. An unreadable or newer file stays unchanged.
 
 `ProviderRuntime` filters off providers before CLI checks and model discovery. It also
@@ -1669,7 +1669,7 @@ clients receive the host's filtered model list.
 Each provider page in Settings → Providers has an Environment section: variables that each process of
 the provider starts with, such as API keys and base URLs (`provider-environment-v1`,
 `src/main/providers/provider-environment-store.ts`). Claude, Codex and Gemini take them. Names and plain values
-are in `openbot-provider-environment-v1.json`. A sensitive value is in the encrypted provider key file
+are in `dani-dex-provider-environment-v1.json`. A sensitive value is in the encrypted provider key file
 under `openbot:provider-env:<provider>:<NAME>`; a read gives `stored: true` and never the value. The
 host refuses an invalid or repeated name, and a name that dani-dex sets for each process
 (`PROVIDER_ENVIRONMENT_RESERVED_NAMES`: `PATH`, `HOME`, `NODE_OPTIONS`, the process marker and the

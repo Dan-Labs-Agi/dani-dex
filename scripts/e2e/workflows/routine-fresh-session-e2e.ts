@@ -31,7 +31,7 @@ const subagentHold = join(root, "hold-subagent");
 
 process.env.HOME = home;
 process.env.HERMES_HOME = join(home, ".hermes");
-process.env.OPENBOT_HERMES_PATH = fakeHermes;
+process.env.DANI_DEX_HERMES_PATH = fakeHermes;
 mkdirSync(home, { recursive: true });
 
 const { AgentService } = await import("../../../src/backend/agent/agent-service");
@@ -53,7 +53,7 @@ const ROUTINE_INPUT_LIMIT = 12_000;
 const ROUTINE_MARK = "ROUTINE-CHECK";
 const SECOND_MARK = "ROUTINE-SECOND";
 const SUBAGENT_MARK = "SUBAGENT-RUN";
-const VAULT_ORIGIN = "https://routine.openbot.test";
+const VAULT_ORIGIN = "https://routine.dani-dex.test";
 const VAULT_LOGIN = "routine-login";
 const PASSWORD = "fixture-routine-password";
 const CODE = "739182";

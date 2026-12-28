@@ -11,7 +11,7 @@ const OUT = resolve(import.meta.dirname, "../../../.dani-build/agent-creation-wa
 const root = await mkdtemp(join(tmpdir(), "dani-dex-agent-waiting-"));
 const home = join(root, "home");
 process.env.HOME = home;
-process.env.OPENBOT_HERMES_PATH = join(root, "no-hermes");
+process.env.DANI_DEX_HERMES_PATH = join(root, "no-hermes");
 mkdirSync(home, { recursive: true });
 
 const { AgentService } = await import("../../../src/backend/agent/agent-service");

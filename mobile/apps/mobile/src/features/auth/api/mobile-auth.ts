@@ -1,19 +1,19 @@
-import { type AvatarMimeType, isValidAvatarImage } from "@openbot/contracts/avatar-images";
-import { companySignInErrorKey, MOBILE_COMPANY_SIGN_IN_RETURN } from "@openbot/contracts/company-sign-in";
-import { AVATAR_IMAGE_LIMITS } from "@openbot/contracts/input-limits";
-import { OPENBOT_CONTROL_PLANE_ORIGIN } from "@openbot/contracts/invite-links";
-import type { CentralAuthUser } from "@openbot/contracts/ipc";
+import { type AvatarMimeType, isValidAvatarImage } from "@dani-dex/contracts/avatar-images";
+import { companySignInErrorKey, MOBILE_COMPANY_SIGN_IN_RETURN } from "@dani-dex/contracts/company-sign-in";
+import { AVATAR_IMAGE_LIMITS } from "@dani-dex/contracts/input-limits";
+import { DANI_DEX_CONTROL_PLANE_ORIGIN } from "@dani-dex/contracts/invite-links";
+import type { CentralAuthUser } from "@dani-dex/contracts/ipc";
 import {
   isMobileConnectDevelopmentHost,
   isMobileConnectHostBinding,
   type MobileConnectHostBinding,
   parseMobileConnectUrl,
   validateMobileConnectHostBinding,
-} from "@openbot/contracts/mobile-connect";
-import { type DynamicRecord, isBoolean, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { normalizeEmailAddress, normalizeOneTimeCode, validateProfileName } from "@openbot/contracts/validation";
-import type { MobileTextKey } from "@openbot/i18n/mobile";
-import { bytesToBase64Url } from "@openbot/team-client/base64";
+} from "@dani-dex/contracts/mobile-connect";
+import { type DynamicRecord, isBoolean, isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { normalizeEmailAddress, normalizeOneTimeCode, validateProfileName } from "@dani-dex/contracts/validation";
+import type { MobileTextKey } from "@dani-dex/i18n/mobile";
+import { bytesToBase64Url } from "@dani-dex/team-client/base64";
 import * as Crypto from "expo-crypto";
 import * as Device from "expo-device";
 import * as SecureStore from "expo-secure-store";
@@ -120,8 +120,8 @@ async function redeemMobileConnectSession(value: string, replaceSession: boolean
 }
 
 function mobileAccountApiUrl(): string {
-  const override = process.env.EXPO_PUBLIC_OPENBOT_API_URL;
-  return (override && __DEV__ && normalizeAccountApiUrl(override)) || OPENBOT_CONTROL_PLANE_ORIGIN;
+  const override = process.env.EXPO_PUBLIC_DANI_DEX_API_URL;
+  return (override && __DEV__ && normalizeAccountApiUrl(override)) || DANI_DEX_CONTROL_PLANE_ORIGIN;
 }
 
 export interface MobileEmailChallenge {

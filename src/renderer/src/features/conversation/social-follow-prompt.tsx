@@ -7,7 +7,7 @@ import { createSignal } from "solid-js";
 import { appPort } from "../../app-port";
 import { githubStarPromptShownThisSession } from "./github-star-prompt";
 
-const STORAGE_KEY = "openbot:social-follow-prompt";
+const STORAGE_KEY = "dani-dex:social-follow-prompt";
 const TOAST_ID = "social-follow-prompt";
 const DAY_MS = 24 * 60 * 60 * 1000;
 

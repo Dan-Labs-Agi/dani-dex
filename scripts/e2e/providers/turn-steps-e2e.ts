@@ -46,8 +46,8 @@ process.env.HOME = home;
 process.env.HERMES_HOME = join(home, ".hermes");
 process.env.DANI_HERMES_ROOT = join(home, "hermes-root");
 process.env.CODEX_HOME = join(home, ".codex");
-process.env.OPENBOT_CODEX_PATH = fakeCodex;
-process.env.OPENBOT_HERMES_PATH = fakeHermes;
+process.env.DANI_DEX_CODEX_PATH = fakeCodex;
+process.env.DANI_DEX_HERMES_PATH = fakeHermes;
 mkdirSync(home, { recursive: true });
 
 const { AgentService } = await import("../../../src/backend/agent/agent-service");

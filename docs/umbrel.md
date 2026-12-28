@@ -132,7 +132,7 @@ Desktop on macOS), with the setup page of this branch on the 0.71.0 image:
   `pre-start` hook gave the data folder to UID 1000 with mode 0700. The Electron sandbox started.
 - Without an Umbrel sign-in, the app port sends the browser to the Umbrel sign-in. After it, the setup
   page shows the sign-in screen of dani-dex.
-- After a restart of the app in umbreld, the data and `openbot.db` stay.
+- After a restart of the app in umbreld, the data and `dani-dex.db` stay.
 - `dani-dex logout` runs in the app container.
 - Umbrel's linter (`lint:apps`) shows no errors on the `--official` app with a submission URL.
 

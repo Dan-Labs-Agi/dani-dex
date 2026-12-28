@@ -36,8 +36,8 @@ export function desktopRoutineZoneTargets(servers: readonly ServerSummary[]): Ro
 }
 
 const toastId = (serverId: string) => `routine-timezone-move:${serverId}`;
-const storageKey = (serverId: string) => `openbot:routine-timezone-answers:${serverId}`;
-const checkedKey = (serverId: string) => `openbot:routine-timezone-checked:${serverId}`;
+const storageKey = (serverId: string) => `dani-dex:routine-timezone-answers:${serverId}`;
+const checkedKey = (serverId: string) => `dani-dex:routine-timezone-checked:${serverId}`;
 
 function deviceZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";

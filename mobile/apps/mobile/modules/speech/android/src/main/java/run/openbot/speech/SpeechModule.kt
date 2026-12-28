@@ -79,12 +79,12 @@ class SpeechModule : Module() {
   )
 
   override fun definition() = ModuleDefinition {
-    Name("OpenBotSpeech")
+    Name("DaniDexSpeech")
 
     Events("onSpeechStart", "onSpeechDone", "onSpeechError", "onCaptureLevel", "onCaptureAudio", "onCaptureText", "onCaptureEnd")
 
     OnCreate {
-      playback = Thread({ playLoop() }, "openbot-speech-playback").apply { start() }
+      playback = Thread({ playLoop() }, "dani-dex-speech-playback").apply { start() }
     }
 
     /** Loads Supertonic 3 from a downloaded model directory. The same directory keeps the loaded model. */

@@ -4,12 +4,12 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Effect } from "effect";
+import { DaniDexDatabase } from "../src/backend/dani-dex-database";
 import { runCauseEffect } from "../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { RoutineFlowStore } from "../src/backend/routine-flows/routine-flow-store";
 import { createRoutineFlows } from "../src/backend/routine-flows/routine-flows";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/routine-flow-sweep-e2e");
+const OUT = resolve(import.meta.dirname, "../.dani-build/routine-flow-sweep-e2e");
 const QUARTER_HOUR_MS = 15 * 60 * 1000;
 const SOLO_RUNS = 672;
 const DONE_FLOW_RUNS = 160;
@@ -36,7 +36,7 @@ const report: Report = {
   passed: false,
 };
 
-function seed(database: OpenBotDatabase): void {
+function seed(database: DaniDexDatabase): void {
   const db = database.connection;
   const now = Date.now();
   const at = (ms: number) => new Date(ms).toISOString();
@@ -84,7 +84,7 @@ function seed(database: OpenBotDatabase): void {
   db.exec("COMMIT");
 }
 
-async function sweepPlans(database: OpenBotDatabase, sweep: () => Promise<void>): Promise<Record<string, string[]>> {
+async function sweepPlans(database: DaniDexDatabase, sweep: () => Promise<void>): Promise<Record<string, string[]>> {
   const connection = database.connection;
   const prepare = connection.prepare.bind(connection);
   const statements = new Set<string>();
@@ -110,7 +110,7 @@ async function sweepPlans(database: OpenBotDatabase, sweep: () => Promise<void>)
   );
 }
 
-function checkTurnAnswerRead(database: OpenBotDatabase): string[] {
+function checkTurnAnswerRead(database: DaniDexDatabase): string[] {
   const db = database.connection;
   const at = (second: number) => new Date(Date.UTC(2026, 10, 1, 0, 0, second)).toISOString();
   db.prepare(
@@ -164,12 +164,12 @@ function checkTurnAnswerRead(database: OpenBotDatabase): string[] {
   return plan;
 }
 
-function count(database: OpenBotDatabase, sql: string): number {
+function count(database: DaniDexDatabase, sql: string): number {
   return Number(database.connection.prepare(sql).get()?.count);
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-routine-flow-sweep-"));
-const database = new OpenBotDatabase(join(root, "profile"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-routine-flow-sweep-"));
+const database = new DaniDexDatabase(join(root, "profile"));
 try {
   await runCauseEffect(database.initialize());
   const indexes = database.connection

@@ -13,8 +13,8 @@ import {
 } from "@dani-dex/team-client/agent-notifications";
 import type { ChannelNotificationContent } from "@dani-dex/team-client/channel-notifications";
 
-const PERMISSION_ASKED_KEY = "openbot.web.notification-permission-asked";
-const FOCUSED_TAB_KEY = "openbot.web.focused-tab";
+const PERMISSION_ASKED_KEY = "dani-dex.web.notification-permission-asked";
+const FOCUSED_TAB_KEY = "dani-dex.web.focused-tab";
 const TAB_ID = crypto.randomUUID();
 
 export function requestWebNotificationPermission(again = false): void {

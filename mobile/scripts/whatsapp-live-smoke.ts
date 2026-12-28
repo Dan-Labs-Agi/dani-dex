@@ -3,19 +3,19 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { createOpenBotLogger } from "@openbot/logging";
-import { newStoreKey } from "@openbot/whatsapp/auth-store";
-import { makeWASocket, type WAMessage } from "@openbot/whatsapp/baileys";
-import { makeOpenBotSignalRepository } from "@openbot/whatsapp/signal-repository";
+import { createDaniDexLogger } from "@dani-dex/logging";
+import { newStoreKey } from "@dani-dex/whatsapp/auth-store";
+import { makeWASocket, type WAMessage } from "@dani-dex/whatsapp/baileys";
+import { makeDaniDexSignalRepository } from "@dani-dex/whatsapp/signal-repository";
 import { Effect } from "effect";
 import QRCode from "qrcode";
 import { WhatsAppRuntime } from "../src/backend/messaging/whatsapp/whatsapp-runtime";
 
-const logger = createOpenBotLogger("whatsapp-live-smoke");
-const OUT = resolve(import.meta.dirname, "../.openbot-build/whatsapp-live-smoke");
+const logger = createDaniDexLogger("whatsapp-live-smoke");
+const OUT = resolve(import.meta.dirname, "../.dani-build/whatsapp-live-smoke");
 const linkIndex = process.argv.indexOf("--link");
 const peer = linkIndex > 0 ? (process.argv[linkIndex + 1] ?? "").replace(/[^0-9]/gu, "") : null;
-const root = await mkdtemp(join(tmpdir(), "openbot-whatsapp-live-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-whatsapp-live-"));
 interface LiveReport {
   stages: {
     handshake?: { qr: boolean };
@@ -31,7 +31,7 @@ const report: LiveReport = { stages: {}, passed: false };
 const runtime = new WhatsAppRuntime({
   root,
   createSocket: (config) => makeWASocket(config),
-  makeSignalRepository: makeOpenBotSignalRepository,
+  makeSignalRepository: makeDaniDexSignalRepository,
 });
 
 function waitFor<T>(subscribe: (done: (value: T) => void) => () => void, label: string, timeoutMs: number) {

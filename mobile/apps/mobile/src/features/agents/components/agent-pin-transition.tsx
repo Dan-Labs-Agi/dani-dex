@@ -1,4 +1,4 @@
-import type { AvatarColor, AvatarHue, ChannelSummary } from "@openbot/contracts/ipc";
+import type { AvatarColor, AvatarHue, ChannelSummary } from "@dani-dex/contracts/ipc";
 import {
   createContext,
   type PropsWithChildren,

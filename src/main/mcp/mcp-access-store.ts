@@ -16,7 +16,7 @@ import type { AgentLifecycleFailed } from "../../backend/agent/agent-service";
 import { isMissingFileError } from "../../backend/files/file-errors";
 import { type PreferenceFileFailure, readPreferenceFile, writePreferenceFile } from "../preference-file";
 
-export const MCP_ACCESS_FILE = "openbot-mcp-access-v1.json";
+export const MCP_ACCESS_FILE = "dani-dex-mcp-access-v1.json";
 
 const CLOSED: McpServerAccess = { agents: [], everyone: "none", roles: {} };
 

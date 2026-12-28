@@ -1360,7 +1360,7 @@ describe("DaniDexDatabase", () => {
   });
 
   it("migrates version 3 history, preserves the current chat, and reclaims disk space", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-db-v3-"));
+    const root = await mkdtemp(join(tmpdir(), "dani-dex-db-v3-"));
     roots.push(root);
     const database = new DaniDexDatabase(root);
     await runCauseEffect(database.initialize());
@@ -1439,7 +1439,7 @@ describe("DaniDexDatabase", () => {
   }, 20_000);
 
   it("adds channel projections to a database that already ran the analytics versions", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-db-v16-"));
+    const root = await mkdtemp(join(tmpdir(), "dani-dex-db-v16-"));
     roots.push(root);
     const database = new DaniDexDatabase(root);
     await runCauseEffect(database.initialize());
@@ -1543,7 +1543,7 @@ describe("DaniDexDatabase", () => {
   });
 
   it.each([false, true])("adds provider history tables without losing data (failed attempt=%s)", async (failFirst) => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-db-provider-history-v29-"));
+    const root = await mkdtemp(join(tmpdir(), "dani-dex-db-provider-history-v29-"));
     roots.push(root);
     const database = new DaniDexDatabase(root);
     await runCauseEffect(database.initialize());
@@ -1607,7 +1607,7 @@ describe("DaniDexDatabase", () => {
   });
 
   it("repairs the provider constraint in a pre-merge channel schema without losing channel data", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-db-channel-v18-"));
+    const root = await mkdtemp(join(tmpdir(), "dani-dex-db-channel-v18-"));
     roots.push(root);
     const database = new DaniDexDatabase(root);
     await runCauseEffect(database.initialize());
@@ -1701,7 +1701,7 @@ describe("DaniDexDatabase", () => {
   });
 
   it("adds the MCP server projection to a version 19 database and keeps its rows", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-db-v19-"));
+    const root = await mkdtemp(join(tmpdir(), "dani-dex-db-v19-"));
     roots.push(root);
     const database = new DaniDexDatabase(root);
     await runCauseEffect(database.initialize());
@@ -1745,7 +1745,7 @@ describe("DaniDexDatabase", () => {
   it.each([false, true])(
     "adds the messaging projections to a version 24 database and keeps its data (failed attempt=%s)",
     async (failFirst) => {
-      const root = await mkdtemp(join(tmpdir(), "openbot-db-v24-messaging-"));
+      const root = await mkdtemp(join(tmpdir(), "dani-dex-db-v24-messaging-"));
       roots.push(root);
       const database = new DaniDexDatabase(root);
       await runCauseEffect(database.initialize());
@@ -1840,7 +1840,7 @@ describe("DaniDexDatabase", () => {
   );
 
   it("moves a saved server off the Computer Use name and keeps what the user configured", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-db-v20-"));
+    const root = await mkdtemp(join(tmpdir(), "dani-dex-db-v20-"));
     roots.push(root);
     const database = new DaniDexDatabase(root);
     await runCauseEffect(database.initialize());
@@ -1883,7 +1883,7 @@ describe("DaniDexDatabase", () => {
   });
 
   it("adds post-v4 agent memory and routine projections", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-db-v4-"));
+    const root = await mkdtemp(join(tmpdir(), "dani-dex-db-v4-"));
     roots.push(root);
     const database = new DaniDexDatabase(root);
     await runCauseEffect(database.initialize());
@@ -1990,7 +1990,7 @@ describe("DaniDexDatabase", () => {
   });
 
   it("migrates legacy reactions to user-owned rows and permits another actor", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-db-reactions-v7-"));
+    const root = await mkdtemp(join(tmpdir(), "dani-dex-db-reactions-v7-"));
     roots.push(root);
     const database = new DaniDexDatabase(root);
     await runCauseEffect(database.initialize());
@@ -2119,7 +2119,7 @@ describe("DaniDexDatabase", () => {
   });
 
   it("deactivates existing provider sessions when reaction guidance changes", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-db-runtime-v9-"));
+    const root = await mkdtemp(join(tmpdir(), "dani-dex-db-runtime-v9-"));
     roots.push(root);
     const database = new DaniDexDatabase(root);
     await runCauseEffect(database.initialize());
@@ -2150,7 +2150,7 @@ describe("DaniDexDatabase", () => {
   });
 
   it("deactivates existing provider sessions when response attachment tools are added", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-db-runtime-v11-"));
+    const root = await mkdtemp(join(tmpdir(), "dani-dex-db-runtime-v11-"));
     roots.push(root);
     const database = new DaniDexDatabase(root);
     await runCauseEffect(database.initialize());
@@ -2184,7 +2184,7 @@ describe("DaniDexDatabase", () => {
   });
 
   it("rolls back a failed response attachment session refresh and succeeds on retry", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-db-runtime-v11-rollback-"));
+    const root = await mkdtemp(join(tmpdir(), "dani-dex-db-runtime-v11-rollback-"));
     roots.push(root);
     const database = new DaniDexDatabase(root);
     await runCauseEffect(database.initialize());
@@ -2234,7 +2234,7 @@ describe("DaniDexDatabase", () => {
   });
 
   it("keeps an agent's reaction attributed to that agent across the actor column rename", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-db-reactions-v12-"));
+    const root = await mkdtemp(join(tmpdir(), "dani-dex-db-reactions-v12-"));
     roots.push(root);
     const database = new DaniDexDatabase(root);
     await runCauseEffect(database.initialize());
@@ -2313,7 +2313,7 @@ describe("DaniDexDatabase", () => {
   });
 
   it("rewrites agent ids without losing a thread, its messages, or its hosted-site history", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-db-ids-v13-"));
+    const root = await mkdtemp(join(tmpdir(), "dani-dex-db-ids-v13-"));
     roots.push(root);
     const database = new DaniDexDatabase(root);
     await runCauseEffect(database.initialize());
@@ -2606,7 +2606,7 @@ describe("DaniDexDatabase", () => {
   });
 
   it("widens the provider-session constraint for Grok without losing Codex or Claude sessions", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-db-provider-v6-"));
+    const root = await mkdtemp(join(tmpdir(), "dani-dex-db-provider-v6-"));
     roots.push(root);
     const database = new DaniDexDatabase(root);
     await runCauseEffect(database.initialize());
@@ -2682,7 +2682,7 @@ describe("DaniDexDatabase", () => {
   it.each([false, true])(
     "widens the provider-session constraint without losing data (failed attempt=%s)",
     async (failFirst) => {
-      const root = await mkdtemp(join(tmpdir(), "openbot-db-provider-v16-"));
+      const root = await mkdtemp(join(tmpdir(), "dani-dex-db-provider-v16-"));
       roots.push(root);
       const database = new DaniDexDatabase(root);
       await runCauseEffect(database.initialize());
@@ -2804,7 +2804,7 @@ describe("DaniDexDatabase", () => {
   it.each([false, true])(
     "widens the provider-session constraint for Antigravity without losing data (failed attempt=%s)",
     async (failFirst) => {
-      const root = await mkdtemp(join(tmpdir(), "openbot-db-provider-v21-"));
+      const root = await mkdtemp(join(tmpdir(), "dani-dex-db-provider-v21-"));
       roots.push(root);
       const database = new DaniDexDatabase(root);
       await runCauseEffect(database.initialize());
@@ -2949,7 +2949,7 @@ describe("DaniDexDatabase", () => {
   ] as const)(
     "widens the provider-session constraint for custom agents from v$source without losing data (failed attempt=$failFirst)",
     async ({ source, providers, failFirst }) => {
-      const root = await mkdtemp(join(tmpdir(), `openbot-db-provider-v${source}-acp-`));
+      const root = await mkdtemp(join(tmpdir(), `dani-dex-db-provider-v${source}-acp-`));
       roots.push(root);
       const database = new DaniDexDatabase(root);
       await runCauseEffect(database.initialize());
@@ -3106,7 +3106,7 @@ describe("DaniDexDatabase", () => {
   ] as const)(
     "widens the provider-session constraint for Cursor from v$source without losing data (failed attempt=$failFirst)",
     async ({ source, providers, failFirst }) => {
-      const root = await mkdtemp(join(tmpdir(), `openbot-db-provider-v${source}-cursor-`));
+      const root = await mkdtemp(join(tmpdir(), `dani-dex-db-provider-v${source}-cursor-`));
       roots.push(root);
       const database = new DaniDexDatabase(root);
       await runCauseEffect(database.initialize());
@@ -3276,7 +3276,7 @@ describe("DaniDexDatabase", () => {
   ] as const)(
     "widens the provider-session constraint for Cline from v$source without losing data (failed attempt=$failFirst)",
     async ({ source, providers, failFirst }) => {
-      const root = await mkdtemp(join(tmpdir(), `openbot-db-provider-v${source}-cline-`));
+      const root = await mkdtemp(join(tmpdir(), `dani-dex-db-provider-v${source}-cline-`));
       roots.push(root);
       const database = new DaniDexDatabase(root);
       await runCauseEffect(database.initialize());
@@ -3452,7 +3452,7 @@ describe("DaniDexDatabase", () => {
   ])(
     "adds the routine limit policy from v$source without losing a routine (failed attempt=$failFirst)",
     async ({ source, failFirst }) => {
-      const root = await mkdtemp(join(tmpdir(), `openbot-db-routine-policy-v${source}-`));
+      const root = await mkdtemp(join(tmpdir(), `dani-dex-db-routine-policy-v${source}-`));
       roots.push(root);
       const database = new DaniDexDatabase(root);
       await runCauseEffect(database.initialize());
@@ -3597,7 +3597,7 @@ describe("DaniDexDatabase", () => {
   ] as const)(
     "removes the provider-session constraint from v$source without losing data (failed attempt=$failFirst)",
     async ({ source, providers, failFirst }) => {
-      const root = await mkdtemp(join(tmpdir(), `openbot-db-provider-v${source}-open-`));
+      const root = await mkdtemp(join(tmpdir(), `dani-dex-db-provider-v${source}-open-`));
       roots.push(root);
       const database = new DaniDexDatabase(root);
       await runCauseEffect(database.initialize());
@@ -3829,7 +3829,7 @@ describe("DaniDexDatabase", () => {
   ])(
     "adds the routine flow tables from v$source without losing a routine or a run (failed attempt=$failFirst)",
     async ({ source, failFirst }) => {
-      const root = await mkdtemp(join(tmpdir(), `openbot-db-routine-flows-v${source}-`));
+      const root = await mkdtemp(join(tmpdir(), `dani-dex-db-routine-flows-v${source}-`));
       roots.push(root);
       const database = new DaniDexDatabase(root);
       await runCauseEffect(database.initialize());

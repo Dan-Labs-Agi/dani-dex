@@ -57,7 +57,7 @@ const TURNS: Turn[] = [
 
 const MEASURE_EXTENSION = `import { appendFileSync } from "node:fs";
 export default function (pi) {
-  const file = process.env.OPENBOT_SMOKE_MEASURE_FILE;
+  const file = process.env.DANI_DEX_SMOKE_MEASURE_FILE;
   if (!file) return;
   const write = (record) => appendFileSync(file, JSON.stringify(record) + "\\n");
   pi.on("before_provider_request", (event) => {
@@ -76,7 +76,7 @@ export default function (pi) {
 
 const quote = (value: string) => `'${value.replaceAll("'", `'\\''`)}'`;
 const git = (cwd: string, ...args: string[]) =>
-  execFileSync("git", ["-c", "user.name=dani-dex", "-c", "user.email=e2e@openbot.invalid", ...args], {
+  execFileSync("git", ["-c", "user.name=dani-dex", "-c", "user.email=e2e@dani-dex.invalid", ...args], {
     cwd,
     encoding: "utf8",
   });
@@ -104,7 +104,7 @@ await chmod(wrapper, 0o755);
 const smokeCli = await runCauseEffect(resolvePiCli({ bundledExecutable: wrapper }));
 process.env.PI_CODING_AGENT_DIR = agent;
 const MEASURE_FILE = join(root, "measure.jsonl");
-process.env.OPENBOT_SMOKE_MEASURE_FILE = MEASURE_FILE;
+process.env.DANI_DEX_SMOKE_MEASURE_FILE = MEASURE_FILE;
 
 const client = requireProviderDriver("inception").createClient(smokeCli, 120_000, {
   apiKey: (provider) => (provider === "inception" ? KEY : null),

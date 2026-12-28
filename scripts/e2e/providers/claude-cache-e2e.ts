@@ -80,7 +80,7 @@ function startedThreadId(value: unknown): string {
 }
 
 function git(cwd: string, ...args: string[]): void {
-  execFileSync("git", ["-c", "user.name=dani-dex", "-c", "user.email=e2e@openbot.invalid", ...args], { cwd });
+  execFileSync("git", ["-c", "user.name=dani-dex", "-c", "user.email=e2e@dani-dex.invalid", ...args], { cwd });
 }
 
 for (const variant of variants) {

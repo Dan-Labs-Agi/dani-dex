@@ -1,8 +1,8 @@
 Pod::Spec.new do |s|
-  s.name           = 'OpenBotComposerPaste'
+  s.name           = 'DaniDexShareExtension'
   s.version        = '1.0.0'
-  s.summary        = 'File paste for the dani-dex chat composer'
-  s.description    = 'Gives photos, videos and other files pasted in the chat composer to JavaScript as files.'
+  s.summary        = 'Share extension data for dani-dex'
+  s.description    = 'Gives the share extension the session of the app, and offers agents in the share sheet.'
   s.license        = 'PolyForm-Noncommercial-1.0.0'
   s.author         = 'dani-dex'
   s.homepage       = 'https://openbot.run'
@@ -14,6 +14,7 @@ Pod::Spec.new do |s|
   s.dependency 'ExpoModulesCore'
 
   s.source_files = "**/*.swift"
+  s.frameworks = 'Intents', 'Security'
   s.pod_target_xcconfig = {
     'DEFINES_MODULE' => 'YES',
     'SWIFT_COMPILATION_MODE' => 'wholemodule'

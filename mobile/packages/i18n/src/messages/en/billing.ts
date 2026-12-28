@@ -327,7 +327,7 @@ export const messages = defineMessages("billing", {
   "billing.credits.activity.ownerCredits": "the owner's credits",
   "billing.credits.activity.someServer": "a server",
   "billing.credits.activity.member": "A member",
-  "billing.credits.activity.openbot": "Dani Dex",
+  "billing.credits.activity.daniDex": "Dani Dex",
   "billing.credits.activity.line": "{actor} · {wallet} · {time}",
   "billing.credits.activity.running": "Running",
   "billing.credits.activity.failed": "Failed · not charged",

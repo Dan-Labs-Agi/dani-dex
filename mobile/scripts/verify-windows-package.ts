@@ -4,13 +4,13 @@ import { access, lstat, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { FuseV1Options, getCurrentFuseWire } from "@electron/fuses";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { parse as parseYaml } from "yaml";
 import { isMissingFileError } from "../src/backend/file-errors";
 
-const logger = createOpenBotLogger("verify-windows-package");
+const logger = createDaniDexLogger("verify-windows-package");
 
 const FUSE_DISABLED = 48;
 const FUSE_ENABLED = 49;
@@ -232,15 +232,15 @@ function verifyAuthenticode(path: string, expectedStatus: "NotSigned" | "Valid",
 }
 
 async function verifyLaunch(executable: string): Promise<void> {
-  const userDataPath = await mkdtemp(join(tmpdir(), "openbot-package-smoke-"));
+  const userDataPath = await mkdtemp(join(tmpdir(), "dani-dex-package-smoke-"));
   const child = spawn(executable, [`--user-data-dir=${userDataPath}`], {
     env: {
       ...process.env,
       CODEX_HOME: join(userDataPath, "codex-home"),
       CLAUDE_CONFIG_DIR: join(userDataPath, "claude-home"),
-      OPENBOT_CODEX_PATH: join(userDataPath, "missing-codex.exe"),
-      OPENBOT_CLAUDE_PATH: join(userDataPath, "missing-claude.exe"),
-      OPENBOT_GROK_PATH: join(userDataPath, "missing-grok.exe"),
+      DANI_DEX_CODEX_PATH: join(userDataPath, "missing-codex.exe"),
+      DANI_DEX_CLAUDE_PATH: join(userDataPath, "missing-claude.exe"),
+      DANI_DEX_GROK_PATH: join(userDataPath, "missing-grok.exe"),
     },
     stdio: ["ignore", "ignore", "pipe"],
     windowsHide: true,
@@ -351,9 +351,9 @@ async function verifySecondInstanceExits(
       ...process.env,
       CODEX_HOME: join(userDataPath, "codex-home"),
       CLAUDE_CONFIG_DIR: join(userDataPath, "claude-home"),
-      OPENBOT_CODEX_PATH: join(userDataPath, "missing-codex.exe"),
-      OPENBOT_CLAUDE_PATH: join(userDataPath, "missing-claude.exe"),
-      OPENBOT_GROK_PATH: join(userDataPath, "missing-grok.exe"),
+      DANI_DEX_CODEX_PATH: join(userDataPath, "missing-codex.exe"),
+      DANI_DEX_CLAUDE_PATH: join(userDataPath, "missing-claude.exe"),
+      DANI_DEX_GROK_PATH: join(userDataPath, "missing-grok.exe"),
     },
     stdio: ["ignore", "ignore", "pipe"],
     windowsHide: true,

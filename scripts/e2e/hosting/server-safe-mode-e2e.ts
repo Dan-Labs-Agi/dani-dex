@@ -404,7 +404,7 @@ function runCheck(entry: CheckCase): { calls: string[]; exitCode: number } {
   }
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-server-safe-mode-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-server-safe-mode-"));
 const userData = join(root, "user-data");
 const reason: ServerSafeModeReason = { reason: "newer_database", appVersion: HOST_VERSION, haltedAt: Date.now() };
 report.reason = reason;

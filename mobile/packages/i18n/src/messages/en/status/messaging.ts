@@ -51,7 +51,7 @@ export const messages = defineMessages("status.messaging", {
     "👋 *dani-dex is connected*\n\nWrite here to ask your agents. The WhatsApp Orchestrator answers, or gives the work to the right agent.\n\nSend *stop* to stop a request.",
   "status.messaging.whatsappWelcomeDedicated":
     "👋 *dani-dex is connected*\n\nThe people you allow in dani-dex can now write to this number. A new person gets a code: approve it in dani-dex under Requests.\n\nSend *stop* to stop a request.",
-  "status.messaging.whatsappOtherOpenBot":
+  "status.messaging.whatsappOtherDaniDex":
     "Another dani-dex is linked to this WhatsApp number, so you can get two answers. To fix this, open Linked devices in WhatsApp on your phone and log out the dani-dex that you do not use.",
   "status.messaging.whatsappPaused":
     "dani-dex stopped answering here for 10 minutes: too many messages came in a short time. If another dani-dex is linked to this number, open Linked devices in WhatsApp on your phone and log out the dani-dex that you do not use.",

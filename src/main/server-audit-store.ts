@@ -19,7 +19,7 @@ import { Effect, Result, Semaphore } from "effect";
 import { isMissingFileError } from "../backend/files/file-errors";
 import { type PreferenceFileFailure, readPreferenceFile, writePreferenceFile } from "./preference-file";
 
-export const SERVER_AUDIT_FILE = "openbot-server-audit-v1.json";
+export const SERVER_AUDIT_FILE = "dani-dex-server-audit-v1.json";
 
 const logger = createDaniDexLogger("server-audit");
 

@@ -34,7 +34,7 @@ const executable = join(root, "cursor", "cursor-agent");
 const credentialPath = join(root, "profile", "provider-credentials.json");
 delete process.env.CURSOR_API_KEY;
 delete process.env.CURSOR_AUTH_TOKEN;
-process.env.OPENBOT_CURSOR_PATH = executable;
+process.env.DANI_DEX_CURSOR_PATH = executable;
 
 const accepted = new Set([GOOD_KEY, SECOND_GOOD_KEY]);
 let serverError = false;

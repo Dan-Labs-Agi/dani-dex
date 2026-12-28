@@ -12,7 +12,7 @@ import {
 import { providerCall } from "../provider-client-effects";
 import type { PiMcpExtension } from "./pi-mcp";
 
-const VARIABLE = "OPENBOT_PI_CUSTOM_ENDPOINTS";
+const VARIABLE = "DANI_DEX_PI_CUSTOM_ENDPOINTS";
 
 const DEFAULT_CONTEXT_WINDOW = 128_000;
 

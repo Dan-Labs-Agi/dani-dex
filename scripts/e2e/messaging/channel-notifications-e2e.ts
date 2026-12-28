@@ -278,7 +278,7 @@ const database = new DaniDexDatabase(userData);
 const agentStore = new AgentStore(userData, join(root, "home"), database);
 const mailbox = new MailboxStore(userData, agentStore.sharedRoot, agentStore.database);
 const sidebar = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));
-const team = new TeamStore(join(userData, "openbot-team-server-v2.json"));
+const team = new TeamStore(join(userData, "dani-dex-team-server-v2.json"));
 const manager = new RemoteServerManager(join(userData, "remote-servers.json"), cipher, centralAccount, {
   appVersion: APP_VERSION,
 });
@@ -286,7 +286,7 @@ let agents: AgentService | undefined;
 let server: InstanceType<typeof TeamApiServer> | undefined;
 const storageSources = {
   roots: {
-    database: join(userData, "openbot.db"),
+    database: join(userData, "dani-dex.db"),
     downloads: join(root, "downloads"),
     caches: [join(userData, "remote-attachments")],
     logs: [join(userData, "logs")],

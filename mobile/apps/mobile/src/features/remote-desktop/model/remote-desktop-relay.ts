@@ -1,11 +1,11 @@
-import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
+import { isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
 import {
   decodeRemoteDesktopSignalBinary,
   decodeRemoteDesktopSignalControl,
   encodeRemoteDesktopSignalBinary,
   encodeRemoteDesktopSignalControl,
-} from "@openbot/contracts/team-protocol/remote-stream-v1";
-import { base64ToBytes, bytesToBase64 } from "@openbot/team-client/base64";
+} from "@dani-dex/contracts/team-protocol/remote-stream-v1";
+import { base64ToBytes, bytesToBase64 } from "@dani-dex/team-client/base64";
 
 export type RemoteDesktopRelayCommand =
   | { type: "open"; streamId: string; path: string }

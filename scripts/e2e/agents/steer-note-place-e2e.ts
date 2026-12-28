@@ -18,7 +18,7 @@ const CLOCK_DIFFERENCE_MS = 3_600_000;
 
 process.env.HOME = home;
 process.env.CODEX_HOME = join(home, ".codex");
-process.env.OPENBOT_CODEX_PATH = executable;
+process.env.DANI_DEX_CODEX_PATH = executable;
 mkdirSync(home, { recursive: true });
 
 const { installFakeAgent } = await import("../../provider-fakes/host");

@@ -22,7 +22,7 @@ const fakeHermes = join(root, "hermes");
 process.env.HOME = home;
 process.env.HERMES_HOME = join(home, ".hermes");
 process.env.DANI_HERMES_ROOT = join(home, "hermes-root");
-process.env.OPENBOT_HERMES_PATH = fakeHermes;
+process.env.DANI_DEX_HERMES_PATH = fakeHermes;
 mkdirSync(home, { recursive: true });
 mkdirSync(gatesDir, { recursive: true });
 

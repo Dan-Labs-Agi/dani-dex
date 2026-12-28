@@ -18,7 +18,7 @@ const fakeLog = join(root, "hermes.jsonl");
 
 process.env.HOME = home;
 process.env.HERMES_HOME = join(home, ".hermes");
-process.env.OPENBOT_HERMES_PATH = fakeHermes;
+process.env.DANI_DEX_HERMES_PATH = fakeHermes;
 mkdirSync(home, { recursive: true });
 
 const { AgentService } = await import("../../../src/backend/agent/agent-service");

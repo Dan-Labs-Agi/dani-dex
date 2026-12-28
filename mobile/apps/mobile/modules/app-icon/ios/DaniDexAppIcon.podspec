@@ -1,8 +1,8 @@
 Pod::Spec.new do |s|
-  s.name           = 'OpenBotRemoteViewerProxy'
+  s.name           = 'DaniDexAppIcon'
   s.version        = '1.0.0'
-  s.summary        = 'Loopback HTTP and WebSocket server for the dani-dex remote desktop viewer'
-  s.description    = 'Listens on 127.0.0.1 and gives each HTTP request and WebSocket message to JavaScript, which sends it to the host.'
+  s.summary        = 'App icon selection for dani-dex'
+  s.description    = 'Reads and selects the alternate app icon that the user selects in Settings.'
   s.license        = 'PolyForm-Noncommercial-1.0.0'
   s.author         = 'dani-dex'
   s.homepage       = 'https://openbot.run'

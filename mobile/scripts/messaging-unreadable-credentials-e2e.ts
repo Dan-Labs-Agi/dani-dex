@@ -7,8 +7,8 @@ import { Effect } from "effect";
 import { z } from "zod";
 import { MessagingCredentialStore } from "../src/main/messaging-credential-store";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/messaging-unreadable-credentials-e2e");
-const root = await mkdtemp(join(tmpdir(), "openbot-messaging-unreadable-"));
+const OUT = resolve(import.meta.dirname, "../.dani-build/messaging-unreadable-credentials-e2e");
+const root = await mkdtemp(join(tmpdir(), "dani-dex-messaging-unreadable-"));
 const path = join(root, "openbot-messaging-credentials-v1.json");
 
 const savedKeyring = {

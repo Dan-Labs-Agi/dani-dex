@@ -2,8 +2,9 @@ import { type Dirent, readdirSync, readFileSync, renameSync, rmSync, statSync, w
 import { rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect, Option, Schema } from "effect";
+import { dataFilePath } from "../backend/files/data-file-path";
 
-export const RUN_MARKER_FILE = "openbot-run-marker-v1.json";
+export const RUN_MARKER_FILE = "dani-dex-run-marker-v1.json";
 const RUN_HEARTBEAT_MS = 60_000;
 const MAX_CRASH_DUMPS = 10;
 const CRASH_DUMP_DEPTH = 3;
@@ -75,7 +76,7 @@ export class RunMarker {
   }
 
   static start(options: RunMarkerOptions): { marker: RunMarker; previous: UncleanExitProperties | null } {
-    const path = join(options.userDataPath, RUN_MARKER_FILE);
+    const path = dataFilePath(options.userDataPath, RUN_MARKER_FILE);
     const read = Effect.runSync(
       Effect.try({
         try: () => decodeRunMarker(JSON.parse(readFileSync(path, "utf8"))),

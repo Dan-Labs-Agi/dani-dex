@@ -3,8 +3,8 @@ import { teammateTurnCompleted } from "@dani-dex/team-client/agent-notifications
 import { TASK_SOUND_CHOICES, type TaskSoundChoice } from "@dani-dex/ui/features/settings/app-settings";
 import { play, unlock } from "cuelume";
 
-const TASK_SOUND_STORAGE_KEY = "openbot:task-sound";
-const COMPLETION_SOUND_STORAGE_KEY = "openbot:completion-sound-enabled";
+const TASK_SOUND_STORAGE_KEY = "dani-dex:task-sound";
+const COMPLETION_SOUND_STORAGE_KEY = "dani-dex:completion-sound-enabled";
 const COMPLETION_SOUND_DURATION_SECONDS = 0.22;
 
 let completionAudioContext: AudioContext | undefined;

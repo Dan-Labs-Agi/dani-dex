@@ -4,15 +4,14 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { Boom } from "@hapi/boom";
-import type { MessagingConnection, WhatsAppLinkState } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+import type { MessagingConnection, WhatsAppLinkState } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import {
   newStoreKey,
   WhatsAppAuthStore,
   WhatsAppStoreLocked,
   WhatsAppStoreUnreadable,
-} from "@openbot/whatsapp/auth-store";
+} from "@dani-dex/whatsapp/auth-store";
 import {
   type AnyMessageContent,
   type BaileysEventMap,
@@ -22,12 +21,14 @@ import {
   proto,
   type UserFacingSocketConfig,
   type WAMessage,
-} from "@openbot/whatsapp/baileys";
+} from "@dani-dex/whatsapp/baileys";
+import { Boom } from "@hapi/boom";
 import { gc } from "bun";
 import { Effect, Scope } from "effect";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import { AgentService } from "../src/backend/agent-service";
 import { AgentStore } from "../src/backend/agent-store";
+import { DaniDexDatabase } from "../src/backend/dani-dex-database";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { MailboxStore } from "../src/backend/mailbox-store";
 import { type MessagingCredentials, MessagingService } from "../src/backend/messaging/messaging-service";
@@ -46,13 +47,12 @@ import {
   WhatsAppSession,
   type WhatsAppSocket,
 } from "../src/backend/messaging/whatsapp/whatsapp-session";
-import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { SidebarLayoutStore } from "../src/backend/sidebar-layout-store";
 import { parseStartWhatsAppLinkInput, parseWhatsAppSenderInput } from "../src/main/ipc/messaging-inputs";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/messaging-whatsapp-e2e");
+const OUT = resolve(import.meta.dirname, "../.dani-build/messaging-whatsapp-e2e");
 const REPORT = join(OUT, "report.json");
-const root = await mkdtemp(join(tmpdir(), "openbot-whatsapp-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-whatsapp-e2e-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 const whatsappRoot = join(userData, "whatsapp");
@@ -392,11 +392,11 @@ interface Booted {
   messaging: MessagingService;
   runtime: WhatsAppRuntime;
   mailbox: MailboxStore;
-  database: OpenBotDatabase;
+  database: DaniDexDatabase;
 }
 
 async function boot<T>(use: (services: Booted) => Promise<T>): Promise<T> {
-  const database = new OpenBotDatabase(userData);
+  const database = new DaniDexDatabase(userData);
   const store = new AgentStore(userData, home, database);
   const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
   const sidebar = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));
@@ -751,7 +751,7 @@ try {
       const told = () =>
         phone.textsTo(OWNER_JID).filter((text) => text.startsWith("Another dani-dex is linked")).length;
       await until(() => told() === 1, "one notice about the other dani-dex");
-      return { echoId: own.id, otherOpenBotNotices: told() };
+      return { echoId: own.id, otherDaniDexNotices: told() };
     });
 
     await step(
@@ -1094,7 +1094,7 @@ try {
     await step(
       "posts: one file takes the text as its caption, and a post lost with its socket goes again (#12211)",
       async () => {
-        const folder = await mkdtemp(join(tmpdir(), "openbot-wa-post-"));
+        const folder = await mkdtemp(join(tmpdir(), "dani-dex-wa-post-"));
         const png = join(folder, "offer.png");
         writeFileSync(
           png,

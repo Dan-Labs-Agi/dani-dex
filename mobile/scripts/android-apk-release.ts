@@ -169,7 +169,7 @@ async function commandStage(args: readonly string[]) {
     `- Commit: ${commit}\n- SHA-256 of the file: \`${sha256}\`\n- SHA-256 of the signing certificate: \`${certificate}\``,
   ].join("\n\n");
 
-  const directory = await mkdtemp(join(tmpdir(), "openbot-apk-"));
+  const directory = await mkdtemp(join(tmpdir(), "dani-dex-apk-"));
   try {
     const asset = join(directory, release.asset);
     await copyFile(apk, asset);

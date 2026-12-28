@@ -34,7 +34,7 @@ export function DaniDex101() {
         scenes. Each agent gets its own workspace, saved conversations and identity.
       </p>
       <p>
-        dani-dex saves conversations and application records in a local database called <code>openbot.db</code>. The
+        dani-dex saves conversations and application records in a local database called <code>dani-dex.db</code>. The
         files your agents create live in their workspace folders. The computer or server running dani-dex holds the main
         copy of this work. If you connect the mobile app, your phone also keeps an encrypted copy of recently loaded
         chats.

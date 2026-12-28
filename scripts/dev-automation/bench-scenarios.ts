@@ -458,7 +458,7 @@ function manyAgents(total: number, channelMembers: number): Scenario {
       await openChannel(context, channel.name);
       await context.wait(5 * SECOND);
 
-      const profile = process.env.OPENBOT_BENCH_PROFILE_STREAM === "1" && !profiled;
+      const profile = process.env.DANI_DEX_BENCH_PROFILE_STREAM === "1" && !profiled;
       profiled ||= profile;
       const rendererSession = await context.page.context().newCDPSession(context.page);
       await rendererSession.send("Performance.enable");

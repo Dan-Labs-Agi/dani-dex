@@ -67,7 +67,7 @@ The optional `library-folders-v1` capability (`team-protocol/library-folders-v1.
 adds `POST /v1/library-folders` and `POST /v1/library-folders/actions` for the folders of the Library
 page. Each agent has folders for its files, five levels in all, and a file is in one folder of its
 agent or in none. The folders are a layout over the stored files: a change moves, copies and deletes
-no file. The host keeps them in `openbot-library-folders-v1.json` in its user data
+no file. The host keeps them in `dani-dex-library-folders-v1.json` in its user data
 (`src/backend/stores/library-folders-store.ts`), and `src/main/library-folders-service.ts` applies each change
 for the `storage:getLibraryFolders` and `storage:changeLibraryFolders` IPC of this computer and for the
 route, so a joined server uses the same rules. The service reads the agent of a file from the `host`
@@ -95,7 +95,7 @@ such as `docker run --cpus`), it is the cgroup's `usage_usec` against that limit
 is the limit; otherwise it is the use of all cores of the machine. The panel reads it each minute
 while it is open; the read routes are passive. `.../machine/alerts` and `.../alerts/update` read and
 set one level per metric (50–99%) and the owner or admin who gets the alert, in
-`openbot-machine-alerts-v1.json` (`src/main/lifecycle/machine-alerts.ts`). With no member set, or when that
+`dani-dex-machine-alerts-v1.json` (`src/main/lifecycle/machine-alerts.ts`). With no member set, or when that
 member is no longer an admin, the owner gets it. The host checks the machine once a minute. A metric
 at or above its level alerts once, and again each day while it stays there; CPU must stay above for
 five readings. The alert ends when the use goes 5 points below the level. The host sends the
@@ -734,7 +734,7 @@ The optional `workflow-folders-v1` capability (`team-protocol/workflow-folders-v
 adds `POST /v1/workflow-folders` and `POST /v1/workflow-folders/actions` for the folders of the
 Workflows page. The folders are one flat list for the server, and a workflow is in one folder or in
 none. The folders are a layout only: a change moves, copies and deletes no workflow. The host keeps
-them in `openbot-workflow-folders-v1.json` in its user data (`src/backend/stores/workflow-folders-store.ts`,
+them in `dani-dex-workflow-folders-v1.json` in its user data (`src/backend/stores/workflow-folders-store.ts`,
 a versioned JSON file), and `src/main/workflows/workflow-folders-service.ts` applies each action (create,
 rename, delete, place) for the `workflows:folders` and `workflows:folder-action` IPC of this computer
 and for the route, so a joined server uses the same rules (`applyWorkflowFolderAction` in
@@ -1318,7 +1318,7 @@ defaults for a joined server; mobile shows it in Server settings > Agents.
 homes (`POST /v2/remote/hosts/:hostId/signal-homes`, machine token) and measures the latency of each
 one: one `GET /health/ready` to open the connection, then the median of three more. A home that does
 not answer in 3 seconds has no latency. The host uses a measurement again for 60 seconds, because any
-member can read the list. The choice is in `openbot-signal-home-v1.json` (`null` is
+member can read the list. The choice is in `dani-dex-signal-home-v1.json` (`null` is
 automatic) and does not go with an instance transfer, because the latency belongs to the computer.
 Each host ticket that asks for a home sends it as `preferredSignalHome`. The account service gives
 the chosen home when it answers, and the automatic home when it fails or does not answer. A change
@@ -1333,7 +1333,7 @@ shows it for a joined server. Mobile shows a Signal server row in Server setting
 host lists two or more homes, with the colored latency of the home in use (green under 100 ms, yellow
 under 200 ms, red above or with no answer). Only an owner or an admin can open the list and choose. Safe mode reads the saved choice and sends it too.
 
-`host-timezone-v1` reads and sets the server timezone (`openbot-server-timezone-v1.json`; `null` is
+`host-timezone-v1` reads and sets the server timezone (`dani-dex-server-timezone-v1.json`; `null` is
 automatic, the system zone of the host). When an agent creates a routine, the zone comes from the tool
 call first, then from the sender's last message in that turn, then from this setting. The sender's
 zone stays in memory only, so after a restart a queued message uses the server timezone. Agent import
@@ -1343,7 +1343,7 @@ because Chromium reads the zone of its pages only when a renderer starts: the ag
 agent processes and main use it after the next restart (#8935). "Automatic" still shows and uses the
 zone of the computer from before that change.
 
-`host-turn-limits-v1` reads and sets the turn limits of the host (`openbot-host-turn-limits-v1.json`).
+`host-turn-limits-v1` reads and sets the turn limits of the host (`dani-dex-host-turn-limits-v1.json`).
 `turnLimit` is the most turns that run at the same time on the host; `null` is automatic: 2, 8 or 16 by
 the memory of a server, no limit on a desktop computer. `automaticTurnLimit` gives that value. A chosen
 value can be above it; low memory still holds a new turn. `agentTaskLimit` is the task limit of an
@@ -1351,7 +1351,7 @@ agent with no limit of its own; `null` is `defaultAgentTaskLimit` (4). A save st
 higher limit lets start. `dani-dex status` shows the limit that runs.
 
 `host-personality-v1` reads and sets how the agents of a server talk while they work
-(`openbot-server-personality-v1.json`, Server settings → Personality). `natural`, the default, tells
+(`dani-dex-server-personality-v1.json`, Server settings → Personality). `natural`, the default, tells
 the agents to send short updates between their steps, and the chat shows them as messages.
 `classic` keeps the earlier prompt, and the chat keeps those updates in the steps. Any member reads
 the style, so each client knows what to show; only an owner or admin changes it. A change unloads the
@@ -1422,21 +1422,21 @@ place that sets the limit, for this computer (`hostAdmin.setAgentMemoryLimit`, l
 joined server. App Settings does not show it, so that one name does not have two values.
 
 `memory-review-v1` reads and sets how many completed turns of one conversation pass between two
-background memory reviews of the host's agents (`openbot-memory-review-v1.json`; 10, 20 or 40, default
+background memory reviews of the host's agents (`dani-dex-memory-review-v1.json`; 10, 20 or 40, default
 20; `0` is Off). The snapshot gives the value and the values that the host permits; the host refuses
 other values. The agent service reads the value at each use, so a change applies from the next turn.
 Server settings → General → Agents → Memory review sets it for this computer
 (`hostAdmin.setMemoryReview`, local handler) and for a joined server.
 
 `skill-learning-v1` reads and sets what the background memory reviews of the host's agents do when a
-chat teaches an agent a skill (`openbot-skill-learning-v1.json`; `automatic`, the default, writes
+chat teaches an agent a skill (`dani-dex-skill-learning-v1.json`; `automatic`, the default, writes
 and installs the skill for that agent; `ask` asks the user in the chat first; `off` does neither).
 The snapshot gives the mode and the modes that the host permits; the host refuses other values. A
 client shows an unknown mode from a later host as its raw value. The agent service reads the value
 at each review. Server settings → General → Agents → Skill learning sets it for this computer
 (`hostAdmin.setSkillLearning`, local handler) and for a joined server.
 
-`browsing-memory-v1` reads and sets "Learn from my browsing" (`openbot-browsing-memory-v1.json`,
+`browsing-memory-v1` reads and sets "Learn from my browsing" (`dani-dex-browsing-memory-v1.json`,
 `{ enabled }`, off by default) at `POST /v1/admin/host/browsing-memory` and
 `POST /v1/admin/host/browsing-memory/update` (owner or admin). While it is on, the host records the
 pages and the controls that a person uses in an agent tab that they hold, and the next memory review
@@ -1463,7 +1463,7 @@ sends the user's yes. The desktop handler asks a joined host only when it advert
 `agent-notification-levels-v1` reads and sets the notification levels that the signed-in member chose
 on this server, for all of their devices: the level of the whole server (`server`, `null` until they
 choose one) and the level of each agent (`all`, `needs-me` or `nothing`; `null` removes it). The host
-keeps the levels in `openbot-agent-notification-levels-v1.json`, by member ID; the owner's levels have
+keeps the levels in `dani-dex-agent-notification-levels-v1.json`, by member ID; the owner's levels have
 the key `owner`, so the desktop app of the host computer and the owner's phones read the same levels. A
 member reads and sets only their own levels, and the read leaves out the agents that the member cannot
 see. After each change, the host sends `agent-notification-levels-changed` with all of the member's
@@ -1486,7 +1486,7 @@ current level and open the matrix. A joined server
 without the capability keeps the level of each device and shows "This computer only".
 
 `sidebar-pins-v1` keeps the agents and channels that the signed-in member pinned on this server, in
-their order, for all of their devices. The host keeps the lists in `openbot-sidebar-pins-v1.json` by
+their order, for all of their devices. The host keeps the lists in `dani-dex-sidebar-pins-v1.json` by
 member ID (`SidebarPinStore`); the owner's list has the key `owner`, so the desktop app of the host
 computer and the owner's phones read the same list. `set` replaces the list; `seed` saves it only when
 the member has no list yet (`updatedAt` is `null`), so the first connect after the upgrade moves the
@@ -1501,7 +1501,7 @@ a pin (`phoneSidebarPins`). Workflow pins stay on each phone. A server without t
 pins of each device, as before.
 
 `prompt-cache-ttl-v1` reads and sets how long Claude keeps the prompt cache of the host's agents
-(`openbot-prompt-cache-ttl-v1.json`; `5m` or `1h`, default `5m`). With `1h` the host starts each
+(`dani-dex-prompt-cache-ttl-v1.json`; `5m` or `1h`, default `5m`). With `1h` the host starts each
 Claude process with `ENABLE_PROMPT_CACHING_1H=1`. Claude Code reads this flag before its subscription
 rules, so subagents and a subscription that uses extra usage also get 1 hour. With `5m`, the default, it
 sets nothing, so Claude Code uses its own choice: 5 minutes with an API key, 1 hour for the main thread of a
@@ -1512,7 +1512,7 @@ The Cache section of the Claude page in Server settings → Providers sets it fo
 for a joined server.
 
 `claude-compact-window-v1` reads and sets the size at which Claude Code compacts the chats of the
-host's agents (`openbot-claude-compact-window-v1.json`; `tokens` is a whole number from 100,000 to
+host's agents (`dani-dex-claude-compact-window-v1.json`; `tokens` is a whole number from 100,000 to
 1,000,000, or `null`, the default). With a size the host starts each Claude process with
 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` set to it. Claude Code reads this variable before the
 `autoCompactWindow` of the Claude settings, and lowers it to the context window of a smaller model.
@@ -1523,7 +1523,7 @@ section of the Claude page in Server settings → Providers sets it for this com
 server, on the web client and in the mobile app.
 
 `media-approval-credits-v1` reads and sets the credit approval limit of the host's agents
-(`openbot-media-approval-credits-v1.json`; `credits` is a whole number from 0 to 100,000, default 50).
+(`dani-dex-media-approval-credits-v1.json`; `credits` is a whole number from 0 to 100,000, default 50).
 When one `generate_image` or `generate_video` call of an agent costs more dani-dex credits than this
 limit, the user must approve it. With 0 the user approves each paid call. A change applies
 to the next call. The same file keeps `imageModel` and `videoModel`: the model that a call uses when
@@ -1532,7 +1532,7 @@ true). When `agents` is false, or the balance is less than the price, the call h
 a credits hold card: the agent waits until the user buys credits, turns `agents` on, skips, or selects
 "Don't ask again". The card continues by itself when the balance becomes enough. All held calls of one
 turn share one card. When `askWhenBlocked` is false, or the member who started the turn muted the
-asks (`openbot-credit-asks-muted-v1.json`), the call does not hold and the agent says that it skipped
+asks (`dani-dex-credit-asks-muted-v1.json`), the call does not hold and the agent says that it skipped
 the step. "Don't ask again" from an owner or an admin sets `askWhenBlocked` to false; the "Ask when
 credits are needed" switch in Server settings → Agents, on desktop, the web client and mobile, sets
 it again. From a member it mutes only that member. The button tooltip and the toast after the click
@@ -1563,7 +1563,7 @@ plain Allow card.
 
 `provider-environment-v1` reads and sets the variables of one provider of the host (see
 [Provider variables](providers.md#provider-variables)): names and plain values in
-`openbot-provider-environment-v1.json`, sensitive values in the encrypted provider key file. A read
+`dani-dex-provider-environment-v1.json`, sensitive values in the encrypted provider key file. A read
 gives a sensitive variable with an empty value and `stored: true`. A change restarts the provider when
 its turns end, and an agent's own process before the agent's next turn. The Environment section of each
 provider page in Server settings → Providers sets them for this computer, for a joined server, on the
@@ -1571,7 +1571,7 @@ web client and in the mobile app. Instance transfer does not copy them: the sens
 encrypted for this computer.
 
 `model-visibility-v1` reads every model that one provider of the host lists, and sets which of them
-the model picker shows. The file `openbot-model-visibility-v1.json` keeps, for each provider, only the
+the model picker shows. The file `dani-dex-model-visibility-v1.json` keeps, for each provider, only the
 models that an admin turned off (`hidden`); the picker leaves them out. Every other model shows, so a
 new release shows after an admin edits the list too. The default below puts a model in the main list
 or under Older models; an admin cannot move a model between them. `shown: null` on the update route
@@ -1645,7 +1645,7 @@ only when the host advertises the capability.
 `host-update-v1` runs the same update as the host's own Settings. `src/main/requested-update.ts`
 keeps the schedule in memory: who asked, and whether the restart waits until
 `describeRestartReadiness` reports no running work or happens as soon as the update is ready. The
-host user can turn the routes off with "Allow updates from server members" (`openbot-update-preference-v1.json`,
+host user can turn the routes off with "Allow updates from server members" (`dani-dex-update-preference-v1.json`,
 default on) and can cancel a restart that waits. The host still advertises the capability when the
 setting is off, so the client can show why. A Host Manager tenant refuses the routes. The client
 reads the status again every second while a check, a download or a restart runs. An admin can also
@@ -1694,7 +1694,7 @@ older build ignores it. This is a routing rule for the dani-dex tools, not a wal
 agent with Full access can still read the files of other agents on the host.
 `scripts/e2e/agents/agent-message-access-e2e.ts` checks these rules.
 
-The host keeps the roles in `openbot-agent-access-v1.json`, by server ID (`src/main/agent-access-store.ts`).
+The host keeps the roles in `dani-dex-agent-access-v1.json`, by server ID (`src/main/agent-access-store.ts`).
 It is a preference file, not the database: there is no migration, and an older build ignores it, so a
 downgrade keeps the roles. A file that does not decode closes every agent to members until the next
 save. Nothing goes to the account service. An owner or admin reads the whole set; a member reads only
@@ -1737,7 +1737,7 @@ for a join. A member update or removal gives the actor only to the changes of th
 changes that the same directory sync finds have a null actor. A client leaves out an entry whose
 `kind` it does not know, so a later kind needs no new capability.
 
-The host keeps the log in `openbot-server-audit-v1.json`, by server ID (`src/main/server-audit-store.ts`),
+The host keeps the log in `dani-dex-server-audit-v1.json`, by server ID (`src/main/server-audit-store.ts`),
 with the newest 500 entries of each server. Like the roles file it is a preference file: no migration,
 and an older build ignores it. A file that does not decode reads as an empty log, and an entry that
 does not decode is left out. The next write removes those entries, so a downgrade loses the entries
@@ -2064,7 +2064,7 @@ the tiers used the same lookup key. The license terms allow 3 devices for each u
 ## Servers on this computer
 
 The desktop can run more servers on the same computer. Each one is a separate workspace: its own
-`openbot.db`, agents, chats, workspace folders, server settings, MCP servers and browser data. App
+`dani-dex.db`, agents, chats, workspace folders, server settings, MCP servers and browser data. App
 preferences and the account sign-in stay with the desktop. The first server, "Local", does not
 change.
 
@@ -2076,11 +2076,11 @@ writes one ready line to stdout with the API address and its identity. The line 
 desktop pins the identity at the first start, signs in as the owner with the password, and attaches
 the server as a joined server with `thisComputer: true`. `kind` stays `"remote"`.
 
-- **Registry.** `openbot-local-servers-v1.json` in the desktop userData. The owner password is 32
+- **Registry.** `dani-dex-local-servers-v1.json` in the desktop userData. The owner password is 32
   random bytes, sealed with the secret storage cipher. A file that this build cannot read is
   read-only: no server starts and no write replaces it. Folder names come from a UUID, so a
   changed file cannot name another path.
-- **Connection entry.** The server is an HTTPS entry in `openbot-remote-servers-v1.json`. The
+- **Connection entry.** The server is an HTTPS entry in `dani-dex-remote-servers-v1.json`. The
   directory sync keeps it. While the child is stopped, the entry has the address
   `http://127.0.0.1:0` and no token, so a client never reaches an old port.
 - **Lifetime.** The child ends when its control pipe closes: stdin, or fd 3 on Windows, where
@@ -2088,7 +2088,7 @@ the server as a joined server with `thisComputer: true`. `kind` stays `"remote"`
   all children before the joined-server connections close (step 60). The sibling scan before an
   update leaves out the child PIDs. The desktop installs the update for its children too, so a
   restart when idle and the automatic install also wait while an agent of a child works (the
-  child's `OPENBOT_LOCAL_SERVER_WORKING` line, reason `agent-turn`). After an unexpected exit, the desktop starts the child again
+  child's `DANI_DEX_LOCAL_SERVER_WORKING` line, reason `agent-turn`). After an unexpected exit, the desktop starts the child again
   after 5 seconds, at most 3 times in 10 minutes. The owner password is registered for redaction
   and is never logged.
 - **Provider sign-ins.** A server made since #15846 has the folder `provider-homes` in its user
@@ -2121,7 +2121,7 @@ the server as a joined server with `thisComputer: true`. `kind` stays `"remote"`
   (`RemoteTeamDirectory`, `isRegisteredThisComputer`), as for a WebRTC server. Before the
   registration, they go to the child's Team API, which lists its owner. Invited people join over WebRTC.
   The child reads its members through the desktop app: it writes the line
-  `OPENBOT_LOCAL_SERVER_REQUEST members` to stdout, and the desktop app answers on the control pipe
+  `DANI_DEX_LOCAL_SERVER_REQUEST members` to stdout, and the desktop app answers on the control pipe
   with `members` (the account directory) or `members-unavailable` (not registered, or the read
   failed). After the desktop app changes or removes a member, it writes `members` without a request,
   and the child syncs it and closes the sessions that the directory no longer allows. The sync keeps
@@ -2238,10 +2238,10 @@ the time until the workspace can be used, and the host requests that block that 
   method, transport, times, bytes and the requests in flight. The dev test client uses the HTTPS arm
   when its account has no WebRTC membership of the host, so the report names the transport. It records only when a sink is installed. The web harness installs
   `globalThis.__daniDexSyncProfile` before the page loads. Desktop main installs a file sink only in an
-  unpackaged build with `OPENBOT_DEV_SYNC_PROFILE=1`; it writes `dev-sync-profile.ndjson` in the profile
+  unpackaged build with `DANI_DEX_DEV_SYNC_PROFILE=1`; it writes `dev-sync-profile.ndjson` in the profile
   root, which no export reads. A route keeps its words and `v<n>` segments; every other segment becomes
   `:id`, and query values are dropped. Records never go to the trace file, the logs or analytics.
-- Marks use fixed names only, `openbot:remote-<step>`. Web: `session`, `workspace-code`,
+- Marks use fixed names only, `dani-dex:remote-<step>`. Web: `session`, `workspace-code`,
   `hosts-start`, `hosts`, `connect-start`, `peer:<step>`, `connected`, `workspace-ready`,
   `panels-ready` and `conversation-ready`. Desktop renderer:
   `workspace-load`, `workspace-shell`, `workspace-ready` and `conversation-ready`. Desktop main keeps
@@ -2259,7 +2259,7 @@ the time until the workspace can be used, and the host requests that block that 
   child by PID on `SIGUSR2` and starts it again. The run measures from the main process start, which
   is the first line of `dev-sync-profile.ndjson`. It writes `steps.md`, the time of each step from
   that origin.
-- `OPENBOT_DEV_CLIENT_TRANSPORT=webrtc` makes the test client sign in as the dev host user. The
+- `DANI_DEX_DEV_CLIENT_TRANSPORT=webrtc` makes the test client sign in as the dev host user. The
   account directory then lists the host, and the client connects over `webrtc-v2` as real users do.
   Without it, the client joins over the HTTPS arm. A new `dev:seed` gives the host a new id while the account keeps the old one; pass
   `--host-id=<id>` so the web client opens the new host.
@@ -2270,10 +2270,10 @@ the time until the workspace can be used, and the host requests that block that 
   each document and fetch request of the web page by that time, and each WebSocket message by half
   of it. Module files keep their time, because the dev server sends hundreds of them. The page wrapper
   also delays each `RTCDataChannel` send and message by half of it. For the desktop client, start
-  the stack with `OPENBOT_DEV_RTT_MS=<ms>`: an unpackaged main then delays the account service calls
+  the stack with `DANI_DEX_DEV_RTT_MS=<ms>`: an unpackaged main then delays the account service calls
   by the full time and each data-channel send and message by half of it. The desktop Signal socket is
   in the hidden peer window, so it keeps its time. The report warns when this value is not equal to
-  `--latency`. `OPENBOT_DEV_DOWNLINK_KBPS=<kbit/s>` also limits the data that an unpackaged desktop
+  `--latency`. `DANI_DEX_DEV_DOWNLINK_KBPS=<kbit/s>` also limits the data that an unpackaged desktop
   client receives on the data channel to that rate. `scripts/e2e/workflows/workflow-canvas-pictures-perf-e2e.ts`
   uses both values to measure the pictures of the Workflows canvas on a joined server.
 - A failed request records a safe code (`http/<status>/<code>`, `errno/<code>` or `error/<tag>`), and
@@ -2290,7 +2290,7 @@ A client connects to a live host with as few serial round trips as it can.
   (`refreshWebRtcCompatibility` forces the read). It does not read it twice in sequence.
 - The web app loads the workspace code at the same time as the session request.
 - The web client stores the negotiated host protocol in `localStorage`
-  (`openbot.web.host-protocol:<account>:<host>`). It holds the protocol number only. When it has one,
+  (`dani-dex.web.host-protocol:<account>:<host>`). It holds the protocol number only. When it has one,
   the gate reads start with that protocol at the same time as the compatibility read. When the new
   compatibility gives a different protocol, the client drops the early results and reads again. A
   first connection, with no stored protocol, reads compatibility first: without it the request frames
@@ -2318,7 +2318,7 @@ and replaces it when the host answers (`src/renderer/src/features/servers/remote
   queues or conversations. The channel rows stop the agents below them from moving down when the
   channel list comes.
 - It is in the renderer's `localStorage`, one key for each account and server
-  (`openbot:remote-frame:v1:<account>:<server>`), not in `openbot.db`. The host stays the source of
+  (`dani-dex:remote-frame:v1:<account>:<server>`), not in `dani-dex.db`. The host stays the source of
   truth. A frame older than 30 days is not shown, and a frame with no agents is not shown.
 - Desktop applies the frame only when setup is complete and the remote server has no content yet:
   `hasContent` turns on while `loaded` stays off, so the shell shows the cached-content notice. The

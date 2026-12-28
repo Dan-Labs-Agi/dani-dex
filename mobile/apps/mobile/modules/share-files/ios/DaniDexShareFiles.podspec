@@ -1,8 +1,8 @@
 Pod::Spec.new do |s|
-  s.name           = 'OpenBotAppLock'
+  s.name           = 'DaniDexShareFiles'
   s.version        = '1.0.0'
-  s.summary        = 'App lock signals for dani-dex'
-  s.description    = 'Measures the time that the app is away and tells when the phone locks, so the app can lock itself.'
+  s.summary        = 'Share many files at once'
+  s.description    = 'Opens one share sheet with all the images of a chat gallery.'
   s.license        = 'PolyForm-Noncommercial-1.0.0'
   s.author         = 'dani-dex'
   s.homepage       = 'https://openbot.run'

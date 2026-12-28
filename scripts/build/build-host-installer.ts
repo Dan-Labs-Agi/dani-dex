@@ -52,7 +52,7 @@ async function build(): Promise<void> {
     ])
   ).trim();
   if (appVersion !== version) throw new Error("dani-dex.app and Host package versions differ.");
-  const temp = await mkdtemp(join(tmpdir(), "openbot-host-build-"));
+  const temp = await mkdtemp(join(tmpdir(), "dani-dex-host-build-"));
   const payload = join(temp, "payload");
   const installerScripts = join(temp, "scripts");
   const destination = resolve(`dist/dani-dex-Host-${version}-arm64.pkg`);

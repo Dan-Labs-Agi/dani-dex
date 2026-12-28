@@ -3,18 +3,18 @@ import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/pr
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { ProviderAccountStatus } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+import type { ProviderAccountStatus } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Cause, Effect, Exit } from "effect";
 import { ConversationRuntime } from "../src/backend/agent/conversation-runtime";
 import { ProviderAccountStore } from "../src/backend/agent/provider-account-store";
 import { ProviderRuntime } from "../src/backend/agent/provider-runtime";
 import { AgentStore } from "../src/backend/agent-store";
+import { DaniDexDatabase } from "../src/backend/dani-dex-database";
 import { runCauseEffect } from "../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { BUILT_IN_PROVIDER_DRIVERS, NO_PROVIDER_CREDENTIALS } from "../src/backend/provider-drivers";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/antigravity-accounts-e2e");
+const OUT = resolve(import.meta.dirname, "../.dani-build/antigravity-accounts-e2e");
 const SAVED_KEY = "fake-gemini-key-for-the-first-account";
 const GOOGLE_PAGE = "https://accounts.google.com/o/oauth2/auth?client_id=fake&state=fake&prompt=consent";
 const GOOGLE_PAGE_WITH_CHOOSER =
@@ -178,7 +178,7 @@ interface Report {
   otherSignIn?: { tokenFile: boolean; marker: boolean; legacyUnchanged: boolean; started: boolean };
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-antigravity-accounts-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-antigravity-accounts-e2e-"));
 const log = join(root, "agy.jsonl");
 const approve = join(root, "approve");
 const defaultHome = join(root, "default-gemini");
@@ -192,7 +192,7 @@ process.env.FAKE_AGY_LOG = log;
 process.env.FAKE_AGY_APPROVE = approve;
 process.env.FAKE_AGY_FREE_HOME = defaultHome;
 process.env.GEMINI_HOME = defaultHome;
-delete process.env.OPENBOT_ANTIGRAVITY_PATH;
+delete process.env.DANI_DEX_ANTIGRAVITY_PATH;
 
 const quotaCalls: QuotaCall[] = [];
 let usageFails = false;
@@ -268,7 +268,7 @@ async function legacyFolder(folder: string, refreshToken: string, signIn?: strin
   return legacy;
 }
 
-const database = new OpenBotDatabase(join(root, "profile"));
+const database = new DaniDexDatabase(join(root, "profile"));
 const agents = new AgentStore(join(root, "profile"), join(root, "home"), database);
 
 const busyAgents = new Set<string>();

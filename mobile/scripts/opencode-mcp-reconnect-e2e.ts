@@ -15,7 +15,7 @@ import { getArray, getRecord, getString, isRecord } from "../src/backend/protoco
 import { requireProviderDriver } from "../src/backend/provider-drivers";
 import { runTurn, stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/opencode-mcp-reconnect");
+const OUT = resolve(import.meta.dirname, "../.dani-build/opencode-mcp-reconnect");
 const ENDPOINT = "spark";
 const MODEL = "agent-model";
 const SLOW_CONNECT_MS = 35_000;
@@ -96,7 +96,7 @@ const model = createServer((request, response) => {
       return;
     }
     calls += 1;
-    const code = "return await tools.openbot.whoami({})";
+    const code = "return await tools.dani.whoami({})";
     sse(
       response,
       {
@@ -157,7 +157,7 @@ async function startThread(client: AgentClient, cwd: string): Promise<string> {
   return id;
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-opencode-mcp-reconnect-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-opencode-mcp-reconnect-"));
 const clients: AgentClient[] = [];
 let cliPath: string | null = null;
 try {

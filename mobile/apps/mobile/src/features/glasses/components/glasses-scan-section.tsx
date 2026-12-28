@@ -1,4 +1,4 @@
-import type { MobileTranslate } from "@openbot/i18n/mobile";
+import type { MobileTranslate } from "@dani-dex/i18n/mobile";
 import { Button, Typography } from "heroui-native";
 import { useState } from "react";
 import { View } from "react-native";

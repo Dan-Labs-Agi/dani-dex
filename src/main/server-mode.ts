@@ -33,13 +33,13 @@ export function takeServerModeEnvironment(
   isPackaged: boolean,
   platform: NodeJS.Platform,
 ): ServerModeEnvironment | null {
-  if (!isPackaged || platform !== "linux" || environment.OPENBOT_SERVER !== "1") return null;
-  if (environment.OPENBOT_HOSTED_SERVER === "1") return null;
+  if (!isPackaged || platform !== "linux" || environment.DANI_DEX_SERVER !== "1") return null;
+  if (environment.DANI_DEX_HOSTED_SERVER === "1") return null;
   const runtimeDirectory = environment.XDG_RUNTIME_DIR?.trim() ?? "";
   if (!isAbsolute(runtimeDirectory)) return null;
   return {
     controlSocketPath: join(runtimeDirectory, CONTROL_SOCKET_FILE),
-    setupPagePort: parseSetupPagePort(environment.OPENBOT_SETUP_PAGE_PORT),
+    setupPagePort: parseSetupPagePort(environment.DANI_DEX_SETUP_PAGE_PORT),
   };
 }
 

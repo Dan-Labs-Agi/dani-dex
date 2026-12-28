@@ -13,7 +13,7 @@ import { createSignal } from "solid-js";
 
 export { sendShortcutAriaKey, sendShortcutHintKey };
 
-const SEND_SHORTCUT_STORAGE_KEY = "openbot:send-shortcut-mode";
+const SEND_SHORTCUT_STORAGE_KEY = "dani-dex:send-shortcut-mode";
 
 export type { SendShortcutMode };
 

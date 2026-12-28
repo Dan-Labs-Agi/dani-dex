@@ -36,7 +36,7 @@ const callLog = join(root, "calls.jsonl");
 delete process.env.HERMES_HOME;
 process.env.HOME = home;
 process.env.DANI_HERMES_ROOT = join(home, "hermes-root");
-process.env.OPENBOT_HERMES_PATH = fakeHermes;
+process.env.DANI_DEX_HERMES_PATH = fakeHermes;
 mkdirSync(home, { recursive: true });
 
 const { AgentService } = await import("../../../src/backend/agent/agent-service");

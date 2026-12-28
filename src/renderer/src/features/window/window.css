@@ -1051,7 +1051,7 @@
   height: 100%;
   border-radius: inherit;
   object-fit: cover;
-  outline: 1px solid var(--openbot-image-outline);
+  outline: 1px solid var(--dani-image-outline);
   outline-offset: -1px;
 }
 

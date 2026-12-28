@@ -3,8 +3,8 @@ import { dirname, join, resolve } from "node:path";
 import type { Plugin } from "vite";
 import { developmentWorktreeColor } from "../../src/main/development/development-profile";
 
-const REQUEST_EVENT = "openbot:dev-worktree-request";
-const WORKTREE_EVENT = "openbot:dev-worktree";
+const REQUEST_EVENT = "dani-dex:dev-worktree-request";
+const WORKTREE_EVENT = "dani-dex:dev-worktree";
 
 export function devWorktree(projectRoot: string): Plugin {
   return {

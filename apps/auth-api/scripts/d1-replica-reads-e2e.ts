@@ -105,7 +105,7 @@ async function main() {
 
   const ownAccountReads = (method: string, bookmark: string | null) =>
     ownAccountReadsFor(
-      new Request("https://openbot.test/v1/me", {
+      new Request("https://dani-dex.test/v1/me", {
         method,
         headers: bookmark ? { [ACCOUNT_BOOKMARK_HEADER]: bookmark } : {},
       }),

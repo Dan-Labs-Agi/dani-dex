@@ -24,7 +24,7 @@ import { MailboxStore } from "../../../src/backend/stores/mailbox-store";
 import { createBrowserProfileService } from "../../../src/main/browser/browser-profile-service";
 
 const OUT = resolve(import.meta.dirname, "../../../.dani-build/agent-browser-profile-tool-e2e");
-const root = await mkdtemp(join(tmpdir(), "openbot-browser-profile-tool-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-browser-profile-tool-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 mkdirSync(home, { recursive: true });

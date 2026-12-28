@@ -5,7 +5,7 @@ import { Effect } from "effect";
 import { createSignal } from "solid-js";
 import type { CodexLivePort } from "../conversation/stores/codex-live-conversation-store";
 
-const WEB_LIVE_VOICE_STORAGE_KEY = "openbot:web-live-voice";
+const WEB_LIVE_VOICE_STORAGE_KEY = "dani-dex:web-live-voice";
 
 let unsavedPreference: boolean | undefined;
 

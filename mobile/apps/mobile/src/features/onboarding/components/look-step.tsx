@@ -1,5 +1,5 @@
-import { AVATAR_COLOR_CHOICES, type AvatarColorChoice, isAvatarColorChoice } from "@openbot/brand/bloub-avatar";
-import type { AvatarColor, AvatarHue } from "@openbot/contracts/ipc";
+import { AVATAR_COLOR_CHOICES, type AvatarColorChoice, isAvatarColorChoice } from "@dani-dex/brand/bloub-avatar";
+import type { AvatarColor, AvatarHue } from "@dani-dex/contracts/ipc";
 import { Typography } from "heroui-native";
 import { useThemeColor } from "heroui-native/hooks";
 import ChevronLeft from "lucide-react-native/icons/chevron-left";

@@ -9,7 +9,7 @@ import type { StartAttemptsSummary } from "../start-attempts";
 import { recoveryPlushSvg } from "../start-recovery-plush";
 
 const logger = createDaniDexLogger("start-recovery");
-const ACTION_ORIGIN = "https://openbot.invalid";
+const ACTION_ORIGIN = "https://dani-dex.invalid";
 const ACTIONS = [
   "retry",
   "previous-version",

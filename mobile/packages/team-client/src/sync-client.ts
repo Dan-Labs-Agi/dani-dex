@@ -1,11 +1,11 @@
-import type { SyncCollectionSpec, SyncLogSpec } from "@openbot/contracts/team-protocol/sync-collections";
+import type { SyncCollectionSpec, SyncLogSpec } from "@dani-dex/contracts/team-protocol/sync-collections";
 import {
   SYNC_LIMITS,
   type SyncClientMessage,
   type SyncKeyVersion,
   type SyncServerMessage,
   syncName,
-} from "@openbot/contracts/team-protocol/sync-v1";
+} from "@dani-dex/contracts/team-protocol/sync-v1";
 
 export type SyncStatus = "idle" | "syncing" | "synced" | "stale" | "unavailable";
 

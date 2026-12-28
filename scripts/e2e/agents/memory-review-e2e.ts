@@ -38,7 +38,7 @@ const REVIEW_SKILLS = [
 
 process.env.HOME = home;
 process.env.HERMES_HOME = join(home, ".hermes");
-process.env.OPENBOT_HERMES_PATH = fakeHermes;
+process.env.DANI_DEX_HERMES_PATH = fakeHermes;
 mkdirSync(home, { recursive: true });
 
 const { AgentService } = await import("../../../src/backend/agent/agent-service");
@@ -232,7 +232,7 @@ let reviewInterval = 20;
 let skillLearningMode: SkillLearningMode = "ask";
 let skillsFull = false;
 const events: AgentEvent[] = [];
-const browsingFile = join(userData, "openbot-browsing-steps-v1.json");
+const browsingFile = join(userData, "dani-dex-browsing-steps-v1.json");
 let browsingNow = Date.now();
 const userBrowsing = new UserBrowsingLog(browsingFile, () => browsingNow);
 

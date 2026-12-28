@@ -19,7 +19,7 @@ import {
 } from "../../../src/main/browser/browser-profile-service";
 
 const OUT = resolve(import.meta.dirname, "../../../.dani-build/browser-profile-agents-e2e");
-const root = await mkdtemp(join(tmpdir(), "openbot-browser-profile-agents-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-browser-profile-agents-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 mkdirSync(home, { recursive: true });

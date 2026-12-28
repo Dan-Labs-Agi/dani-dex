@@ -16,7 +16,7 @@ import { Effect, Result, Semaphore } from "effect";
 import { isMissingFileError } from "../../backend/files/file-errors";
 import { type PreferenceFileFailure, readPreferenceFile, writePreferenceFile } from "../preference-file";
 
-export const MACHINE_ALERTS_PREFERENCE_FILE = "openbot-machine-alerts-v1.json";
+export const MACHINE_ALERTS_PREFERENCE_FILE = "dani-dex-machine-alerts-v1.json";
 
 const CHECK_INTERVAL_MS = 60_000;
 const REPEAT_MS = 24 * 60 * 60_000;

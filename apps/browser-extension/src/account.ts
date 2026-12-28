@@ -4,7 +4,7 @@ import { currentText } from "@dani-dex/ui/text";
 import { SIGN_IN_FAILURE_CODES, type SignInFailureCode } from "./analytics";
 import { decodeUser, deviceId, type ExtensionSession } from "./extension-storage";
 
-export const ACCOUNT_API_URL = import.meta.env.VITE_OPENBOT_API_URL;
+export const ACCOUNT_API_URL = import.meta.env.VITE_DANI_DEX_API_URL;
 
 const REQUEST_TIMEOUT_MS = 20_000;
 const DEVICE_NAME = "Chrome extension";
@@ -127,7 +127,7 @@ export function signInOutcome(error: unknown): { result: "failed" | "cancelled";
   return { result: "failed", failure_code: isOneOf(SIGN_IN_FAILURE_CODES, code) ? code : "unknown" };
 }
 
-const WEB_URL = import.meta.env.VITE_OPENBOT_WEB_URL;
+const WEB_URL = import.meta.env.VITE_DANI_DEX_WEB_URL;
 
 function base64Url(bytes: Uint8Array): string {
   let binary = "";

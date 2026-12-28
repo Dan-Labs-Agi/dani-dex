@@ -1,5 +1,5 @@
-import type { ChannelSummary, SidebarLayoutSnapshot } from "@openbot/contracts/ipc";
-import type { MobileTextKey } from "@openbot/i18n/mobile";
+import type { ChannelSummary, SidebarLayoutSnapshot } from "@dani-dex/contracts/ipc";
+import type { MobileTextKey } from "@dani-dex/i18n/mobile";
 import { GlassView } from "expo-glass-effect";
 import { type Href, router, Stack, useIsFocused } from "expo-router";
 import { Button, Typography } from "heroui-native";

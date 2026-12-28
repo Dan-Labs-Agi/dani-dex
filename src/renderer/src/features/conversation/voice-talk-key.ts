@@ -11,7 +11,7 @@ import {
 import { createSignal } from "solid-js";
 import { currentDevicePlatform } from "../../send-shortcut-preference";
 
-const VOICE_TALK_KEY_STORAGE_KEY = "openbot:voice-talk-key";
+const VOICE_TALK_KEY_STORAGE_KEY = "dani-dex:voice-talk-key";
 
 let unsavedPreference: TalkKey | null | undefined;
 

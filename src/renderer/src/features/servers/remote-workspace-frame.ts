@@ -26,7 +26,7 @@ interface RemoteWorkspaceFrame {
 
 type FrameStorage = Pick<Storage, "getItem" | "setItem" | "removeItem" | "key" | "length">;
 
-const FRAME_KEY_PREFIX = "openbot:remote-frame:v1:";
+const FRAME_KEY_PREFIX = "dani-dex:remote-frame:v1:";
 const RECENT_AGENTS = 4;
 const FRAME_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 

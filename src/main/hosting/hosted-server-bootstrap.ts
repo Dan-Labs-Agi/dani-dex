@@ -19,10 +19,10 @@ export function takeHostedServerEnvironment(
   isPackaged: boolean,
   platform: NodeJS.Platform,
 ): HostedServerEnvironment | null {
-  const claim = environment.OPENBOT_HOSTED_CLAIM?.trim() || null;
-  delete environment.OPENBOT_HOSTED_CLAIM;
-  if (!isPackaged || platform !== "linux" || environment.OPENBOT_HOSTED_SERVER !== "1") return null;
-  const hostId = environment.OPENBOT_HOSTED_HOST_ID?.trim().toLowerCase() ?? "";
+  const claim = environment.DANI_DEX_HOSTED_CLAIM?.trim() || null;
+  delete environment.DANI_DEX_HOSTED_CLAIM;
+  if (!isPackaged || platform !== "linux" || environment.DANI_DEX_HOSTED_SERVER !== "1") return null;
+  const hostId = environment.DANI_DEX_HOSTED_HOST_ID?.trim().toLowerCase() ?? "";
   if (!HOST_ID_PATTERN.test(hostId)) return null;
   return { hostId, claim };
 }

@@ -122,7 +122,7 @@ export async function verifyHostInstaller(pkg: string, version: string, requireN
     await command("/usr/sbin/spctl", ["--assess", "--type", "install", "--verbose=2", pkg]);
     await command("/usr/bin/xcrun", ["stapler", "validate", pkg]);
   }
-  const temp = await mkdtemp(join(tmpdir(), "openbot-host-package-"));
+  const temp = await mkdtemp(join(tmpdir(), "dani-dex-host-package-"));
   const expanded = join(temp, "expanded");
   try {
     await command("/usr/sbin/pkgutil", ["--expand-full", resolve(pkg), expanded]);

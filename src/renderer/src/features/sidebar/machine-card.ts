@@ -15,7 +15,7 @@ import { canManageStorage } from "../files/storage-usage";
 import { serverSupportsCapability } from "../servers/server-capabilities";
 import { type SidebarCardsPort, sidebarPort } from "./sidebar-port";
 
-const DISMISSED_KEY_PREFIX = "openbot:machine-card-dismissed:";
+const DISMISSED_KEY_PREFIX = "dani-dex:machine-card-dismissed:";
 
 interface MachineCardState {
   metric: MachineMetric;

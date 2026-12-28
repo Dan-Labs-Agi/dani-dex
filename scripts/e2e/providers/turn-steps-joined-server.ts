@@ -61,7 +61,7 @@ export async function startJoinedServer(userData: string, agents: AgentService, 
   const { SidebarLayoutStore } = await import("../../../src/backend/stores/sidebar-layout-store");
   const { requestJson } = await import("../../../src/main/remote-servers/remote-server-http");
   const sidebarLayout = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));
-  const store = new TeamStore(join(userData, "openbot-team-server-v2.json"));
+  const store = new TeamStore(join(userData, "dani-dex-team-server-v2.json"));
   await runCauseEffect(sidebarLayout.initialize());
   await runCauseEffect(store.initialize());
   await runCauseEffect(store.configure("E2E Host", OWNER.username, OWNER.password));

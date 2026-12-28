@@ -14,8 +14,8 @@ import {
 } from "../../../src/backend/providers/opencode/opencode-config";
 
 const OUT = resolve(import.meta.dirname, "../../../.dani-build/opencode-mistral-reasoning-e2e");
-const binaryArgument = process.argv[2] ?? process.env.OPENBOT_OPENCODE_PATH;
-if (!binaryArgument) throw new Error("Give the OpenCode binary as the first argument or in OPENBOT_OPENCODE_PATH.");
+const binaryArgument = process.argv[2] ?? process.env.DANI_DEX_OPENCODE_PATH;
+if (!binaryArgument) throw new Error("Give the OpenCode binary as the first argument or in DANI_DEX_OPENCODE_PATH.");
 const binary: string = binaryArgument;
 
 const ENDPOINT = "mistral-direct";

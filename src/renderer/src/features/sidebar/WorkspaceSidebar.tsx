@@ -47,8 +47,8 @@ import { createSidebarAlertCards, SidebarAlertCards } from "./SidebarAlertCards"
 import { ServerUpgradeOffer } from "./server-upgrade-offer";
 import { useSidebar } from "./sidebar-context";
 
-const MOBILE_APP_DISMISSED_STORAGE_KEY = "openbot:mobile-app-card-dismissed";
-const CHROME_EXTENSION_DISMISSED_STORAGE_KEY = "openbot:chrome-extension-card-dismissed";
+const MOBILE_APP_DISMISSED_STORAGE_KEY = "dani-dex:mobile-app-card-dismissed";
+const CHROME_EXTENSION_DISMISSED_STORAGE_KEY = "dani-dex:chrome-extension-card-dismissed";
 
 export function WorkspaceSidebar(props: { peopleEnabled: boolean; oneSidebar: boolean }) {
   const { t } = useText();

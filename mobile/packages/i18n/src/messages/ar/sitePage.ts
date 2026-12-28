@@ -199,7 +199,7 @@ export const messages = {
   "sitePage.marketplace.emptySkillsQuery": "لا توجد مهارات تطابق «{query}».",
   "sitePage.marketplace.emptyApps": "لا يوجد تطبيق مطابق.",
   "sitePage.marketplace.breadcrumb": "مسار التنقل",
-  "sitePage.marketplace.addToOpenBot": "إضافة إلى dani-dex",
+  "sitePage.marketplace.addToDaniDex": "إضافة إلى dani-dex",
   "sitePage.marketplace.addFromApp":
     "تتم إضافة {name} من داخل dani-dex. احصل على التطبيق، ثم افتح هذا الرابط مرة أخرى.",
   "sitePage.marketplace.downloadFor": "تنزيل لـ {platform}",
@@ -445,7 +445,7 @@ export const messages = {
   "sitePage.site.cta.title": "تعرّف على أول زميل لك في الفريق",
   "sitePage.site.cta.description":
     "شغّل Codex أو Claude أو Gemini أو Grok أو نموذجك الخاص بالخطط التي تدفع لها أصلًا، ولكل منها مساحة عمله وسياقه. يبقى عملك على حاسوبك.",
-  "sitePage.site.downloadOpenBot": "نزّل dani-dex",
+  "sitePage.site.downloadDaniDex": "نزّل dani-dex",
   "sitePage.site.contact": "تواصل معنا",
   "sitePage.site.footer.description":
     "زملاء ذكاء اصطناعي دائمون على حاسوبك. شغّل Codex أو Claude أو Gemini أو Grok أو Muse Code أو Pi أو نموذجك الخاص بالخطط التي تدفع لها أصلًا.",

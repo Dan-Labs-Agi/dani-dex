@@ -1,4 +1,4 @@
-import { redactText } from "@openbot/logging";
+import { redactText } from "@dani-dex/logging";
 
 export const REDACTED = "[redacted]";
 

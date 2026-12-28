@@ -115,7 +115,7 @@ export const messages = {
   "settings.externalLinks.description":
     "Links in chats, inlogpagina’s en betaalpagina’s openen hier. Met Dani Dex openen alleen links in chats van het hoofdvenster met agents op deze computer in Dani Dex. Andere links openen in de standaardbrowser.",
   "settings.externalLinks.defaultBrowser": "Standaardbrowser",
-  "settings.externalLinks.openbot": "Dani Dex",
+  "settings.externalLinks.daniDex": "Dani Dex",
   "settings.externalLinks.defaultBrowserNamed": "Standaard ({name})",
   "settings.externalLinks.otherApp": "Andere app…",
   "settings.externalLinks.command": "Opdracht…",
@@ -462,9 +462,9 @@ export const messages = {
   "settings.mobileConnect.route.description":
     "Voor telefoons, andere computers en teamleden die met deze computer verbinden.",
   "settings.mobileConnect.route.chipLabel": "Hoe apparaten verbinden: {route}",
-  "settings.mobileConnect.route.openbot.title": "Via Dani Dex",
-  "settings.mobileConnect.route.openbot.badge": "Aanbevolen",
-  "settings.mobileConnect.route.openbot.description":
+  "settings.mobileConnect.route.daniDex.title": "Via Dani Dex",
+  "settings.mobileConnect.route.daniDex.badge": "Aanbevolen",
+  "settings.mobileConnect.route.daniDex.description":
     "Werkt op elk netwerk. Chats en bestanden zijn versleuteld tussen je apparaten.",
   "settings.mobileConnect.route.private.title": "Privénetwerk",
   "settings.mobileConnect.route.private.tailscale": "Tailscale gevonden",

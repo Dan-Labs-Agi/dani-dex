@@ -96,6 +96,7 @@ import { stripeSource } from "../backend/crm/crm-stripe";
 import { DaniDexDatabase } from "../backend/dani-dex-database";
 import { diskRestoreEnded, diskRestoring } from "../backend/disk-restore";
 import { runCauseEffect } from "../backend/effect-boundary";
+import { dataFilePath } from "../backend/files/data-file-path";
 import { UserFilesBytes } from "../backend/files/user-files-bytes";
 import { McpOAuth } from "../backend/mcp/mcp-oauth-provider";
 import { downloadDiscordAttachment } from "../backend/messaging/discord/discord-driver";
@@ -548,63 +549,63 @@ import { WorkflowFoldersService } from "./workflows/workflow-folders-service";
 import { sizeWorkflowPicture } from "./workflows/workflow-picture-size";
 
 const logger = createDaniDexLogger("application-services");
-const SETUP_FILE = "openbot-setup-v2.json";
-const ANALYTICS_PREFERENCE_FILE = "openbot-analytics-preference-v1.json";
-const ANALYTICS_INVENTORY_FILE = "openbot-analytics-inventory-v1.json";
-const ANALYTICS_INSTALL_ID_FILE = "openbot-analytics-install-id-v1.json";
-const ROUTINE_FEED_FILE = "openbot-routine-feed-v1.json";
-export const LANGUAGE_PREFERENCE_FILE = "openbot-language-preference-v1.json";
-const LOGO_COLOR_PREFERENCE_FILE = "openbot-logo-color-preference-v1.json";
-export const APPEARANCE_PREFERENCE_FILE = "openbot-appearance-preference-v1.json";
-const INTERFACE_SIZE_PREFERENCE_FILE = "openbot-interface-size-preference-v1.json";
-const NOTIFICATION_PREFERENCE_FILE = "openbot-notification-preference-v1.json";
-const PUSH_NOTIFICATION_FILE = "openbot-push-notifications-v1.json";
-const BUSY_MESSAGE_MODE_PREFERENCE_FILE = "openbot-busy-message-mode-v1.json";
-const AGENT_DEFAULTS_PREFERENCE_FILE = "openbot-agent-defaults-v1.json";
-const AGENT_MEMORY_LIMIT_PREFERENCE_FILE = "openbot-agent-memory-limit-v1.json";
-const MEMORY_REVIEW_PREFERENCE_FILE = "openbot-memory-review-v1.json";
-const SKILL_LEARNING_PREFERENCE_FILE = "openbot-skill-learning-v1.json";
-const BROWSING_MEMORY_PREFERENCE_FILE = "openbot-browsing-memory-v1.json";
-const REMOTE_CHAT_CONTENT_PREFERENCE_FILE = "openbot-remote-chat-content-v1.json";
-const USER_BROWSING_FILE = "openbot-browsing-steps-v1.json";
-const AGENT_NOTIFICATION_LEVELS_FILE = "openbot-agent-notification-levels-v1.json";
-const SIDEBAR_PINS_FILE = "openbot-sidebar-pins-v1.json";
-const HOST_TURN_LIMITS_PREFERENCE_FILE = "openbot-host-turn-limits-v1.json";
-const SERVER_PERSONALITY_PREFERENCE_FILE = "openbot-server-personality-v1.json";
-const PROMPT_CACHE_TTL_PREFERENCE_FILE = "openbot-prompt-cache-ttl-v1.json";
-const CLAUDE_USER_SETUP_PREFERENCE_FILE = "openbot-claude-user-setup-v1.json";
-const CACHE_EXPIRY_COMPACTION_PREFERENCE_FILE = "openbot-cache-expiry-compaction-v1.json";
-const MEDIA_APPROVAL_CREDITS_PREFERENCE_FILE = "openbot-media-approval-credits-v1.json";
-const CREDIT_ASKS_MUTED_PREFERENCE_FILE = "openbot-credit-asks-muted-v1.json";
-const CRM_PREFERENCE_FILE = "openbot-crm-v1.json";
-const CLAUDE_COMPACT_WINDOW_PREFERENCE_FILE = "openbot-claude-compact-window-v1.json";
-const PROVIDER_ENVIRONMENT_PREFERENCE_FILE = "openbot-provider-environment-v1.json";
-const MODEL_VISIBILITY_PREFERENCE_FILE = "openbot-model-visibility-v1.json";
-const REMOTE_SESSION_REUSE_PREFERENCE_FILE = "openbot-remote-session-reuse-preference-v1.json";
-const EXTERNAL_LINK_PREFERENCE_FILE = "openbot-external-link-preference-v1.json";
-const REMOTE_NETWORK_ROUTE_PREFERENCE_FILE = "openbot-remote-network-route-v1.json";
-const REMOTE_CONTROL_POLICY_FILE = "openbot-remote-control-policy-v1.json";
-const APP_BEHAVIOR_PREFERENCE_FILE = "openbot-app-behavior-preference-v1.json";
-const DYNAMIC_ISLAND_PREFERENCE_FILE = "openbot-dynamic-island-preference-v1.json";
-const BROWSER_STATE_FILE = "openbot-browser-state-v1.json";
-const SIDEBAR_LAYOUT_FILE = "openbot-sidebar-layout-v1.json";
-const REMOTE_SERVERS_FILE = "openbot-remote-servers-v1.json";
-const REMOTE_SESSIONS_FILE = "openbot-remote-sessions-v1.bin";
-const LEGACY_REMOTE_DESKTOP_CREDENTIAL_FILE = "openbot-remote-desktop-credential-v1.json";
-const CUSTOM_PROVIDERS_FILE = "openbot-custom-providers-v1.json";
-const PROVIDER_CREDENTIAL_FILE = "openbot-provider-credentials-v1.json";
-const WATCH_RELAY_KEY_FILE = "openbot-watch-relay-key-v1.json";
-const WATCH_RELAY_WANTED_FILE = "openbot-watch-relay-v1.json";
-const MCP_OAUTH_FILE = "openbot-mcp-oauth-v1.json";
-const MCP_OAUTH_PROXY_FILE = "openbot-mcp-oauth-proxy-v1.json";
-const GITHUB_CONNECTOR_FILE = "openbot-github-connector-v1.json";
-const LINK_ACCOUNT_FILE = "openbot-link-account-v1.json";
-const NEAR_WALLET_FILE = "openbot-near-wallet-v1.json";
-const ONEPASSWORD_CONNECTOR_FILE = "openbot-onepassword-connector-v1.json";
-const BITWARDEN_CONNECTOR_FILE = "openbot-bitwarden-connector-v1.json";
-const PROTONPASS_CONNECTOR_FILE = "openbot-protonpass-connector-v1.json";
-const VAULT_FILE = "openbot-vault-v1.json";
-const HERMES_IMPORT_LINKS_FILE = "openbot-hermes-imports-v1.json";
+const SETUP_FILE = "dani-dex-setup-v2.json";
+const ANALYTICS_PREFERENCE_FILE = "dani-dex-analytics-preference-v1.json";
+const ANALYTICS_INVENTORY_FILE = "dani-dex-analytics-inventory-v1.json";
+const ANALYTICS_INSTALL_ID_FILE = "dani-dex-analytics-install-id-v1.json";
+const ROUTINE_FEED_FILE = "dani-dex-routine-feed-v1.json";
+export const LANGUAGE_PREFERENCE_FILE = "dani-dex-language-preference-v1.json";
+const LOGO_COLOR_PREFERENCE_FILE = "dani-dex-logo-color-preference-v1.json";
+export const APPEARANCE_PREFERENCE_FILE = "dani-dex-appearance-preference-v1.json";
+const INTERFACE_SIZE_PREFERENCE_FILE = "dani-dex-interface-size-preference-v1.json";
+const NOTIFICATION_PREFERENCE_FILE = "dani-dex-notification-preference-v1.json";
+const PUSH_NOTIFICATION_FILE = "dani-dex-push-notifications-v1.json";
+const BUSY_MESSAGE_MODE_PREFERENCE_FILE = "dani-dex-busy-message-mode-v1.json";
+const AGENT_DEFAULTS_PREFERENCE_FILE = "dani-dex-agent-defaults-v1.json";
+const AGENT_MEMORY_LIMIT_PREFERENCE_FILE = "dani-dex-agent-memory-limit-v1.json";
+const MEMORY_REVIEW_PREFERENCE_FILE = "dani-dex-memory-review-v1.json";
+const SKILL_LEARNING_PREFERENCE_FILE = "dani-dex-skill-learning-v1.json";
+const BROWSING_MEMORY_PREFERENCE_FILE = "dani-dex-browsing-memory-v1.json";
+const REMOTE_CHAT_CONTENT_PREFERENCE_FILE = "dani-dex-remote-chat-content-v1.json";
+const USER_BROWSING_FILE = "dani-dex-browsing-steps-v1.json";
+const AGENT_NOTIFICATION_LEVELS_FILE = "dani-dex-agent-notification-levels-v1.json";
+const SIDEBAR_PINS_FILE = "dani-dex-sidebar-pins-v1.json";
+const HOST_TURN_LIMITS_PREFERENCE_FILE = "dani-dex-host-turn-limits-v1.json";
+const SERVER_PERSONALITY_PREFERENCE_FILE = "dani-dex-server-personality-v1.json";
+const PROMPT_CACHE_TTL_PREFERENCE_FILE = "dani-dex-prompt-cache-ttl-v1.json";
+const CLAUDE_USER_SETUP_PREFERENCE_FILE = "dani-dex-claude-user-setup-v1.json";
+const CACHE_EXPIRY_COMPACTION_PREFERENCE_FILE = "dani-dex-cache-expiry-compaction-v1.json";
+const MEDIA_APPROVAL_CREDITS_PREFERENCE_FILE = "dani-dex-media-approval-credits-v1.json";
+const CREDIT_ASKS_MUTED_PREFERENCE_FILE = "dani-dex-credit-asks-muted-v1.json";
+const CRM_PREFERENCE_FILE = "dani-dex-crm-v1.json";
+const CLAUDE_COMPACT_WINDOW_PREFERENCE_FILE = "dani-dex-claude-compact-window-v1.json";
+const PROVIDER_ENVIRONMENT_PREFERENCE_FILE = "dani-dex-provider-environment-v1.json";
+const MODEL_VISIBILITY_PREFERENCE_FILE = "dani-dex-model-visibility-v1.json";
+const REMOTE_SESSION_REUSE_PREFERENCE_FILE = "dani-dex-remote-session-reuse-preference-v1.json";
+const EXTERNAL_LINK_PREFERENCE_FILE = "dani-dex-external-link-preference-v1.json";
+const REMOTE_NETWORK_ROUTE_PREFERENCE_FILE = "dani-dex-remote-network-route-v1.json";
+const REMOTE_CONTROL_POLICY_FILE = "dani-dex-remote-control-policy-v1.json";
+const APP_BEHAVIOR_PREFERENCE_FILE = "dani-dex-app-behavior-preference-v1.json";
+const DYNAMIC_ISLAND_PREFERENCE_FILE = "dani-dex-dynamic-island-preference-v1.json";
+const BROWSER_STATE_FILE = "dani-dex-browser-state-v1.json";
+const SIDEBAR_LAYOUT_FILE = "dani-dex-sidebar-layout-v1.json";
+const REMOTE_SERVERS_FILE = "dani-dex-remote-servers-v1.json";
+const REMOTE_SESSIONS_FILE = "dani-dex-remote-sessions-v1.bin";
+const LEGACY_REMOTE_DESKTOP_CREDENTIAL_FILE = "dani-dex-remote-desktop-credential-v1.json";
+const CUSTOM_PROVIDERS_FILE = "dani-dex-custom-providers-v1.json";
+const PROVIDER_CREDENTIAL_FILE = "dani-dex-provider-credentials-v1.json";
+const WATCH_RELAY_KEY_FILE = "dani-dex-watch-relay-key-v1.json";
+const WATCH_RELAY_WANTED_FILE = "dani-dex-watch-relay-v1.json";
+const MCP_OAUTH_FILE = "dani-dex-mcp-oauth-v1.json";
+const MCP_OAUTH_PROXY_FILE = "dani-dex-mcp-oauth-proxy-v1.json";
+const GITHUB_CONNECTOR_FILE = "dani-dex-github-connector-v1.json";
+const LINK_ACCOUNT_FILE = "dani-dex-link-account-v1.json";
+const NEAR_WALLET_FILE = "dani-dex-near-wallet-v1.json";
+const ONEPASSWORD_CONNECTOR_FILE = "dani-dex-onepassword-connector-v1.json";
+const BITWARDEN_CONNECTOR_FILE = "dani-dex-bitwarden-connector-v1.json";
+const PROTONPASS_CONNECTOR_FILE = "dani-dex-protonpass-connector-v1.json";
+const VAULT_FILE = "dani-dex-vault-v1.json";
+const HERMES_IMPORT_LINKS_FILE = "dani-dex-hermes-imports-v1.json";
 
 const PACKAGED_BUNDLE_IDENTIFIER = "app.openbot.desktop";
 const DEVELOPMENT_BUNDLE_IDENTIFIER = "com.github.Electron";
@@ -788,7 +789,7 @@ function computerUseCapability(state: ComputerUseState): CapabilityState {
   return "unavailable";
 }
 
-const DANI_ROUTE_PORT_FILE = "openbot-dani-route-port-v1.txt";
+const DANI_ROUTE_PORT_FILE = "dani-dex-dani-route-port-v1.txt";
 
 function readDaniRoutePort(path: string): number | undefined {
   try {
@@ -828,13 +829,13 @@ export async function createApplicationServices({
   prepareForUpdateInstall,
   quitting,
 }: ApplicationServiceContext): Promise<ApplicationServices> {
-  performance.mark("openbot:services.start");
+  performance.mark("dani-dex:services.start");
   // Bind the Dani model route before the rest of the start. A first launch used to answer on the port only
   // after the whole bootstrap, which reads as a dead app for the first half minute. The token and the
   // desktop tools are read per request, so both can be filled in once the account runtime exists.
   let daniRouteToken: (() => string | null) | null = null;
   let computerUseTap: CuaDriverActionTap | undefined;
-  const daniRoutePortPath = join(app.getPath("userData"), DANI_ROUTE_PORT_FILE);
+  const daniRoutePortPath = dataFilePath(app.getPath("userData"), DANI_ROUTE_PORT_FILE);
   const daniRouteReady = startDaniHostedProxy({
     savedPort: readDaniRoutePort(daniRoutePortPath),
     token: () => daniRouteToken?.() ?? null,
@@ -849,7 +850,7 @@ export async function createApplicationServices({
       const declared = new URL(freeRouteUrl()).port;
       if (bound !== declared) {
         logger.info("This profile has its own port for the Dani model route.", { bound, declared });
-        process.env.OPENBOT_DANI_PROXY_URL ??= proxy.baseUrl;
+        process.env.DANI_DEX_DANI_PROXY_URL ??= proxy.baseUrl;
         try {
           writeFileSync(daniRoutePortPath, bound, { mode: 0o600 });
         } catch (error) {
@@ -867,7 +868,7 @@ export async function createApplicationServices({
   teardown.push(TEARDOWN_ORDER.agentLog, "the agent log", startAgentLog(join(app.getPath("userData"), "logs")));
   teardown.push(TEARDOWN_ORDER.accountLog, "the account log", startAccountLog(join(app.getPath("userData"), "logs")));
   const externalLinkPreference = createExternalLinkPreferenceStore(
-    join(app.getPath("userData"), EXTERNAL_LINK_PREFERENCE_FILE),
+    dataFilePath(app.getPath("userData"), EXTERNAL_LINK_PREFERENCE_FILE),
   );
   const externalLinks = new ExternalLinkOpener({
     preference: externalLinkPreference,
@@ -885,7 +886,7 @@ export async function createApplicationServices({
     null;
   const windowKind = aboveAppsWindowKind(Boolean(hostedServer || serverModeEnvironment || localServerChild));
   const language = new LanguageService({
-    path: join(app.getPath("userData"), LANGUAGE_PREFERENCE_FILE),
+    path: dataFilePath(app.getPath("userData"), LANGUAGE_PREFERENCE_FILE),
     systemLocale: app.getLocale(),
   });
   const pointerForwarding =
@@ -893,7 +894,7 @@ export async function createApplicationServices({
   const topmost = windowKind === "tool" ? new WindowsTopmostKeeper() : null;
   const dynamicIsland = new DynamicIslandWindowController({
     windowKind,
-    preferencePath: join(app.getPath("userData"), DYNAMIC_ISLAND_PREFERENCE_FILE),
+    preferencePath: dataFilePath(app.getPath("userData"), DYNAMIC_ISLAND_PREFERENCE_FILE),
     ...(process.env.ELECTRON_RENDERER_URL
       ? { defaultPreference: { ...DEFAULT_DYNAMIC_ISLAND_PREFERENCE, enabled: false } }
       : {}),
@@ -1096,7 +1097,7 @@ export async function createApplicationServices({
     centralAuth.stopProfileRefresh();
   });
   const agentDefaults = createAgentDefaultsPreferenceStore(
-    join(app.getPath("userData"), AGENT_DEFAULTS_PREFERENCE_FILE),
+    dataFilePath(app.getPath("userData"), AGENT_DEFAULTS_PREFERENCE_FILE),
   );
   await runCauseEffect(agentDefaults.load());
   const store = new AgentStore(
@@ -1106,9 +1107,9 @@ export async function createApplicationServices({
     () => agentDefaults.get(),
     localServerChild?.agentRoot,
   );
-  performance.mark("openbot:services.pre-store");
+  performance.mark("dani-dex:services.pre-store");
   await runCauseEffect(store.initialize());
-  performance.mark("openbot:services.store");
+  performance.mark("dani-dex:services.store");
   teardown.push(TEARDOWN_ORDER.database, "the database", () => store.database.close(), { afterAbandonedSteps: true });
   const managedSkills = createManagedSkillServices(
     app.isPackaged
@@ -1124,7 +1125,7 @@ export async function createApplicationServices({
       },
     ),
   );
-  performance.mark("openbot:services.skills");
+  performance.mark("dani-dex:services.skills");
   const hostedSites = new HostedSiteDesktopService(centralAuth, () => {
     const hostId = teamStore.getIdentity()?.serverId;
     return hostId ? centralAuth.hostSiteCredential(hostId) : null;
@@ -1152,11 +1153,11 @@ export async function createApplicationServices({
         .map((server) => server.id),
     refresh: () => remoteServers.requestDirectoryRefresh(),
   });
-  const sidebarLayout = new SidebarLayoutStore(join(app.getPath("userData"), SIDEBAR_LAYOUT_FILE));
+  const sidebarLayout = new SidebarLayoutStore(dataFilePath(app.getPath("userData"), SIDEBAR_LAYOUT_FILE));
   await runCauseEffect(sidebarLayout.initialize());
-  const libraryFolders = new LibraryFoldersStore(join(app.getPath("userData"), LIBRARY_FOLDERS_FILE));
+  const libraryFolders = new LibraryFoldersStore(dataFilePath(app.getPath("userData"), LIBRARY_FOLDERS_FILE));
   await runCauseEffect(libraryFolders.initialize());
-  const workflowFolders = new WorkflowFoldersStore(join(app.getPath("userData"), WORKFLOW_FOLDERS_FILE));
+  const workflowFolders = new WorkflowFoldersStore(dataFilePath(app.getPath("userData"), WORKFLOW_FOLDERS_FILE));
   await runCauseEffect(workflowFolders.initialize());
   const mailbox = new MailboxStore(app.getPath("userData"), store.sharedRoot, store.database);
   await runCauseEffect(mailbox.initialize());
@@ -1164,7 +1165,7 @@ export async function createApplicationServices({
   const developmentUrl = process.env.ELECTRON_RENDERER_URL;
   const teamWebRtcBridge = new TeamWebRtcBridge({
     developmentUrl: developmentUrl ?? null,
-    iceTransportPolicy: developmentUrl && process.env.OPENBOT_DEV_ICE_TRANSPORT_POLICY === "relay" ? "relay" : "all",
+    iceTransportPolicy: developmentUrl && process.env.DANI_DEX_DEV_ICE_TRANSPORT_POLICY === "relay" ? "relay" : "all",
   });
   teamWebRtcBridge.on("accountProfileChanged", refreshAccountProfile);
   teardown.push(TEARDOWN_ORDER.teamWebRtcBridge, "the team WebRTC bridge", () =>
@@ -1211,14 +1212,14 @@ export async function createApplicationServices({
   const siteMemoryStore = new AgentMemoryStore(store.database);
   const browserProxyCipher = safeStorageCipher("error.app.secretStorageUnavailable");
   const browsingMemory = new BrowsingMemoryPreferenceStore(
-    join(app.getPath("userData"), BROWSING_MEMORY_PREFERENCE_FILE),
+    dataFilePath(app.getPath("userData"), BROWSING_MEMORY_PREFERENCE_FILE),
   );
   await runCauseEffect(browsingMemory.load());
   const remoteChatContent = new RemoteChatContentPreferenceStore(
-    join(app.getPath("userData"), REMOTE_CHAT_CONTENT_PREFERENCE_FILE),
+    dataFilePath(app.getPath("userData"), REMOTE_CHAT_CONTENT_PREFERENCE_FILE),
   );
   await runCauseEffect(remoteChatContent.load());
-  const userBrowsing = new UserBrowsingLog(join(app.getPath("userData"), USER_BROWSING_FILE));
+  const userBrowsing = new UserBrowsingLog(dataFilePath(app.getPath("userData"), USER_BROWSING_FILE));
   await Effect.runPromise(userBrowsing.load());
   browsingMemory.onChange(({ enabled }) => {
     if (!enabled) Effect.runFork(userBrowsing.clear());
@@ -1231,38 +1232,43 @@ export async function createApplicationServices({
     const agent = store.get(agentId);
     return agent === undefined || agentMemoryEnabled(agent);
   };
-  const browser = new BrowserHost(mainWindow, store.downloadsRoot, join(app.getPath("userData"), BROWSER_STATE_FILE), {
-    memoryLow: () => (hostMemory?.level() ?? "ok") !== "ok",
-    memoryCritical: () => hostMemory?.level() === "critical",
-    ...(hostMemory ? { tabLimit: () => hostMemory.browserTabLimit() } : {}),
-    browserProfile: (agentId) => {
-      const agent = store.get(agentId);
-      return agent ? agentBrowserProfile(agent) : { kind: "shared" };
-    },
-    profileExists: (profileId) => browserProfileStore.get(profileId) !== undefined,
-    agentChat: (threadId) => browserAgentChat(store, agentThreads, threadId),
-    profileProxy: (profileId) => browserProxyConnection(browserProxyStore, browserProxyCipher, profileId),
-    onProxyStatusChanged: () => browserProxyStatusChanged(),
-    computerExit: (memberId) => browserEgress.exit(memberId),
-    quitShortcut: (input) => windows.handleQuitShortcut(mainWindow, input),
-    pagePreload: join(__dirname, "../preload/browserPage.cjs"),
-    siteMemories: (agentId, hostname) =>
-      agentMemoryOn(agentId)
-        ? siteMemoryStore
-            .forHost(agentId, hostname)
-            .flatMap(({ id, site, text }) => (site ? [{ id, site, text: redactSecrets(text) }] : []))
-        : [],
-    userBrowsing: {
-      enabled: () => browsingMemory.get().enabled,
-      record: (agentId, step) => {
-        if (agentMemoryOn(agentId)) Effect.runFork(userBrowsing.record(agentId, step));
+  const browser = new BrowserHost(
+    mainWindow,
+    store.downloadsRoot,
+    dataFilePath(app.getPath("userData"), BROWSER_STATE_FILE),
+    {
+      memoryLow: () => (hostMemory?.level() ?? "ok") !== "ok",
+      memoryCritical: () => hostMemory?.level() === "critical",
+      ...(hostMemory ? { tabLimit: () => hostMemory.browserTabLimit() } : {}),
+      browserProfile: (agentId) => {
+        const agent = store.get(agentId);
+        return agent ? agentBrowserProfile(agent) : { kind: "shared" };
       },
+      profileExists: (profileId) => browserProfileStore.get(profileId) !== undefined,
+      agentChat: (threadId) => browserAgentChat(store, agentThreads, threadId),
+      profileProxy: (profileId) => browserProxyConnection(browserProxyStore, browserProxyCipher, profileId),
+      onProxyStatusChanged: () => browserProxyStatusChanged(),
+      computerExit: (memberId) => browserEgress.exit(memberId),
+      quitShortcut: (input) => windows.handleQuitShortcut(mainWindow, input),
+      pagePreload: join(__dirname, "../preload/browserPage.cjs"),
+      siteMemories: (agentId, hostname) =>
+        agentMemoryOn(agentId)
+          ? siteMemoryStore
+              .forHost(agentId, hostname)
+              .flatMap(({ id, site, text }) => (site ? [{ id, site, text: redactSecrets(text) }] : []))
+          : [],
+      userBrowsing: {
+        enabled: () => browsingMemory.get().enabled,
+        record: (agentId, step) => {
+          if (agentMemoryOn(agentId)) Effect.runFork(userBrowsing.record(agentId, step));
+        },
+      },
+      hideFromWindowSwitchers: hidePanelFromWindowSwitchers,
     },
-    hideFromWindowSwitchers: hidePanelFromWindowSwitchers,
-  });
+  );
   teardown.push(TEARDOWN_ORDER.browser, "the browser", () => runCauseEffect(browser.destroy()));
   await runCauseEffect(browser.restore(store.list().map((agent) => ({ id: agent.id, threadId: agent.threadId }))));
-  performance.mark("openbot:services.browser");
+  performance.mark("dani-dex:services.browser");
   const browserPictureInPicture = new BrowserPictureInPicture({
     mainWindow,
     browser,
@@ -1307,49 +1313,53 @@ export async function createApplicationServices({
     browserDock.destroy();
   });
   browser.onChanged((tabs, activeTabId) => forwardBrowserDisplayState(LOCAL_SERVER_ID, { tabs, activeTabId }));
-  const setupFile = join(app.getPath("userData"), SETUP_FILE);
-  const analyticsPreferenceFile = join(app.getPath("userData"), ANALYTICS_PREFERENCE_FILE);
-  const updatePreferenceFile = join(app.getPath("userData"), UPDATE_PREFERENCE_FILE);
+  const setupFile = dataFilePath(app.getPath("userData"), SETUP_FILE);
+  const analyticsPreferenceFile = dataFilePath(app.getPath("userData"), ANALYTICS_PREFERENCE_FILE);
+  const updatePreferenceFile = dataFilePath(app.getPath("userData"), UPDATE_PREFERENCE_FILE);
   const routineHoldFile = join(app.getPath("userData"), ROUTINE_HOLD_FILE);
-  const logoColor = new LogoColorService({ path: join(app.getPath("userData"), LOGO_COLOR_PREFERENCE_FILE) });
+  const logoColor = new LogoColorService({ path: dataFilePath(app.getPath("userData"), LOGO_COLOR_PREFERENCE_FILE) });
   const appearance = new AppearanceService({
-    path: join(app.getPath("userData"), APPEARANCE_PREFERENCE_FILE),
+    path: dataFilePath(app.getPath("userData"), APPEARANCE_PREFERENCE_FILE),
     paletteDirectory: join(app.getPath("userData"), THEME_PALETTE_DIRECTORY),
     supportsTransparentWindow: process.platform === "darwin",
   });
   const interfaceSize = new InterfaceSizeService({
-    path: join(app.getPath("userData"), INTERFACE_SIZE_PREFERENCE_FILE),
+    path: dataFilePath(app.getPath("userData"), INTERFACE_SIZE_PREFERENCE_FILE),
   });
   const notificationPreference = new NotificationPreferenceStore(
-    join(app.getPath("userData"), NOTIFICATION_PREFERENCE_FILE),
+    dataFilePath(app.getPath("userData"), NOTIFICATION_PREFERENCE_FILE),
   );
   const busyMessageMode = new BusyMessageModePreferenceStore(
-    join(app.getPath("userData"), BUSY_MESSAGE_MODE_PREFERENCE_FILE),
+    dataFilePath(app.getPath("userData"), BUSY_MESSAGE_MODE_PREFERENCE_FILE),
   );
   const agentMemoryLimit = new AgentMemoryLimitPreferenceStore(
-    join(app.getPath("userData"), AGENT_MEMORY_LIMIT_PREFERENCE_FILE),
+    dataFilePath(app.getPath("userData"), AGENT_MEMORY_LIMIT_PREFERENCE_FILE),
   );
-  const memoryReview = new MemoryReviewPreferenceStore(join(app.getPath("userData"), MEMORY_REVIEW_PREFERENCE_FILE));
+  const memoryReview = new MemoryReviewPreferenceStore(
+    dataFilePath(app.getPath("userData"), MEMORY_REVIEW_PREFERENCE_FILE),
+  );
   const agentNotificationLevels = new AgentNotificationLevelStore(
-    join(app.getPath("userData"), AGENT_NOTIFICATION_LEVELS_FILE),
+    dataFilePath(app.getPath("userData"), AGENT_NOTIFICATION_LEVELS_FILE),
   );
-  const sidebarPins = new SidebarPinStore(join(app.getPath("userData"), SIDEBAR_PINS_FILE));
-  const skillLearning = new SkillLearningPreferenceStore(join(app.getPath("userData"), SKILL_LEARNING_PREFERENCE_FILE));
-  const serverAudit = new ServerAuditStore(join(app.getPath("userData"), SERVER_AUDIT_FILE));
-  const agentAccess = new AgentAccessStore(join(app.getPath("userData"), AGENT_ACCESS_FILE), {
+  const sidebarPins = new SidebarPinStore(dataFilePath(app.getPath("userData"), SIDEBAR_PINS_FILE));
+  const skillLearning = new SkillLearningPreferenceStore(
+    dataFilePath(app.getPath("userData"), SKILL_LEARNING_PREFERENCE_FILE),
+  );
+  const serverAudit = new ServerAuditStore(dataFilePath(app.getPath("userData"), SERVER_AUDIT_FILE));
+  const agentAccess = new AgentAccessStore(dataFilePath(app.getPath("userData"), AGENT_ACCESS_FILE), {
     audit: (serverId, before, after, actor) =>
       serverAudit.recordAgentAccess(serverId, actor, before, after, () =>
         serverAuditNames(teamStore.configured ? teamStore.listMembers() : [], service.listAgents()),
       ),
   });
-  const mcpServerOwners = new McpServerOwnersStore(join(app.getPath("userData"), MCP_SERVER_OWNERS_FILE));
-  const mcpAccessStore = new McpAccessStore(join(app.getPath("userData"), MCP_ACCESS_FILE));
+  const mcpServerOwners = new McpServerOwnersStore(dataFilePath(app.getPath("userData"), MCP_SERVER_OWNERS_FILE));
+  const mcpAccessStore = new McpAccessStore(dataFilePath(app.getPath("userData"), MCP_ACCESS_FILE));
   const serverTimezone = new ServerTimezonePreferenceStore(
-    join(app.getPath("userData"), SERVER_TIMEZONE_PREFERENCE_FILE),
+    dataFilePath(app.getPath("userData"), SERVER_TIMEZONE_PREFERENCE_FILE),
     systemTimezone,
   );
   const hostSignalHome = new HostSignalHomeService({
-    path: join(app.getPath("userData"), SIGNAL_HOME_PREFERENCE_FILE),
+    path: dataFilePath(app.getPath("userData"), SIGNAL_HOME_PREFERENCE_FILE),
     fetch: (url, init) => net.fetch(url, { ...init, credentials: "omit", cache: "no-store" }),
     listHomes: () => {
       const hostId = teamStore.configured ? teamStore.getIdentity()?.serverId : undefined;
@@ -1359,45 +1369,49 @@ export async function createApplicationServices({
     followHome: () => host.followSignalHome(),
   });
   const hostTurnLimits = new HostTurnLimitsPreferenceStore(
-    join(app.getPath("userData"), HOST_TURN_LIMITS_PREFERENCE_FILE),
+    dataFilePath(app.getPath("userData"), HOST_TURN_LIMITS_PREFERENCE_FILE),
     () => hostMemory?.turnLimit() ?? null,
   );
   const serverPersonality = new ServerPersonalityPreferenceStore(
-    join(app.getPath("userData"), SERVER_PERSONALITY_PREFERENCE_FILE),
+    dataFilePath(app.getPath("userData"), SERVER_PERSONALITY_PREFERENCE_FILE),
   );
   const promptCacheTtl = new PromptCacheTtlPreferenceStore(
-    join(app.getPath("userData"), PROMPT_CACHE_TTL_PREFERENCE_FILE),
+    dataFilePath(app.getPath("userData"), PROMPT_CACHE_TTL_PREFERENCE_FILE),
   );
   const claudeUserSetup = createClaudeUserSetupPreferenceStore(
-    join(app.getPath("userData"), CLAUDE_USER_SETUP_PREFERENCE_FILE),
+    dataFilePath(app.getPath("userData"), CLAUDE_USER_SETUP_PREFERENCE_FILE),
   );
   const cacheExpiryCompaction = createCacheExpiryCompactionPreferenceStore(
-    join(app.getPath("userData"), CACHE_EXPIRY_COMPACTION_PREFERENCE_FILE),
+    dataFilePath(app.getPath("userData"), CACHE_EXPIRY_COMPACTION_PREFERENCE_FILE),
   );
   const mediaApprovalCredits = createMediaApprovalCreditsPreferenceStore(
-    join(app.getPath("userData"), MEDIA_APPROVAL_CREDITS_PREFERENCE_FILE),
+    dataFilePath(app.getPath("userData"), MEDIA_APPROVAL_CREDITS_PREFERENCE_FILE),
   );
-  const creditAsksMuted = createCreditAsksMutedStore(join(app.getPath("userData"), CREDIT_ASKS_MUTED_PREFERENCE_FILE));
+  const creditAsksMuted = createCreditAsksMutedStore(
+    dataFilePath(app.getPath("userData"), CREDIT_ASKS_MUTED_PREFERENCE_FILE),
+  );
   const mediaApprovalCreditsSetting = mediaApprovalCreditsControl(mediaApprovalCredits, () =>
     service.recheckCreditsHolds(),
   );
   const creditAsks = creditAsksControl(mediaApprovalCreditsSetting, creditAsksMuted);
-  const crmPreference = createCrmPreferenceStore(join(app.getPath("userData"), CRM_PREFERENCE_FILE));
+  const crmPreference = createCrmPreferenceStore(dataFilePath(app.getPath("userData"), CRM_PREFERENCE_FILE));
   const claudeCompactWindow = createClaudeCompactWindowPreferenceStore(
-    join(app.getPath("userData"), CLAUDE_COMPACT_WINDOW_PREFERENCE_FILE),
+    dataFilePath(app.getPath("userData"), CLAUDE_COMPACT_WINDOW_PREFERENCE_FILE),
   );
   const providerEnvironment = createProviderEnvironmentPreferenceStore(
-    join(app.getPath("userData"), PROVIDER_ENVIRONMENT_PREFERENCE_FILE),
+    dataFilePath(app.getPath("userData"), PROVIDER_ENVIRONMENT_PREFERENCE_FILE),
   );
   const remoteSessionReuse = createRemoteSessionReusePreferenceStore(
-    join(app.getPath("userData"), REMOTE_SESSION_REUSE_PREFERENCE_FILE),
+    dataFilePath(app.getPath("userData"), REMOTE_SESSION_REUSE_PREFERENCE_FILE),
   );
   const remoteNetworkRoute = createRemoteNetworkRoutePreferenceStore(
-    join(app.getPath("userData"), REMOTE_NETWORK_ROUTE_PREFERENCE_FILE),
+    dataFilePath(app.getPath("userData"), REMOTE_NETWORK_ROUTE_PREFERENCE_FILE),
   );
-  const remoteControlPolicy = createRemoteControlPolicyStore(join(app.getPath("userData"), REMOTE_CONTROL_POLICY_FILE));
+  const remoteControlPolicy = createRemoteControlPolicyStore(
+    dataFilePath(app.getPath("userData"), REMOTE_CONTROL_POLICY_FILE),
+  );
   const appBehavior = new AppBehaviorService({
-    path: join(app.getPath("userData"), APP_BEHAVIOR_PREFERENCE_FILE),
+    path: dataFilePath(app.getPath("userData"), APP_BEHAVIOR_PREFERENCE_FILE),
     loginItem: createLoginItem({
       appVariant,
       server: Boolean(hostedServer || serverModeEnvironment || localServerChild),
@@ -1462,7 +1476,7 @@ export async function createApplicationServices({
     logger.warn("The login item did not refresh.", toLogValue(error)),
   );
   const remoteSessionCache = new RemoteSessionCache({
-    path: join(app.getPath("userData"), REMOTE_SESSIONS_FILE),
+    path: dataFilePath(app.getPath("userData"), REMOTE_SESSIONS_FILE),
     enabled: remoteSessionReuse.get().keepBetweenRuns,
     ...safeStorageCipher("error.app.macSecureStorageUnavailable"),
   });
@@ -1472,21 +1486,23 @@ export async function createApplicationServices({
   forgetSignedOutSessions(centralAuth.getState());
   centralAuth.on("changed", forgetSignedOutSessions);
   const updatePreference = await runCauseEffect(readUpdatePreference(updatePreferenceFile));
-  const approvalAutomationFile = join(app.getPath("userData"), APPROVAL_AUTOMATION_FILE);
+  const approvalAutomationFile = dataFilePath(app.getPath("userData"), APPROVAL_AUTOMATION_FILE);
   const approvalAutomation = new ApprovalAutomation({
     path: approvalAutomationFile,
     initial: await runCauseEffect(
       readApprovalAutomation(
         approvalAutomationFile,
         store.list().map((agent) => agent.id),
-        OLDER_APPROVAL_AUTOMATION_FILES.map((file) => join(app.getPath("userData"), file)),
+        OLDER_APPROVAL_AUTOMATION_FILES.map((file) => dataFilePath(app.getPath("userData"), file)),
       ),
     ),
     knownAgentIds: () => store.list().map((agent) => agent.id),
   });
-  const providerUse = new ProviderUseSettingsStore(join(app.getPath("userData"), "openbot-provider-use-v1.json"));
+  const providerUse = new ProviderUseSettingsStore(
+    dataFilePath(app.getPath("userData"), "dani-dex-provider-use-v1.json"),
+  );
   const providerAccounts = new ProviderAccountStore(
-    join(app.getPath("userData"), "openbot-provider-accounts-v1.json"),
+    dataFilePath(app.getPath("userData"), "dani-dex-provider-accounts-v1.json"),
     join(app.getPath("userData"), "provider-accounts"),
   );
   await Promise.all([runCauseEffect(providerUse.load()), runCauseEffect(providerAccounts.load())]);
@@ -1540,7 +1556,7 @@ export async function createApplicationServices({
   );
   const secretCipher = safeStorageCipher("error.app.secretStorageUnavailable");
   const customProviders = new CustomProviderStore({
-    path: join(app.getPath("userData"), CUSTOM_PROVIDERS_FILE),
+    path: dataFilePath(app.getPath("userData"), CUSTOM_PROVIDERS_FILE),
     cipher: secretCipher,
   });
   const modelReasoning = createModelReasoningSupport(() => customProviders.configs());
@@ -1558,9 +1574,9 @@ export async function createApplicationServices({
     logger.warn("dani-dex could not seed the free route endpoint.", { error: String(error) }),
   );
   const providerDetectionSettings = new ProviderDetectionSettingsStore(
-    join(app.getPath("userData"), PROVIDER_DETECTION_SETTINGS_FILE),
+    dataFilePath(app.getPath("userData"), PROVIDER_DETECTION_SETTINGS_FILE),
   );
-  performance.mark("openbot:services.preferences");
+  performance.mark("dani-dex:services.preferences");
   await runCauseEffect(providerDetectionSettings.load());
   const modelReleaseCatalog = new ModelReleaseCatalog();
   const providerDetection = await Effect.runPromise(
@@ -1575,10 +1591,10 @@ export async function createApplicationServices({
     Effect.runPromise(providerDetection.close()),
   );
   const providerCredentials = new ProviderCredentialStore(
-    join(app.getPath("userData"), PROVIDER_CREDENTIAL_FILE),
+    dataFilePath(app.getPath("userData"), PROVIDER_CREDENTIAL_FILE),
     secretCipher,
   );
-  performance.mark("openbot:services.provider-detection");
+  performance.mark("dani-dex:services.provider-detection");
   const credentialLoadError = await Effect.runPromise(providerCredentials.load());
   if (credentialLoadError) {
     logger.warn(`dani-dex could not read the provider key file (${credentialLoadError.name}). It was left unchanged.`);
@@ -1594,13 +1610,13 @@ export async function createApplicationServices({
       Effect.asVoid,
     ),
   );
-  const mcpOAuthStore = new McpOAuthStore(join(app.getPath("userData"), MCP_OAUTH_FILE), secretCipher);
+  const mcpOAuthStore = new McpOAuthStore(dataFilePath(app.getPath("userData"), MCP_OAUTH_FILE), secretCipher);
   const mcpOAuthLoadError = await Effect.runPromise(mcpOAuthStore.load());
   if (mcpOAuthLoadError) {
     logger.warn(`dani-dex could not read the MCP sign-in file (${mcpOAuthLoadError.name}). It was left unchanged.`);
   }
   const mcpOAuthProxySettings = new McpOAuthProxySettingsFile(
-    join(app.getPath("userData"), MCP_OAUTH_PROXY_FILE),
+    dataFilePath(app.getPath("userData"), MCP_OAUTH_PROXY_FILE),
     secretCipher,
   );
   const mcpOAuthProxyLoadError = await Effect.runPromise(mcpOAuthProxySettings.load());
@@ -1623,7 +1639,7 @@ export async function createApplicationServices({
         ? { port: Number(new URL(mcpOAuthRedirect.redirectUrl).port), paths: MCP_OAUTH_REDIRECT_PATHS }
         : null,
   });
-  performance.mark("openbot:services.mcp-sign-in-file");
+  performance.mark("dani-dex:services.mcp-sign-in-file");
   const mcpOAuthRedirect = await startMcpOAuthRedirectServer({
     language,
     preferredPort: MCP_OAUTH_REDIRECT_PORT,
@@ -1661,7 +1677,7 @@ export async function createApplicationServices({
   teardown.push(TEARDOWN_ORDER.mcpOAuth, "MCP token refresh", () => Effect.runPromise(mcpOAuth.close()));
   const githubConnector = new GitHubConnectorService({
     app: githubAppConfig(),
-    store: new GitHubConnectorStore(join(app.getPath("userData"), GITHUB_CONNECTOR_FILE), secretCipher),
+    store: new GitHubConnectorStore(dataFilePath(app.getPath("userData"), GITHUB_CONNECTOR_FILE), secretCipher),
     toolDirectory: join(app.getPath("userData"), "provider-state", "github"),
     apiUrl: centralAuthApiUrl(),
     openExternal: openLink,
@@ -1671,7 +1687,7 @@ export async function createApplicationServices({
     runCauseEffect(githubConnector.dispose()),
   );
   const linkAccount = new LinkAccountService({
-    store: new LinkAccountStore(join(app.getPath("userData"), LINK_ACCOUNT_FILE), secretCipher),
+    store: new LinkAccountStore(dataFilePath(app.getPath("userData"), LINK_ACCOUNT_FILE), secretCipher),
     openExternal: openLink,
   });
   await Effect.runPromise(linkAccount.load());
@@ -1683,15 +1699,15 @@ export async function createApplicationServices({
       hostId: () => nearHost.serverId(),
       serverWallet: Boolean(hostedServer || serverModeEnvironment || localServerChild),
     }),
-    store: new NearWalletStore(join(app.getPath("userData"), NEAR_WALLET_FILE), secretCipher),
+    store: new NearWalletStore(dataFilePath(app.getPath("userData"), NEAR_WALLET_FILE), secretCipher),
     signing: new NearOwnerSigning({
       pageOrigin: app.isPackaged
         ? NEAR_PASSKEY_WALLET_ORIGIN
-        : nearPasskeyPageOrigin(process.env.OPENBOT_DEV_NEAR_SIGNING_ORIGIN || centralAuthApiUrl()),
+        : nearPasskeyPageOrigin(process.env.DANI_DEX_DEV_NEAR_SIGNING_ORIGIN || centralAuthApiUrl()),
       openExternal: openLink,
       loopback: !app.isPackaged,
     }),
-    baseUrl: app.isPackaged ? undefined : process.env.OPENBOT_DEV_NEAR_AGENT_API_URL || undefined,
+    baseUrl: app.isPackaged ? undefined : process.env.DANI_DEX_DEV_NEAR_AGENT_API_URL || undefined,
   });
   await Effect.runPromise(nearWallet.load());
   centralAuth.on("changed", (state) => {
@@ -1702,7 +1718,7 @@ export async function createApplicationServices({
   const bitwardenDataDirectory = join(app.getPath("userData"), "provider-state", "bitwarden-host");
   const bitwardenConnector = new BitwardenConnectorService({
     host: {
-      store: new BitwardenConnectorStore(join(app.getPath("userData"), BITWARDEN_CONNECTOR_FILE), secretCipher),
+      store: new BitwardenConnectorStore(dataFilePath(app.getPath("userData"), BITWARDEN_CONNECTOR_FILE), secretCipher),
       dataDirectory: bitwardenDataDirectory,
       installCli: bitwardenCliTarget
         ? (signal) =>
@@ -1721,14 +1737,17 @@ export async function createApplicationServices({
   });
 
   const vault = new VaultService({
-    store: new VaultStore(join(app.getPath("userData"), VAULT_FILE), secretCipher),
+    store: new VaultStore(dataFilePath(app.getPath("userData"), VAULT_FILE), secretCipher),
     canPersist: secretCipher.canPersist,
   });
   await Effect.runPromise(vault.load());
 
   const onePasswordCliTarget = runtimeTarget(process.platform, process.arch);
   const onePasswordConnector = new OnePasswordConnectorService({
-    store: new OnePasswordConnectorStore(join(app.getPath("userData"), ONEPASSWORD_CONNECTOR_FILE), secretCipher),
+    store: new OnePasswordConnectorStore(
+      dataFilePath(app.getPath("userData"), ONEPASSWORD_CONNECTOR_FILE),
+      secretCipher,
+    ),
     hostName: hostname(),
     appVersion: app.getVersion(),
     cliInstall: onePasswordCliTarget
@@ -1737,7 +1756,7 @@ export async function createApplicationServices({
     openExternal: openLink,
   });
   await runCauseEffect(onePasswordConnector.load());
-  performance.mark("openbot:services.connectors");
+  performance.mark("dani-dex:services.connectors");
   teardown.push(TEARDOWN_ORDER.onePasswordConnector, "the 1Password connection", () =>
     runCauseEffect(onePasswordConnector.dispose()),
   );
@@ -1745,7 +1764,7 @@ export async function createApplicationServices({
   const passwordManagers = new PasswordManagersService([
     new ProtonPassDriver({
       store: new EncryptedRecordStore({
-        path: join(app.getPath("userData"), PROTONPASS_CONNECTOR_FILE),
+        path: dataFilePath(app.getPath("userData"), PROTONPASS_CONNECTOR_FILE),
         cipher: secretCipher,
         decode: Schema.decodeUnknownSync(protonPassRecordSchema),
         unreadable: sourceText("error.connector.protonPassFileUnreadable"),
@@ -1793,7 +1812,7 @@ export async function createApplicationServices({
       architecture: process.arch,
       homeDirectory: homedir(),
       pathVariable: process.env.PATH ?? null,
-      overrides: [process.env.OPENBOT_CUA_DRIVER_PATH, process.env.CUA_DRIVER_PATH],
+      overrides: [process.env.DANI_DEX_CUA_DRIVER_PATH, process.env.CUA_DRIVER_PATH],
       ...(installDirectory === undefined ? {} : { installDirectory }),
       ...(localAppDataDirectory === undefined ? {} : { localAppDataDirectory }),
       applicationsDirectory: "/Applications",
@@ -1944,7 +1963,7 @@ export async function createApplicationServices({
   const processLauncher = process.platform === "win32" ? new ProcessLauncher() : null;
   if (processLauncher)
     teardown.push(TEARDOWN_ORDER.processLauncher, "the process launcher", () => processLauncher.dispose());
-  performance.mark("openbot:services.computer-use");
+  performance.mark("dani-dex:services.computer-use");
   if (process.platform === "win32") await Effect.runPromise(sweepProviderTemp(providerTempDirectory));
   const agentApiKeys = new AgentApiKeys(join(app.getPath("userData"), "agent-api-keys"), vault.items);
   await Effect.runPromise(agentApiKeys.registerSaved());
@@ -2024,8 +2043,8 @@ export async function createApplicationServices({
   let hostedStorageGb: number | null = null;
   let operatorBlocker: number | null = null;
   const composioApps = new ComposioAppsService({
-    path: join(app.getPath("userData"), "openbot-composio-apps-v1.json"),
-    listPath: join(app.getPath("userData"), "openbot-composio-list-v1.json"),
+    path: dataFilePath(app.getPath("userData"), "dani-dex-composio-apps-v1.json"),
+    listPath: dataFilePath(app.getPath("userData"), "dani-dex-composio-list-v1.json"),
     fetch: (url, init) => net.fetch(url, init),
     servers: () => service.listMcpServers(),
     callTool: (config, name, args) => runCauseEffect(service.callMcpTool(config, name, args)),
@@ -2330,7 +2349,7 @@ export async function createApplicationServices({
     service.notifyProviderSettingsChanged(),
   );
   const modelVisibility = new ModelVisibility({
-    path: join(app.getPath("userData"), MODEL_VISIBILITY_PREFERENCE_FILE),
+    path: dataFilePath(app.getPath("userData"), MODEL_VISIBILITY_PREFERENCE_FILE),
     catalog: modelReleaseCatalog,
     listModels: () => service.listModels(),
     listAgents: () => service.listAgents(),
@@ -2565,9 +2584,9 @@ export async function createApplicationServices({
         adapters: [
           stripeSource({
             fetch: (input, init) => net.fetch(input.href, init),
-            ...(app.isPackaged || !process.env.OPENBOT_DEV_STRIPE_API_BASE
+            ...(app.isPackaged || !process.env.DANI_DEX_DEV_STRIPE_API_BASE
               ? {}
-              : { apiBase: process.env.OPENBOT_DEV_STRIPE_API_BASE }),
+              : { apiBase: process.env.DANI_DEX_DEV_STRIPE_API_BASE }),
           }),
         ],
       },
@@ -2603,14 +2622,14 @@ export async function createApplicationServices({
     Effect.runPromise(routineResultRuntime.close()),
   );
   const routineFeed = new RoutineFeedServer({
-    path: join(app.getPath("userData"), ROUTINE_FEED_FILE),
+    path: dataFilePath(app.getPath("userData"), ROUTINE_FEED_FILE),
     cipher: secretCipher,
     document: localRoutineFeedDocument(service, language.translate),
   });
   await Effect.runPromise(routineFeed.start());
   teardown.push(TEARDOWN_ORDER.routineFeed, "the routine feed", () => Effect.runPromise(routineFeed.stop()));
   let ingressHostId: () => string | null = () => null;
-  performance.mark("openbot:services.routines");
+  performance.mark("dani-dex:services.routines");
   const githubRelay = new GitHubRelay({
     account: centralAuth,
     githubToken: () => githubConnector.accessToken(),
@@ -2672,7 +2691,7 @@ export async function createApplicationServices({
   // Lazy start: bun is a tool runtime for npx-based MCP servers, not something first launch
   // needs. Only fetch it when the user actually has an MCP server enabled.
   if (service.enabledMcpServers().length > 0) Effect.runFork(providerRuntimes.ensureToolRuntimes());
-  performance.mark("openbot:services.messaging");
+  performance.mark("dani-dex:services.messaging");
   await runCauseEffect(sidebarLayout.reconcileAgents(service.sidebarChatIds()));
   libraryFolders.onChanged(() => service.notifyLibraryFoldersChanged());
   workflowFolders.onChanged(() => service.notifyWorkflowFoldersChanged());
@@ -2742,14 +2761,14 @@ export async function createApplicationServices({
     marketplaceAuth,
   );
   const teamStore = new TeamStore(
-    join(app.getPath("userData"), TEAM_STORE_FILE),
-    join(app.getPath("userData"), LEGACY_TEAM_STORE_FILE),
+    dataFilePath(app.getPath("userData"), TEAM_STORE_FILE),
+    dataFilePath(app.getPath("userData"), LEGACY_TEAM_STORE_FILE),
   );
   await runCauseEffect(teamStore.initialize());
   nearHost.serverId = () => teamStore.getIdentity()?.serverId ?? null;
-  performance.mark("openbot:services.team");
+  performance.mark("dani-dex:services.team");
   const machineAlertStore = new MachineAlertPreferenceStore(
-    join(app.getPath("userData"), MACHINE_ALERTS_PREFERENCE_FILE),
+    dataFilePath(app.getPath("userData"), MACHINE_ALERTS_PREFERENCE_FILE),
   );
   await runCauseEffect(machineAlertStore.load());
   const machineMetrics = new MachineMetricsSampler(storageSources.roots.data);
@@ -2839,8 +2858,8 @@ export async function createApplicationServices({
       applyDevelopmentRemoteAccount({
         role: developmentRemoteRole,
         testClientEnabled: developmentTestClientEnabled,
-        clientTransport: readDevelopmentClientTransport(process.env.OPENBOT_DEV_CLIENT_TRANSPORT),
-        hostEmail: readDevelopmentHostEmail(process.env.OPENBOT_DEV_HOST_EMAIL),
+        clientTransport: readDevelopmentClientTransport(process.env.DANI_DEX_DEV_CLIENT_TRANSPORT),
+        hostEmail: readDevelopmentHostEmail(process.env.DANI_DEX_DEV_HOST_EMAIL),
         centralAuth,
         teamStore,
         setupFile,
@@ -2883,7 +2902,7 @@ export async function createApplicationServices({
   }
 
   const teamChatStore = new TeamChatStore(store.database);
-  performance.mark("openbot:services.hosted");
+  performance.mark("dani-dex:services.hosted");
   const remoteDesktopRuntime = await Effect.runPromise(
     resolveRemoteDesktopRuntime({
       isPackaged: app.isPackaged,
@@ -2891,9 +2910,9 @@ export async function createApplicationServices({
       sourceRoot: resolve(__dirname, "../.."),
       platform: process.platform === "darwin" || process.platform === "win32" ? process.platform : "linux",
       architecture: process.arch,
-      ...(process.env.OPENBOT_REMOTE_DESKTOP_RUNTIME_PATH === undefined
+      ...(process.env.DANI_DEX_REMOTE_DESKTOP_RUNTIME_PATH === undefined
         ? {}
-        : { overrideRoot: process.env.OPENBOT_REMOTE_DESKTOP_RUNTIME_PATH }),
+        : { overrideRoot: process.env.DANI_DEX_REMOTE_DESKTOP_RUNTIME_PATH }),
     }),
   );
   const agentAdminSettings = createAgentAdminSettings({ agents: service, approvalAutomation });
@@ -3002,7 +3021,7 @@ export async function createApplicationServices({
       saveMcpServer: (config) => service.saveMcpServer({ config }),
     },
     { library: () => skills.requireLocalLibrary(), installLocal: (input) => skills.installLocal(input) },
-    join(app.getPath("userData"), HERMES_IMPORT_LINKS_FILE),
+    dataFilePath(app.getPath("userData"), HERMES_IMPORT_LINKS_FILE),
     () => serverTimezone.effective(),
   );
   const instanceTransfer = new InstanceTransferService({
@@ -3206,7 +3225,9 @@ export async function createApplicationServices({
     Effect.runPromise(providerSignIns.close()),
   );
   const providerHostSignIns = process.platform === "linux" ? providerSignIns : undefined;
-  const pushNotificationStore = new PushNotificationStore(join(app.getPath("userData"), PUSH_NOTIFICATION_FILE));
+  const pushNotificationStore = new PushNotificationStore(
+    dataFilePath(app.getPath("userData"), PUSH_NOTIFICATION_FILE),
+  );
   await runCauseEffect(pushNotificationStore.load());
   let localServersForTeam: LocalServers | null = null;
   const availableLocalServers = () =>
@@ -3215,7 +3236,7 @@ export async function createApplicationServices({
         ? Effect.succeed(localServersForTeam)
         : Effect.fail(new RemoteWorkflowError({ cause: new Error(sourceText("error.team.localServersUnsupported")) })),
     );
-  const awaySeconds = app.isPackaged ? Number.NaN : Number(process.env.OPENBOT_DEV_AWAY_SECONDS);
+  const awaySeconds = app.isPackaged ? Number.NaN : Number(process.env.DANI_DEX_DEV_AWAY_SECONDS);
   const awayAfterMs = Number.isInteger(awaySeconds) && awaySeconds > 0 ? awaySeconds * 1_000 : DESKTOP_USE_MS;
   const computerIdle = createComputerIdle(
     (contents) =>
@@ -3275,8 +3296,8 @@ export async function createApplicationServices({
   let watchCommands: WatchRelayCommands | null = null;
   const watchRelay = new WatchRelayService({
     hostId: () => teamStore.getIdentity()?.serverId ?? null,
-    key: loadWatchRelayKey(join(app.getPath("userData"), WATCH_RELAY_KEY_FILE), secretCipher),
-    wanted: createWatchRelayWantedStore(join(app.getPath("userData"), WATCH_RELAY_WANTED_FILE)),
+    key: loadWatchRelayKey(dataFilePath(app.getPath("userData"), WATCH_RELAY_KEY_FILE), secretCipher),
+    wanted: createWatchRelayWantedStore(dataFilePath(app.getPath("userData"), WATCH_RELAY_WANTED_FILE)),
     ingress: signalIngress,
     verifyTicket: (ticket) => centralAuth.verifyWatchTicket(ticket),
     member: (membershipId, role) => {
@@ -3578,7 +3599,7 @@ export async function createApplicationServices({
     removeLegacyRemoteDesktopCredential: () =>
       Effect.tryPromise({
         try: async () => {
-          const credentialPath = join(app.getPath("userData"), LEGACY_REMOTE_DESKTOP_CREDENTIAL_FILE);
+          const credentialPath = dataFilePath(app.getPath("userData"), LEGACY_REMOTE_DESKTOP_CREDENTIAL_FILE);
           await Promise.all([rm(credentialPath, { force: true }), rm(`${credentialPath}.tmp`, { force: true })]);
         },
         catch: (cause) => new RemoteWorkflowError({ cause }),
@@ -3683,16 +3704,16 @@ export async function createApplicationServices({
   if (analyticsPlatform !== "darwin" && analyticsPlatform !== "win32" && analyticsPlatform !== "linux") {
     throw new Error(`Unsupported analytics platform: ${analyticsPlatform}`);
   }
-  performance.mark("openbot:services.remote-desktop");
+  performance.mark("dani-dex:services.remote-desktop");
   const analyticsEnabled = (app.isPackaged && appVariant === "production") || analyticsCaptureUrl !== null;
   const analyticsInstallId = analyticsEnabled
     ? await Effect.runPromise(
-        readAnalyticsInstallId(join(app.getPath("userData"), ANALYTICS_INSTALL_ID_FILE), Date.now()),
+        readAnalyticsInstallId(dataFilePath(app.getPath("userData"), ANALYTICS_INSTALL_ID_FILE), Date.now()),
       )
     : null;
   const failureReports = analyticsEnabled
     ? new ReportQueue(
-        fileReportStorage(join(app.getPath("userData"), "openbot-error-reports-v1.json")),
+        fileReportStorage(dataFilePath(app.getPath("userData"), "dani-dex-error-reports-v1.json")),
         openPanelTransport({
           clientId: "6c989975-87ef-4f0c-857e-ab449a65b5c2",
           origin: "openbot-app://app",
@@ -3773,7 +3794,7 @@ export async function createApplicationServices({
         pluginSlug: (config) => catalogPluginSlug(config, pluginCatalog.servers(), homedir()),
         computerUseEnabled: () => cuaDriver.mcpServerForProviders() !== null,
       }),
-    inventoryDay: analyticsInventoryDayStore(join(app.getPath("userData"), ANALYTICS_INVENTORY_FILE)),
+    inventoryDay: analyticsInventoryDayStore(dataFilePath(app.getPath("userData"), ANALYTICS_INVENTORY_FILE)),
     resources: resourceMonitor,
     uncleanExit: previousUncleanExit,
   });
@@ -3813,18 +3834,18 @@ export async function createApplicationServices({
     (span) => trace.record(span),
     (summary) => analytics.handleRemoteConnect(summary),
   );
-  const developmentRoundTripMs = app.isPackaged ? 0 : Math.max(0, Number(process.env.OPENBOT_DEV_RTT_MS) || 0);
-  const developmentDownlinkKbps = app.isPackaged ? 0 : Math.max(0, Number(process.env.OPENBOT_DEV_DOWNLINK_KBPS) || 0);
+  const developmentRoundTripMs = app.isPackaged ? 0 : Math.max(0, Number(process.env.DANI_DEX_DEV_RTT_MS) || 0);
+  const developmentDownlinkKbps = app.isPackaged ? 0 : Math.max(0, Number(process.env.DANI_DEX_DEV_DOWNLINK_KBPS) || 0);
   installRemoteSyncProfileSink(
     remoteSyncProfileFile({
       isPackaged: app.isPackaged,
-      setting: process.env.OPENBOT_DEV_SYNC_PROFILE,
+      setting: process.env.DANI_DEX_DEV_SYNC_PROFILE,
       userData: app.getPath("userData"),
       roundTripMs: developmentRoundTripMs,
     }),
   );
   const remoteServers = new RemoteServerManager(
-    join(app.getPath("userData"), REMOTE_SERVERS_FILE),
+    dataFilePath(app.getPath("userData"), REMOTE_SERVERS_FILE),
     safeStorageCipher("error.app.macSecureStorageUnavailable"),
     {
       createTeamAuthTicket: (serverId) => centralAuth.createTeamAuthTicket(serverId),
@@ -3915,12 +3936,12 @@ export async function createApplicationServices({
     remoteServers.off("changed", browserEgressClient.reconcile);
     browserEgressClient.dispose();
   });
-  performance.mark("openbot:services.plugin-catalog");
+  performance.mark("dani-dex:services.plugin-catalog");
   const localServers =
     localServerChild || serverModeEnvironment || hostedServer
       ? null
       : new LocalServers({
-          registryPath: join(app.getPath("userData"), LOCAL_SERVERS_FILE),
+          registryPath: dataFilePath(app.getPath("userData"), LOCAL_SERVERS_FILE),
           userDataRoot: join(app.getPath("userData"), "local-servers"),
           agentRoot: join(homedir(), "dani-dex", "Servers"),
           runtimeRoot: providerRuntimesRoot,
@@ -3971,7 +3992,7 @@ export async function createApplicationServices({
     await Effect.runPromise(localServers.load());
   }
   await runCauseEffect(remoteServers.initialize());
-  performance.mark("openbot:services.remote-servers");
+  performance.mark("dani-dex:services.remote-servers");
   criticalActionTargets = { agents: service, host, remoteServers };
   if (developmentRemoteRole) {
     await runCauseEffect(remoteServers.awaitHostDirectory());
@@ -3979,7 +4000,7 @@ export async function createApplicationServices({
       startDevelopmentRemoteRole({
         role: developmentRemoteRole,
         testClientEnabled: developmentTestClientEnabled,
-        clientTransport: readDevelopmentClientTransport(process.env.OPENBOT_DEV_CLIENT_TRANSPORT),
+        clientTransport: readDevelopmentClientTransport(process.env.DANI_DEX_DEV_CLIENT_TRANSPORT),
         host,
         remoteServers,
       }),
@@ -4188,7 +4209,7 @@ export async function createApplicationServices({
     containerInstaller ||
     (app.isPackaged &&
       process.platform === "linux" &&
-      (process.env.OPENBOT_HOSTED_SERVER === "1" || (serverModeEnvironment !== null && installationMode === "self")) &&
+      (process.env.DANI_DEX_HOSTED_SERVER === "1" || (serverModeEnvironment !== null && installationMode === "self")) &&
       existsSync(HOSTED_UPDATE_TRIGGER));
   const updatesEnabled =
     !localServerChild &&
@@ -4464,7 +4485,7 @@ export async function createApplicationServices({
     const setupPagePort = serverModeEnvironment?.setupPagePort ?? null;
     let setupPage: ServerSetupPage | null = null;
     if (setupPagePort !== null && installationMode !== "container") {
-      logger.warn("OPENBOT_SETUP_PAGE_PORT works only in the dani-dex container. The setup page did not start.");
+      logger.warn("DANI_DEX_SETUP_PAGE_PORT works only in the dani-dex container. The setup page did not start.");
     } else if (setupPagePort !== null) {
       const page = new ServerSetupPage({
         port: setupPagePort,
@@ -4486,9 +4507,9 @@ export async function createApplicationServices({
       await Effect.runPromise(serverMode.close());
     });
   }
-  performance.mark("openbot:services.updates");
+  performance.mark("dani-dex:services.updates");
   await runCauseEffect(hostUpdateCoordinator.tick());
-  performance.mark("openbot:services.host-update");
+  performance.mark("dani-dex:services.host-update");
   hostUpdateCoordinator.start();
   teardown.push(TEARDOWN_ORDER.hostUpdateCoordinator, "the host update coordinator", () =>
     Effect.runPromise(hostUpdateCoordinator.stop()),

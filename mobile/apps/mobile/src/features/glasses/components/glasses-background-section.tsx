@@ -10,7 +10,7 @@ import type { GlassesController } from "../model/use-glasses";
 /** Android can stop the link in the background. The row opens its list of apps that battery savings skip. */
 export function GlassesBackgroundSection({ glasses }: { glasses: GlassesController }) {
   const { t } = useText();
-  const accent = String(useCSSVariable("--openbot-accent"));
+  const accent = String(useCSSVariable("--dani-accent"));
   const allowed = glasses.state?.ignoringBattery === true;
   return (
     <SettingsSection

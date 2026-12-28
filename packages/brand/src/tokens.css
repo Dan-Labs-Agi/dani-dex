@@ -25,7 +25,7 @@
   --dani-bg-sheet-inset: #0a0a0a;
   --dani-bg-canvas-clear: rgba(0, 0, 0, 0);
   --dani-bg-sidebar: #0d0d0d;
-  --openbot-marketplace-detail-bg: #000000;
+  --dani-marketplace-detail-bg: #000000;
   --dani-bg-surface: #121212;
   --dani-bg-surface-raised: #1a1a1a;
   --dani-bg-control: #151515;
@@ -106,7 +106,7 @@
   --dani-queue-action: var(--dani-text-muted);
   --dani-border: rgba(255, 255, 255, 0.1);
   --dani-border-strong: rgba(255, 255, 255, 0.16);
-  --openbot-image-outline: rgba(255, 255, 255, 0.1);
+  --dani-image-outline: rgba(255, 255, 255, 0.1);
   --dani-border-focus: color-mix(in srgb, var(--dani-text-primary) 42%, transparent);
   --dani-text-primary: #ffffff;
   --dani-text-on-light: #141414;

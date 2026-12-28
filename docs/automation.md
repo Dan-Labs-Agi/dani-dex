@@ -6,13 +6,13 @@ provider account, and start a new chat with the agent. Enable **Local scripts** 
 for a local Slack bridge, to report a build result, or to give an agent a task from a terminal.
 
 ```sh
-long-job; curl -sS -X POST "$(cat "$OPENBOT_AUTOMATION/url")/v1/agents/<agentId>/routines/<routineId>/run" \
-  -H @"$OPENBOT_AUTOMATION/headers" \
+long-job; curl -sS -X POST "$(cat "$DANI_DEX_AUTOMATION/url")/v1/agents/<agentId>/routines/<routineId>/run" \
+  -H @"$DANI_DEX_AUTOMATION/headers" \
   -H 'Content-Type: application/json' \
   -d '{"payload":"long-job ended with code 0"}'
 ```
 
-`$OPENBOT_AUTOMATION` is not set by dani-dex. It stands for the folder below.
+`$DANI_DEX_AUTOMATION` is not set by dani-dex. It stands for the folder below.
 
 ## Command line
 

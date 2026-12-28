@@ -6,8 +6,8 @@ import {
   type VoiceServerModels,
   type VoiceServerProbeField,
   type VoiceServerRoutes,
-} from "@openbot/contracts/ipc";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+} from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
 import {
   decodeVoiceServerWav,
   encodeVoiceServerWav,
@@ -16,8 +16,8 @@ import {
   voiceServerHost,
   voiceServerModelLists,
   voiceServerVoiceNames,
-} from "@openbot/contracts/voice-server";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/voice-server";
+import { sourceText } from "@dani-dex/i18n/source";
 import { fetch } from "expo/fetch";
 import * as Crypto from "expo-crypto";
 import { File, Paths } from "expo-file-system";

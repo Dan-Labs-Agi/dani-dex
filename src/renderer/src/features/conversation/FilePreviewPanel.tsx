@@ -2,7 +2,7 @@ import SharedFilePreviewPanel from "@dani-dex/ui/features/conversation/FilePrevi
 import type { ComponentProps } from "@solidjs/web";
 import { readSidePanelWidth, resetSidePanelWidth, saveSidePanelWidth } from "../../components/side-panel-width";
 
-const WRAP_LINES_STORAGE_KEY = "openbot:file-preview-wrap-lines";
+const WRAP_LINES_STORAGE_KEY = "dani-dex:file-preview-wrap-lines";
 
 export default function FilePreviewPanel(
   props: Omit<

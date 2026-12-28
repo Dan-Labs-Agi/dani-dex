@@ -191,7 +191,7 @@ const teamBrowser: TeamApiBrowser = {
 const root = await mkdtemp(join(tmpdir(), "dani-dex-crm-team-api-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
-const crmPreferencePath = join(userData, "openbot-crm-v1.json");
+const crmPreferencePath = join(userData, "dani-dex-crm-v1.json");
 
 interface Host {
   database: DaniDexDatabase;
@@ -210,7 +210,7 @@ async function startHost(): Promise<Host> {
   const agentStore = new AgentStore(userData, home, database);
   const mailbox = new MailboxStore(userData, agentStore.sharedRoot, agentStore.database);
   const sidebar = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));
-  const team = new TeamStore(join(userData, "openbot-team-server-v2.json"));
+  const team = new TeamStore(join(userData, "dani-dex-team-server-v2.json"));
   const access = new AgentAccessStore(join(userData, AGENT_ACCESS_FILE));
   await runCauseEffect(sidebar.initialize());
   await runCauseEffect(agentStore.initialize());

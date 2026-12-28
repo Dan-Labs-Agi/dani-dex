@@ -12,11 +12,11 @@ export function isLiveProvider(value: unknown): value is LiveProvider {
   return [...LIVE_PROVIDERS, ...BENCH_PROVIDERS].some((provider) => provider === value);
 }
 
-export const BENCH_ENV = "OPENBOT_PROVIDER_LIVE_BENCH";
+export const BENCH_ENV = "DANI_DEX_PROVIDER_LIVE_BENCH";
 export const BENCH_TAG = "bench";
 
 export function profilePath(provider: LiveProvider): string {
-  const base = process.env.OPENBOT_PROVIDER_LIVE_DIR || join(PROJECT_ROOT, ".dani-build", "provider-live");
+  const base = process.env.DANI_DEX_PROVIDER_LIVE_DIR || join(PROJECT_ROOT, ".dani-build", "provider-live");
   return join(base, provider, "profile");
 }
 

@@ -107,7 +107,7 @@ export const messages = {
   "settings.externalLinks.description":
     "聊天、登录页面和账单页面中的链接在这里打开。选择 Dani Dex 时，只有主窗口中与这台电脑上的助手聊天时的链接在 Dani Dex 中打开。其他链接在默认浏览器中打开。",
   "settings.externalLinks.defaultBrowser": "默认浏览器",
-  "settings.externalLinks.openbot": "Dani Dex",
+  "settings.externalLinks.daniDex": "Dani Dex",
   "settings.externalLinks.defaultBrowserNamed": "默认浏览器（{name}）",
   "settings.externalLinks.otherApp": "其他应用…",
   "settings.externalLinks.command": "命令…",
@@ -432,9 +432,9 @@ export const messages = {
   "settings.mobileConnect.route.title": "设备连接方式",
   "settings.mobileConnect.route.description": "适用于连接到这台电脑的手机、其他电脑和团队成员。",
   "settings.mobileConnect.route.chipLabel": "设备连接方式：{route}",
-  "settings.mobileConnect.route.openbot.title": "通过 Dani Dex",
-  "settings.mobileConnect.route.openbot.badge": "推荐",
-  "settings.mobileConnect.route.openbot.description": "在任何网络上都能使用。对话和文件在你的设备之间加密传输。",
+  "settings.mobileConnect.route.daniDex.title": "通过 Dani Dex",
+  "settings.mobileConnect.route.daniDex.badge": "推荐",
+  "settings.mobileConnect.route.daniDex.description": "在任何网络上都能使用。对话和文件在你的设备之间加密传输。",
   "settings.mobileConnect.route.private.title": "专用网络",
   "settings.mobileConnect.route.private.tailscale": "已发现 Tailscale",
   "settings.mobileConnect.route.private.description":

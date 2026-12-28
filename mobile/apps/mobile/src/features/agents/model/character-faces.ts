@@ -5,7 +5,7 @@ import {
   characterIndex,
   isChiefSeed,
   OPTIONAL_CHARACTER_SEEDS,
-} from "@openbot/brand/characters";
+} from "@dani-dex/brand/characters";
 
 // Same seven characters, same order and same seed rules as the desktop app, so an agent looks the same on both.
 // Each entry is the character's name, its natural hue in degrees, and its picture.

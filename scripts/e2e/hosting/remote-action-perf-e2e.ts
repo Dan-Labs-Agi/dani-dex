@@ -25,7 +25,7 @@ declare global {
 
 const NAME = "remote-action-perf";
 const ROOT = resolve(import.meta.dirname, "../../..");
-const READY_MARK = "openbot:remote-workspace-ready";
+const READY_MARK = "dani-dex:remote-workspace-ready";
 const QUIET_MS = 700;
 const english = translateFor("en");
 const logger = createDaniDexLogger(NAME);

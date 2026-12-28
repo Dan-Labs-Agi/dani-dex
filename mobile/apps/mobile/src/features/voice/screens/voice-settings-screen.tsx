@@ -1,6 +1,6 @@
-import { type CodexLiveVoice, cloudSpeechModel, SPEECH_SPEEDS, type SpeechVoice } from "@openbot/contracts/ipc";
-import { shortVoiceServerModel, voiceServerHost } from "@openbot/contracts/voice-server";
-import type { MobileTextKey, MobileTranslate } from "@openbot/i18n/mobile";
+import { type CodexLiveVoice, cloudSpeechModel, SPEECH_SPEEDS, type SpeechVoice } from "@dani-dex/contracts/ipc";
+import { shortVoiceServerModel, voiceServerHost } from "@dani-dex/contracts/voice-server";
+import type { MobileTextKey, MobileTranslate } from "@dani-dex/i18n/mobile";
 import { isRunningInExpoGo } from "expo";
 import { router } from "expo-router";
 import { Button, Typography } from "heroui-native";
@@ -105,7 +105,7 @@ export function ChoiceRow({
   label: string;
   onPress: () => void;
 }) {
-  const accent = String(useCSSVariable("--openbot-accent"));
+  const accent = String(useCSSVariable("--dani-accent"));
   return (
     <SettingsRow
       checked={checked}

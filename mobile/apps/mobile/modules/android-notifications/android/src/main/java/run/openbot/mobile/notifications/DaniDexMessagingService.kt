@@ -24,7 +24,7 @@ import java.util.UUID
  * The relay sends a data message with `sealed` and, unless the notification is silent, `sound`
  * (`android-notification-relay.ts` in the account service). Other messages go to `expo-notifications`.
  */
-class OpenBotMessagingService : ExpoFirebaseMessagingService() {
+class DaniDexMessagingService : ExpoFirebaseMessagingService() {
   override fun onMessageReceived(remoteMessage: RemoteMessage) {
     val sealed = remoteMessage.data["sealed"]
     if (sealed == null) {

@@ -294,7 +294,7 @@ async function closeClient(client: BenchClient): Promise<void> {
 
 const options = parseOptions(process.argv.slice(2));
 mkdirSync(OUT, { recursive: true });
-const root = mkdtempSync(join(tmpdir(), "openbot-team-api-broadcast-bench-"));
+const root = mkdtempSync(join(tmpdir(), "dani-dex-team-api-broadcast-bench-"));
 const logged: string[] = [];
 const agentEventListeners = new Set<(event: AgentEvent, memberId?: string) => void>();
 const counters = { runtimeSnapshots: 0, listAgents: 0 };

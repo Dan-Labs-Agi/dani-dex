@@ -114,7 +114,7 @@ export const messages = {
   "settings.externalLinks.description":
     "チャット、サインインページ、請求ページのリンクをここで開きます。Dani Dex を選ぶと、Dani Dex で開くのはメインウィンドウで、このコンピューターのエージェントとのチャットにあるリンクだけです。その他のリンクは既定のブラウザーで開きます。",
   "settings.externalLinks.defaultBrowser": "既定のブラウザー",
-  "settings.externalLinks.openbot": "Dani Dex",
+  "settings.externalLinks.daniDex": "Dani Dex",
   "settings.externalLinks.defaultBrowserNamed": "既定のブラウザー（{name}）",
   "settings.externalLinks.otherApp": "その他のアプリ…",
   "settings.externalLinks.command": "コマンド…",
@@ -457,9 +457,9 @@ export const messages = {
   "settings.mobileConnect.route.description":
     "このコンピューターに接続するスマートフォン、ほかのコンピューター、チームメンバー向けです。",
   "settings.mobileConnect.route.chipLabel": "デバイスの接続方法: {route}",
-  "settings.mobileConnect.route.openbot.title": "Dani Dex 経由",
-  "settings.mobileConnect.route.openbot.badge": "推奨",
-  "settings.mobileConnect.route.openbot.description":
+  "settings.mobileConnect.route.daniDex.title": "Dani Dex 経由",
+  "settings.mobileConnect.route.daniDex.badge": "推奨",
+  "settings.mobileConnect.route.daniDex.description":
     "どのネットワークでも使えます。チャットとファイルはデバイス間で暗号化されます。",
   "settings.mobileConnect.route.private.title": "プライベートネットワーク",
   "settings.mobileConnect.route.private.tailscale": "Tailscale を検出",

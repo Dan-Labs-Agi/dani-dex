@@ -112,7 +112,7 @@ export const messages = {
   "settings.externalLinks.description":
     "채팅, 로그인 페이지, 결제 페이지의 링크가 여기에서 열려요. Dani Dex을 선택하면 메인 창에서 이 컴퓨터의 에이전트와 나눈 채팅 링크만 Dani Dex에서 열려요. 다른 링크는 기본 브라우저에서 열려요.",
   "settings.externalLinks.defaultBrowser": "기본 브라우저",
-  "settings.externalLinks.openbot": "Dani Dex",
+  "settings.externalLinks.daniDex": "Dani Dex",
   "settings.externalLinks.defaultBrowserNamed": "기본 브라우저({name})",
   "settings.externalLinks.otherApp": "다른 앱…",
   "settings.externalLinks.command": "명령어…",
@@ -451,9 +451,9 @@ export const messages = {
   "settings.mobileConnect.route.title": "기기 연결 방식",
   "settings.mobileConnect.route.description": "이 컴퓨터에 연결하는 휴대폰, 다른 컴퓨터, 팀 멤버에게 적용돼요.",
   "settings.mobileConnect.route.chipLabel": "기기 연결 방식: {route}",
-  "settings.mobileConnect.route.openbot.title": "Dani Dex을 통해 연결",
-  "settings.mobileConnect.route.openbot.badge": "추천",
-  "settings.mobileConnect.route.openbot.description":
+  "settings.mobileConnect.route.daniDex.title": "Dani Dex을 통해 연결",
+  "settings.mobileConnect.route.daniDex.badge": "추천",
+  "settings.mobileConnect.route.daniDex.description":
     "어떤 네트워크에서나 작동해요. 채팅과 파일은 내 기기 사이에서 암호화돼요.",
   "settings.mobileConnect.route.private.title": "사설 네트워크",
   "settings.mobileConnect.route.private.tailscale": "Tailscale 감지됨",

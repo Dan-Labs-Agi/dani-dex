@@ -19,7 +19,7 @@ export function signalTunnelUrl(origin: string): string {
 
 export async function attachMobileTunnels(specs: TunnelledSpec[]): Promise<() => void> {
   const signalPort = specs.find((spec) => spec.name === "remote")?.env.REMOTE_SIGNAL_PORT;
-  const apiPort = specs.find((spec) => spec.name === "api")?.env.OPENBOT_API_PORT;
+  const apiPort = specs.find((spec) => spec.name === "api")?.env.DANI_DEX_API_PORT;
   if (!signalPort || !apiPort || !specs.some((spec) => spec.name === "app"))
     throw new Error("--tunnel needs Signal, the account API and the app: use the app or all target.");
 
@@ -31,8 +31,8 @@ export async function attachMobileTunnels(specs: TunnelledSpec[]): Promise<() =>
     const signal = signalTunnelUrl(signalUrl);
     const tunnelled = {
       REMOTE_SIGNAL_URL: signal,
-      OPENBOT_REMOTE_SIGNAL_URL: signal,
-      OPENBOT_MOBILE_AUTH_API_URL: apiUrl,
+      DANI_DEX_REMOTE_SIGNAL_URL: signal,
+      DANI_DEX_MOBILE_AUTH_API_URL: apiUrl,
     };
     for (const spec of specs) Object.assign(spec.env, tunnelled);
     logger.info(`Mobile Connect API: ${apiUrl}. Signal: ${tunnelled.REMOTE_SIGNAL_URL}.`);

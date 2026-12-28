@@ -114,7 +114,7 @@ export const messages = {
   "settings.externalLinks.title": "Otwieraj linki zewnętrzne w",
   "settings.externalLinks.description": "Tu otwierają się linki z czatów, stron logowania i płatności.",
   "settings.externalLinks.defaultBrowser": "Przeglądarka",
-  "settings.externalLinks.openbot": "dani-dex",
+  "settings.externalLinks.daniDex": "dani-dex",
   "settings.externalLinks.defaultBrowserNamed": "Przeglądarka ({name})",
   "settings.externalLinks.otherApp": "Inna aplikacja…",
   "settings.externalLinks.command": "Polecenie…",
@@ -184,7 +184,7 @@ export const messages = {
     "Najwięcej wiadomości i uruchomień rutyn, które lokalne skrypty mogą wysłać do każdego agenta w ciągu godziny.",
   "settings.backgroundProcesses.title": "Procesy w tle",
   "settings.backgroundProcesses.description":
-    "Programy, które agenci uruchomili i zostawili włączone, np. serwery deweloperskie. Działają dalej po końcu czatu i po zamknięciu OpenBota.",
+    "Programy, które agenci uruchomili i zostawili włączone, np. serwery deweloperskie. Działają dalej po końcu czatu i po zamknięciu Dani Dex.",
   "settings.backgroundProcesses.empty": "Żadne programy agentów nie działają.",
   "settings.backgroundProcesses.loadFailed": "Nie udało się odczytać procesów w tle.",
   "settings.backgroundProcesses.noAgent": "Brak agenta",
@@ -434,9 +434,9 @@ export const messages = {
   "settings.mobileConnect.route.description":
     "Dla telefonów, innych komputerów i członków zespołu, którzy łączą się z tym komputerem.",
   "settings.mobileConnect.route.chipLabel": "Jak łączą się urządzenia: {route}",
-  "settings.mobileConnect.route.openbot.title": "Przez dani-dex",
-  "settings.mobileConnect.route.openbot.badge": "Zalecane",
-  "settings.mobileConnect.route.openbot.description":
+  "settings.mobileConnect.route.daniDex.title": "Przez dani-dex",
+  "settings.mobileConnect.route.daniDex.badge": "Zalecane",
+  "settings.mobileConnect.route.daniDex.description":
     "Działa w każdej sieci. Czaty i pliki są szyfrowane między Twoimi urządzeniami.",
   "settings.mobileConnect.route.private.title": "Sieć prywatna",
   "settings.mobileConnect.route.private.tailscale": "Wykryto Tailscale",
@@ -483,7 +483,7 @@ export const messages = {
   "settings.profile.share.copied": "Skopiowano obraz",
   "settings.profile.share.copyFailed": "Nie udało się skopiować obrazu.",
   "settings.profile.share.createFailed": "Nie udało się utworzyć obrazu.",
-  "settings.profile.share.fileName": "openbot-activity.png",
+  "settings.profile.share.fileName": "dani-dex-activity.png",
   "settings.profile.share.caption": "Moje ostatnie pół roku z dani-dex",
   "settings.profile.activity.title": "Aktywność na tym komputerze",
   "settings.profile.activity.activeDays": {

@@ -84,7 +84,7 @@ export function readLinuxGpuMode(userDataPath: string, server: boolean): LinuxGp
   return resolveLinuxGpuMode({
     platform: process.platform,
     server,
-    disableGpu: process.env.OPENBOT_DISABLE_GPU,
+    disableGpu: process.env.DANI_DEX_DISABLE_GPU,
     chromiumMajor: chromiumMajorVersion(),
     crash: linux ? readGpuFailure(join(userDataPath, GPU_CRASH_FILE)) : undefined,
     unfinishedStart: linux ? readUnfinishedStart(join(userDataPath, GPU_START_FILE)) : undefined,
@@ -106,7 +106,7 @@ export function configureLinuxGpu(options: ConfigureLinuxGpuOptions): LinuxGpuMo
       logger.warn(
         `Software rendering is on because the GPU failed before (${mode.reason}). ` +
           `Remove ${mode.reason === "gpu-process-crash" ? crashPath : startPath}` +
-          `${options.server ? "" : " or set OPENBOT_DISABLE_GPU=0"} to try the GPU again.`,
+          `${options.server ? "" : " or set DANI_DEX_DISABLE_GPU=0"} to try the GPU again.`,
       );
     }
     return mode;

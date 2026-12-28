@@ -44,13 +44,13 @@ import { readScriptArguments } from "../lib/script-arguments";
 import { resolveDevelopmentAppDataRoot } from "./development-state-paths";
 import { NO_SCALE, parseSeedScale, type SeedScale, seedScale } from "./seed-dev-scale";
 
-export const DEVELOPMENT_SEED_MANIFEST_FILE = "openbot-dev-seed-v1.json";
+export const DEVELOPMENT_SEED_MANIFEST_FILE = "dani-dex-dev-seed-v1.json";
 
 const logger = createDaniDexLogger("seed-dev-state");
 
-const TEAM_FILE = "openbot-team-server-v2.json";
-const LEGACY_TEAM_FILE = "openbot-team-server-v1.json";
-const SETUP_FILE = "openbot-setup-v2.json";
+const TEAM_FILE = "dani-dex-team-server-v2.json";
+const LEGACY_TEAM_FILE = "dani-dex-team-server-v1.json";
+const SETUP_FILE = "dani-dex-setup-v2.json";
 const SEED_VERSION = 1;
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -1710,7 +1710,7 @@ async function main(): Promise<void> {
     dryRun,
     ifMissing: parsed.values["if-missing"] ?? false,
     scale: parsed.values.scale === undefined ? undefined : parseSeedScale(parsed.values.scale),
-    instanceId: readDevelopmentInstanceId(process.env.OPENBOT_DEV_INSTANCE_ID),
+    instanceId: readDevelopmentInstanceId(process.env.DANI_DEX_DEV_INSTANCE_ID),
   });
   logger.info(dryRun ? "dani-dex development seed dry run:" : "dani-dex development state seeded:");
   logger.info(`- profile: ${summary.targetProfile}`);

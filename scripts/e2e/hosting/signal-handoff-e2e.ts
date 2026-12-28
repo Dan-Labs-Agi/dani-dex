@@ -46,7 +46,7 @@ const TURN_SECRET = randomBytes(32).toString("base64url");
 const DISCORD_BOT_TOKEN = [randomBytes(18), randomBytes(6), randomBytes(27)]
   .map((part) => part.toString("base64url"))
   .join(".");
-const STATE_DIR = mkdtempSync(join(tmpdir(), "openbot-signal-handoff-"));
+const STATE_DIR = mkdtempSync(join(tmpdir(), "dani-dex-signal-handoff-"));
 const SNAPSHOT_FILE = join(STATE_DIR, "signal-state.json");
 
 interface Check {

@@ -4,15 +4,15 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { BILLING_PLAN_IDS, type BillingPlanId } from "@openbot/contracts/billing";
+import { BILLING_PLAN_IDS, type BillingPlanId } from "@dani-dex/contracts/billing";
 import {
   CUSTOM_SERVER_PAID_STATUSES,
   type CustomServerPlan,
   parseCustomServerPlan,
-} from "@openbot/contracts/custom-server-plans";
-import { HOSTED_PLAN_SIZE, HOSTED_SERVER_SIZE_NAMES } from "@openbot/contracts/hosted-servers";
-import { isOneOf } from "@openbot/contracts/runtime-values";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+} from "@dani-dex/contracts/custom-server-plans";
+import { HOSTED_PLAN_SIZE, HOSTED_SERVER_SIZE_NAMES } from "@dani-dex/contracts/hosted-servers";
+import { isOneOf } from "@dani-dex/contracts/runtime-values";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { z } from "zod";
 import {
   ARCHIVE_REGION,
@@ -35,7 +35,7 @@ import {
 } from "./pool-archive";
 import { hostingCopy, MACHINE_HOSTING, prepareScript, upgradeScript } from "./pool-machine";
 
-const logger = createOpenBotLogger("leaseweb-pool");
+const logger = createDaniDexLogger("leaseweb-pool");
 const AUTH_API = resolve(import.meta.dirname, "../../apps/auth-api");
 const LEASEWEB_API = "https://api.leaseweb.com/publicCloud/v1/vps";
 const POOL_REFERENCE = "pool";
@@ -227,7 +227,7 @@ echo "hostname=$(hostname)"
 if [ -s /etc/ssh/openbot-operator-keys/root ]; then echo bootstrap=yes; else echo bootstrap=no; fi
 user=$(cat /opt/dani-dex/hosted/service-user 2>/dev/null || true)
 if [ -n "$user" ] && command -v openbot >/dev/null && systemctl is-active --quiet openbot.service; then
-  status=$(runuser -u "$user" -- openbot status 2>/dev/null || true)
+  status=$(runuser -u "$user" -- dani-dex status 2>/dev/null || true)
   echo "version=$(sed -n 's/^dani-dex //p' <<<"$status" | head -n 1)"
   echo "account=$(sed -n 's/^Account: //p' <<<"$status" | head -n 1)"
   echo "server=$(sed -n 's/^Server: //p' <<<"$status" | head -n 1)"
@@ -1057,7 +1057,7 @@ command -v age >/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y -
     const args = ["-o", "StrictHostKeyChecking=accept-new", "-o", "ConnectTimeout=20", "-o", "ConnectionAttempts=3"];
     args.push("-o", "ServerAliveInterval=15");
     const env = { ...process.env };
-    const askpass = options.password === undefined ? undefined : mkdtempSync(join(tmpdir(), "openbot-askpass-"));
+    const askpass = options.password === undefined ? undefined : mkdtempSync(join(tmpdir(), "dani-dex-askpass-"));
     if (askpass && options.password !== undefined) {
       writeFileSync(join(askpass, "password"), options.password, { mode: 0o600 });
       writeFileSync(join(askpass, "askpass"), `#!/bin/sh\nexec cat '${join(askpass, "password")}'\n`, { mode: 0o700 });

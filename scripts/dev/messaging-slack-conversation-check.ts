@@ -69,9 +69,9 @@ export async function checkSlackConversations(
   const userData = join(root, "data");
   await mkdir(home, { recursive: true });
   await installFakeAgent(executable, "hermes", { FAKE_REPLY_MS: "100" });
-  const previousHermes = process.env.OPENBOT_HERMES_PATH;
+  const previousHermes = process.env.DANI_DEX_HERMES_PATH;
   const previousHermesHome = process.env.HERMES_HOME;
-  process.env.OPENBOT_HERMES_PATH = executable;
+  process.env.DANI_DEX_HERMES_PATH = executable;
   process.env.HERMES_HOME = join(home, ".hermes");
   const secret = randomBytes(32).toString("hex");
   const calls: SlackCall[] = [];
@@ -299,8 +299,8 @@ export async function checkSlackConversations(
     await runCauseEffect(agents.stop());
     database.close();
     slack.stop(true);
-    if (previousHermes === undefined) delete process.env.OPENBOT_HERMES_PATH;
-    else process.env.OPENBOT_HERMES_PATH = previousHermes;
+    if (previousHermes === undefined) delete process.env.DANI_DEX_HERMES_PATH;
+    else process.env.DANI_DEX_HERMES_PATH = previousHermes;
     if (previousHermesHome === undefined) delete process.env.HERMES_HOME;
     else process.env.HERMES_HOME = previousHermesHome;
   }

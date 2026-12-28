@@ -96,7 +96,7 @@ async function freePort(): Promise<number> {
 }
 
 export async function startOpenCodeHarness(name: string): Promise<OpenCodeHarness> {
-  const root = await mkdtemp(join(tmpdir(), `openbot-${name}-`));
+  const root = await mkdtemp(join(tmpdir(), `dani-dex-${name}-`));
   const requests: ModelRequest[] = [];
   const clients: AgentClient[] = [];
   let calls = 0;

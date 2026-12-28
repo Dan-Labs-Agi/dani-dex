@@ -214,9 +214,9 @@ const app = spawn(
     env: {
       ...withoutElectronRuntimeFlags(process.env),
       ELECTRON_RENDERER_URL: rendererUrl,
-      OPENBOT_DEV_REMOTE_DEBUGGING_PORT: String(debuggingPort),
-      OPENBOT_DEV_REMOTE_ROLE: "host",
-      OPENBOT_DEV_HOST_EMAIL: `openbot-live-${provider}@example.com`,
+      DANI_DEX_DEV_REMOTE_DEBUGGING_PORT: String(debuggingPort),
+      DANI_DEX_DEV_REMOTE_ROLE: "host",
+      DANI_DEX_DEV_HOST_EMAIL: `dani-dex-live-${provider}@example.com`,
     },
     stdio: "inherit",
     detached: true,

@@ -86,7 +86,7 @@ export const messages = defineMessages("mobile.settings", {
   "mobile.settings.credits.activity.ownerCredits": "the owner's credits",
   "mobile.settings.credits.activity.someServer": "a server",
   "mobile.settings.credits.activity.member": "A member",
-  "mobile.settings.credits.activity.openbot": "Dani Dex",
+  "mobile.settings.credits.activity.daniDex": "Dani Dex",
   "mobile.settings.credits.activity.line": "{actor} · {wallet} · {time}",
   "mobile.settings.credits.activity.running": "Running",
   "mobile.settings.credits.activity.failed": "Failed · not charged",

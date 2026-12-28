@@ -208,8 +208,8 @@ describe("mcpSecretValues", () => {
       );
       expect(extension.secrets).toEqual(["svc-login-7f3k"]);
       expect(extension.environment).toMatchObject({
-        OPENBOT_PI_MCP_VALUE_0: home,
-        OPENBOT_PI_MCP_VALUE_1: "svc-login-7f3k",
+        DANI_DEX_PI_MCP_VALUE_0: home,
+        DANI_DEX_PI_MCP_VALUE_1: "svc-login-7f3k",
       });
       await Effect.runPromise(extension.close());
     } finally {

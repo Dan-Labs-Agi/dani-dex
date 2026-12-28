@@ -331,7 +331,7 @@ extension opens `/app?extension=<id>&challenge=<c>&state=<s>` in its sign-in win
 allows it, `/api/browser/extension/code` gives a one-time code, and the extension spends it with its
 verifier at `/v1/mobile-auth/company/exchange` (`platform: "unknown"`), as the phone does after a company sign-in. The extension first asks with no window (`&silent=1`,
 `launchWebAuthFlow` not interactive): the web app gives the code at once when this account allowed this
-extension in this browser before (`openbot.web.extension-allowed.v1` in local storage), and else answers
+extension in this browser before (`dani-dex.web.extension-allowed.v1` in local storage), and else answers
 `login_required` or `consent_required`, and the extension opens the window. Without the variable, production gives no extension a
 code; a development API (`AUTH_EXPOSE_DEVELOPMENT_CODE`) accepts any extension id, because an
 unpacked extension gets its id from its folder. It is not a secret: set it in `wrangler.jsonc` `vars`

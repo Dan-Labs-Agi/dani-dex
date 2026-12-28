@@ -28,7 +28,7 @@ interface WebServerNotificationState {
 }
 
 function storageKey(accountId: string): string {
-  return `openbot.web.server-notifications:${accountId}`;
+  return `dani-dex.web.server-notifications:${accountId}`;
 }
 
 function read(accountId: string, storage: NotificationStorage): Stored {

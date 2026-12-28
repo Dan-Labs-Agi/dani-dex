@@ -127,13 +127,13 @@ export function useAppearanceChoice() {
   };
 }
 
-const CACHED_APPEARANCE_KEY = "openbot.appearance";
-const CACHED_TRANSPARENT_WINDOW_KEY = "openbot.transparentWindow";
-const CACHED_THEME_PALETTE_KEY = "openbot.themePalette";
-const CACHED_CHAT_BACKGROUND_LIGHT_KEY = "openbot.chatBackgroundLight";
-const CACHED_CHAT_BACKGROUND_DARK_KEY = "openbot.chatBackgroundDark";
-const CACHED_INTERFACE_FONT_KEY = "openbot.interfaceFont";
-const CACHED_CODE_FONT_KEY = "openbot.codeFont";
+const CACHED_APPEARANCE_KEY = "dani-dex.appearance";
+const CACHED_TRANSPARENT_WINDOW_KEY = "dani-dex.transparentWindow";
+const CACHED_THEME_PALETTE_KEY = "dani-dex.themePalette";
+const CACHED_CHAT_BACKGROUND_LIGHT_KEY = "dani-dex.chatBackgroundLight";
+const CACHED_CHAT_BACKGROUND_DARK_KEY = "dani-dex.chatBackgroundDark";
+const CACHED_INTERFACE_FONT_KEY = "dani-dex.interfaceFont";
+const CACHED_CODE_FONT_KEY = "dani-dex.codeFont";
 
 function cachedFont(key: string): AppFontFamily | null {
   const font = window.localStorage.getItem(key);

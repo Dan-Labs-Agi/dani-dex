@@ -1,8 +1,8 @@
 Pod::Spec.new do |s|
-  s.name           = 'OpenBotAppIcon'
+  s.name           = 'DaniDexShortcuts'
   s.version        = '1.0.0'
-  s.summary        = 'App icon selection for dani-dex'
-  s.description    = 'Reads and selects the alternate app icon that the user selects in Settings.'
+  s.summary        = 'The link between the dani-dex shortcuts and JavaScript'
+  s.description    = 'Gives the requests of the App Intents to JavaScript and the card of a shortcut session to the snippet.'
   s.license        = 'PolyForm-Noncommercial-1.0.0'
   s.author         = 'dani-dex'
   s.homepage       = 'https://openbot.run'

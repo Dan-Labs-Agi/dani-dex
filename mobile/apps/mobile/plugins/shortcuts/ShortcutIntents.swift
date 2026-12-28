@@ -1,8 +1,8 @@
 import AppIntents
 import Foundation
 
-#if canImport(OpenBotShortcuts)
-  internal import OpenBotShortcuts
+#if canImport(DaniDexShortcuts)
+  internal import DaniDexShortcuts
 #endif
 
 // The shortcuts of dani-dex: List Agents, Send Message and Open Agent.
@@ -14,7 +14,7 @@ import Foundation
 // The snippets that show the cards need iOS 26 (`SnippetIntent`), so an older iOS has no shortcuts.
 //
 // iOS reads the names and the phrases of the shortcuts when the app is built, so they are English
-// here and not from the `@openbot/i18n` catalog. The text of the cards is from the catalog: the app
+// here and not from the `@dani-dex/i18n` catalog. The text of the cards is from the catalog: the app
 // writes it to `shortcuts.json`.
 
 /// Why a shortcut cannot run now. The card names the reason and has one button.
@@ -160,7 +160,7 @@ struct OpenAgentIntent: AppIntent {
 /// Opens the app: the chat of an agent, or Settings > Shortcuts. JavaScript takes the request when
 /// its screens show, so it also waits for an app that starts now.
 @available(iOS 26.0, *)
-struct OpenOpenBotIntent: AppIntent {
+struct OpenDaniDexIntent: AppIntent {
   static let title: LocalizedStringResource = "Open dani-dex"
   static let isDiscoverable = false
   static let supportedModes: IntentModes = .foreground(.immediate)
@@ -207,7 +207,7 @@ struct OpenOpenBotIntent: AppIntent {
 }
 
 @available(iOS 26.0, *)
-struct OpenBotAppShortcuts: AppShortcutsProvider {
+struct DaniDexAppShortcuts: AppShortcutsProvider {
   static let shortcutTileColor: ShortcutTileColor = .grape
 
   static var appShortcuts: [AppShortcut] {

@@ -367,7 +367,7 @@ async function runCorpus(source: string): Promise<Record<string, Outcome>> {
 }
 
 function isBodylessRoute(method: string, path: string): boolean {
-  const pathname = new URL(path, "http://openbot.invalid").pathname;
+  const pathname = new URL(path, "http://dani-dex.invalid").pathname;
   return (
     method === "GET" ||
     method === "DELETE" ||

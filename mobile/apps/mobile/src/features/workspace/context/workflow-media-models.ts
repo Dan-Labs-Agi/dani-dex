@@ -6,26 +6,26 @@ import {
   type WorkflowMediaCatalogModel,
   type WorkflowMediaPriceRequest,
   workflowCatalogMediaModel,
-} from "@openbot/contracts/ipc";
+} from "@dani-dex/contracts/ipc";
 import {
   WORKFLOWS_CREDIT_MEDIA_CAPABILITY,
   WORKFLOWS_CREDIT_MEDIA_ROUTES,
-} from "@openbot/contracts/team-protocol/workflows-credit-media-v1";
+} from "@dani-dex/contracts/team-protocol/workflows-credit-media-v1";
 import {
   WORKFLOWS_MEDIA_CATALOG_CAPABILITY,
   WORKFLOWS_MEDIA_CATALOG_ROUTES,
-} from "@openbot/contracts/team-protocol/workflows-media-catalog-v1";
+} from "@dani-dex/contracts/team-protocol/workflows-media-catalog-v1";
 import {
   WORKFLOWS_MEDIA_CATALOG_V2_CAPABILITY,
   WORKFLOWS_MEDIA_CATALOG_V2_ROUTES,
-} from "@openbot/contracts/team-protocol/workflows-media-catalog-v2";
-import { WORKFLOWS_MEDIA_CAPABILITY } from "@openbot/contracts/team-protocol/workflows-media-v1";
-import { WORKFLOWS_CAPABILITY } from "@openbot/contracts/team-protocol/workflows-v1";
+} from "@dani-dex/contracts/team-protocol/workflows-media-catalog-v2";
+import { WORKFLOWS_MEDIA_CAPABILITY } from "@dani-dex/contracts/team-protocol/workflows-media-v1";
+import { WORKFLOWS_CAPABILITY } from "@dani-dex/contracts/team-protocol/workflows-v1";
 import {
   decodeRemoteCreditMediaCredits,
   decodeRemoteWorkflowMediaCatalog,
   decodeRemoteWorkflowMediaPrice,
-} from "@openbot/team-client/workflow-decoding";
+} from "@dani-dex/team-client/workflow-decoding";
 import type { WorkspaceRequest } from "@/features/workspace/context/host-request-actions";
 import {
   hasCapability,

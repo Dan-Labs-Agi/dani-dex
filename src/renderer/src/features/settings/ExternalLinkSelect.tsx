@@ -76,7 +76,7 @@ export function ExternalLinkSelect(props: ExternalLinkSelectProps) {
 
   const label = (key: string): string => {
     if (key === OTHER) return i18n.t(mac() ? "settings.externalLinks.otherApp" : "settings.externalLinks.command");
-    if (key === "openbot") return i18n.t("settings.externalLinks.openbot");
+    if (key === "openbot") return i18n.t("settings.externalLinks.daniDex");
     if (key === "default") {
       const current = found().defaultBrowser;
       if (!current) return i18n.t("settings.externalLinks.defaultBrowser");

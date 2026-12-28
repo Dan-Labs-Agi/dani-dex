@@ -27,7 +27,7 @@ function paletteTokens({ scheme, colors }: AppThemePalette): Record<string, stri
     "--dani-bg-control-active": mix(raised, colors.text, 8),
     "--dani-tabs-bar-bg": tabsBar,
     "--dani-tabs-pill-bg": scheme === "light" ? raised : mix(colors.surface, colors.text, 8),
-    "--openbot-marketplace-detail-bg": colors.frame,
+    "--dani-marketplace-detail-bg": colors.frame,
     "--dani-bg-overlay": clear(colors.canvas, 92),
     "--dani-bg-glass": clear(raised, 76),
     "--dani-scroll-edge-overlay": clear(colors.canvas, 72),
@@ -36,7 +36,7 @@ function paletteTokens({ scheme, colors }: AppThemePalette): Record<string, stri
     "--dani-border-strong": clear(colors.border, 50),
     "--dani-border-grouped": colors.border,
     "--dani-dialog-ring": clear(colors.border, 70),
-    "--openbot-image-outline": clear(colors.border, 60),
+    "--dani-image-outline": clear(colors.border, 60),
     "--dani-hover": clear(colors.text, 5),
 
     "--dani-text-primary": colors.text,

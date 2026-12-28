@@ -7,7 +7,7 @@ import { resolveMobileFeatures } from "../packages/contracts/src/mobile-features
 import { isDynamicRecord, isString } from "../packages/contracts/src/runtime-values";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const REPORT = join(root, ".openbot-build", "mobile-release-announcement-e2e.json");
+const REPORT = join(root, ".dani-build", "mobile-release-announcement-e2e.json");
 const ROLE_ID = "123456789012345678";
 const REPOSITORY = "example/openbot";
 
@@ -80,7 +80,7 @@ const server = Bun.serve({
 });
 const site = `http://127.0.0.1:${server.port}`;
 
-const work = mkdtempSync(join(tmpdir(), "openbot-mobile-release-e2e-"));
+const work = mkdtempSync(join(tmpdir(), "dani-dex-mobile-release-e2e-"));
 mkdirSync(join(work, "apps/mobile"), { recursive: true });
 mkdirSync(join(work, "apps/auth-api/src/server"), { recursive: true });
 writeFileSync(

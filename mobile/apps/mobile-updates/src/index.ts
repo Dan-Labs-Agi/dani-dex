@@ -75,7 +75,7 @@ class UpdateStorage extends Context.Service<
   {
     get(key: string): Effect.Effect<UpdateObject | null, UpdateStorageError>;
   }
->()("@openbot/mobile-updates/UpdateStorage") {
+>()("@dani-dex/mobile-updates/UpdateStorage") {
   static layer(bucket: UpdateBucket) {
     return Layer.succeed(
       UpdateStorage,
@@ -285,7 +285,7 @@ function noUpdateResponse(): Response {
 
 function partResponse(name: "manifest" | "directive", part: StoredDirective, signed: boolean): Response | null {
   if (signed && part.signature === null) return null;
-  const boundary = `openbot-${crypto.randomUUID()}`;
+  const boundary = `dani-dex-${crypto.randomUUID()}`;
   const lines = [
     `--${boundary}`,
     `Content-Disposition: form-data; name="${name}"`,

@@ -18,7 +18,7 @@ const fakeHermes = join(root, "hermes");
 
 process.env.HOME = home;
 delete process.env.HERMES_HOME;
-process.env.OPENBOT_HERMES_PATH = fakeHermes;
+process.env.DANI_DEX_HERMES_PATH = fakeHermes;
 mkdirSync(home, { recursive: true });
 
 const { installFakeAgent } = await import("../../provider-fakes/host");

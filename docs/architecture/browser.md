@@ -285,7 +285,7 @@ view's press does not move `:hover`; the engine gives its point in the page's pi
 outside a control, on a password field, or on a field whose
 `autocomplete` is a password, a one-time code or a card value, gives no step. A field gives its label,
 never its value; key presses are never read. `UserBrowsingLog` keeps the steps in
-`openbot-browsing-steps-v1.json` (no migration), the newest 80 per agent. The next memory review of the
+`dani-dex-browsing-steps-v1.json` (no migration), the newest 80 per agent. The next memory review of the
 agent reads all of them in a `<user_browsing>` block, with secrets redacted, and deletes the steps
 that it read after its result decodes. A step that no review read goes after 30 days (at start and at
 each change). Turning the setting off deletes the file, and deleting an agent deletes its steps. Only

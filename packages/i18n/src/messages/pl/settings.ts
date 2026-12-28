@@ -113,7 +113,7 @@ export const messages = {
   "settings.externalLinks.description":
     "Tu otwierają się linki z czatów, stron logowania i płatności. Gdy wybierzesz Dani Dex, w Dani Dex otwierają się tylko linki z czatów w głównym oknie z agentami na tym komputerze. Inne linki otwierają się w domyślnej przeglądarce.",
   "settings.externalLinks.defaultBrowser": "Przeglądarka",
-  "settings.externalLinks.openbot": "Dani Dex",
+  "settings.externalLinks.daniDex": "Dani Dex",
   "settings.externalLinks.defaultBrowserNamed": "Przeglądarka ({name})",
   "settings.externalLinks.otherApp": "Inna aplikacja…",
   "settings.externalLinks.command": "Polecenie…",
@@ -465,9 +465,9 @@ export const messages = {
   "settings.mobileConnect.route.description":
     "Dla telefonów, innych komputerów i członków zespołu, którzy łączą się z tym komputerem.",
   "settings.mobileConnect.route.chipLabel": "Jak łączą się urządzenia: {route}",
-  "settings.mobileConnect.route.openbot.title": "Przez Dani Dex",
-  "settings.mobileConnect.route.openbot.badge": "Zalecane",
-  "settings.mobileConnect.route.openbot.description":
+  "settings.mobileConnect.route.daniDex.title": "Przez Dani Dex",
+  "settings.mobileConnect.route.daniDex.badge": "Zalecane",
+  "settings.mobileConnect.route.daniDex.description":
     "Działa w każdej sieci. Czaty i pliki są szyfrowane między Twoimi urządzeniami.",
   "settings.mobileConnect.route.private.title": "Sieć prywatna",
   "settings.mobileConnect.route.private.tailscale": "Wykryto Tailscale",

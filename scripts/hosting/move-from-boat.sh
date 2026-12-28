@@ -11,9 +11,7 @@ MANIFEST=$KEYRING_HOME/move-manifest
 IMPORT_STATE=/var/lib/openbot-move-import
 OFFER=/etc/openbot-pool
 OFFER_INSTALL=/usr/local/lib/openbot-pool
-DATABASE=$USER_HOME/.config/dani-dex/openbot.db
 CHECKED=(
-  "$DATABASE"
   "$USER_HOME/dani-dex/Shared/Data/agent-data.db"
   "$USER_HOME/.config/openbot-hosted/keyring-password"
   "$KEYRING_HOME/keyrings/login.keyring"
@@ -88,7 +86,7 @@ fail() {
 
 checksums() {
   local file
-  for file in "${CHECKED[@]}"; do
+  for file in "$(database_path)" "${CHECKED[@]}"; do
     if [ -f "$file" ]; then sha256sum "$file"; fi
   done
 }
@@ -357,10 +355,20 @@ openbot_is_off() {
   ! systemctl is-enabled --quiet openbot.service 2>/dev/null && ! openbot_runs
 }
 
+database_path() {
+  local folder=$USER_HOME/.config/dani-dex
+  if [ -e "$folder/openbot.db" ] && [ ! -e "$folder/dani-dex.db" ]; then
+    echo "$folder/openbot.db"
+  else
+    echo "$folder/dani-dex.db"
+  fi
+}
+
 database_is_unchanged() {
-  local sum
+  local sum database
+  database=$(database_path)
   sum=$(sed -n 's/^database=//p' "$IMPORT_STATE")
-  [ -n "$sum" ] && [ -f "$DATABASE" ] && [ "$(sha256sum "$DATABASE" | cut -d' ' -f1)" = "$sum" ]
+  [ -n "$sum" ] && [ -f "$database" ] && [ "$(sha256sum "$database" | cut -d' ' -f1)" = "$sum" ]
 }
 
 stop_offer() {
@@ -498,7 +506,7 @@ export_data() {
   fi
   id "$SERVICE_USER" >/dev/null 2>&1 || fail "This machine has no user $SERVICE_USER. It is not a boat sandbox."
   is_hosted_install || fail "This machine is not a hosted server of the user $SERVICE_USER."
-  [ -s "$USER_HOME/.config/dani-dex/openbot.db" ] || fail "The home of $SERVICE_USER has no dani-dex database."
+  [ -s "$(database_path)" ] || fail "The home of $SERVICE_USER has no dani-dex database."
   keyring_files_present || [ -s "$KEYRING_BACKUP/login.keyring" ] ||
     fail "The server keyring or its password file is missing. The server could not sign in after the move."
   local waited=0
@@ -861,7 +869,7 @@ import_data() {
   if openbot_runs; then fail "dani-dex runs, and the import is not complete. Stop it."; fi
   {
     echo imported
-    printf 'database=%s\n' "$(sha256sum "$DATABASE" | cut -d' ' -f1)"
+    printf 'database=%s\n' "$(sha256sum "$(database_path)" | cut -d' ' -f1)"
     printf '%s' "$trees" | sed 's/^/tree=/'
     for folder in "$@"; do echo "folder=$folder"; done
   } >"$IMPORT_STATE"

@@ -1,5 +1,5 @@
-import type { WorkflowNode } from "@openbot/contracts/ipc";
-import type { MobileTextKey } from "@openbot/i18n/mobile";
+import type { WorkflowNode } from "@dani-dex/contracts/ipc";
+import type { MobileTextKey } from "@dani-dex/i18n/mobile";
 import { Typography } from "heroui-native";
 import { Fragment } from "react";
 import {

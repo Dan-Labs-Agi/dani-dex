@@ -8,7 +8,7 @@ import { isMissingFileError } from "../backend/files/file-errors";
 import { validTimezone } from "./agent-marketplace-service";
 import { type PreferenceFileFailure, readPreferenceFile, writePreferenceFile } from "./preference-file";
 
-export const SERVER_TIMEZONE_PREFERENCE_FILE = "openbot-server-timezone-v1.json";
+export const SERVER_TIMEZONE_PREFERENCE_FILE = "dani-dex-server-timezone-v1.json";
 
 export class ServerTimezonePreferenceStore {
   readonly #path: string;
@@ -61,7 +61,7 @@ export function parseServerTimezone(value: unknown): string | null {
   return value;
 }
 
-const SYSTEM_TZ = "OPENBOT_SYSTEM_TZ";
+const SYSTEM_TZ = "DANI_DEX_SYSTEM_TZ";
 
 function decodeServerTimezone(parsed: unknown): string | null {
   return isDynamicRecord(parsed) && parsed.version === 1 && isString(parsed.timezone) && validTimezone(parsed.timezone)
