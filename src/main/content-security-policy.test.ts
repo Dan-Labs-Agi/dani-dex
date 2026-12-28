@@ -55,7 +55,7 @@ describe("buildContentSecurityPolicy", () => {
   });
 
   it.each([
-    [undefined, "wss://signal.example.com/v1/signal", "OPENBOT_REMOTE_SIGNAL_URL needs OPENBOT_AUTH_API_URL."],
+    [undefined, "wss://signal.example.com/v1/signal", "DANI_DEX_REMOTE_SIGNAL_URL needs DANI_DEX_AUTH_API_URL."],
     ["https://api.example.com", "ws://signal.example.com/v1/signal", "must be a wss: URL"],
     ["https://api.example.com", "https://signal.example.com/v1/signal", "must be a wss: URL"],
     ["https://api.example.com", "wss://user:pass@signal.example.com/v1/signal", "must be a wss: URL"],

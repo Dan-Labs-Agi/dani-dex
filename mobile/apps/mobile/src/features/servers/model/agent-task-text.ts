@@ -1,5 +1,5 @@
-import type { AgentTask, AgentTaskHold, AgentTaskOutcome } from "@openbot/contracts/ipc";
-import type { MobileTextKey, MobileTranslate } from "@openbot/i18n/mobile";
+import type { AgentTask, AgentTaskHold, AgentTaskOutcome } from "@dani-dex/contracts/ipc";
+import type { MobileTextKey, MobileTranslate } from "@dani-dex/i18n/mobile";
 
 const OUTCOME_TEXT = {
   completed: "mobile.server.threads.state.completed",

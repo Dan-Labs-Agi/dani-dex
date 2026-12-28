@@ -2,8 +2,8 @@ import type {
   ConversationSubagent,
   ConversationSubagentStatus,
   ConversationSubagentStep,
-} from "@openbot/contracts/ipc";
-import type { MobileTextKey } from "@openbot/i18n/mobile";
+} from "@dani-dex/contracts/ipc";
+import type { MobileTextKey } from "@dani-dex/i18n/mobile";
 import type { MobileText } from "@/shared/lib/text";
 
 export const SUBAGENT_STATE_LABELS = {

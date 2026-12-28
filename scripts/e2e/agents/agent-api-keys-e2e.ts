@@ -269,7 +269,7 @@ try {
       const handPlacedKey = join(vaultFolder, "GOOGLE_SA_E2E_JSON");
       await writeFile(handPlacedKey, "e2e-hand-placed-service-account");
       const vault = new VaultService({
-        store: new VaultStore(join(root, "openbot-vault-v1.json"), REVERSING_CIPHER),
+        store: new VaultStore(join(root, "dani-dex-vault-v1.json"), REVERSING_CIPHER),
         canPersist: () => true,
       });
       await Effect.runPromise(vault.load());
@@ -441,7 +441,7 @@ try {
         "the key for every agent comes back after the agent's own key goes",
       );
       assert.equal(await Effect.runPromise(keys.remove("agent-3", "OPENAI_API_KEY")), false);
-      await writeFile(join(root, "openbot-vault-v1.json"), "not json");
+      await writeFile(join(root, "dani-dex-vault-v1.json"), "not json");
       await Effect.runPromise(vault.load());
       await Effect.runPromise(keys.syncVault());
       await assert.rejects(stat(join(vaultFolder, AGENT, "OPENAI_API_KEY")));

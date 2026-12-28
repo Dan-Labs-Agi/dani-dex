@@ -45,7 +45,7 @@ const fakeLog = join(root, "hermes.jsonl");
 
 process.env.HOME = home;
 process.env.HERMES_HOME = join(home, ".hermes");
-process.env.OPENBOT_HERMES_PATH = fakeHermes;
+process.env.DANI_DEX_HERMES_PATH = fakeHermes;
 mkdirSync(home, { recursive: true });
 
 const { installFakeAgent } = await import("../../provider-fakes/host");
@@ -215,7 +215,7 @@ async function startHost(mode: "app" | "stores-only" = "app"): Promise<Host> {
   const agentStore = new AgentStore(userData, home, database);
   const mailbox = new MailboxStore(userData, agentStore.sharedRoot, agentStore.database);
   const sidebar = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));
-  const team = new TeamStore(join(userData, "openbot-team-server-v2.json"));
+  const team = new TeamStore(join(userData, "dani-dex-team-server-v2.json"));
   await runCauseEffect(sidebar.initialize());
   await runCauseEffect(team.initialize());
   if (!team.getIdentity()) await runCauseEffect(team.configure("E2E Host", OWNER.username, OWNER.password));

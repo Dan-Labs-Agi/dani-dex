@@ -405,7 +405,7 @@ function channelUpserts(messages: readonly SyncServerMessage[]): { keys: string[
   };
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-remote-sync-webrtc-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-remote-sync-webrtc-"));
 const userData = join(root, "user-data");
 const unused = () => Effect.die(new Error("Not used by this check."));
 const agentBrowser: AgentBrowserHost = {
@@ -466,7 +466,7 @@ const database = new DaniDexDatabase(userData);
 const agentStore = new AgentStore(userData, join(root, "home"), database);
 const mailbox = new MailboxStore(userData, agentStore.sharedRoot, agentStore.database);
 const sidebar = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));
-const team = new TeamStore(join(userData, "openbot-team-server-v2.json"));
+const team = new TeamStore(join(userData, "dani-dex-team-server-v2.json"));
 let manager: Manager | undefined;
 let link: LoopbackLink | undefined;
 let agents: AgentService | undefined;

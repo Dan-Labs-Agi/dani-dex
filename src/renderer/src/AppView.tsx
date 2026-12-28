@@ -89,7 +89,7 @@ export function AppAccessGate() {
     },
   );
   createEffect(started, (ready) => {
-    if (ready) performance.mark("openbot:app-started");
+    if (ready) performance.mark("dani-dex:app-started");
   });
   createEffect(workspaceReady, (ready) => {
     if (ready && platform.chatWindow === null) reportWorkspaceReady();

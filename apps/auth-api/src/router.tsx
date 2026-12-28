@@ -2,7 +2,7 @@ import { createRouter } from "@tanstack/solid-router";
 import { cspNonce } from "./lib/csp-nonce";
 import { routeTree } from "./routeTree.gen";
 
-const CHUNK_RELOAD_KEY = "openbot:chunk-reload-at";
+const CHUNK_RELOAD_KEY = "dani-dex:chunk-reload-at";
 const CHUNK_RELOAD_WINDOW_MS = 10_000;
 
 if (typeof window !== "undefined") {

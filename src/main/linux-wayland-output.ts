@@ -14,7 +14,7 @@ import { x11CompositorRunning } from "./linux-x11-activation";
 
 const logger = createDaniDexLogger("main");
 
-const RESTART_MARKER = "OPENBOT_XWAYLAND_RESTART";
+const RESTART_MARKER = "DANI_DEX_XWAYLAND_RESTART";
 export type XWaylandRestartReason = "monitor" | "above-apps" | "software-rendering";
 export type AboveAppsFeature = "agent-dock" | "dynamic-island";
 const ABOVE_APPS_XWAYLAND_FILES: Record<AboveAppsFeature, string> = {

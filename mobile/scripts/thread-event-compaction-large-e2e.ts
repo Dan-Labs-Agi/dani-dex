@@ -4,15 +4,15 @@ import { existsSync, mkdirSync, rmSync, statfsSync, statSync, writeFileSync } fr
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { DatabaseSync } from "node:sqlite";
-import type { ConversationMessage } from "@openbot/contracts/ipc";
-import { type DynamicRecord, isDynamicRecord, isNumber } from "@openbot/contracts/runtime-values";
+import type { ConversationMessage } from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isDynamicRecord, isNumber } from "@dani-dex/contracts/runtime-values";
 import { Duration, Effect } from "effect";
 import { AgentStore } from "../src/backend/agent-store";
+import { DaniDexDatabase, type ThreadEventCompactionBatch } from "../src/backend/dani-dex-database";
 import { runCauseEffect } from "../src/backend/effect-boundary";
-import { OpenBotDatabase, type ThreadEventCompactionBatch } from "../src/backend/openbot-database";
 import { compactThreadEvents } from "../src/backend/thread-event-compaction-run";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/thread-event-compaction-large");
+const OUT = resolve(import.meta.dirname, "../.dani-build/thread-event-compaction-large");
 const GIB = 1024 ** 3;
 const KILL_AFTER_BATCHES = 30;
 const BASE = Date.UTC(2026, 3, 1);
@@ -59,7 +59,7 @@ interface ChildResult {
 }
 
 async function runCompactionChild(root: string, pauseMs: number): Promise<ChildResult> {
-  const database = new OpenBotDatabase(root);
+  const database = new DaniDexDatabase(root);
   await runCauseEffect(database.initialize());
   const batchTimes: number[] = [];
   let slowestBatch = { index: -1, events: 0, rewritten: 0, bytesBefore: 0 };
@@ -152,7 +152,7 @@ interface Generated {
 
 async function generate(): Promise<Generated> {
   const started = performance.now();
-  const database = new OpenBotDatabase(root);
+  const database = new DaniDexDatabase(root);
   const agentStore = new AgentStore(root, home, database);
   await runCauseEffect(agentStore.initialize());
   const agent = await runCauseEffect(agentStore.getOrCreate("compaction-agent", "Compaction", "Compaction"));
@@ -320,7 +320,7 @@ function eventRowsHash(db: DatabaseSync): string {
 }
 
 async function replayHashes(): Promise<Map<string, string>> {
-  const database = new OpenBotDatabase(root);
+  const database = new DaniDexDatabase(root);
   await runCauseEffect(database.initialize());
   const db = database.connection;
   const hashes = new Map<string, string>();

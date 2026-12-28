@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const CHANNEL_SELECTION_STORAGE_KEY = "openbot:selected-channel:v1";
+const CHANNEL_SELECTION_STORAGE_KEY = "dani-dex:selected-channel:v1";
 
 type ChannelSelectionsByAccount = Record<string, Record<string, string>>;
 

@@ -141,7 +141,7 @@ const sameRunPage = (left: RunPageLike, right: RunPageLike): boolean =>
     return other !== undefined && sameWorkflowStep(step, other);
   });
 
-const lastWorkflowKey = (hostKey: string) => `openbot:last-workflow:${hostKey}`;
+const lastWorkflowKey = (hostKey: string) => `dani-dex:last-workflow:${hostKey}`;
 function readLastWorkflow(hostKey: string): string | undefined {
   try {
     return window.localStorage.getItem(lastWorkflowKey(hostKey)) ?? undefined;
@@ -157,7 +157,7 @@ function rememberLastWorkflow(hostKey: string, workflowId: string): void {
   } catch {}
 }
 
-const tabsKey = (hostKey: string) => `openbot:workflow-tabs:${hostKey}`;
+const tabsKey = (hostKey: string) => `dani-dex:workflow-tabs:${hostKey}`;
 function readTabs(hostKey: string | undefined): readonly string[] {
   if (hostKey === undefined) return [];
   try {

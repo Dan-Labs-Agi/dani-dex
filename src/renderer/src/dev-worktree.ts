@@ -13,9 +13,9 @@ if (hot) {
     setWorktree(next);
     document.documentElement.style.setProperty("--dani-logo-dev", next.color);
   };
-  hot.on("openbot:dev-worktree", apply);
-  hot.send("openbot:dev-worktree-request");
-  hot.dispose(() => hot.off("openbot:dev-worktree", apply));
+  hot.on("dani-dex:dev-worktree", apply);
+  hot.send("dani-dex:dev-worktree-request");
+  hot.dispose(() => hot.off("dani-dex:dev-worktree", apply));
 }
 
 export const devWorktree = worktree;

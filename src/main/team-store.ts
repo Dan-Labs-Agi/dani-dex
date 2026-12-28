@@ -71,8 +71,8 @@ class TeamStoreFiles extends Context.Service<
 }
 
 const scrypt = promisify(scryptCallback);
-export const TEAM_STORE_FILE = "openbot-team-server-v2.json";
-export const LEGACY_TEAM_STORE_FILE = "openbot-team-server-v1.json";
+export const TEAM_STORE_FILE = "dani-dex-team-server-v2.json";
+export const LEGACY_TEAM_STORE_FILE = "dani-dex-team-server-v1.json";
 const INVITE_TTL_MS = 24 * 60 * 60 * 1_000;
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1_000;
 

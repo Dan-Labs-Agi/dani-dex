@@ -7,6 +7,7 @@ import { sourceText } from "@dani-dex/i18n/source";
 import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { Effect, Exit, Schema, Scope } from "effect";
 import { app, session } from "electron";
+import { dataFilePath } from "../backend/files/data-file-path";
 import { createCentralAuthManager } from "./account/account-service-access";
 import { isFinalClientError } from "./account/central-auth-manager";
 import { readSignalHomeChoice, SIGNAL_HOME_PREFERENCE_FILE } from "./hosting/host-signal-home";
@@ -54,7 +55,7 @@ export const startServerSafeMode = Effect.fn("ServerSafeMode.start")(function* (
 });
 
 const open = Effect.fn("ServerSafeMode.open")(function* (options: ServerSafeModeOptions) {
-  const store = new TeamStore(join(options.userDataPath, TEAM_STORE_FILE));
+  const store = new TeamStore(dataFilePath(options.userDataPath, TEAM_STORE_FILE));
   yield* store.loadReadOnly();
   const identity = store.getIdentity();
   if (!identity) return yield* unavailable(new Error(sourceText("error.team.hostNotConfigured")));
@@ -83,7 +84,9 @@ const open = Effect.fn("ServerSafeMode.open")(function* (options: ServerSafeMode
     (manager) => manager.dispose().pipe(Effect.ignore),
   );
   yield* centralAuth.initialize().pipe(Effect.mapError(unavailable));
-  const preferredSignalHome = yield* readSignalHomeChoice(join(options.userDataPath, SIGNAL_HOME_PREFERENCE_FILE));
+  const preferredSignalHome = yield* readSignalHomeChoice(
+    dataFilePath(options.userDataPath, SIGNAL_HOME_PREFERENCE_FILE),
+  );
   const bootstrap = yield* centralAuth
     .issueRemoteHostTicket(identity.serverId, { preferredSignalHome })
     .pipe(Effect.mapError(unavailable));
@@ -96,7 +99,7 @@ const open = Effect.fn("ServerSafeMode.open")(function* (options: ServerSafeMode
         new TeamWebRtcBridge({
           developmentUrl: developmentUrl ?? null,
           iceTransportPolicy:
-            developmentUrl && process.env.OPENBOT_DEV_ICE_TRANSPORT_POLICY === "relay" ? "relay" : "all",
+            developmentUrl && process.env.DANI_DEX_DEV_ICE_TRANSPORT_POLICY === "relay" ? "relay" : "all",
         }),
     ),
     (value) => value.stop().pipe(Effect.ignore),

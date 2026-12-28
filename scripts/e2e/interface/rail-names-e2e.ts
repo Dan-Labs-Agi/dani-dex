@@ -265,7 +265,7 @@ async function main(): Promise<void> {
     XDG_CONFIG_HOME: APP_DATA,
     HERMES_HOME: join(HOME, ".hermes"),
     DANI_HERMES_ROOT: join(HOME, "hermes"),
-    OPENBOT_AUTH_API_URL: auth.url,
+    DANI_DEX_AUTH_API_URL: auth.url,
   };
   let session: Session | null = null;
   let failure: string | null = null;

@@ -5,7 +5,7 @@ description: Audit a pending dani-dex release for upgrade and data-loss hazards 
 
 # Release upgrade safety
 
-Every hazard here is one an installed user pays for and you cannot take back. `openbot.db` is
+Every hazard here is one an installed user pays for and you cannot take back. `dani-dex.db` is
 migrated in place with no backup, two dozen files under `userData` are rewritten by whichever build
 opens them last, a released Team API adapter is spoken by peers you will never update, and the
 account Worker's D1 migrations are applied before the Worker that needs them. A build that ships

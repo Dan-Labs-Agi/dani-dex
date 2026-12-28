@@ -1,5 +1,5 @@
-import type { CreditActivityEntry, CreditExpiring, CreditServerRole, CreditsState } from "@openbot/contracts/credits";
-import type { MobileTextKey } from "@openbot/i18n/mobile";
+import type { CreditActivityEntry, CreditExpiring, CreditServerRole, CreditsState } from "@dani-dex/contracts/credits";
+import type { MobileTextKey } from "@dani-dex/i18n/mobile";
 import { useFocusEffect } from "expo-router";
 import { Button, Chip, Typography } from "heroui-native";
 import type { LucideIcon } from "lucide-react-native";
@@ -220,7 +220,7 @@ function ActivityRow({ entry, state, now }: { entry: CreditActivityEntry; state:
     entry.actor === "you"
       ? t("mobile.settings.credits.you")
       : entry.actor === "openbot"
-        ? t("mobile.settings.credits.activity.openbot")
+        ? t("mobile.settings.credits.activity.daniDex")
         : (entry.actorName ?? t("mobile.settings.credits.activity.member"));
   const wallet = entry.serverId ? serverName(entry.serverId) : t("mobile.settings.credits.yours");
   const time = format.date(

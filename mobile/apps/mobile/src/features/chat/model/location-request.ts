@@ -1,8 +1,8 @@
 import {
   SHARED_LOCATION_ACCURACY_LIMIT,
   type SharedLocation,
-} from "@openbot/contracts/team-protocol/ui-block-location-v1";
-import type { ConversationUiBlock } from "@openbot/contracts/ui-blocks";
+} from "@dani-dex/contracts/team-protocol/ui-block-location-v1";
+import type { ConversationUiBlock } from "@dani-dex/contracts/ui-blocks";
 import * as Location from "expo-location";
 import type { ChatMessage } from "@/features/chat/model/chat-messages";
 

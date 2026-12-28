@@ -1,4 +1,4 @@
-import type { MobileTextKey } from "@openbot/i18n/mobile";
+import type { MobileTextKey } from "@dani-dex/i18n/mobile";
 import { router } from "expo-router";
 import { Typography } from "heroui-native";
 import { useState } from "react";

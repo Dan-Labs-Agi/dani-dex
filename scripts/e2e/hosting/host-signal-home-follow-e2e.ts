@@ -113,7 +113,7 @@ class ScriptedBridge extends TeamWebRtcBridge {
 
 async function main(): Promise<void> {
   mkdirSync(OUT, { recursive: true });
-  const work = mkdtempSync(join(tmpdir(), "openbot-host-signal-home-"));
+  const work = mkdtempSync(join(tmpdir(), "dani-dex-host-signal-home-"));
   const account = new AccountService();
   const bridge = new ScriptedBridge();
   const gateway = new TeamWebRtcHostGateway({

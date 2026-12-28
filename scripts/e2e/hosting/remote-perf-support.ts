@@ -135,7 +135,7 @@ export async function readSyncSink(page: Page): Promise<{ records: RemoteRequest
 
 export const delay = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
-export const MARK_PREFIX = "openbot:remote-";
+export const MARK_PREFIX = "dani-dex:remote-";
 const QUIET_MS = 1_500;
 
 export function pageNow(page: Page): Promise<number> {

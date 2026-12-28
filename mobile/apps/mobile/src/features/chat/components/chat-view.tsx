@@ -1,9 +1,9 @@
-import { avatarHeadColor } from "@openbot/brand/bloub-avatar";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { ConversationMessage } from "@openbot/contracts/ipc";
-import { markdownPlainText } from "@openbot/contracts/markdown-preview-text";
-import { serializeSelectionInstruction } from "@openbot/contracts/selection-instruction";
-import { type CauseCode, classifyFailure, type FailureProperties } from "@openbot/telemetry";
+import { avatarHeadColor } from "@dani-dex/brand/bloub-avatar";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import type { ConversationMessage } from "@dani-dex/contracts/ipc";
+import { markdownPlainText } from "@dani-dex/contracts/markdown-preview-text";
+import { serializeSelectionInstruction } from "@dani-dex/contracts/selection-instruction";
+import { type CauseCode, classifyFailure, type FailureProperties } from "@dani-dex/telemetry";
 import { useQueryClient } from "@tanstack/react-query";
 import { isLiquidGlassAvailable } from "expo-glass-effect";
 import { router, useIsFocused } from "expo-router";

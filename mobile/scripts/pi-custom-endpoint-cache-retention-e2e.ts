@@ -3,13 +3,13 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { PromptCacheTtl } from "@openbot/contracts/ipc";
-import { type DynamicRecord, isDynamicRecord } from "@openbot/contracts/runtime-values";
+import type { PromptCacheTtl } from "@dani-dex/contracts/ipc";
+import { type DynamicRecord, isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import type { AgentClient } from "../src/backend/agent-client";
 import { requireProviderDriver } from "../src/backend/provider-drivers";
 import { runTurn, startThread, stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/pi-custom-endpoint-cache-retention-e2e");
+const OUT = resolve(import.meta.dirname, "../.dani-build/pi-custom-endpoint-cache-retention-e2e");
 const PI =
   process.env.OPENBOT_REAL_PI_PATH ?? join(homedir(), ".config/dani-dex/provider-runtimes/pi/linux-x64/1.6.0/bin/pi");
 const MODEL = "lab-model";
@@ -29,7 +29,7 @@ const report: { pi: string; passed: boolean; cases: CaseReport[]; failures: stri
   cases: [],
   failures: [],
 };
-const root = await mkdtemp(join(tmpdir(), "openbot-pi-endpoint-cache-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-pi-endpoint-cache-"));
 const clients: AgentClient[] = [];
 const bodies: DynamicRecord[] = [];
 

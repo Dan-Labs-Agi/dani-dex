@@ -16,8 +16,8 @@ const logPath = join(root, "protocol.jsonl");
 
 process.env.HOME = home;
 process.env.CODEX_HOME = codexHome;
-process.env.OPENBOT_FAKE_CODEX_LOG = logPath;
-delete process.env.OPENBOT_CODEX_PATH;
+process.env.DANI_DEX_FAKE_CODEX_LOG = logPath;
+delete process.env.DANI_DEX_CODEX_PATH;
 mkdirSync(codexHome, { recursive: true });
 
 const { ConversationRuntime } = await import("../../../src/backend/agent/conversation/conversation-runtime");
@@ -36,7 +36,7 @@ if (process.argv.includes("--version")) {
   process.stdout.write("codex-cli 99.0.0\\n");
   process.exit(0);
 }
-fs.appendFileSync(process.env.OPENBOT_FAKE_CODEX_LOG, JSON.stringify({ pid: process.pid, executable: __filename }) + "\\n");
+fs.appendFileSync(process.env.DANI_DEX_FAKE_CODEX_LOG, JSON.stringify({ pid: process.pid, executable: __filename }) + "\\n");
 process.stdout.on("error", (error) => {
   if (error.code === "EPIPE") process.exit(0);
   throw error;

@@ -12,7 +12,7 @@ import { rendererPreviewAlias, rendererWebAlias } from "./renderer-preview-alias
 import { readLocalRuntimeVars } from "./src/server/runtime-env";
 
 export default defineConfig(({ command }) => {
-  const port = readApiPort(process.env.OPENBOT_API_PORT);
+  const port = readApiPort(process.env.DANI_DEX_API_PORT);
   const localRuntimeVars: Record<string, string> =
     command === "serve"
       ? { CF_ACCESS_TEAM_DOMAIN: "", CF_ACCESS_ADMIN_AUD: "", ...readLocalRuntimeVars(process.env) }
@@ -40,7 +40,7 @@ export default defineConfig(({ command }) => {
       ssr: { build: { rolldownOptions: { output: { strictExecutionOrder: true } } } },
     },
     server: {
-      host: readApiHost(process.env.OPENBOT_API_HOST),
+      host: readApiHost(process.env.DANI_DEX_API_HOST),
       port,
       strictPort: true,
       allowedHosts: [".openbot.localhost", ".trycloudflare.com"],
@@ -71,7 +71,7 @@ function readApiPort(value: string | undefined): number {
   if (value === undefined || value.trim() === "") return 3_100;
   const port = Number(value);
   if (!Number.isInteger(port) || port < 1_024 || port > 65_535) {
-    throw new Error("OPENBOT_API_PORT must be an integer from 1024 to 65535.");
+    throw new Error("DANI_DEX_API_PORT must be an integer from 1024 to 65535.");
   }
   return port;
 }
@@ -124,5 +124,5 @@ function bloubServerBuild(): Plugin {
 function readApiHost(value: string | undefined): "127.0.0.1" | "0.0.0.0" {
   if (value === undefined || value.trim() === "") return "127.0.0.1";
   if (value === "127.0.0.1" || value === "0.0.0.0") return value;
-  throw new Error("OPENBOT_API_HOST must be 127.0.0.1 or 0.0.0.0.");
+  throw new Error("DANI_DEX_API_HOST must be 127.0.0.1 or 0.0.0.0.");
 }

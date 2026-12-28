@@ -1,4 +1,4 @@
-import type { InstalledSkill } from "@openbot/contracts/ipc";
+import type { InstalledSkill } from "@dani-dex/contracts/ipc";
 import type { MobileWorkspaceActions } from "@/features/workspace/context/mobile-workspace-context";
 import { type QueryScope, queryKeys } from "@/features/workspace/model/query-keys";
 

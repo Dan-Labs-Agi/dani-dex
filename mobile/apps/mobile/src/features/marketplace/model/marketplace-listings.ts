@@ -5,8 +5,8 @@ import {
   type McpServerConfig,
   SKILL_CATEGORIES,
   type SkillCategory,
-} from "@openbot/contracts/ipc";
-import type { MobileTextKey, MobileTranslate } from "@openbot/i18n/mobile";
+} from "@dani-dex/contracts/ipc";
+import type { MobileTextKey, MobileTranslate } from "@dani-dex/i18n/mobile";
 import type { MobileConnectorId } from "@/features/servers/model/connectors";
 import { mcpServerDetail } from "@/features/servers/model/mcp-server-draft";
 import type { ConnectorRow } from "@/features/servers/model/use-connector-rows";
@@ -15,7 +15,7 @@ import { MOBILE_PLUGINS, type MobilePlugin } from "./plugin-catalog.generated";
 
 /** First-party catalog items show this app's own name as the author. */
 function brandedCreator(name: string): string {
-  return name === "OpenBot" ? "Dani Dex" : name;
+  return name === "Dani Dex" ? "Dani Dex" : name;
 }
 
 export type MarketplaceKind = "agent" | "app" | "skill";

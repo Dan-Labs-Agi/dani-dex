@@ -32,7 +32,7 @@ const PANIC = "panic: Segmentation fault at address 0x40";
 const COMPLETE_ANSWER = "Complete answer.";
 
 process.env.HOME = home;
-process.env.OPENBOT_CLAUDE_PATH = claudeExecutable;
+process.env.DANI_DEX_CLAUDE_PATH = claudeExecutable;
 process.env.CLAUDE_CONFIG_DIR = claudeConfig;
 mkdirSync(projectsDir, { recursive: true });
 

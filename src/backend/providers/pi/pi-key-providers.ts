@@ -17,8 +17,8 @@ const readKey = (provider: KeyOnlyProviderId, variable: string) => `
 
 const KEY_EXTENSIONS = {
   inception: {
-    variable: "OPENBOT_PI_INCEPTION_API_KEY",
-    source: `export default function (pi) {${readKey("inception", "OPENBOT_PI_INCEPTION_API_KEY")}
+    variable: "DANI_DEX_PI_INCEPTION_API_KEY",
+    source: `export default function (pi) {${readKey("inception", "DANI_DEX_PI_INCEPTION_API_KEY")}
   const levels = { off: "instant", minimal: null, low: "low", medium: "medium", high: "high", xhigh: null, max: null };
   const model = (id, name, contextWindow, maxTokens, cost) => ({
     id, name, reasoning: true, input: ["text"], contextWindow, maxTokens, cost, thinkingLevelMap: levels,
@@ -37,8 +37,8 @@ const KEY_EXTENSIONS = {
 `,
   },
   deepseek: {
-    variable: "OPENBOT_PI_DEEPSEEK_API_KEY",
-    source: String.raw`export default function (pi) {${readKey("deepseek", "OPENBOT_PI_DEEPSEEK_API_KEY")}
+    variable: "DANI_DEX_PI_DEEPSEEK_API_KEY",
+    source: String.raw`export default function (pi) {${readKey("deepseek", "DANI_DEX_PI_DEEPSEEK_API_KEY")}
   pi.registerProvider("deepseek", { apiKey, headers: { Authorization: "Bearer " + literal } });
   const nestsClass = (pattern) => {
     let inClass = false;
@@ -71,8 +71,8 @@ const KEY_EXTENSIONS = {
 `,
   },
   openrouter: {
-    variable: "OPENBOT_PI_OPENROUTER_API_KEY",
-    source: `export default function (pi) {${readKey("openrouter", "OPENBOT_PI_OPENROUTER_API_KEY")}
+    variable: "DANI_DEX_PI_OPENROUTER_API_KEY",
+    source: `export default function (pi) {${readKey("openrouter", "DANI_DEX_PI_OPENROUTER_API_KEY")}
   pi.registerProvider("openrouter", { apiKey, headers: { Authorization: "Bearer " + literal, "x-api-key": literal } });
   const OUTPUT_CAP = 128000;
   pi.on("before_provider_request", (event) => {

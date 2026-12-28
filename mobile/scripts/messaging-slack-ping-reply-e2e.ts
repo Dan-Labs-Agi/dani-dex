@@ -3,11 +3,12 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
 import { AgentService } from "../src/backend/agent-service";
 import { AgentStore } from "../src/backend/agent-store";
+import { DaniDexDatabase } from "../src/backend/dani-dex-database";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { MailboxStore } from "../src/backend/mailbox-store";
 import { type MessagingCredentials, MessagingService } from "../src/backend/messaging/messaging-service";
@@ -18,12 +19,11 @@ import type {
   TransportSink,
 } from "../src/backend/messaging/messaging-types";
 import { slackInboundMessage } from "../src/backend/messaging/slack/slack-events";
-import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { SidebarLayoutStore } from "../src/backend/sidebar-layout-store";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/messaging-slack-ping-reply-e2e");
+const OUT = resolve(import.meta.dirname, "../.dani-build/messaging-slack-ping-reply-e2e");
 const REPORT = join(OUT, "report.json");
-const root = await mkdtemp(join(tmpdir(), "openbot-slack-ping-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-slack-ping-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 const WORKSPACE = "T-ping-e2e";
@@ -192,7 +192,7 @@ function deliver(message: ReturnType<typeof event>): string {
 }
 
 const credentials = memoryCredentials();
-const database = new OpenBotDatabase(userData);
+const database = new DaniDexDatabase(userData);
 const store = new AgentStore(userData, home, database);
 const mailbox = new MailboxStore(userData, store.sharedRoot, store.database);
 const sidebar = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));

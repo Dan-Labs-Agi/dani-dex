@@ -12,7 +12,7 @@ passes only serializable, validated commands and events to the native React UI; 
 module or development build is required.
 The `events` channel also carries keyed collection sync, the optional `sync-v1` capability. See
 [Sync engine](sync.md).
-The host's network route preference (`openbot-remote-network-route-v1.json`) applies to every
+The host's network route preference (`dani-dex-remote-network-route-v1.json`) applies to every
 remote connection to the computer. With `private`, the host gives WebRTC no ICE servers, and the
 hidden page removes each local, remote, and SDP candidate that is not a `host` candidate on a private
 address (RFC 1918, 100.64.0.0/10, `fc00::/7`, or `.local`). A change to `private` closes the
@@ -411,7 +411,7 @@ with no marker comes from a release before v0.7.0, and the host refuses it with 
 
 A server that stopped its start loop (see [hosted servers](../hosted-servers.md#start-loop)) keeps a
 minimal Team API up: `src/main/server-safe-mode.ts`, with the routes in
-`src/main/team-api/hosting/server-safe-mode-api.ts`. It opens no `openbot.db` and starts no service. It reads
+`src/main/team-api/hosting/server-safe-mode-api.ts`. It opens no `dani-dex.db` and starts no service. It reads
 the team file without a write, so members sign in with their sessions and the WebRTC peer
 (`TeamWebRtcHostGateway`) works as before. It answers:
 
@@ -708,7 +708,7 @@ that member starts. `POST /v1/agent-approvals/media/muted` (`muted`: a boolean) 
 same mute (the client's Undo and the switch in the Credits rail hover card).
 `POST /v1/agent-approvals/media/muted/read` (empty body) gives `{ muted }`: for an owner or an admin,
 `askWhenBlocked` is false; for a member, that member muted the asks. The host keeps the muted members in
-`openbot-credit-asks-muted-v1.json`. An older client shows the hold as a plain approval card: Allow
+`dani-dex-credit-asks-muted-v1.json`. An older client shows the hold as a plain approval card: Allow
 continues and Decline skips.
 
 The optional `provider-environment-v1` capability (protocol 9 only) adds

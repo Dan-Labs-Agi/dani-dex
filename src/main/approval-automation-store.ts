@@ -1,4 +1,4 @@
-import { dirname, join } from "node:path";
+import { dirname } from "node:path";
 import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   type AgentMode,
@@ -12,16 +12,17 @@ import {
 import { isBoolean, isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
 import { sourceText } from "@dani-dex/i18n/source";
 import { Effect, Result, Semaphore } from "effect";
+import { dataFilePath } from "../backend/files/data-file-path";
 import { isMissingFileError } from "../backend/files/file-errors";
 import { PreferenceFileFailure, readPreferenceFile, writePreferenceFile } from "./preference-file";
 
-export const APPROVAL_AUTOMATION_FILE = "openbot-approval-automation-v4.json";
-const VERSION_3_FILE = "openbot-approval-automation-v3.json";
+export const APPROVAL_AUTOMATION_FILE = "dani-dex-approval-automation-v4.json";
+const VERSION_3_FILE = "dani-dex-approval-automation-v3.json";
 export const OLDER_APPROVAL_AUTOMATION_FILES = [
   VERSION_3_FILE,
-  "openbot-approval-automation-v2.json",
-  "openbot-approval-automation-v1.json",
-];
+  "dani-dex-approval-automation-v2.json",
+  "dani-dex-approval-automation-v1.json",
+] as const;
 
 const DENY_ALL: ApprovalAutomationPreference = { defaultAutoApprove: false, autoApproveOverrides: {} };
 
@@ -81,7 +82,7 @@ function preferenceOf(saved: ApprovalAutomationPreference): ApprovalAutomationPr
 }
 
 function version3Path(path: string): string {
-  return join(dirname(path), VERSION_3_FILE);
+  return dataFilePath(dirname(path), VERSION_3_FILE);
 }
 
 const savedByOlderBuild = Effect.fn("ApprovalAutomation.savedByOlderBuild")(function* (path: string) {

@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
-import { workspaceAccessEnforced } from "@openbot/contracts/ipc";
-import { translateFor } from "@openbot/i18n";
+import { workspaceAccessEnforced } from "@dani-dex/contracts/ipc";
+import { translateFor } from "@dani-dex/i18n";
 import { ChannelClient, connectChannelE2e, WAIT_MS, waitFor, writeReport } from "./channel-e2e-support";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/channel-file-link-e2e");
+const OUT = resolve(import.meta.dirname, "../.dani-build/channel-file-link-e2e");
 const UI_WAIT_MS = 15_000;
 const english = translateFor("en");
 

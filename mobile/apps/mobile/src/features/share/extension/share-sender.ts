@@ -8,22 +8,22 @@
  * and it gives each file only when the page asks for it, so one file at a time is in memory.
  */
 
-import { isQueuedMessageReceipt } from "@openbot/contracts/ipc";
-import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
-import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
-import { TEAM_MESSAGE_CLIENT_ID_CAPABILITY } from "@openbot/contracts/team-protocol/current";
-import type { TeamProtocolV2Json } from "@openbot/contracts/team-protocol/v2";
-import { TEAM_PROTOCOL_V3 } from "@openbot/contracts/team-protocol/v3";
-import { decodeTeamProtocolSupportV9 } from "@openbot/contracts/team-protocol/v9";
-import { runTeamEffect } from "@openbot/team-client";
-import { verifyEd25519Base64Url } from "@openbot/team-client/ed25519";
-import { RemoteTeamDirectoryClient } from "@openbot/team-client/remote-directory";
+import { isQueuedMessageReceipt } from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
+import { TEAM_API_ROUTES } from "@dani-dex/contracts/team-api-routes";
+import { TEAM_MESSAGE_CLIENT_ID_CAPABILITY } from "@dani-dex/contracts/team-protocol/current";
+import type { TeamProtocolV2Json } from "@dani-dex/contracts/team-protocol/v2";
+import { TEAM_PROTOCOL_V3 } from "@dani-dex/contracts/team-protocol/v3";
+import { decodeTeamProtocolSupportV9 } from "@dani-dex/contracts/team-protocol/v9";
+import { runTeamEffect } from "@dani-dex/team-client";
+import { verifyEd25519Base64Url } from "@dani-dex/team-client/ed25519";
+import { RemoteTeamDirectoryClient } from "@dani-dex/team-client/remote-directory";
 import {
   createRemoteTeamPeer,
   MOBILE_ATTACHMENT_BYTES,
   type RemoteFileUpload,
   type RemoteTeamPeerActions,
-} from "@openbot/team-client/remote-peer";
+} from "@dani-dex/team-client/remote-peer";
 
 /** What the extension asks the page to send. The extension has checked the values. */
 interface ShareSendRequest {
@@ -64,7 +64,7 @@ declare global {
   /** The page's globals: the handler that `ShareSender.swift` registers, and the function it calls. */
   interface Window {
     webkit?: { messageHandlers?: { openbot?: { postMessage(message: NativeMessage): Promise<unknown> } } };
-    openbotShareSend?: (request: ShareSendRequest) => Promise<ShareSendResult>;
+    daniDexShareSend?: (request: ShareSendRequest) => Promise<ShareSendResult>;
   }
 }
 
@@ -304,7 +304,7 @@ async function send(request: ShareSendRequest): Promise<void> {
   }
 }
 
-async function openbotShareSend(request: ShareSendRequest): Promise<ShareSendResult> {
+async function daniDexShareSend(request: ShareSendRequest): Promise<ShareSendResult> {
   try {
     await send(request);
     return { ok: true };
@@ -313,4 +313,4 @@ async function openbotShareSend(request: ShareSendRequest): Promise<ShareSendRes
   }
 }
 
-window.openbotShareSend = openbotShareSend;
+window.daniDexShareSend = daniDexShareSend;

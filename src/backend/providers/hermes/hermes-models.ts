@@ -53,10 +53,10 @@ export const DANI_MODEL_ROUTES: readonly HermesModelRoute[] = [
 ] as const;
 
 export function daniRouteUrl(env: NodeJS.ProcessEnv = process.env): string {
-  return env.OPENBOT_DANI_PROXY_URL?.trim() || DEFAULT_PROXY_URL;
+  return env.DANI_DEX_DANI_PROXY_URL?.trim() || DEFAULT_PROXY_URL;
 }
 
-/** The free proxy behind Dani Auto. OPENBOT_DANI_PROXY_URL points it at a proxy on another port or host. */
+/** The free proxy behind Dani Auto. DANI_DEX_DANI_PROXY_URL points it at a proxy on another port or host. */
 export function daniModelRoutes(env: NodeJS.ProcessEnv = process.env): readonly HermesModelRoute[] {
   const url = daniRouteUrl(env);
   return DANI_MODEL_ROUTES.map((route) => ({ ...route, baseUrl: url }));

@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { Effect } from "effect";
 
-const RESTART_MARKER = "OPENBOT_WINDOWS_PACKAGE_RESTART";
+const RESTART_MARKER = "DANI_DEX_WINDOWS_PACKAGE_RESTART";
 
 export const restartOutsideWindowsPackage = Effect.fn("restartOutsideWindowsPackage")(function* (
   environment: NodeJS.ProcessEnv,

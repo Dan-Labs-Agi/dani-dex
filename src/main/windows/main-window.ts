@@ -333,7 +333,7 @@ export function createMainWindowController({
     });
 
     window.once("ready-to-show", () => {
-      performance.mark("openbot:window-ready");
+      performance.mark("dani-dex:window-ready");
       if (
         !windowsKeptHidden &&
         shouldShowDevelopmentWindow({

@@ -1,4 +1,4 @@
-import { errorReference } from "@openbot/user-errors/reference";
+import { errorReference } from "@dani-dex/user-errors/reference";
 import { Cause, type Exit } from "effect";
 
 export interface RemoteRequestRecord {
@@ -37,11 +37,11 @@ export function installRemoteSyncProfileSink(sink: RemoteSyncProfileSink | null)
 }
 
 declare global {
-  var __openbotSyncProfile: RemoteSyncProfileSink | undefined;
+  var __daniDexSyncProfile: RemoteSyncProfileSink | undefined;
 }
 
 function activeSink(): RemoteSyncProfileSink | null {
-  return installed ?? globalThis.__openbotSyncProfile ?? null;
+  return installed ?? globalThis.__daniDexSyncProfile ?? null;
 }
 
 function now(): number {

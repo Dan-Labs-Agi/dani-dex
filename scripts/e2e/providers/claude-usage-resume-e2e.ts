@@ -34,7 +34,7 @@ const OUTPUT = 20;
 const REQUEST_COST = 0.01;
 
 process.env.HOME = home;
-process.env.OPENBOT_CLAUDE_PATH = claudeExecutable;
+process.env.DANI_DEX_CLAUDE_PATH = claudeExecutable;
 mkdirSync(home, { recursive: true });
 mkdirSync(sessionsDir, { recursive: true });
 

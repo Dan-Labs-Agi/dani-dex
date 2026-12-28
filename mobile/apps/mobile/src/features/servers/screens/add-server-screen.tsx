@@ -1,8 +1,8 @@
-import { type InviteLinkOptions, parseInviteUrl, selfHostedApiOrigin } from "@openbot/contracts/invite-links";
-import type { AppFormat, MobileTranslate } from "@openbot/i18n/mobile";
-import { runTeamEffect } from "@openbot/team-client";
-import type { RemoteInvitePreview } from "@openbot/team-client/remote-directory";
-import type { UserErrorDetails } from "@openbot/user-errors";
+import { type InviteLinkOptions, parseInviteUrl, selfHostedApiOrigin } from "@dani-dex/contracts/invite-links";
+import type { AppFormat, MobileTranslate } from "@dani-dex/i18n/mobile";
+import { runTeamEffect } from "@dani-dex/team-client";
+import type { RemoteInvitePreview } from "@dani-dex/team-client/remote-directory";
+import type { UserErrorDetails } from "@dani-dex/user-errors";
 import * as Clipboard from "expo-clipboard";
 import { type Href, router } from "expo-router";
 import { usePreventRemove } from "expo-router/react-navigation";

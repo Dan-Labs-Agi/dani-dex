@@ -30,7 +30,7 @@ const NAME_LIMIT = 80;
 
 const DATABASE = "openbot-backdrops";
 const STORE = "backdrops";
-const CHANGED_CHANNEL = "openbot:custom-backdrops";
+const CHANGED_CHANNEL = "dani-dex:custom-backdrops";
 
 export function customBackdropKind(mimeType: string, size: number): CustomBackdropKind | null {
   const type = (mimeType.split(";", 1)[0] ?? "").trim().toLowerCase();

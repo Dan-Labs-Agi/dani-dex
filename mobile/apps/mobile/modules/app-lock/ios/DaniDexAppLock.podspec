@@ -1,8 +1,8 @@
 Pod::Spec.new do |s|
-  s.name           = 'OpenBotShortcuts'
+  s.name           = 'DaniDexAppLock'
   s.version        = '1.0.0'
-  s.summary        = 'The link between the dani-dex shortcuts and JavaScript'
-  s.description    = 'Gives the requests of the App Intents to JavaScript and the card of a shortcut session to the snippet.'
+  s.summary        = 'App lock signals for dani-dex'
+  s.description    = 'Measures the time that the app is away and tells when the phone locks, so the app can lock itself.'
   s.license        = 'PolyForm-Noncommercial-1.0.0'
   s.author         = 'dani-dex'
   s.homepage       = 'https://openbot.run'

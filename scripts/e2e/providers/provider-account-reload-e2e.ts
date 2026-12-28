@@ -24,8 +24,8 @@ export async function checkProviderAccountReload(): Promise<void> {
   const changes = new EventEmitter();
   const results: { name: string; passed: boolean }[] = [];
   const savedEnvironment = {
-    OPENBOT_CODEX_PATH: process.env.OPENBOT_CODEX_PATH,
-    OPENBOT_CLAUDE_PATH: process.env.OPENBOT_CLAUDE_PATH,
+    DANI_DEX_CODEX_PATH: process.env.DANI_DEX_CODEX_PATH,
+    DANI_DEX_CLAUDE_PATH: process.env.DANI_DEX_CLAUDE_PATH,
   };
 
   const FAKE_CLI = `#!${process.execPath}
@@ -205,7 +205,7 @@ require("node:readline").createInterface({ input: process.stdin }).on("line", (l
       const executable = join(root, `${provider}.cjs`);
       await writeFile(executable, FAKE_CLI);
       await chmod(executable, 0o755);
-      process.env[provider === "codex" ? "OPENBOT_CODEX_PATH" : "OPENBOT_CLAUDE_PATH"] = executable;
+      process.env[provider === "codex" ? "DANI_DEX_CODEX_PATH" : "DANI_DEX_CLAUDE_PATH"] = executable;
       await saveAccount(defaultHome(provider), `${provider}-default@example.invalid`);
     }
     const initial = new ProviderAccountStore(accountsPath, accountsRoot);
@@ -227,7 +227,7 @@ require("node:readline").createInterface({ input: process.stdin }).on("line", (l
           const executable = join(root, `${provider}-updated.cjs`);
           await writeFile(executable, FAKE_CLI);
           await chmod(executable, 0o755);
-          process.env[provider === "codex" ? "OPENBOT_CODEX_PATH" : "OPENBOT_CLAUDE_PATH"] = executable;
+          process.env[provider === "codex" ? "DANI_DEX_CODEX_PATH" : "DANI_DEX_CLAUDE_PATH"] = executable;
         }
       }
       const loaded = new ProviderAccountStore(accountsPath, accountsRoot);

@@ -16,7 +16,7 @@ const CHIEF = require("../../../../assets/chief/dani-chief.webp");
 
 /**
  * Connects the phone to the Dani glasses. The glasses are a Bluetooth microphone and speaker: the
- * `OpenBotGlasses` native module and its foreground service do the work, and this screen is the
+ * `DaniDexGlasses` native module and its foreground service do the work, and this screen is the
  * remote that shows its state.
  */
 export function GlassesScreen() {

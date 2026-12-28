@@ -110,7 +110,7 @@ export const messages = {
   "settings.externalLinks.description":
     "تُفتح هنا الروابط في الدردشات وصفحات تسجيل الدخول وصفحات الفوترة. مع Dani Dex، تُفتح في Dani Dex فقط روابط دردشات النافذة الرئيسية مع الوكلاء على هذا الكمبيوتر. وتُفتح الروابط الأخرى في المتصفح الافتراضي.",
   "settings.externalLinks.defaultBrowser": "المتصفح الافتراضي",
-  "settings.externalLinks.openbot": "Dani Dex",
+  "settings.externalLinks.daniDex": "Dani Dex",
   "settings.externalLinks.defaultBrowserNamed": "المتصفح الافتراضي ({name})",
   "settings.externalLinks.otherApp": "تطبيق آخر…",
   "settings.externalLinks.command": "أمر…",
@@ -458,9 +458,9 @@ export const messages = {
   "settings.mobileConnect.route.title": "كيف تتصل الأجهزة",
   "settings.mobileConnect.route.description": "للهواتف والحواسيب الأخرى وأعضاء الفريق الذين يتصلون بهذا الحاسوب.",
   "settings.mobileConnect.route.chipLabel": "كيف تتصل الأجهزة: {route}",
-  "settings.mobileConnect.route.openbot.title": "عبر Dani Dex",
-  "settings.mobileConnect.route.openbot.badge": "مستحسن",
-  "settings.mobileConnect.route.openbot.description": "يعمل على أي شبكة. الدردشات والملفات مشفّرة بين أجهزتك.",
+  "settings.mobileConnect.route.daniDex.title": "عبر Dani Dex",
+  "settings.mobileConnect.route.daniDex.badge": "مستحسن",
+  "settings.mobileConnect.route.daniDex.description": "يعمل على أي شبكة. الدردشات والملفات مشفّرة بين أجهزتك.",
   "settings.mobileConnect.route.private.title": "شبكة خاصة",
   "settings.mobileConnect.route.private.tailscale": "تم العثور على Tailscale",
   "settings.mobileConnect.route.private.description":

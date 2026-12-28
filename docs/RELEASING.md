@@ -526,8 +526,8 @@ text requires a new app release. Missing entries do not cause a network fallback
 
 The installed desktop version comes from `AppInfo`, not an available update or a remote server.
 In development, `AppInfo` uses `package.json`; Electron otherwise reports its own version.
-The local app profile keeps the highest consumed version in `openbot:whats-new-version`. On the
-first launch of this feature, an existing `openbot:analytics-app-version` can supply the previous
+The local app profile keeps the highest consumed version in `dani-dex:whats-new-version`. On the
+first launch of this feature, an existing `dani-dex:analytics-app-version` can supply the previous
 version; the dialog does not enable analytics. A profile with no previous version gets a silent
 baseline, so onboarding is not covered by release notes. Stable `x.y.z` releases participate;
 unknown versions and prerelease builds do not advance the marker. Downgrades do not lower it.
@@ -679,7 +679,7 @@ starts a release run, but `Validate release tag` stops that run, because the tag
 Installed dani-dex builds check for updates shortly after launch and roughly every hour (60 minutes ±25%). A new version
 goes to a part of the installs first (see [Staged rollout](#staged-rollout)). New versions
 download automatically while **Automatically download updates** is on, which is the default and is
-persisted per user in `openbot-update-preference-v1.json`; with the setting off, a download starts
+persisted per user in `dani-dex-update-preference-v1.json`; with the setting off, a download starts
 only on a user action. The update notice in the sidebar and Settings > Updates show the current
 state and let the user download an available version, then restart into it. The restart action appears as
 soon as the download completes, and no platform installs without that

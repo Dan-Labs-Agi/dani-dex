@@ -324,7 +324,7 @@ export class AgentTasks implements TaskLanes {
         ? taskTitle(messages.findLast((message) => message.author === "user")?.text ?? "") ||
           sourceText("status.agent.branchTitle")
         : branchTitle(source.title, this.#store.titles(input.agentId));
-    const threadId = `openbot-thread-${randomUUID()}`;
+    const threadId = `dani-dex-thread-${randomUUID()}`;
     const staged: string[] = [];
     const record = yield* Effect.gen({ self: this }, function* () {
       const files = new Map<string, AttachmentSummary>();

@@ -8,7 +8,7 @@ import { useText } from "@dani-dex/ui/text";
 import { For } from "solid-js";
 
 const PRODUCT_NAME = "dani-dex";
-const STORAGE_KEY = "openbot.web.phoneBrowser";
+const STORAGE_KEY = "dani-dex.web.phoneBrowser";
 const PHONE_QUERY = "(pointer: coarse) and (max-width: 720px), (pointer: coarse) and (max-height: 500px)";
 
 interface StoreLink {

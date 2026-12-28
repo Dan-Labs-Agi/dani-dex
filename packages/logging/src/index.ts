@@ -544,7 +544,7 @@ function writeTees(prefix: string, line: string): void {
 }
 
 export function createDaniDexLogger(prefix: string, sink?: (line: string) => void, level?: LogLevel): Logger {
-  const threshold = LEVEL_RANK[level ?? resolveLogLevel(process.env.OPENBOT_LOG_LEVEL)];
+  const threshold = LEVEL_RANK[level ?? resolveLogLevel(process.env.DANI_DEX_LOG_LEVEL)];
   const out = sink ?? ((line: string) => process.stdout.write(`${line}\n`));
   const err = sink ?? ((line: string) => process.stderr.write(`${line}\n`));
   const write = (

@@ -94,7 +94,7 @@ struct ShortcutSession: Decodable {
 
   /// Nil when there is no session, or it is for another account than the directory.
   static func read(for directory: ShortcutDirectory) -> ShortcutSession? {
-    guard let accessGroup = Bundle.main.object(forInfoDictionaryKey: "OpenBotShareKeychainGroup") as? String else {
+    guard let accessGroup = Bundle.main.object(forInfoDictionaryKey: "DaniDexShareKeychainGroup") as? String else {
       return nil
     }
     let query: [String: Any] = [

@@ -23,7 +23,7 @@ const authApi = `http://localhost:${apiPort}`;
 
 const build = spawnSync("bun", ["run", "build", "--", "--mode", "development"], {
   cwd: EXTENSION,
-  env: { ...process.env, VITE_OPENBOT_API_URL: authApi },
+  env: { ...process.env, VITE_DANI_DEX_API_URL: authApi },
   stdio: "inherit",
 });
 assert.equal(build.status, 0, "The extension build failed.");

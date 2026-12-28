@@ -11,7 +11,7 @@ import { sqliteD1 } from "./sqlite-d1";
 const ROOT = resolve(import.meta.dirname, "../../..");
 const OUT = join(ROOT, ".dani-build", process.env.WORKER_ISOLATE_REUSE_REPORT ?? "worker-isolate-reuse-e2e");
 const MIGRATIONS = join(ROOT, "apps", "auth-api", "migrations");
-const API = "https://account.openbot.test";
+const API = "https://account.dani-dex.test";
 const NOW = Date.now();
 const DAY_MS = 24 * 60 * 60 * 1000;
 const TOKEN = "account-session-token-0001";
@@ -187,8 +187,8 @@ const env = {
   GITHUB_TOKEN_RATE_LIMITER: limiter,
   AUTH_EXPOSE_DEVELOPMENT_CODE: "true",
   STRIPE_SECRET_KEY: "sk_test_isolate_reuse",
-  REMOTE_SIGNAL_URL: "wss://signal.openbot.test",
-  REMOTE_SIGNAL_HOMES: "eu=wss://eu.signal.openbot.test,us=wss://us.signal.openbot.test",
+  REMOTE_SIGNAL_URL: "wss://signal.dani-dex.test",
+  REMOTE_SIGNAL_HOMES: "eu=wss://eu.signal.dani-dex.test,us=wss://us.signal.dani-dex.test",
   REMOTE_TICKET_KEY_ID: "ticket-1",
   REMOTE_TICKET_PRIVATE_JWK: privateJwk,
   REMOTE_TICKET_PUBLIC_JWKS: publicJwks,

@@ -1,4 +1,4 @@
-import { createRemoteAccountRefresh, runTeamEffect } from "@openbot/team-client";
+import { createRemoteAccountRefresh, runTeamEffect } from "@dani-dex/team-client";
 import { Effect } from "effect";
 import {
   createContext,

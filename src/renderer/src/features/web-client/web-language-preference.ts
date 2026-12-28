@@ -2,7 +2,7 @@ import { type AppLanguage, DEFAULT_APP_LANGUAGE, isAppLanguage } from "@dani-dex
 import { loadLocale, resolveLocale } from "@dani-dex/i18n";
 import { createSignal, onCleanup } from "solid-js";
 
-const STORAGE_KEY = "openbot.web.language";
+const STORAGE_KEY = "dani-dex.web.language";
 
 type LanguageStorage = Pick<Storage, "getItem" | "setItem">;
 

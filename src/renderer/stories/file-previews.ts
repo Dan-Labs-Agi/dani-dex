@@ -35,7 +35,7 @@ Set the provider in \`~/dani-dex/config.json\`:
 }
 \`\`\`
 
-> Migrations are irreversible. No backup of \`openbot.db\` is made before an upgrade.
+> Migrations are irreversible. No backup of \`dani-dex.db\` is made before an upgrade.
 
 | Kind | Rendered as |
 | --- | --- |

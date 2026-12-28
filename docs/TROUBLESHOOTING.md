@@ -26,10 +26,10 @@ curl -fsSL https://claude.ai/install.sh | bash
 claude auth login
 ```
 
-If Codex is installed in a non-standard location, launch dani-dex with `OPENBOT_CODEX_PATH` set to the
+If Codex is installed in a non-standard location, launch dani-dex with `DANI_DEX_CODEX_PATH` set to the
 absolute Codex executable path.
 
-For a non-standard Claude location, set `OPENBOT_CLAUDE_PATH` to the absolute Claude executable path.
+For a non-standard Claude location, set `DANI_DEX_CLAUDE_PATH` to the absolute Claude executable path.
 
 ## The Linux AppImage exits immediately
 
@@ -87,7 +87,7 @@ stop in a row turns it off. An update with a new Chromium version tries the GPU 
 ignores these files when dani-dex 0.75.0 or earlier wrote them: those versions could write them by
 mistake after a reboot or a GPU reset. A GPU process restart after a lost GPU context, for example
 after suspend, does not count. A GPU process that stops while dani-dex quits or the computer shuts down
-or restarts does not count either. A server (`OPENBOT_SERVER=1` or a hosted server) always renders on the
+or restarts does not count either. A server (`DANI_DEX_SERVER=1` or a hosted server) always renders on the
 CPU, and its browser runs WebGL on the CPU (SwiftShader) for sites such as the Figma editor. A GPU
 process crash on a server writes `gpu-crash.json` and turns off WebGL at the next start. Chromium
 also renders on the CPU when it blocks the GPU driver, for example in a remote desktop.
@@ -103,8 +103,8 @@ Chromium can leave the window empty, and KDE then shows only a 1x1 taskbar entry
 on Wayland. To stay on Wayland, start dani-dex with `--ozone-platform=wayland`.
 
 - To try the GPU again, for example after a driver update, remove the file. The log names it.
-- To always use the GPU, start dani-dex with `OPENBOT_DISABLE_GPU=0`. A server ignores this value.
-- If dani-dex stops at each start, start it with `OPENBOT_DISABLE_GPU=1` to always render on the CPU.
+- To always use the GPU, start dani-dex with `DANI_DEX_DISABLE_GPU=0`. A server ignores this value.
+- If dani-dex stops at each start, start it with `DANI_DEX_DISABLE_GPU=1` to always render on the CPU.
   This value also turns off WebGL.
 
 ## dani-dex does not start on Linux when the monitor is off
@@ -130,7 +130,7 @@ repair an installed release, because the application uses only its bundled drive
 
 In a development checkout, run `bun run prepare:cua-driver`, then press **Try again** in the panel.
 This command writes the same pinned build the release ships.
-`bun run cua-driver:doctor` reports which binary dani-dex would use, and `OPENBOT_CUA_DRIVER_PATH`
+`bun run cua-driver:doctor` reports which binary dani-dex would use, and `DANI_DEX_CUA_DRIVER_PATH`
 selects a different one. The installed application ignores that variable: it runs only the driver it
 was released with.
 
@@ -160,7 +160,7 @@ A driver call usually takes a few seconds or less. To see the time of each call,
 a terminal. Each driver call that takes 5 seconds or more shows in its output as `Computer Use
 driver answered`, with the tool name and the milliseconds. A call that gets no answer before the
 agent closes the connection shows as `Computer Use driver did not answer`. Set
-`OPENBOT_LOG_LEVEL=debug` to show every call. The log does not contain what the agent typed.
+`DANI_DEX_LOG_LEVEL=debug` to show every call. The log does not contain what the agent typed.
 
 Most of the time in a slow step is the model. Its time depends on the model and on the reasoning
 effort in the agent settings: a high effort can use tens of seconds before each action. For
@@ -188,7 +188,7 @@ If the chat is still missing, quit dani-dex and read the file directly. This rep
 agent currently claims, and the number of messages waiting in each:
 
 ```sh
-sqlite3 "$HOME/Library/Application Support/dani-dex/openbot.db" \
+sqlite3 "$HOME/Library/Application Support/dani-dex/dani-dex.db" \
   "SELECT t.thread_id, t.agent_id, (SELECT count(*) FROM projection_thread_messages m
      WHERE m.thread_id = t.thread_id) AS messages
    FROM projection_threads t
@@ -211,11 +211,12 @@ workspace, while a release from before that repair refuses to start over the sam
 If the current version still stops, quit dani-dex and read the profile it names. On macOS:
 
 ```sh
-sqlite3 "$HOME/Library/Application Support/dani-dex/openbot.db" \
+sqlite3 "$HOME/Library/Application Support/dani-dex/dani-dex.db" \
   "SELECT agent_json FROM projection_agents WHERE agent_id = '<id>';"
 ```
 
-On Windows, the same file is at `%APPDATA%\dani-dex\openbot.db`.
+On Windows, the same file is at `%APPDATA%\dani-dex\dani-dex.db`. On an install that began with an earlier
+release, the file name is `openbot.db` on each system.
 
 Report the field the message names, together with the details below. The output holds your own file
 paths, so review it before you publish it.

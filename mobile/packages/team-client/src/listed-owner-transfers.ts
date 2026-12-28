@@ -1,4 +1,4 @@
-import type { OwnerTransfer } from "@openbot/contracts/owner-transfer";
+import type { OwnerTransfer } from "@dani-dex/contracts/owner-transfer";
 
 function transferKey(transfers: readonly OwnerTransfer[]): string {
   return transfers

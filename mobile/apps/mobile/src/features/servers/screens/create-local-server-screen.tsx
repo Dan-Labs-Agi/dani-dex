@@ -1,6 +1,6 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { HostLocalServer } from "@openbot/team-client/team-admin-requests";
-import type { UserErrorDetails } from "@openbot/user-errors";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import type { HostLocalServer } from "@dani-dex/team-client/team-admin-requests";
+import type { UserErrorDetails } from "@dani-dex/user-errors";
 import { useQuery } from "@tanstack/react-query";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { usePreventRemove } from "expo-router/react-navigation";

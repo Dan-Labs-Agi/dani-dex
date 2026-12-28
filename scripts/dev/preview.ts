@@ -13,7 +13,7 @@ const executable = resolvePackageBin(projectRoot, "electron-vite");
 const target = cliSpawnTarget(executable, ["preview", ...process.argv.slice(2)]);
 const child = spawn(target.command, target.args, {
   cwd: projectRoot,
-  env: { ...withoutElectronRuntimeFlags(process.env), OPENBOT_APP_VARIANT: "preview" },
+  env: { ...withoutElectronRuntimeFlags(process.env), DANI_DEX_APP_VARIANT: "preview" },
   stdio: "inherit",
   shell: false,
   windowsVerbatimArguments: target.windowsVerbatimArguments,

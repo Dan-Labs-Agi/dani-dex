@@ -12,7 +12,7 @@ import { createEffect, createStore } from "solid-js";
 import { z } from "zod";
 import { actionToast } from "../../action-toast";
 
-const REMINDER_STORAGE_KEY = "openbot:server-plan-reminders";
+const REMINDER_STORAGE_KEY = "dani-dex:server-plan-reminders";
 const REMINDER_INTERVAL_MS = 24 * 60 * 60_000;
 const DAILY_START_REMINDER_DAYS = 3;
 const PLAN_FOCUS_REFRESH_MS = 30_000;

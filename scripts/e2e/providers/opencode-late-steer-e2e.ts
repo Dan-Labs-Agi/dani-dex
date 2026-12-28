@@ -92,7 +92,7 @@ async function race(order: Order): Promise<RaceResult> {
     ].join("\n"),
   );
   await chmod(executable, 0o755);
-  process.env.OPENBOT_OPENCODE_PATH = executable;
+  process.env.DANI_DEX_OPENCODE_PATH = executable;
 
   const database = new DaniDexDatabase(join(folder, "user-data"));
   const store = new AgentStore(join(folder, "user-data"), home, database);

@@ -1,6 +1,10 @@
-import { siteLimitForPlan } from "@openbot/contracts/billing";
-import type { HostedServerCatalogPlan, HostedServerList, HostedServerSummary } from "@openbot/contracts/hosted-servers";
-import type { MobileTextKey } from "@openbot/i18n/mobile";
+import { siteLimitForPlan } from "@dani-dex/contracts/billing";
+import type {
+  HostedServerCatalogPlan,
+  HostedServerList,
+  HostedServerSummary,
+} from "@dani-dex/contracts/hosted-servers";
+import type { MobileTextKey } from "@dani-dex/i18n/mobile";
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { Button, Chip, Skeleton, Typography } from "heroui-native";

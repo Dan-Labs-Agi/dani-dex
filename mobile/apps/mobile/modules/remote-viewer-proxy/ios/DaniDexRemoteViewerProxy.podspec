@@ -1,8 +1,8 @@
 Pod::Spec.new do |s|
-  s.name           = 'OpenBotQuickActions'
+  s.name           = 'DaniDexRemoteViewerProxy'
   s.version        = '1.0.0'
-  s.summary        = 'Home Screen quick actions for dani-dex'
-  s.description    = 'Sets the quick actions of the app icon and gives each chosen action to JavaScript.'
+  s.summary        = 'Loopback HTTP and WebSocket server for the dani-dex remote desktop viewer'
+  s.description    = 'Listens on 127.0.0.1 and gives each HTTP request and WebSocket message to JavaScript, which sends it to the host.'
   s.license        = 'PolyForm-Noncommercial-1.0.0'
   s.author         = 'dani-dex'
   s.homepage       = 'https://openbot.run'

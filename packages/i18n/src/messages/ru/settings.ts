@@ -113,7 +113,7 @@ export const messages = {
   "settings.externalLinks.description":
     "Здесь открываются ссылки из чатов, страниц входа и оплаты. При выборе Dani Dex в Dani Dex открываются только ссылки из чатов главного окна с агентами на этом компьютере. Остальные ссылки открываются в основном браузере.",
   "settings.externalLinks.defaultBrowser": "Основной браузер",
-  "settings.externalLinks.openbot": "Dani Dex",
+  "settings.externalLinks.daniDex": "Dani Dex",
   "settings.externalLinks.defaultBrowserNamed": "Основной браузер ({name})",
   "settings.externalLinks.otherApp": "Другое приложение…",
   "settings.externalLinks.command": "Команда…",
@@ -463,9 +463,9 @@ export const messages = {
   "settings.mobileConnect.route.description":
     "Для телефонов, других компьютеров и участников команды, которые подключаются к этому компьютеру.",
   "settings.mobileConnect.route.chipLabel": "Как подключаются устройства: {route}",
-  "settings.mobileConnect.route.openbot.title": "Через Dani Dex",
-  "settings.mobileConnect.route.openbot.badge": "Рекомендуется",
-  "settings.mobileConnect.route.openbot.description":
+  "settings.mobileConnect.route.daniDex.title": "Через Dani Dex",
+  "settings.mobileConnect.route.daniDex.badge": "Рекомендуется",
+  "settings.mobileConnect.route.daniDex.description":
     "Работает в любой сети. Чаты и файлы шифруются между вашими устройствами.",
   "settings.mobileConnect.route.private.title": "Частная сеть",
   "settings.mobileConnect.route.private.tailscale": "Найден Tailscale",

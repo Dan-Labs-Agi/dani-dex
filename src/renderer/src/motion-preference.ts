@@ -6,8 +6,8 @@ type MotionEffect = "backgroundBlur" | "movingFaces";
 const MOTION_EFFECTS: readonly MotionEffect[] = ["backgroundBlur", "movingFaces"];
 
 const STORAGE_KEYS = {
-  backgroundBlur: "openbot:background-blur",
-  movingFaces: "openbot:moving-faces",
+  backgroundBlur: "dani-dex:background-blur",
+  movingFaces: "dani-dex:moving-faces",
 } as const satisfies Record<MotionEffect, string>;
 
 const OFF_ATTRIBUTES = {

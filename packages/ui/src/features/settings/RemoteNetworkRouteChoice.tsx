@@ -28,11 +28,11 @@ export function RemoteNetworkRouteChoice(props: RemoteNetworkRouteChoiceProps) {
           <span class="settings-mobile-route-dot" aria-hidden="true" />
           <span class="settings-mobile-route-text">
             <RadioGroup.ItemLabel class="settings-mobile-route-name">
-              {t("settings.mobileConnect.route.openbot.title")}
-              <Badge variant="info-light">{t("settings.mobileConnect.route.openbot.badge")}</Badge>
+              {t("settings.mobileConnect.route.daniDex.title")}
+              <Badge variant="info-light">{t("settings.mobileConnect.route.daniDex.badge")}</Badge>
             </RadioGroup.ItemLabel>
             <RadioGroup.ItemDescription class="settings-mobile-route-hint">
-              {t("settings.mobileConnect.route.openbot.description")}
+              {t("settings.mobileConnect.route.daniDex.description")}
             </RadioGroup.ItemDescription>
           </span>
         </RadioGroup.ItemControl>

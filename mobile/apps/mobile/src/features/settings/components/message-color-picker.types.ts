@@ -1,4 +1,4 @@
-import type { AvatarColor } from "@openbot/contracts/ipc";
+import type { AvatarColor } from "@dani-dex/contracts/ipc";
 
 export interface MessageColorPickerProps {
   value: AvatarColor;

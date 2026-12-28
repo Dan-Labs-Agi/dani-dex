@@ -11,7 +11,7 @@ await mkdir(out, { recursive: true });
 
 const port = Number(process.env.FREE_ROUTE_ACCOUNT_PORT ?? 3917);
 const service = await startLocalAccountService({ state: join(out, "account"), port });
-process.env.OPENBOT_AUTH_API_URL = service.origin;
+process.env.DANI_DEX_AUTH_API_URL = service.origin;
 const token = await service.signIn("free-route@example.com");
 const proxy = await startDaniHostedProxy({ token: () => token, port: 0 });
 assert.ok(proxy);

@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
-import type { AgentProviderId } from "@openbot/contracts/ipc";
+import type { AgentProviderId } from "@dani-dex/contracts/ipc";
 import { steerNoteFor } from "../src/backend/agent/queue-controls";
 import { resolveClaudeCli } from "../src/backend/cli";
 import { runCauseEffect } from "../src/backend/effect-boundary";
@@ -14,7 +14,7 @@ import { observedQuery, startClaudeAgent } from "./claude-agent-harness";
 type Provider = Extract<AgentProviderId, "claude" | "codex">;
 type Event = { at: number; kind: "tool" | "text"; detail: string };
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/steer-framing-bench");
+const OUT = resolve(import.meta.dirname, "../.dani-build/steer-framing-bench");
 const RUNTIMES = join(homedir(), "Library/Application Support/dani-dex/provider-runtimes");
 const CLAUDE_BIN = process.env.STEER_BENCH_CLAUDE ?? join(RUNTIMES, "claude/darwin-arm64/2.1.330/bin/claude");
 const CODEX_BIN = process.env.STEER_BENCH_CODEX ?? join(RUNTIMES, "codex/darwin-arm64/0.171.0/bin/codex");

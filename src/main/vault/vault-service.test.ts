@@ -19,7 +19,7 @@ let path: string;
 
 beforeEach(async () => {
   directory = await mkdtemp(join(tmpdir(), "dani-dex-vault-"));
-  path = join(directory, "openbot-vault-v1.json");
+  path = join(directory, "dani-dex-vault-v1.json");
 });
 
 afterEach(async () => {

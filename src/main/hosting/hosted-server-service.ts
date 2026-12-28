@@ -42,8 +42,8 @@ const RUNNING_REFRESH_INTERVAL_MS = 15_000;
 export type HostedServerAuthClient = AccountRequestClient;
 
 export function takeHostingDeveloperKey(environment: NodeJS.ProcessEnv, isPackaged: boolean): string | null {
-  const key = environment.OPENBOT_HOSTING_DEVELOPER_KEY?.trim() || null;
-  delete environment.OPENBOT_HOSTING_DEVELOPER_KEY;
+  const key = environment.DANI_DEX_HOSTING_DEVELOPER_KEY?.trim() || null;
+  delete environment.DANI_DEX_HOSTING_DEVELOPER_KEY;
   return isPackaged ? null : key;
 }
 

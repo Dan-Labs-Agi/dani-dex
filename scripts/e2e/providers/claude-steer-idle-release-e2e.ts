@@ -41,7 +41,7 @@ const STEERED_MESSAGE = "Please also answer this.";
 const LATE_ANSWER = "Answer of the late steer.";
 
 process.env.HOME = home;
-process.env.OPENBOT_CLAUDE_PATH = claudeExecutable;
+process.env.DANI_DEX_CLAUDE_PATH = claudeExecutable;
 process.env.CLAUDE_CONFIG_DIR = claudeConfig;
 mkdirSync(projectsDir, { recursive: true });
 

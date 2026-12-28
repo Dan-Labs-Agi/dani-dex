@@ -273,11 +273,11 @@ function OpenedMenu({
   takePendingOpen,
 }: OpenedMenuProps) {
   const tokens = useCSSVariable([
-    "--openbot-text-primary",
-    "--openbot-text-muted",
-    "--openbot-danger-text",
-    "--openbot-border-grouped",
-    "--openbot-bg-control-active",
+    "--dani-text-primary",
+    "--dani-text-muted",
+    "--dani-danger-text",
+    "--dani-border-grouped",
+    "--dani-bg-control-active",
   ]);
   const colors: MenuColors = {
     text: String(tokens[0]),

@@ -6,8 +6,8 @@ import {
   ReportQueue,
   type ReportStorage,
   telemetryIO,
-} from "@openbot/telemetry";
-import { errorReference } from "@openbot/user-errors";
+} from "@dani-dex/telemetry";
+import { errorReference } from "@dani-dex/user-errors";
 import { Effect } from "effect";
 import { randomUUID } from "expo-crypto";
 import { Alert, type AlertButton, Platform } from "react-native";

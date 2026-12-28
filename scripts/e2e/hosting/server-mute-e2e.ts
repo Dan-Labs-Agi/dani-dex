@@ -139,7 +139,7 @@ async function step<T>(name: string, run: () => Promise<T>): Promise<T> {
   }
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-server-mute-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-server-mute-"));
 const userData = join(root, "user-data");
 const serversPath = join(userData, "remote-servers.json");
 const unused = () => Effect.die(new Error("Not used by this check."));
@@ -201,7 +201,7 @@ const database = new DaniDexDatabase(userData);
 const agentStore = new AgentStore(userData, join(root, "home"), database);
 const mailbox = new MailboxStore(userData, agentStore.sharedRoot, agentStore.database);
 const sidebar = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));
-const team = new TeamStore(join(userData, "openbot-team-server-v2.json"));
+const team = new TeamStore(join(userData, "dani-dex-team-server-v2.json"));
 let manager = new RemoteServerManager(serversPath, cipher, centralAccount, { appVersion: APP_VERSION });
 let agents: AgentService | undefined;
 let restarted = () => {};

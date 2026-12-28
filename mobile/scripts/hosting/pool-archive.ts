@@ -27,7 +27,7 @@ export interface UploadedPart {
 export const archiveScript = (machineHosting: string) => `
 set -euo pipefail
 recipient=$1 part_bytes=$2
-dir=$(mktemp -d /var/tmp/openbot-archive.XXXXXX)
+dir=$(mktemp -d /var/tmp/dani-dex-archive.XXXXXX)
 trap 'rm -rf "$dir"' EXIT
 cat >"$dir/urls"
 cat >"$dir/part.sh" <<'PART'

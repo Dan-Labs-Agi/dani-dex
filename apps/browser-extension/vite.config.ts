@@ -16,7 +16,7 @@ function loopbackCaptureUrl(value: string | undefined): string | null {
 }
 
 function analyticsUrl(apiUrl: string, development: boolean): string {
-  const capture = loopbackCaptureUrl(process.env.OPENBOT_ANALYTICS_CAPTURE_URL);
+  const capture = loopbackCaptureUrl(process.env.DANI_DEX_ANALYTICS_CAPTURE_URL);
   if (capture) return capture;
   return !development && apiUrl === PRODUCTION_API_URL ? PRODUCTION_ANALYTICS_URL : "";
 }
@@ -98,16 +98,16 @@ function xContentScript(development: boolean): Plugin {
 
 export default defineConfig(({ mode }) => {
   const development = mode === "development";
-  const apiUrl = process.env.VITE_OPENBOT_API_URL ?? PRODUCTION_API_URL;
-  const webUrl = process.env.VITE_OPENBOT_WEB_URL ?? (process.env.VITE_OPENBOT_API_URL ? apiUrl : PRODUCTION_WEB_URL);
+  const apiUrl = process.env.VITE_DANI_DEX_API_URL ?? PRODUCTION_API_URL;
+  const webUrl = process.env.VITE_DANI_DEX_WEB_URL ?? (process.env.VITE_DANI_DEX_API_URL ? apiUrl : PRODUCTION_WEB_URL);
   return {
     base: "./",
     define: {
-      "import.meta.env.VITE_OPENBOT_API_URL": JSON.stringify(apiUrl),
-      "import.meta.env.VITE_OPENBOT_WEB_URL": JSON.stringify(webUrl),
-      "import.meta.env.VITE_OPENBOT_ANALYTICS_URL": JSON.stringify(analyticsUrl(apiUrl, development)),
-      "import.meta.env.VITE_OPENBOT_X_RULES_URL": JSON.stringify(
-        (development && process.env.VITE_OPENBOT_X_RULES_URL) || `${apiUrl}${X_PAGE_RULES_ROUTE}`,
+      "import.meta.env.VITE_DANI_DEX_API_URL": JSON.stringify(apiUrl),
+      "import.meta.env.VITE_DANI_DEX_WEB_URL": JSON.stringify(webUrl),
+      "import.meta.env.VITE_DANI_DEX_ANALYTICS_URL": JSON.stringify(analyticsUrl(apiUrl, development)),
+      "import.meta.env.VITE_DANI_DEX_X_RULES_URL": JSON.stringify(
+        (development && process.env.VITE_DANI_DEX_X_RULES_URL) || `${apiUrl}${X_PAGE_RULES_ROUTE}`,
       ),
     },
     resolve: { dedupe: ["solid-js", "@solidjs/web", "@solidjs/signals"] },

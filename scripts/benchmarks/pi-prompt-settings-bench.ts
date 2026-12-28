@@ -77,7 +77,7 @@ const VARIANTS: Variant[] = [
 
 const MEASURE_EXTENSION = `import { appendFileSync } from "node:fs";
 export default function (pi) {
-  const file = process.env.OPENBOT_BENCH_MEASURE_FILE;
+  const file = process.env.DANI_DEX_BENCH_MEASURE_FILE;
   if (!file) return;
   const write = (record) => appendFileSync(file, JSON.stringify(record) + "\\n");
   pi.on("before_provider_request", (event) => {
@@ -149,13 +149,13 @@ const report: { cli: { executable: string; version: string }; model: string; tok
 };
 
 function git(cwd: string, ...args: string[]): void {
-  execFileSync("git", ["-c", "user.name=dani-dex", "-c", "user.email=e2e@openbot.invalid", ...args], { cwd });
+  execFileSync("git", ["-c", "user.name=dani-dex", "-c", "user.email=e2e@dani-dex.invalid", ...args], { cwd });
 }
 
 const quote = (value: string) => `'${value.replaceAll("'", `'\\''`)}'`;
 
 const BRIDGE_SCRIPT = `const changes = JSON.parse(process.argv[2]);
-const servers = JSON.parse(process.env.OPENBOT_PI_MCP_SERVERS || "[]").map((server) => {
+const servers = JSON.parse(process.env.DANI_DEX_PI_MCP_SERVERS || "[]").map((server) => {
   if (server.config.exposure !== "direct") return server;
   const config = { ...server.config, ...changes };
   for (const key of Object.keys(config)) if (config[key] === null) delete config[key];
@@ -171,7 +171,7 @@ async function wrapper(folder: string, extra: string[], bridge?: BridgeChange): 
   if (bridge) {
     const script = join(folder, "bridge.mjs");
     await writeFile(script, BRIDGE_SCRIPT);
-    change = `OPENBOT_PI_MCP_SERVERS=$(${quote(process.execPath)} ${quote(script)} ${quote(JSON.stringify(bridge))})\nexport OPENBOT_PI_MCP_SERVERS\n`;
+    change = `DANI_DEX_PI_MCP_SERVERS=$(${quote(process.execPath)} ${quote(script)} ${quote(JSON.stringify(bridge))})\nexport DANI_DEX_PI_MCP_SERVERS\n`;
   }
   await writeFile(
     path,
@@ -264,7 +264,7 @@ for (const variant of variants) {
   };
   const runTurn = async (step: string, prompt: string) => {
     const file = join(folder, `${step}.jsonl`);
-    process.env.OPENBOT_BENCH_MEASURE_FILE = file;
+    process.env.DANI_DEX_BENCH_MEASURE_FILE = file;
     const threadId = await runCauseEffect(
       client.request(
         "thread/start",

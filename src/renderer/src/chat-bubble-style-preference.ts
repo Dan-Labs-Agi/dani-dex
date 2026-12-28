@@ -5,7 +5,7 @@ import {
 } from "@dani-dex/ui/features/conversation/own-bubble";
 import { createSignal } from "solid-js";
 
-const CHAT_BUBBLE_STYLE_STORAGE_KEY = "openbot:chat-bubble-style";
+const CHAT_BUBBLE_STYLE_STORAGE_KEY = "dani-dex:chat-bubble-style";
 
 let unsavedPreference: ChatBubbleStyle | undefined;
 

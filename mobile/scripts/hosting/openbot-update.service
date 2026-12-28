@@ -1,5 +1,5 @@
 [Unit]
-Description=Stage an dani-dex update
+Description=Stage a dani-dex update
 Wants=network-online.target
 After=network-online.target
 

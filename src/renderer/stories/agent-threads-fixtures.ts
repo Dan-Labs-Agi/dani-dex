@@ -2,7 +2,7 @@ import type { AgentTask, ConversationMessage, ConversationSnapshot, QueueDeliver
 import type { MockDaniDexOptions } from "../src/preview/mock-dani-dex";
 
 export const AGENT_ID = "chief";
-export const TABS_KEY = "openbot:thread-tabs:v1";
+export const TABS_KEY = "dani-dex:thread-tabs:v1";
 
 function message(id: string, author: "user" | "assistant", text: string, createdAt: string): ConversationMessage {
   return { id, author, source: author, text, createdAt, status: "completed" };

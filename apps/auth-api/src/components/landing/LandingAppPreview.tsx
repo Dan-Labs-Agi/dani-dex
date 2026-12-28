@@ -11,9 +11,9 @@ const LANDING_PREVIEW_LOAD_DELAY_MS = 300;
 const LANDING_PREVIEW_REVEAL_FALLBACK_MS = 240;
 
 const LANDING_PREVIEW_MARKS = {
-  ready: "openbot:landing-preview:ready",
-  shown: "openbot:landing-preview:shown",
-  src: "openbot:landing-preview:src",
+  ready: "dani-dex:landing-preview:ready",
+  shown: "dani-dex:landing-preview:shown",
+  src: "dani-dex:landing-preview:src",
 } as const;
 
 function readDuration(name: string, fallback: number): number {

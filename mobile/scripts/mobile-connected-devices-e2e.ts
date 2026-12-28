@@ -5,13 +5,13 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { DatabaseSync } from "node:sqlite";
-import { type MobileConnectHostBinding, parseMobileConnectUrl } from "@openbot/contracts/mobile-connect";
-import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
+import { type MobileConnectHostBinding, parseMobileConnectUrl } from "@dani-dex/contracts/mobile-connect";
+import { isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { CentralAuthManager } from "../src/main/central-auth-manager";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", "mobile-connected-devices-e2e");
+const OUT = join(ROOT, ".dani-build", "mobile-connected-devices-e2e");
 const MIGRATIONS = join(ROOT, "apps", "auth-api", "migrations");
 const SERVER = join(ROOT, "apps", "auth-api", "scripts", "mobile-connected-devices-server.ts");
 const START_LIMIT_MS = 20_000;
@@ -77,7 +77,7 @@ function startAccountServer(databasePath: string): Promise<{ child: ChildProcess
   });
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-mobile-connected-devices-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-mobile-connected-devices-"));
 const databasePath = join(root, "auth.db");
 const database = new DatabaseSync(databasePath);
 database.exec("PRAGMA foreign_keys = ON");

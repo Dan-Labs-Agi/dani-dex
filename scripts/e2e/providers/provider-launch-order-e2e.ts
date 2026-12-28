@@ -78,10 +78,10 @@ const pi = join(root, "bin", "pi");
 const codex = join(root, "bin", "codex");
 const piDirectory = join(root, "pi-agent");
 const report: Report = { passed: false };
-const names = ["OPENBOT_PI_PATH", "OPENBOT_CODEX_PATH", "PI_CODING_AGENT_DIR", "FAKE_LAUNCH_LOG"] as const;
+const names = ["DANI_DEX_PI_PATH", "DANI_DEX_CODEX_PATH", "PI_CODING_AGENT_DIR", "FAKE_LAUNCH_LOG"] as const;
 const saved = names.map((name) => [name, process.env[name]] as const);
-process.env.OPENBOT_PI_PATH = pi;
-process.env.OPENBOT_CODEX_PATH = codex;
+process.env.DANI_DEX_PI_PATH = pi;
+process.env.DANI_DEX_CODEX_PATH = codex;
 process.env.PI_CODING_AGENT_DIR = piDirectory;
 process.env.FAKE_LAUNCH_LOG = log;
 

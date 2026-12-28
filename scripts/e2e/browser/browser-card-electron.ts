@@ -31,9 +31,9 @@ const CARD: VaultCardSecret = {
   nameOnCard: "Ada Lovelace",
 };
 const CARD_ID = "card-fixture";
-const CHECKOUT = "https://checkout.openbot.test";
-const SCRIPTED = "https://scripted.openbot.test";
-const SHOP = "https://shop.openbot.test";
+const CHECKOUT = "https://checkout.dani-dex.test";
+const SCRIPTED = "https://scripted.dani-dex.test";
+const SHOP = "https://shop.dani-dex.test";
 const PAYMENTS = "https://payments.cardfixture.test";
 
 const snapshotSchema = z.object({

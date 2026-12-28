@@ -4,12 +4,12 @@ import {
   fileReferenceName,
   fileReferenceTone,
   isFileReference,
-} from "@openbot/brand/file-reference";
-import { chatMathStart } from "@openbot/contracts/chat-math";
-import { chatPreviewKind } from "@openbot/contracts/chat-preview";
-import { chatTagReferences } from "@openbot/contracts/chat-tag-references";
-import { markdownInlinePlainText } from "@openbot/contracts/markdown-preview-text";
-import type { MobileTranslate } from "@openbot/i18n/mobile";
+} from "@dani-dex/brand/file-reference";
+import { chatMathStart } from "@dani-dex/contracts/chat-math";
+import { chatPreviewKind } from "@dani-dex/contracts/chat-preview";
+import { chatTagReferences } from "@dani-dex/contracts/chat-tag-references";
+import { markdownInlinePlainText } from "@dani-dex/contracts/markdown-preview-text";
+import type { MobileTranslate } from "@dani-dex/i18n/mobile";
 import * as Linking from "expo-linking";
 import { Typography } from "heroui-native";
 import { useThemeColor } from "heroui-native/hooks";
@@ -198,14 +198,14 @@ function sourceEntries<T>(values: T[], source: (value: T) => string) {
 }
 
 const FILE_TONE_COLORS: Record<FileReferenceTone, [string, string]> = {
-  source: ["--openbot-file-blue", "--openbot-file-blue-soft"],
-  script: ["--openbot-file-yellow", "--openbot-file-yellow-soft"],
-  markup: ["--openbot-file-orange", "--openbot-file-orange-soft"],
-  style: ["--openbot-file-teal", "--openbot-file-teal-soft"],
-  data: ["--openbot-file-green", "--openbot-file-green-soft"],
-  document: ["--openbot-file-red", "--openbot-file-red-soft"],
-  media: ["--openbot-file-pink", "--openbot-file-pink-soft"],
-  default: ["--openbot-file-default", "--openbot-file-default-soft"],
+  source: ["--dani-file-blue", "--dani-file-blue-soft"],
+  script: ["--dani-file-yellow", "--dani-file-yellow-soft"],
+  markup: ["--dani-file-orange", "--dani-file-orange-soft"],
+  style: ["--dani-file-teal", "--dani-file-teal-soft"],
+  data: ["--dani-file-green", "--dani-file-green-soft"],
+  document: ["--dani-file-red", "--dani-file-red-soft"],
+  media: ["--dani-file-pink", "--dani-file-pink-soft"],
+  default: ["--dani-file-default", "--dani-file-default-soft"],
 };
 
 function CodeFileReference({
@@ -691,11 +691,11 @@ function withAlpha(color: string, alpha: string): string {
 
 function MarkdownTable({ token, presentation }: { token: Tokens.Table; presentation: TextPresentation }) {
   const [canvas, textColor = "", control = "", headerText, text] = useCSSVariable([
-    "--openbot-bg-native-canvas",
-    "--openbot-text-primary",
-    "--openbot-bg-control",
-    "--openbot-data-table-header-text",
-    "--openbot-data-table-text",
+    "--dani-bg-native-canvas",
+    "--dani-text-primary",
+    "--dani-bg-control",
+    "--dani-data-table-header-text",
+    "--dani-data-table-text",
   ]).map((value) => (value === undefined ? "" : String(value)));
   const { tone } = presentation;
   const solidCard = useSolidChatFill(PLAIN_BUBBLE_SHARE);
@@ -1120,7 +1120,7 @@ export const ChatMarkdown = memo(function ChatMarkdown({
   );
   const { tokens: visibleTokens, flushed } = useReplyPlayback(reveal, playback);
   const themeForeground = useThemeColor("foreground");
-  const textColor = String(useCSSVariable("--openbot-text-primary"));
+  const textColor = String(useCSSVariable("--dani-text-primary"));
   const chipBackground = tone?.chip ?? withAlpha(textColor, "14");
   const codeColor = tone?.foreground ?? themeForeground;
   const { t } = useText();

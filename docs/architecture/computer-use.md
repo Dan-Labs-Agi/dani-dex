@@ -63,7 +63,7 @@ needs. A packaged build reads the copy under `resources/cua-driver` and nothing 
 is pinned and signed against that build and an environment variable must not decide which program
 drives the user's desktop; a release without the binary reports no driver. In a checkout
 `resolveCuaDriver` also reads an override, an install directory and `PATH`, so a developer can point
-`OPENBOT_CUA_DRIVER_PATH` at another build.
+`DANI_DEX_CUA_DRIVER_PATH` at another build.
 
 dani-dex draws the agent cursor in its own per-display overlays for every display layout. The
 runtime starts `serve` with `--no-overlay`. The driver's overlay covers only the main display and

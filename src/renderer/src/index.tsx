@@ -1,3 +1,4 @@
+import "./legacy-storage-keys";
 import { installPointerFocusGuard } from "@dani-dex/ui/pointer-focus";
 import { render } from "@solidjs/web";
 import "katex/contrib/copy-tex";
@@ -19,7 +20,7 @@ if (!root) {
   throw new Error("Renderer root element was not found.");
 }
 
-performance.mark("openbot:renderer-start");
+performance.mark("dani-dex:renderer-start");
 if (__DANI_DEX_PERF_PROBES__) {
   const { installRendererPerfProbes } = await import("./perf-probes");
   installRendererPerfProbes();

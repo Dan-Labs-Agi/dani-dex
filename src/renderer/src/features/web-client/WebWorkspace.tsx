@@ -435,7 +435,7 @@ const CONNECTING_STATUS: AgentStatus = {
 };
 const WEB_APP_INFO: AppInfo = { name: "dani-dex", version: "web", platform: "darwin", variant: "production" };
 const PHONE_QUERY = "(max-width: 720px)";
-const QUEUE_EDIT_ACCOUNT_KEY = "openbot.web.queue-edit-account";
+const QUEUE_EDIT_ACCOUNT_KEY = "dani-dex.web.queue-edit-account";
 const SEARCH_ROUTINE_REQUESTS = 4;
 const SIDEBAR_WAIT_MS = 5000;
 

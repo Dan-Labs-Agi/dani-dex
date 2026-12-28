@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { AgentEvent, BrowserTab, ConversationSnapshot } from "@openbot/contracts/ipc";
-import { uiBlockAnswersFromResponse } from "@openbot/contracts/ui-blocks";
+import type { AgentEvent, BrowserTab, ConversationSnapshot } from "@dani-dex/contracts/ipc";
+import { uiBlockAnswersFromResponse } from "@dani-dex/contracts/ui-blocks";
 import { Effect } from "effect";
 import { AttentionRegistry } from "../src/backend/agent/attention-registry";
 import { vaultRequestFormSpec } from "../src/backend/agent/prompts";
@@ -15,7 +15,7 @@ import type { RequestId } from "../src/backend/protocol";
 import { VaultService } from "../src/main/vault-service";
 import { VaultStore } from "../src/main/vault-store";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/browser-takeover-deadline-e2e");
+const OUT = resolve(import.meta.dirname, "../.dani-build/browser-takeover-deadline-e2e");
 const AGENT = "agent-1";
 const THREAD = "thread-1";
 const TAB = "tab-1";
@@ -152,7 +152,7 @@ function callOn(
         threadId: THREAD,
         turnId,
         callId: `call-${id}`,
-        namespace: "openbot_browser",
+        namespace: "dani_browser",
         tool,
         arguments: { tabId: TAB },
       },
@@ -305,7 +305,7 @@ try {
         threadId: THREAD,
         turnId: "turn-7",
         callId: `call-${id}`,
-        namespace: "openbot",
+        namespace: "dani",
         tool: "ask_user",
         arguments: { questions: [{ id: "q1", header: "Plan", question: "Which plan?" }] },
       },
@@ -319,7 +319,7 @@ try {
   });
 
   await step("a Vault request card stays open past its call, and its late answer has no secret", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-takeover-deadline-e2e-"));
+    const root = await mkdtemp(join(tmpdir(), "dani-dex-takeover-deadline-e2e-"));
     try {
       const vault = new VaultService({
         store: new VaultStore(join(root, "openbot-vault.json"), {
@@ -370,7 +370,7 @@ try {
           threadId: THREAD,
           turnId: "turn-8",
           callId: `call-${id}`,
-          namespace: "openbot_browser",
+          namespace: "dani_browser",
           tool: "request_vault_item",
           arguments: args,
         },
@@ -580,7 +580,7 @@ try {
         threadId: THREAD,
         turnId: "turn-limit-7",
         callId: `call-${id}`,
-        namespace: "openbot",
+        namespace: "dani",
         tool: "ask_user",
         arguments: { questions: [{ id: "q1", header: "Plan", question: "Which plan?" }] },
       },
@@ -601,7 +601,7 @@ try {
         threadId: THREAD,
         turnId,
         callId: `call-${id}`,
-        namespace: "openbot",
+        namespace: "dani",
         tool: "ask_user",
         arguments: { questions: [{ id: "q1", header: "Plan", question: "Which plan?", isSecret }] },
       },
@@ -768,7 +768,7 @@ try {
               threadId: THREAD,
               turnId: `turn-vault-${id}`,
               callId: `call-${id}`,
-              namespace: "openbot_browser",
+              namespace: "dani_browser",
               tool: "submit_secret",
               arguments: {
                 tabId: TAB,
@@ -886,7 +886,7 @@ try {
               threadId: THREAD,
               turnId: `turn-scripted-${id}`,
               callId: `call-${id}`,
-              namespace: "openbot_browser",
+              namespace: "dani_browser",
               tool: "submit_secret",
               arguments: {
                 tabId: TAB,

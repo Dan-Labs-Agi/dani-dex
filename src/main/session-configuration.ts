@@ -30,7 +30,7 @@ export function configureContentSecurityPolicy(): void {
   const policy = buildContentSecurityPolicy(
     app.isPackaged,
     process.env.REMOTE_SIGNAL_URL,
-    readSelfHostedSignalOrigin(process.env.OPENBOT_AUTH_API_URL, process.env.OPENBOT_REMOTE_SIGNAL_URL),
+    readSelfHostedSignalOrigin(process.env.DANI_DEX_AUTH_API_URL, process.env.DANI_DEX_REMOTE_SIGNAL_URL),
   );
 
   session.defaultSession.webRequest.onHeadersReceived((details, callback) => {

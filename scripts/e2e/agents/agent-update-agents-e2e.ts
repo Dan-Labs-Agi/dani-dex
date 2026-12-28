@@ -40,7 +40,7 @@ async function step<T>(name: string, run: () => Promise<T>): Promise<T> {
   }
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-update-agents-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-update-agents-"));
 const database = new DaniDexDatabase(join(root, "state"));
 const store = new AgentStore(join(root, "state"), join(root, "home"), database);
 const busyAgentIds = new Set<string>();

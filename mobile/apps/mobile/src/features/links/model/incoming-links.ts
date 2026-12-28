@@ -1,11 +1,11 @@
 import {
   createAgentTemplateShareUrl,
-  OPENBOT_AGENT_TEMPLATE_PATH_PREFIX,
+  DANI_DEX_AGENT_TEMPLATE_PATH_PREFIX,
   parseAgentTemplateUrl,
-} from "@openbot/contracts/agent-template-links";
-import { parseInviteUrl, selfHostedApiOrigin } from "@openbot/contracts/invite-links";
-import { parseMobileConnectUrl } from "@openbot/contracts/mobile-connect";
-import { createPluginShareUrl, parsePluginUrl } from "@openbot/contracts/plugin-links";
+} from "@dani-dex/contracts/agent-template-links";
+import { parseInviteUrl, selfHostedApiOrigin } from "@dani-dex/contracts/invite-links";
+import { parseMobileConnectUrl } from "@dani-dex/contracts/mobile-connect";
+import { createPluginShareUrl, parsePluginUrl } from "@dani-dex/contracts/plugin-links";
 
 export type IncomingLink =
   | { kind: "invite"; url: string }
@@ -85,7 +85,7 @@ export function redirectIncomingLink(path: string, initial: boolean): string | n
     if (
       url.pathname !== "/join" &&
       !url.pathname.startsWith("/plugins/") &&
-      !url.pathname.startsWith(OPENBOT_AGENT_TEMPLATE_PATH_PREFIX)
+      !url.pathname.startsWith(DANI_DEX_AGENT_TEMPLATE_PATH_PREFIX)
     )
       return path;
     path = url.toString();

@@ -12,7 +12,7 @@ function mobileBuildCacheRoot(projectRoot) {
   if (setting === "off") return undefined;
   if (setting) return path.resolve(projectRoot, "../..", setting);
   const gitDirectory = runGit(projectRoot, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
-  return gitDirectory && path.join(gitDirectory, "openbot-mobile-cache.noindex");
+  return gitDirectory && path.join(gitDirectory, "dani-dex-mobile-cache.noindex");
 }
 
 function runGit(cwd, args) {
@@ -100,7 +100,7 @@ function reachablePackages(lock, roots) {
 
 function installIsCurrent(repositoryRoot) {
   const modifiedAt = (file) => fs.statSync(path.join(repositoryRoot, file)).mtimeMs;
-  const stamp = path.join(repositoryRoot, "node_modules/.openbot-install-stamp");
+  const stamp = path.join(repositoryRoot, "node_modules/.dani-dex-install-stamp");
   if (!fs.existsSync(stamp)) return false;
   const patches = fs.existsSync(path.join(repositoryRoot, "patches"))
     ? fs.readdirSync(path.join(repositoryRoot, "patches")).map((patch) => path.join("patches", patch))

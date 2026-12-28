@@ -1,6 +1,6 @@
-import { avatarHeadColor } from "@openbot/brand/bloub-avatar";
-import type { AvatarMood } from "@openbot/brand/bloub-avatar-motion";
-import type { AvatarColor, AvatarHue } from "@openbot/contracts/ipc";
+import { avatarHeadColor } from "@dani-dex/brand/bloub-avatar";
+import type { AvatarMood } from "@dani-dex/brand/bloub-avatar-motion";
+import type { AvatarColor, AvatarHue } from "@dani-dex/contracts/ipc";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { View, type ViewInstance } from "react-native";
 import Animated, {

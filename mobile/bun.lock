@@ -10,7 +10,7 @@
       },
     },
     "apps/mobile": {
-      "name": "@openbot/mobile",
+      "name": "@dani-dex/mobile",
       "version": "1.4.12",
       "dependencies": {
         "@config-plugins/react-native-webrtc": "15.0.2",
@@ -19,13 +19,13 @@
         "@legendapp/list": "3.7.2",
         "@noble/hashes": "catalog:",
         "@norbert_bodziony/bloub": "catalog:",
-        "@openbot/brand": "workspace:*",
-        "@openbot/contracts": "workspace:*",
-        "@openbot/i18n": "workspace:*",
-        "@openbot/logging": "workspace:*",
-        "@openbot/team-client": "workspace:*",
-        "@openbot/telemetry": "workspace:*",
-        "@openbot/user-errors": "workspace:*",
+        "@dani-dex/brand": "workspace:*",
+        "@dani-dex/contracts": "workspace:*",
+        "@dani-dex/i18n": "workspace:*",
+        "@dani-dex/logging": "workspace:*",
+        "@dani-dex/team-client": "workspace:*",
+        "@dani-dex/telemetry": "workspace:*",
+        "@dani-dex/user-errors": "workspace:*",
         "@openpanel/react-native": "1.4.4",
         "@react-native-masked-view/masked-view": "0.3.2",
         "@shopify/react-native-skia": "2.14.0",
@@ -108,7 +108,7 @@
       },
     },
     "apps/mobile-updates": {
-      "name": "@openbot/mobile-updates",
+      "name": "@dani-dex/mobile-updates",
       "version": "0.0.0",
       "dependencies": {
         "effect": "catalog:",
@@ -120,11 +120,11 @@
       },
     },
     "packages/brand": {
-      "name": "@openbot/brand",
+      "name": "@dani-dex/brand",
       "version": "0.0.0",
       "dependencies": {
         "@norbert_bodziony/bloub": "catalog:",
-        "@openbot/contracts": "workspace:*",
+        "@dani-dex/contracts": "workspace:*",
       },
       "devDependencies": {
         "typescript": "catalog:",
@@ -135,7 +135,7 @@
       },
     },
     "packages/contracts": {
-      "name": "@openbot/contracts",
+      "name": "@dani-dex/contracts",
       "version": "0.0.0",
       "dependencies": {
         "emoji-regex": "10.6.0",
@@ -147,10 +147,10 @@
       },
     },
     "packages/i18n": {
-      "name": "@openbot/i18n",
+      "name": "@dani-dex/i18n",
       "version": "0.0.0",
       "dependencies": {
-        "@openbot/contracts": "workspace:*",
+        "@dani-dex/contracts": "workspace:*",
       },
       "devDependencies": {
         "@types/node": "catalog:",
@@ -158,7 +158,7 @@
       },
     },
     "packages/logging": {
-      "name": "@openbot/logging",
+      "name": "@dani-dex/logging",
       "version": "0.0.0",
       "dependencies": {
         "ts-log": "3.0.3",
@@ -169,14 +169,14 @@
       },
     },
     "packages/team-client": {
-      "name": "@openbot/team-client",
+      "name": "@dani-dex/team-client",
       "version": "0.0.0",
       "dependencies": {
         "@noble/ed25519": "3.2.0",
         "@noble/hashes": "catalog:",
-        "@openbot/contracts": "workspace:*",
-        "@openbot/i18n": "workspace:*",
-        "@openbot/user-errors": "workspace:*",
+        "@dani-dex/contracts": "workspace:*",
+        "@dani-dex/i18n": "workspace:*",
+        "@dani-dex/user-errors": "workspace:*",
         "effect": "catalog:",
       },
       "devDependencies": {
@@ -184,10 +184,10 @@
       },
     },
     "packages/telemetry": {
-      "name": "@openbot/telemetry",
+      "name": "@dani-dex/telemetry",
       "version": "0.0.0",
       "dependencies": {
-        "@openbot/contracts": "workspace:*",
+        "@dani-dex/contracts": "workspace:*",
         "effect": "catalog:",
       },
       "devDependencies": {
@@ -196,12 +196,12 @@
       },
     },
     "packages/user-errors": {
-      "name": "@openbot/user-errors",
+      "name": "@dani-dex/user-errors",
       "version": "0.0.0",
       "dependencies": {
-        "@openbot/contracts": "workspace:*",
-        "@openbot/i18n": "workspace:*",
-        "@openbot/logging": "workspace:*",
+        "@dani-dex/contracts": "workspace:*",
+        "@dani-dex/i18n": "workspace:*",
+        "@dani-dex/logging": "workspace:*",
       },
       "devDependencies": {
         "@types/node": "catalog:",
@@ -730,23 +730,23 @@
 
     "@noxcturnal/noxcturnal-win32-x64-msvc": ["@noxcturnal/noxcturnal-win32-x64-msvc@0.1.14", "", { "os": "win32", "cpu": "x64" }, "sha512-qiiOLLQUYnLZai3traWx90yzMLGZlkvwGNYMFkGw5MwnMifVgfl3Z3ooFiSYaVKjkTYqxBF9rOCvhFL6yXaoxA=="],
 
-    "@openbot/brand": ["@openbot/brand@workspace:packages/brand"],
+    "@dani-dex/brand": ["@dani-dex/brand@workspace:packages/brand"],
 
-    "@openbot/contracts": ["@openbot/contracts@workspace:packages/contracts"],
+    "@dani-dex/contracts": ["@dani-dex/contracts@workspace:packages/contracts"],
 
-    "@openbot/i18n": ["@openbot/i18n@workspace:packages/i18n"],
+    "@dani-dex/i18n": ["@dani-dex/i18n@workspace:packages/i18n"],
 
-    "@openbot/logging": ["@openbot/logging@workspace:packages/logging"],
+    "@dani-dex/logging": ["@dani-dex/logging@workspace:packages/logging"],
 
-    "@openbot/mobile": ["@openbot/mobile@workspace:apps/mobile"],
+    "@dani-dex/mobile": ["@dani-dex/mobile@workspace:apps/mobile"],
 
-    "@openbot/mobile-updates": ["@openbot/mobile-updates@workspace:apps/mobile-updates"],
+    "@dani-dex/mobile-updates": ["@dani-dex/mobile-updates@workspace:apps/mobile-updates"],
 
-    "@openbot/team-client": ["@openbot/team-client@workspace:packages/team-client"],
+    "@dani-dex/team-client": ["@dani-dex/team-client@workspace:packages/team-client"],
 
-    "@openbot/telemetry": ["@openbot/telemetry@workspace:packages/telemetry"],
+    "@dani-dex/telemetry": ["@dani-dex/telemetry@workspace:packages/telemetry"],
 
-    "@openbot/user-errors": ["@openbot/user-errors@workspace:packages/user-errors"],
+    "@dani-dex/user-errors": ["@dani-dex/user-errors@workspace:packages/user-errors"],
 
     "@openpanel/react-native": ["@openpanel/react-native@1.4.4", "", { "dependencies": { "@openpanel/sdk": "1.3.4" }, "peerDependencies": { "expo-application": "5 - 7 || 55", "expo-constants": "14 - 18 || 55", "react-native": "*" } }, "sha512-GH3cp8BvBDTDJ0I+86CwMoL1ecGaahOJnnFi7zUj4vxzwDjhx1z3v/HPQzaSpP7yk11wGMLVO3yBjKcCA6oavQ=="],
 

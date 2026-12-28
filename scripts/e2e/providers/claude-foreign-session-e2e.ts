@@ -32,8 +32,8 @@ const OPENCODE_MODEL = "opencode/big-pickle";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 process.env.HOME = home;
-process.env.OPENBOT_CLAUDE_PATH = claudeExecutable;
-process.env.OPENBOT_OPENCODE_PATH = opencodeExecutable;
+process.env.DANI_DEX_CLAUDE_PATH = claudeExecutable;
+process.env.DANI_DEX_OPENCODE_PATH = opencodeExecutable;
 mkdirSync(home, { recursive: true });
 
 const { AgentService } = await import("../../../src/backend/agent/agent-service");

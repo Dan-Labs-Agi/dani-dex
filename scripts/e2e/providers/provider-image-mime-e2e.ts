@@ -13,7 +13,7 @@ import { PiAgentClient } from "../../../src/backend/providers/pi/pi-client";
 import { requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 
 const out = resolve(import.meta.dirname, "../../../.dani-build/provider-image-mime-e2e");
-const root = await mkdtemp(join(tmpdir(), "openbot-image-mime-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-image-mime-"));
 const consumers = ["acp", "muse", "pi"] as const;
 type Consumer = (typeof consumers)[number];
 

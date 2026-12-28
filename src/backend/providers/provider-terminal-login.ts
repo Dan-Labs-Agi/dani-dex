@@ -85,9 +85,9 @@ export const startProviderTerminalLogin = Effect.fn("ProviderTerminalLogin.start
               "-NoProfile",
               "-NonInteractive",
               "-Command",
-              "$p = Start-Process -FilePath $env:OPENBOT_LOGIN_EXECUTABLE -Wait -PassThru; exit $p.ExitCode",
+              "$p = Start-Process -FilePath $env:DANI_DEX_LOGIN_EXECUTABLE -Wait -PassThru; exit $p.ExitCode",
             ],
-            { stdio: "ignore", windowsHide: true, env: { ...process.env, OPENBOT_LOGIN_EXECUTABLE: cli.executable } },
+            { stdio: "ignore", windowsHide: true, env: { ...process.env, DANI_DEX_LOGIN_EXECUTABLE: cli.executable } },
           )
         : spawn("xterm", ["-e", cli.executable], {
             stdio: "ignore",

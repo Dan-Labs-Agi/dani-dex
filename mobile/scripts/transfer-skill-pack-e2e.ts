@@ -4,8 +4,8 @@ import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promis
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { AgentSummary, MarketplaceSkillDetail } from "@openbot/contracts/ipc";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import type { AgentSummary, MarketplaceSkillDetail } from "@dani-dex/contracts/ipc";
 import { Effect, Schema } from "effect";
 import { zipSync } from "fflate";
 import { CentralAuthOperationError } from "../src/main/central-auth-effects";
@@ -15,13 +15,8 @@ import { LocalSkillLibrary } from "../src/main/local-skill-library";
 import { SkillMarketplaceService } from "../src/main/skill-marketplace-service";
 
 const run = Effect.runPromise;
-const root = await mkdtemp(join(tmpdir(), "openbot-transfer-pack-"));
-const reportPath = join(
-  dirname(fileURLToPath(import.meta.url)),
-  "..",
-  ".openbot-build",
-  "transfer-skill-pack-e2e.json",
-);
+const root = await mkdtemp(join(tmpdir(), "dani-dex-transfer-pack-"));
+const reportPath = join(dirname(fileURLToPath(import.meta.url)), "..", ".dani-build", "transfer-skill-pack-e2e.json");
 interface Report {
   status: "running" | "pass" | "fail";
   summarySkillCount?: number | undefined;

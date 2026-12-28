@@ -27,7 +27,7 @@ import { pointerKey, updateKey } from "../src/protocol";
 
 const run = promisify(execFile);
 const ROOT = resolve(import.meta.dirname, "../../..");
-const OUT = join(ROOT, ".openbot-build", "mobile-ota-e2e");
+const OUT = join(ROOT, ".dani-build", "mobile-ota-e2e");
 const MOBILE = join(ROOT, "apps", "mobile");
 const BIN = join(ROOT, "node_modules", ".bin");
 const SERVER = "https://updates.test";
@@ -38,7 +38,7 @@ function check(name: string, passed: boolean, detail?: unknown) {
   steps.push({ name, passed, ...(detail === undefined ? {} : { detail }) });
 }
 
-const temp = await mkdtemp(join(tmpdir(), "openbot-mobile-ota-e2e-"));
+const temp = await mkdtemp(join(tmpdir(), "dani-dex-mobile-ota-e2e-"));
 const proxy = await getPlatformProxy<{ UPDATES: R2Bucket }>({
   configPath: join(ROOT, "apps", "mobile-updates", "wrangler.jsonc"),
   persist: { path: join(temp, "state") },

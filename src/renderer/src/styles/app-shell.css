@@ -672,7 +672,7 @@
   display: block;
   border-radius: var(--dani-radius-lg);
   object-fit: cover;
-  outline: 1px solid var(--openbot-image-outline);
+  outline: 1px solid var(--dani-image-outline);
   outline-offset: -1px;
 }
 

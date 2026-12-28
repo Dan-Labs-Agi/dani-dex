@@ -95,7 +95,7 @@ const report: Report = { passed: false };
 const clients: AgentClient[] = [];
 process.env.GEMINI_HOME = geminiHome;
 process.env.FAKE_AGY_LOG = logPath;
-delete process.env.OPENBOT_ANTIGRAVITY_PATH;
+delete process.env.DANI_DEX_ANTIGRAVITY_PATH;
 
 const sessionFiles = (sessionId: string) => [
   join(appData, "conversations", `${sessionId}.db`),

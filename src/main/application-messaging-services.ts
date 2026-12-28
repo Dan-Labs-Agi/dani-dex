@@ -8,6 +8,7 @@ import { Effect } from "effect";
 import { app, session } from "electron";
 import type { AgentService } from "../backend/agent/agent-service";
 import { runCauseEffect } from "../backend/effect-boundary";
+import { dataFilePath } from "../backend/files/data-file-path";
 import { DiscordConnectFailed, toDiscordConnectFailed } from "../backend/messaging/discord/discord-connect";
 import { discordDriver } from "../backend/messaging/discord/discord-driver";
 import { MessagingOperationFailed, MessagingService } from "../backend/messaging/messaging-service";
@@ -27,8 +28,8 @@ import type { TeardownRegistry } from "./lifecycle/teardown-registry";
 import { type RemoteWorkflowError, toRemoteWorkflowError } from "./remote-service-effects";
 import type { SecretStorageCipher } from "./secret-storage-cipher";
 
-const MESSAGING_CREDENTIAL_FILE = "openbot-messaging-credentials-v1.json";
-const INGRESS_QUEUE_KEY_FILE = "openbot-ingress-queue-key-v1.json";
+const MESSAGING_CREDENTIAL_FILE = "dani-dex-messaging-credentials-v1.json";
+const INGRESS_QUEUE_KEY_FILE = "dani-dex-ingress-queue-key-v1.json";
 
 interface MessagingServicesContext {
   teardown: TeardownRegistry;
@@ -56,7 +57,7 @@ export async function createMessagingServices({
   openLink,
 }: MessagingServicesContext): Promise<{ messaging: MessagingService; signalIngress: SignalIngress }> {
   const messagingCredentials = new MessagingCredentialStore(
-    join(app.getPath("userData"), MESSAGING_CREDENTIAL_FILE),
+    dataFilePath(app.getPath("userData"), MESSAGING_CREDENTIAL_FILE),
     secretCipher,
   );
   const messagingCredentialLoadError = await Effect.runPromise(messagingCredentials.load());
@@ -84,7 +85,7 @@ export async function createMessagingServices({
     issueIngressTickets: (hostId, routes) =>
       centralAuth.issueIngressTickets(hostId, routes).pipe(toRemoteWorkflowError),
     issueGitHubRoute,
-    queueKey: () => loadIngressQueueKey(join(app.getPath("userData"), INGRESS_QUEUE_KEY_FILE), secretCipher),
+    queueKey: () => loadIngressQueueKey(dataFilePath(app.getPath("userData"), INGRESS_QUEUE_KEY_FILE), secretCipher),
     resolveProxy: (url) =>
       Effect.tryPromise(() => session.defaultSession.resolveProxy(url)).pipe(
         Effect.tapError(() =>
@@ -96,7 +97,7 @@ export async function createMessagingServices({
   teardown.push(TEARDOWN_ORDER.signalIngress, "the Signal ingress socket", () =>
     Effect.runPromise(signalIngress.dispose()),
   );
-  const developmentSlackCallbackPort = app.isPackaged ? 0 : Number(process.env.OPENBOT_DEV_SLACK_CALLBACK_PORT ?? 0);
+  const developmentSlackCallbackPort = app.isPackaged ? 0 : Number(process.env.DANI_DEX_DEV_SLACK_CALLBACK_PORT ?? 0);
   const whatsapp = new WhatsAppRuntime({
     root: join(app.getPath("userData"), "whatsapp"),
     createSocket: (config) => makeWASocket(config),
@@ -126,7 +127,7 @@ export async function createMessagingServices({
       whatsAppDriver({ runtime: whatsapp }),
     ],
     downloadsRoot: join(app.getPath("userData"), "messaging-downloads"),
-    statusPath: join(app.getPath("userData"), "openbot-messaging-status-v1.json"),
+    statusPath: dataFilePath(app.getPath("userData"), "dani-dex-messaging-status-v1.json"),
     ingress: signalIngress,
     whatsapp,
     sidebar: sidebarLayout,

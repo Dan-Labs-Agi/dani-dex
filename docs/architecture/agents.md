@@ -273,7 +273,7 @@ the chat. A restart during a run marks the run interrupted: the session is not s
 computer as an iCalendar feed (`src/main/routines/routine-feed-ics.ts`) for Server Settings > Routines. It
 runs only after the user makes a feed URL, and binds `127.0.0.1`. The URL is
 `/routines/<token>.ics`, with an optional `?agent=<id>`: a calendar app cannot send a header, so the
-token is in the path. `<userData>/openbot-routine-feed-v1.json` keeps the token, encrypted with the
+token is in the path. `<userData>/dani-dex-routine-feed-v1.json` keeps the token, encrypted with the
 secret storage cipher, and the port, so the URL stays the same after a restart. When the port is not
 free, the listener takes a new one and saves it. **New URL** replaces the token, and **Turn off**
 deletes the file. A wrong token gets 404. A request with an `Origin` header or a foreign `Host`
@@ -523,7 +523,7 @@ optional `crm-v1` capability (see [CRM](servers.md#crm)). The agent event `crm-c
 customer; a client reads the CRM again.
 
 The CRM is an experimental feature. An owner or admin turns it on in Server Settings > Experimental;
-the switch is off by default and is kept in `openbot-crm-v1.json` in the user data folder
+the switch is off by default and is kept in `dani-dex-crm-v1.json` in the user data folder
 (`src/main/crm-preference-store.ts`). While it is off, the clients hide the CRM, the CRM tools refuse
 each agent call with `error.crm.off`, and the payment source sync does not run. The data stays. The
 tools stay in the tool list, so the prompt does not change with the switch. The instance transfer
@@ -745,7 +745,7 @@ that name the task still find it. A mailbox message with a `taskId` belongs to t
 lane does not count toward the task limit. At most `limit` task turns of one agent run at the same
 time. `agentTaskLimit` gives the limit: the agent's local `taskLimit` setting (1 to
 `AGENT_TASK_LIMIT_MAX`, 4, in `agent_json`), else the host default. The host default is the
-`agentTaskLimit` of `HostTurnLimitsPreferenceStore` (`openbot-host-turn-limits-v1.json`, 1 to
+`agentTaskLimit` of `HostTurnLimitsPreferenceStore` (`dani-dex-host-turn-limits-v1.json`, 1 to
 `HOST_AGENT_TASK_LIMIT_MAX`, 64), else `AGENT_TASK_LIMIT_DEFAULT` (4). Desktop and web agent settings do
 not show the agent's own limit; Server Settings > General sets the host default. Mobile and older
 desktop apps still read and set the agent's own limit on `agent-task-limit-v1`, and the host keeps it.
@@ -763,7 +763,7 @@ The chat header shows a tab for the main thread and one for each open side threa
 menu of all threads with an "Archived" group (`packages/ui/src/features/conversation/threads/`). The
 user starts a side thread with "+" (a draft tab that becomes a thread with its first message) or moves
 a queued message to one ("Run in new thread"). Which tabs are open, their order and the open tab are
-kept per device in `localStorage` (`openbot:thread-tabs:v1`, server id → agent id); closing a tab
+kept per device in `localStorage` (`dani-dex:thread-tabs:v1`, server id → agent id); closing a tab
 does not change the thread. Archive is the task close; opening or sending to an archived thread
 restores it. Rename sets a `user` title, which later messages do not change. Delete hides the thread
 at once and shows an Undo toast; when the toast ends, `AgentService.deleteTask` cancels the queued

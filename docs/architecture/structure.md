@@ -90,7 +90,19 @@ SolidJS, provider, Cloudflare, and application code; and the account server to d
 
 ## State ownership
 
-- `openbot.db` is the source of truth for dani-dex agents, conversations, queues, reactions,
+### File names of older installs
+
+A data folder that an earlier release made keeps its file names: `openbot.db` and
+`openbot-<name>-v<n>.json`. `dataFilePath` (`src/backend/files/data-file-path.ts`) finds them, and does
+not rename them, because the start recovery can put the previous release back. That release reads only
+the old names. A new data folder uses `dani-dex.db` and `dani-dex-<name>-v<n>.json`. Always get the path
+of a data file from `dataFilePath`. The documentation uses the new names.
+
+The app also accepts `OPENBOT_*` environment variables and gives them the `DANI_DEX_*` name at its start
+(`src/main/legacy-environment.ts`). The interface moves its saved settings to the new names one time
+(`src/renderer/src/legacy-storage-keys.ts`).
+
+- `dani-dex.db` is the source of truth for dani-dex agents, conversations, queues, reactions,
   attachments, and provider-session bindings.
 - `RoutineStore` saves a routine and its webhook trigger in one transaction. `WebhookRouteStore`
   owns route IDs, encrypted secrets, receipts, and route revocations. `RoutineRecords` gives main one
@@ -118,7 +130,7 @@ SolidJS, provider, Cloudflare, and application code; and the account server to d
 - Stripe is the source of truth for paid plans. D1 `billing_subscriptions` is a copy that the Stripe
   webhook keeps current; see [Billing](servers.md#billing).
 - A local team host owns conversations, files, agents, and the local member projection used by Team API.
-- `openbot-approval-automation-v4.json` holds which agents have Full access: the `autoApprove` half of
+- `dani-dex-approval-automation-v4.json` holds which agents have Full access: the `autoApprove` half of
   each agent's Permissions level (Workspace only, Ask first, Full access). It also holds the mode of an
   agent in Plan, Auto or YOLO (`modes`); such an agent never has `autoApprove`. dani-dex reads an older
   `-v3`, `-v2` or `-v1` file when no v4 file exists. Turbo mode on in a `-v2` or `-v1` file gives every
@@ -161,10 +173,10 @@ SolidJS, provider, Cloudflare, and application code; and the account server to d
   add a folder to itself. Main refuses a disk root, the home folder, and a folder that holds dani-dex data.
   A folder that is not on the disk stays in the list but is not a root. The list is local, like
   `access`: the Team API does not carry it.
-- `browser-tabs.json` is the embedded browser's own durable state, outside `openbot.db` and outside the
+- `browser-tabs.json` is the embedded browser's own durable state, outside `dani-dex.db` and outside the
   migration runner. It is versioned in the file (`v1` predates the per-tab `BrowserEnvironment`, `v2`
   carries it) and always rewritten as the current version. A downgrade that finds a newer version keeps
-  that file unchanged and saves its tabs in `<file>.v2` (`openbot-browser-state-v1.json.v2`)
+  that file unchanged and saves its tabs in `<file>.v2` (`dani-dex-browser-state-v1.json.v2`)
   (`src/backend/stores/versioned-json-store.ts`). The sidebar layout, the library folders, the browsing steps
   and the memory review cursors use the same rule. A file that no released version can read goes to
   `.corrupt-<time>`.
@@ -172,7 +184,7 @@ SolidJS, provider, Cloudflare, and application code; and the account server to d
   than trusting it: a tab whose environment fails validation is still returned, without that
   environment, because losing the user's open tab is worse than losing an emulated viewport.
 - `~/dani-dex/Shared/Data/agent-data.db` is one SQLite file that holds every table the agents create
-  for themselves, outside `openbot.db` and outside the migration runner. One file gives the agents
+  for themselves, outside `dani-dex.db` and outside the migration runner. One file gives the agents
   one namespace and lets them join across each other's tables. Every agent can read and write every
   table; the `openbot_metadata` table records the agent that created each one, and that owner is the
   only agent allowed to drop or alter it. SQLite's own authorizer refuses the other cases, so the

@@ -39,7 +39,7 @@ const logger = createDaniDexLogger("dev-bench", (line) => process.stderr.write(`
 const PROJECT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const BENCH_ROOT = join(PROJECT_ROOT, ".dani-build", "dev-automation", "bench");
 const READY_TIMEOUT_MS = 90_000;
-const CENTRAL_AUTH_FILE = "openbot-central-auth-v1.bin";
+const CENTRAL_AUTH_FILE = "dani-dex-central-auth-v1.bin";
 
 const INSTANCE_ID = developmentInstanceIdForWorktree(`${PROJECT_ROOT}#bench`);
 
@@ -263,7 +263,7 @@ async function runOnce(
     environment: {
       ...scenarioEnvironment,
       ...(probes ? PROBES_ENVIRONMENT : {}),
-      OPENBOT_AUTH_API_URL: authApiUrl,
+      DANI_DEX_AUTH_API_URL: authApiUrl,
     },
     logPath: join(BENCH_ROOT, "logs", `${label}-${scenario.id}-${index + 1}.log`),
   });

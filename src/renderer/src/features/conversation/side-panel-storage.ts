@@ -5,7 +5,7 @@ import { readRestoreLastWorkspace } from "../../restore-workspace-preference";
 import type { RightPanelMode } from "./conversation-types";
 import { filePreviewKey, type SidePanelFile, type SidePanelState, type SidePanelsState } from "./stores/panels-store";
 
-const SIDE_PANEL_FILES_STORAGE_KEY = "openbot:side-panel-files";
+const SIDE_PANEL_FILES_STORAGE_KEY = "dani-dex:side-panel-files";
 const LOCAL_ATTACHMENT_URL = /^openbot-attachment:/u;
 
 interface StoredSidePanels {

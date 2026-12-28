@@ -1,4 +1,4 @@
-import type { MobileTranslate } from "@openbot/i18n/mobile";
+import type { MobileTranslate } from "@dani-dex/i18n/mobile";
 import type { Href } from "expo-router";
 import { Typography } from "heroui-native";
 import type { LucideIcon } from "lucide-react-native";
@@ -815,7 +815,7 @@ function DrawerEditRow({
   onPinnedChange: (pinned: boolean) => void;
 }) {
   const { t } = useText();
-  const [secondary, foreground] = useCSSVariable(["--openbot-text-secondary", "--openbot-text-primary"]);
+  const [secondary, foreground] = useCSSVariable(["--dani-text-secondary", "--dani-text-primary"]);
   return (
     <View className="flex-row items-center gap-3 pl-3" style={{ height: DRAWER_ROW_HEIGHT }}>
       <View
@@ -954,7 +954,7 @@ const DrawerRow = memo(function DrawerRow({
   onAccessibilityAction?: (name: string) => void;
   onLongPress?: () => void;
 }) {
-  const [secondary, control] = useCSSVariable(["--openbot-text-secondary", "--openbot-bg-control"]);
+  const [secondary, control] = useCSSVariable(["--dani-text-secondary", "--dani-bg-control"]);
   return (
     <Pressable
       accessibilityRole="button"

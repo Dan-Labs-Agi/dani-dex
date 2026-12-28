@@ -4,7 +4,7 @@ import { Effect, Semaphore } from "effect";
 import { isMissingFileError } from "../../backend/files/file-errors";
 import { readPreferenceFile, writePreferenceFile } from "../preference-file";
 
-export const UPDATE_PREFERENCE_FILE = "openbot-update-preference-v1.json";
+export const UPDATE_PREFERENCE_FILE = "dani-dex-update-preference-v1.json";
 
 const DEFAULT_PREFERENCE: UpdatePreference = {
   track: "stable",

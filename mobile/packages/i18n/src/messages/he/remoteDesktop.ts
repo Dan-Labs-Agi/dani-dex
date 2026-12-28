@@ -9,7 +9,7 @@ export const messages = {
   "remoteDesktop.workspaceLabel": "שליטה מרחוק",
   "remoteDesktop.displayLabel": "מסך מרוחק",
   "remoteDesktop.selectDisplay": "בחירת מסך",
-  "remoteDesktop.backToOpenBot": "חזרה ל-dani-dex",
+  "remoteDesktop.backToDaniDex": "חזרה ל-dani-dex",
   "remoteDesktop.disconnect": "ניתוק",
   "remoteDesktop.viewerTitle": "שולחן עבודה מרוחק של Sunshine",
   "remoteDesktop.viewerLoadFailed": "לא ניתן לטעון את מציג Moonlight.",

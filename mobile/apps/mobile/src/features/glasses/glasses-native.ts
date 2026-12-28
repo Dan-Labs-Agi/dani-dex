@@ -85,7 +85,7 @@ declare class GlassesModule extends NativeModule<GlassesEvents> {
   answerAsk(id: string, text: string): Promise<void>;
 }
 
-const native = isAndroid ? requireOptionalNativeModule<GlassesModule>("OpenBotGlasses") : null;
+const native = isAndroid ? requireOptionalNativeModule<GlassesModule>("DaniDexGlasses") : null;
 
 /** Only Android 12 and later builds that have the module. Expo Go and iOS have none. */
 export const glassesSupported = native?.isSupported() === true;

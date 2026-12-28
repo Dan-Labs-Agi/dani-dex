@@ -7,11 +7,11 @@ import { performance } from "node:perf_hooks";
 import { Effect } from "effect";
 import { AgentStore } from "../src/backend/agent-store";
 import { claudeHistoryReader } from "../src/backend/claude-history";
+import { DaniDexDatabase } from "../src/backend/dani-dex-database";
 import { runCauseEffect } from "../src/backend/effect-boundary";
-import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { importProviderHistory } from "../src/backend/provider-history-import";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/claude-history-resume-e2e");
+const OUT = resolve(import.meta.dirname, "../.dani-build/claude-history-resume-e2e");
 const TURNS = 200;
 const SESSION = "11111111-2222-4333-8444-555555555555";
 const PROJECT = "-tmp-resume-project";
@@ -94,11 +94,11 @@ function turns(prefix: string, count: number): string {
 }
 
 async function run(): Promise<void> {
-  const root = await mkdtemp(join(tmpdir(), "openbot-claude-history-resume-"));
+  const root = await mkdtemp(join(tmpdir(), "dani-dex-claude-history-resume-"));
   const projectDirectory = join(root, "claude", "projects", PROJECT);
   mkdirSync(projectDirectory, { recursive: true });
   const transcript = join(projectDirectory, `${SESSION}.jsonl`);
-  const database = new OpenBotDatabase(join(root, "state"));
+  const database = new DaniDexDatabase(join(root, "state"));
   try {
     const agentStore = new AgentStore(join(root, "state"), join(root, "home"), database);
     await runCauseEffect(agentStore.initialize());

@@ -178,7 +178,7 @@ const appInfo = await page.evaluate(() => window.daniDex.getAppInfo());
 assert.equal(
   appInfo.analyticsCaptureUrl,
   CAPTURE_URL,
-  `Start the dev app with OPENBOT_ANALYTICS_CAPTURE_URL=${CAPTURE_URL}.`,
+  `Start the dev app with DANI_DEX_ANALYTICS_CAPTURE_URL=${CAPTURE_URL}.`,
 );
 
 await page.reload();

@@ -88,7 +88,7 @@ async function readOverlappingPasses(requestTimeoutMs: number): Promise<NonNulla
   const gate = join(root, "runtime", "gate");
   const model = join(root, "runtime", "model");
   const piDirectory = join(root, "runtime", "pi-agent");
-  const names = ["OPENBOT_PI_PATH", "PI_CODING_AGENT_DIR"] as const;
+  const names = ["DANI_DEX_PI_PATH", "PI_CODING_AGENT_DIR"] as const;
   const saved = names.map((name) => [name, process.env[name]] as const);
   const listeners = new Set<() => void>();
   const shownErrors: string[] = [];
@@ -100,7 +100,7 @@ async function readOverlappingPasses(requestTimeoutMs: number): Promise<NonNulla
     await writeFile(join(piDirectory, "auth.json"), JSON.stringify({ openrouter: { type: "api_key", key: "fake" } }));
     await writeFile(model, "fake/before");
     await writeFile(gate, "");
-    process.env.OPENBOT_PI_PATH = pi;
+    process.env.DANI_DEX_PI_PATH = pi;
     process.env.PI_CODING_AGENT_DIR = piDirectory;
     const profile = join(root, "runtime", "profile");
     database = new DaniDexDatabase(profile);

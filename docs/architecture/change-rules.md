@@ -79,7 +79,7 @@ safe to replay. Keep domain retry and recovery rules at their existing owners.
     text, so a store that loads a secret passes the value to `registerSecretValue`, and every later
     line masks that exact value. The provider credential store and the MCP store (for header and
     environment names that look secret) do this. The Vault uses `replaceSecretValueGroup` instead: each
-    change replaces its set of values, so a deleted item is no longer masked. `info` and above is written by default; `OPENBOT_LOG_LEVEL` changes the
+    change replaces its set of values, so a deleted item is no longer masked. `info` and above is written by default; `DANI_DEX_LOG_LEVEL` changes the
     threshold. Machine-readable stdout (piped JSON, tags, harness URLs) uses
     `process.stdout.write` instead. Dev automation
     (`scripts/dev-automation`, `bun run dev:automation`) drives the already-running dev app over its
@@ -135,7 +135,7 @@ Run the narrowest relevant test and lint the changed files. The pre-commit hook 
 for the local rules, and [check design notes](../development-checks.md#check-coverage) for what each CI
 job covers.
 
-The Storybook CI job builds all stories with `OPENBOT_STORYBOOK_CHECK=true`. This skips Solid's
+The Storybook CI job builds all stories with `DANI_DEX_STORYBOOK_CHECK=true`. This skips Solid's
 automatic prop documentation analysis. The job checks compilation and does not publish its output.
 Local Storybook keeps this analysis. Both paths use one Solid compiler plugin.
 

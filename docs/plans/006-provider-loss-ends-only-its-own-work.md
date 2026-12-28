@@ -92,8 +92,8 @@ scoped work with `this.#compaction.clientEnded(client)`. This plan makes
   session; `clear()` removes all. Sessions are keyed by public thread and turn,
   not by client.
 - Test exemplar: `scripts/e2e/providers/codex-compaction-queue-e2e.ts` (320 lines). It sets
-  `HOME`, `CODEX_HOME`, `OPENBOT_CODEX_PATH`, `OPENBOT_FAKE_CODEX_LOG` and
-  `OPENBOT_FAKE_CODEX_CONTROL` before it imports the service modules, writes a
+  `HOME`, `CODEX_HOME`, `OPENBOT_CODEX_PATH`, `DANI_DEX_FAKE_CODEX_LOG` and
+  `DANI_DEX_FAKE_CODEX_CONTROL` before it imports the service modules, writes a
   fake Codex app-server script, builds `AgentService` with a stub `browser:
   AgentBrowserHost` (lines 177-190), drives a compaction with
   `control.json`, waits for state with `waitFor`, and writes

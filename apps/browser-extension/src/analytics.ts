@@ -5,7 +5,7 @@ import { ASK_CHOICES, ASK_KINDS, type AskChoice, type AskKind } from "./client-b
 import { type ExtensionSession, readSession, saveSession } from "./extension-storage";
 
 const EXTENSION_ANALYTICS_GENERATION = 1;
-const ANALYTICS_URL = import.meta.env.VITE_OPENBOT_ANALYTICS_URL;
+const ANALYTICS_URL = import.meta.env.VITE_DANI_DEX_ANALYTICS_URL;
 const OPENPANEL_CLIENT_ID = "6c989975-87ef-4f0c-857e-ab449a65b5c2";
 const CHOICE_KEY = "openbot.analytics.v1";
 const INSTALL_ID_KEY = "openbot.analytics-install.v1";

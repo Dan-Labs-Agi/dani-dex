@@ -13,7 +13,7 @@ import {
 
 const AGENTS = ["full", "asks", "plans", "auto", "new"];
 const VERSION_3 = `{"version":3,"defaultAutoApprove":true,"autoApproveOverrides":{"full":true,"asks":false,"plans":false,"auto":false,"new":false},"modes":{"plans":"plan","auto":"auto"}}\n`;
-const V3_FILE = "openbot-approval-automation-v3.json";
+const V3_FILE = "dani-dex-approval-automation-v3.json";
 
 let folder = "";
 const file = (name: string) => join(folder, name);

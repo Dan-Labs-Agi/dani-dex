@@ -30,10 +30,10 @@ export function readSelfHostedSignalOrigin(
   signalUrl: string | undefined,
 ): string | null {
   if (!signalUrl) return null;
-  if (!authApiUrl) throw new Error("OPENBOT_REMOTE_SIGNAL_URL needs OPENBOT_AUTH_API_URL.");
+  if (!authApiUrl) throw new Error("DANI_DEX_REMOTE_SIGNAL_URL needs DANI_DEX_AUTH_API_URL.");
   const url = new URL(signalUrl);
   if (url.protocol !== "wss:" || url.username !== "" || url.password !== "") {
-    throw new Error("OPENBOT_REMOTE_SIGNAL_URL must be a wss: URL without credentials.");
+    throw new Error("DANI_DEX_REMOTE_SIGNAL_URL must be a wss: URL without credentials.");
   }
   return url.origin;
 }

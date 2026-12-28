@@ -21,7 +21,7 @@ const BACKUP = "anthropic/claude-sonnet-5.5";
 const RESET_MS = (8 * 60 + 31) * 60_000;
 
 process.env.HOME = home;
-process.env.OPENBOT_CLINE_PATH = executable;
+process.env.DANI_DEX_CLINE_PATH = executable;
 mkdirSync(home, { recursive: true });
 
 const realFetch = globalThis.fetch;

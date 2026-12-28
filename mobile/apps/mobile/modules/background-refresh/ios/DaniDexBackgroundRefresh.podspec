@@ -1,8 +1,8 @@
 Pod::Spec.new do |s|
-  s.name           = 'OpenBotThemeSnapshot'
+  s.name           = 'DaniDexBackgroundRefresh'
   s.version        = '1.0.0'
-  s.summary        = 'Window picture for the dani-dex theme change'
-  s.description    = 'Draws the whole window, sheets included, so the theme change can show the old theme over the new one.'
+  s.summary        = 'Background App Refresh for dani-dex'
+  s.description    = 'Schedules iOS app refresh tasks and gives each run to JavaScript, so the app reads its servers in the background.'
   s.license        = 'PolyForm-Noncommercial-1.0.0'
   s.author         = 'dani-dex'
   s.homepage       = 'https://openbot.run'

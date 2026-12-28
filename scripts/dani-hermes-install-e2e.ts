@@ -31,7 +31,7 @@ const userConfigBefore = existsSync(userConfig) ? await readFile(userConfig, "ut
 const sandboxHome = join(root, "home");
 await mkdir(sandboxHome, { recursive: true });
 process.env.HOME = sandboxHome;
-for (const name of ["HERMES_HOME", "HERMES_MANAGED_DIR", "DANI_HERMES_ROOT", "OPENBOT_HERMES_PATH"])
+for (const name of ["HERMES_HOME", "HERMES_MANAGED_DIR", "DANI_HERMES_ROOT", "DANI_DEX_HERMES_PATH"])
   delete process.env[name];
 assert.equal(homedir(), sandboxHome, "the install would write to the real home folder");
 const providerStateDirectory = join(root, "provider-state");

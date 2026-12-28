@@ -22,7 +22,7 @@ process.env.XDG_CONFIG_HOME = join(home, ".config");
 process.env.XDG_DATA_HOME = join(home, ".local/share");
 process.env.XDG_CACHE_HOME = join(home, ".cache");
 process.env.XDG_STATE_HOME = join(home, ".local/state");
-process.env.OPENBOT_OPENCODE_PATH = fakeOpenCode;
+process.env.DANI_DEX_OPENCODE_PATH = fakeOpenCode;
 mkdirSync(join(root, "bin"), { recursive: true });
 mkdirSync(home, { recursive: true });
 

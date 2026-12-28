@@ -3,7 +3,7 @@ import {
   type CreditsState,
   parseCreditActivity,
   parseCreditsState,
-} from "@openbot/contracts/credits";
+} from "@dani-dex/contracts/credits";
 import { type MobileSession, requestMobileAccount } from "@/features/auth/api/mobile-auth";
 import { currentText } from "@/shared/lib/text";
 

@@ -4,17 +4,17 @@ import { mkdtemp } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { CentralAuthState, HostStatus } from "@openbot/contracts/ipc";
-import { createOpenBotLogger } from "@openbot/logging";
+import type { CentralAuthState, HostStatus } from "@dani-dex/contracts/ipc";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Effect } from "effect";
 import { chromium, type Page } from "playwright-core";
 import { runCauseEffect } from "../src/backend/effect-boundary";
 import { ServerMode, type ServerModeOptions } from "../src/main/server-mode";
 import { ServerSetupPage } from "../src/main/server-setup-page";
 
-const logger = createOpenBotLogger("server-setup-page-e2e");
+const logger = createDaniDexLogger("server-setup-page-e2e");
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = resolve(ROOT, ".openbot-build/server-setup-page-e2e");
+const OUT = resolve(ROOT, ".dani-build/server-setup-page-e2e");
 const browserExecutable = process.argv.find((value) => value.startsWith("--browser-executable="))?.split("=")[1];
 const rendererRoot = resolve(
   process.argv.find((value) => value.startsWith("--renderer="))?.split("=")[1] ?? join(ROOT, "out/renderer"),
@@ -124,7 +124,7 @@ const host: ServerModeOptions["host"] = {
   refreshRegistration: () => Effect.void,
 };
 
-const runtime = await mkdtemp(join(tmpdir(), "openbot-setup-page-"));
+const runtime = await mkdtemp(join(tmpdir(), "dani-dex-setup-page-"));
 const serverMode = new ServerMode({
   environment: { controlSocketPath: join(runtime, "control.sock"), setupPagePort: null },
   version: "0.0.0-e2e",

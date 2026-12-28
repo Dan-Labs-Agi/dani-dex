@@ -15,7 +15,7 @@ import { addNetworkLatency, delay, instrumentRemotePeer, readSyncSink, signInDev
 
 const NAME = "remote-sync-perf";
 const ROOT = resolve(import.meta.dirname, "../../..");
-const MARK_PREFIX = "openbot:remote-";
+const MARK_PREFIX = "dani-dex:remote-";
 const SYNC_FILE = "dev-sync-profile.ndjson";
 const SETTLE_GAP_MS = 500;
 const POLL_MS = 250;
@@ -37,8 +37,8 @@ const hostId = argument("host-id");
 const allowMutations = process.argv.includes("--allow-mutations");
 const latencyMs = Number(argument("latency") ?? "0");
 assert.ok(Number.isInteger(latencyMs) && latencyMs >= 0, "--latency takes a whole number of milliseconds.");
-const FRAME_KEY_PREFIX = "openbot:remote-frame:";
-const TIMEZONE_CHECK_KEY_PREFIX = "openbot:routine-timezone-checked:";
+const FRAME_KEY_PREFIX = "dani-dex:remote-frame:";
+const TIMEZONE_CHECK_KEY_PREFIX = "dani-dex:routine-timezone-checked:";
 const TIMEZONE_CHECK_WAIT_MS = 30_000;
 
 type Client = "web" | "web-warm" | "desktop-cold" | "desktop-reload" | "desktop-start";
@@ -246,7 +246,7 @@ function isRequestRecord(value: unknown): value is RemoteRequestRecord {
   );
 }
 
-const SELECTED_SERVER_PREFIX = "openbot.web.selected-server:";
+const SELECTED_SERVER_PREFIX = "dani-dex.web.selected-server:";
 
 async function selectHost(page: Page, id: string): Promise<void> {
   await page.waitForFunction(
@@ -482,7 +482,7 @@ function testClientInstance(): DevInstanceRecord {
   assert.equal(
     instances.length,
     1,
-    "Start `OPENBOT_DEV_SYNC_PROFILE=1 bun run dev:test-client` in this worktree first.",
+    "Start `DANI_DEX_DEV_SYNC_PROFILE=1 bun run dev:test-client` in this worktree first.",
   );
   const [instance] = instances;
   assert.ok(instance);
@@ -582,7 +582,7 @@ async function desktopRuns(): Promise<Run[]> {
   const instance = testClientInstance();
   const userData = join(resolveDevelopmentAppDataRoot(), instance.profile);
   const syncPath = join(userData, SYNC_FILE);
-  assert.ok(existsSync(syncPath), `${syncPath} is missing. Start the stack with OPENBOT_DEV_SYNC_PROFILE=1.`);
+  assert.ok(existsSync(syncPath), `${syncPath} is missing. Start the stack with DANI_DEX_DEV_SYNC_PROFILE=1.`);
   const session = await connectToDevApp(instance.remoteDebuggingPort, logger, {
     expectedRendererPort: instance.rendererPort,
     ownerPid: instance.pid,
@@ -750,7 +750,7 @@ if (clients.has("desktop-start")) all.push(...(await desktopStartRuns()));
 for (const run of all) assertNoIds(run);
 for (const roundTrip of desktopRoundTrips)
   if (roundTrip !== latencyMs)
-    logger.warn(`The test client runs with OPENBOT_DEV_RTT_MS=${roundTrip}, not --latency=${latencyMs}.`);
+    logger.warn(`The test client runs with DANI_DEX_DEV_RTT_MS=${roundTrip}, not --latency=${latencyMs}.`);
 
 const byClient = new Map<Client, Run[]>();
 for (const run of all) byClient.set(run.client, [...(byClient.get(run.client) ?? []), run]);

@@ -56,7 +56,7 @@ final class ShareSender: NSObject, WKNavigationDelegate, WKScriptMessageHandlerW
         webView.loadFileURL(pageURL, allowingReadAccessTo: pageURL.deletingLastPathComponent())
       }
       let value = try await webView.callAsyncJavaScript(
-        "return await window.openbotShareSend(request);",
+        "return await window.daniDexShareSend(request);",
         arguments: ["request": request],
         contentWorld: .page
       )

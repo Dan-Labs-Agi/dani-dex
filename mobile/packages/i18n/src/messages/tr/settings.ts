@@ -116,7 +116,7 @@ export const messages = {
   "settings.externalLinks.description":
     "Sohbetlerdeki, oturum açma ve faturalandırma sayfalarındaki bağlantılar burada açılır.",
   "settings.externalLinks.defaultBrowser": "Varsayılan tarayıcı",
-  "settings.externalLinks.openbot": "dani-dex",
+  "settings.externalLinks.daniDex": "dani-dex",
   "settings.externalLinks.defaultBrowserNamed": "Varsayılan tarayıcı ({name})",
   "settings.externalLinks.otherApp": "Başka uygulama…",
   "settings.externalLinks.command": "Komut…",
@@ -337,7 +337,7 @@ export const messages = {
   "settings.tab.billing.title": "Faturalandırma",
   "settings.tab.billing.description": "Lisans, sunucu planları, ödeme yöntemi ve faturalar.",
   "settings.tab.hostedServers.title": "Barındırılan sunucular",
-  "settings.tab.hostedServers.description": "Bu bilgisayar kapalıyken çalışan dani-dex sunucuları oluşturun.",
+  "settings.tab.hostedServers.description": "Bu bilgisayar kapalıyken çalışa dani-dex sunucuları oluşturun.",
   "settings.tab.appearance.description": "Temayı, renkleri, dili ve yazı tiplerini seçin.",
   "settings.tab.appBehavior.description": "dani-dex'un bu bilgisayarda nasıl başlayıp çalışacağını seçin.",
   "settings.appearance.colorsTitle": "Renkler",
@@ -425,9 +425,9 @@ export const messages = {
   "settings.mobileConnect.route.description":
     "Bu bilgisayara bağlanan telefonlar, diğer bilgisayarlar ve ekip üyeleri için.",
   "settings.mobileConnect.route.chipLabel": "Cihazlar nasıl bağlanır: {route}",
-  "settings.mobileConnect.route.openbot.title": "dani-dex üzerinden",
-  "settings.mobileConnect.route.openbot.badge": "Önerilen",
-  "settings.mobileConnect.route.openbot.description":
+  "settings.mobileConnect.route.daniDex.title": "dani-dex üzerinden",
+  "settings.mobileConnect.route.daniDex.badge": "Önerilen",
+  "settings.mobileConnect.route.daniDex.description":
     "Her ağda çalışır. Sohbetler ve dosyalar cihazlarınız arasında şifrelenir.",
   "settings.mobileConnect.route.private.title": "Özel ağ",
   "settings.mobileConnect.route.private.tailscale": "Tailscale bulundu",
@@ -473,7 +473,7 @@ export const messages = {
   "settings.profile.share.copied": "Görüntü kopyalandı",
   "settings.profile.share.copyFailed": "Görüntü kopyalanamadı.",
   "settings.profile.share.createFailed": "Görüntü oluşturulamadı.",
-  "settings.profile.share.fileName": "openbot-activity.png",
+  "settings.profile.share.fileName": "dani-dex-activity.png",
   "settings.profile.share.caption": "dani-dex ile son altı ayım",
   "settings.profile.activity.title": "Bu bilgisayardaki etkinlik",
   "settings.profile.activity.activeDays": {

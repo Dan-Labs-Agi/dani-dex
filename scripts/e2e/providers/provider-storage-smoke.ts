@@ -20,7 +20,7 @@ import { CodexAppServerClient } from "../../../src/backend/providers/app-server-
 import { ClaudeAgentClient } from "../../../src/backend/providers/claude/claude-client";
 import { GrokAgentClient } from "../../../src/backend/providers/grok/grok-client";
 
-const EXPECTED = "OPENBOT_SQLITE_SMOKE_OK";
+const EXPECTED = "DANI_DEX_SQLITE_SMOKE_OK";
 const root = await mkdtemp(join(tmpdir(), "dani-dex-provider-storage-smoke-"));
 
 try {

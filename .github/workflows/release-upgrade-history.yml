@@ -2,7 +2,7 @@ name: Release upgrade history
 
 # Once a week, and on demand, checks that the newest public release starts on the data of two old
 # releases: the oldest public release with a database (v0.1.14) and the newest release that is at
-# least 60 days old. No copy of openbot.db is made before an upgrade, so an install that skipped many
+# least 60 days old. No copy of dani-dex.db is made before an upgrade, so an install that skipped many
 # releases must still upgrade. The release workflow tests only the release before it; these runs take
 # time that a release must not wait for, so they are here.
 #

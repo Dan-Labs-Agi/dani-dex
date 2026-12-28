@@ -57,11 +57,11 @@ const log = join(root, "pi.jsonl");
 const executable = join(root, "bin", "pi");
 const report: Report = { passed: false };
 const saved = {
-  OPENBOT_PI_PATH: process.env.OPENBOT_PI_PATH,
+  DANI_DEX_PI_PATH: process.env.DANI_DEX_PI_PATH,
   PI_CODING_AGENT_DIR: process.env.PI_CODING_AGENT_DIR,
   FAKE_PI_LOG: process.env.FAKE_PI_LOG,
 };
-process.env.OPENBOT_PI_PATH = executable;
+process.env.DANI_DEX_PI_PATH = executable;
 process.env.PI_CODING_AGENT_DIR = agentDirectory;
 process.env.FAKE_PI_LOG = log;
 

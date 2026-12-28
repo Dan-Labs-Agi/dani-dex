@@ -2,15 +2,15 @@ import { randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { CreditMediaJobRequest, CreditMediaModel } from "@openbot/contracts/credit-media";
+import type { CreditMediaJobRequest, CreditMediaModel } from "@dani-dex/contracts/credit-media";
 import {
   isWorkflowMediaCatalogModel,
   type WorkflowMediaKind,
   type WorkflowMediaSpecs,
   workflowCatalogMediaModel,
   workflowMediaSpecs,
-} from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+} from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect, Result } from "effect";
 import {
   type CreditMediaGateway,
@@ -20,7 +20,7 @@ import {
   CreditMediaWorkflows,
 } from "../src/backend/workflows/credit-media";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/credit-media-workflow-e2e");
+const OUT = resolve(import.meta.dirname, "../.dani-build/credit-media-workflow-e2e");
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]);
 
 const checks: { name: string; passed: boolean; detail?: unknown }[] = [];
@@ -139,7 +139,7 @@ function specs(fields: Partial<WorkflowMediaSpecs> = {}): WorkflowMediaSpecs {
   return { aspect: "1:1", duration: 6, resolution: null, transparent: false, size: null, options: [], ...fields };
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-credit-media-workflow-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-credit-media-workflow-e2e-"));
 const attachments = new Map<string, { path: string; mimeType: string }>();
 for (const [id, mimeType] of [
   ["a", "image/png"],

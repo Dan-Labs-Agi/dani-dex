@@ -1,5 +1,5 @@
-import type { AgentApproval, AgentEvent, AgentRuntimeApproval, TeamRealtimeEvent } from "@openbot/contracts/ipc";
-import { approvalIsCut, keepWholeApprovals, reconcilePendingRequests } from "@openbot/team-client/runtime-attention";
+import type { AgentApproval, AgentEvent, AgentRuntimeApproval, TeamRealtimeEvent } from "@dani-dex/contracts/ipc";
+import { approvalIsCut, keepWholeApprovals, reconcilePendingRequests } from "@dani-dex/team-client/runtime-attention";
 
 export type PendingApproval = AgentApproval | AgentRuntimeApproval;
 

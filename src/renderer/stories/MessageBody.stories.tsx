@@ -343,7 +343,7 @@ export const DataTableLongText: Story = {
         "| --- | --- | --- | --- |",
         "| Migrate | Research | Copy every workspace to the new layout, then confirm that each conversation still opens with its attachments and its full history. | https://dani.danlab.dev/docs/guides/workspaces/migrating-an-existing-workspace-to-the-new-layout |",
         "| Verify | Review | Run the checks on a clean profile and compare the results with the previous release before you approve the change. | `bun run test:desktop -- src/renderer/src/features/conversation/MessageRendering.test.tsx` |",
-        "| Ship | Release | Write the release notes. | `OPENBOT_RELEASE_CHANNEL_OVERRIDE_FOR_INTERNAL_TESTING_ONLY` |",
+        "| Ship | Release | Write the release notes. | `DANI_DEX_RELEASE_CHANNEL_OVERRIDE_FOR_INTERNAL_TESTING_ONLY` |",
       ].join("\n"),
       status: undefined,
       attachments: [],

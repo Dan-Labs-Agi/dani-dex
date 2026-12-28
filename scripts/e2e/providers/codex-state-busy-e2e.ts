@@ -16,10 +16,10 @@ const modePath = join(root, "mode.json");
 
 process.env.HOME = home;
 process.env.CODEX_HOME = join(home, ".codex");
-process.env.OPENBOT_FAKE_CODEX_LOG = logPath;
-process.env.OPENBOT_FAKE_CODEX_MODE = modePath;
-delete process.env.OPENBOT_CODEX_PATH;
-process.env.OPENBOT_OPENCODE_PATH = join(root, "no-opencode");
+process.env.DANI_DEX_FAKE_CODEX_LOG = logPath;
+process.env.DANI_DEX_FAKE_CODEX_MODE = modePath;
+delete process.env.DANI_DEX_CODEX_PATH;
+process.env.DANI_DEX_OPENCODE_PATH = join(root, "no-opencode");
 mkdirSync(home, { recursive: true });
 
 const { ConversationRuntime } = await import("../../../src/backend/agent/conversation/conversation-runtime");
@@ -37,8 +37,8 @@ if (process.argv.includes("--version")) {
   process.stdout.write("codex-cli 99.0.0\\n");
   process.exit(0);
 }
-const log = (entry) => fs.appendFileSync(process.env.OPENBOT_FAKE_CODEX_LOG, JSON.stringify({ pid: process.pid, ...entry }) + "\\n");
-const mode = JSON.parse(fs.readFileSync(process.env.OPENBOT_FAKE_CODEX_MODE, "utf8")).mode;
+const log = (entry) => fs.appendFileSync(process.env.DANI_DEX_FAKE_CODEX_LOG, JSON.stringify({ pid: process.pid, ...entry }) + "\\n");
+const mode = JSON.parse(fs.readFileSync(process.env.DANI_DEX_FAKE_CODEX_MODE, "utf8")).mode;
 log({ start: true, mode });
 if (mode === "busy") {
   process.stderr.write("Error: failed to initialize sqlite state runtime at /home/user/.codex: timed out waiting for state db backfill at /home/user/.codex (status: running)\\n");

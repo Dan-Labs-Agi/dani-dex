@@ -103,7 +103,7 @@ installs the pods again. Metro keeps its file map cache in `.expo/metro-file-map
   projects of the libraries, such as Reanimated, Worklets, Expo modules and Skia.
 
 The first build in a new worktree also reuses the work of other worktrees through two shared caches
-in `openbot-mobile-cache.noindex` of the common git directory (`git rev-parse --git-common-dir`), on
+in `dani-dex-mobile-cache.noindex` of the common git directory (`git rev-parse --git-common-dir`), on
 the disk of the main checkout. `OPENBOT_MOBILE_BUILD_CACHE=<directory>` puts them in another
 directory; a relative path starts at the checkout root. `OPENBOT_MOBILE_BUILD_CACHE=off` turns them
 off. You can remove the directory at any time.
@@ -112,7 +112,7 @@ off. You can remove the directory at any time.
   dependencies in `bun.lock` and their patches has its own namespace, because the Metro cache key
   does not include the versions of the Babel plugins. Packages that only other workspaces or the dev
   dependencies of the app use are not in the namespace. When `bun.lock` or a patch is newer than the
-  last `bun install` (`node_modules/.openbot-install-stamp`), Metro warns and does not use the shared
+  last `bun install` (`node_modules/.dani-dex-install-stamp`), Metro warns and does not use the shared
   cache. A namespace that no worktree used for 14 days is removed. A transform that contains the
   path of the checkout, such as a `use dom` component, stays in `.expo/metro-cache` of the worktree.
   The entries use the file store of `@expo/metro-config`, which writes each entry to a temporary file
@@ -328,7 +328,7 @@ start, and iOS suspends the app soon after the intent returns.
 - The App Intents, their cards and the `AppShortcutsProvider` are Swift files in `plugins/shortcuts`.
   `plugins/with-shortcuts.js` adds them to the app target, because Xcode reads the shortcuts of an
   app from that target. iOS reads the names and the phrases of the shortcuts at build time, so they
-  are English and not from the `@openbot/i18n` catalog. The text of the cards is from the catalog.
+  are English and not from the `@dani-dex/i18n` catalog. The text of the cards is from the catalog.
 - The app writes `shortcuts.json` to the App Group
   (`src/features/shortcuts/model/shortcut-directory.ts`): the agents, the agent of Settings >
   Shortcuts, the app lock and the card text. Sign-out deletes it. The servers with their public
@@ -453,7 +453,7 @@ bun run mobile:ios:build:local
 
 From `apps/mobile`, the equivalent command is `bun run ios:build:local`.
 This runs EAS Build locally with the `production` profile and writes
-`/private/tmp/openbot-testflight.ipa`. Each successful build replaces that output file.
+`/private/tmp/dani-dex-testflight.ipa`. Each successful build replaces that output file.
 The profile uses remote build numbers and increments the build number automatically.
 EAS CLI prompts for signing credentials when needed.
 
@@ -487,7 +487,7 @@ One-time setup:
    these existing credentials. If they expire or need repair, update them interactively through
    EAS before retrying; the upload API key is not passed to the build step. Each target has its own
    profile: the app, `ExpoWidgetsTarget` (`run.openbot.mobile.ExpoWidgetsTarget`),
-   `OpenBotNotificationService` (`run.openbot.mobile.NotificationService`, the Notification Service
+   `DaniDexNotificationService` (`run.openbot.mobile.NotificationService`, the Notification Service
    Extension) and `expo-sharing-extension` (`run.openbot.mobile.ShareExtension`, the share extension).
    Each extension needs the App Group `group.run.openbot.mobile`. When a release adds a
    target, set up its profile interactively once (`bunx eas-cli credentials -p ios`) before CI builds
@@ -618,7 +618,7 @@ A successful workflow means Google Play accepted the bundle on the selected trac
 upload store metadata, screenshots or release notes. Write the release notes in Play Console.
 
 To build a signed `.aab` on your computer, run `bun run mobile:android:build:local`. It needs JDK 17
-and the Android SDK, and writes `/private/tmp/openbot-play.aab`.
+and the Android SDK, and writes `/private/tmp/dani-dex-play.aab`.
 See [Fastlane Google Play upload](https://docs.fastlane.tools/actions/upload_to_play_store/).
 
 ### Android APK
@@ -906,8 +906,8 @@ other files stay for the next store version. See
 3. Environment secrets of `release-mobile-ota`:
    - `MOBILE_OTA_PRIVATE_KEY`: the PEM text of the update signing key.
    - `MOBILE_OTA_R2_ACCESS_KEY_ID` and `MOBILE_OTA_R2_SECRET_ACCESS_KEY`: an R2 API token with
-     **Object Read & Write** for the bucket `openbot-mobile-updates` only. The token in Cloudflare
-     is `openbot-mobile-ota-publish`. The access key ID is the ID of the token, and the secret
+     **Object Read & Write** for the bucket `dani-dex-mobile-updates` only. The token in Cloudflare
+     is `dani-dex-mobile-ota-publish`. The access key ID is the ID of the token, and the secret
      access key is the SHA-256 of its value.
    - `EXPO_TOKEN`: the same token as in `release-ios`. The workflow reads the public values of the
      EAS environment with it, such as the OpenPanel client. It does not use EAS Update.
@@ -943,8 +943,8 @@ The endpoint is fixed to `https://analytics.openbot.run/api`. No analytics crede
 
 ### Production configuration
 
-1. In the self-hosted OpenPanel dashboard, open the existing **Openbot** project used by desktop and the website.
-   Do not create or select a separate **Openbot Mobile** project.
+1. In the self-hosted OpenPanel dashboard, open the existing **DaniDex** project used by desktop and the website.
+   Do not create or select a separate **DaniDex Mobile** project.
    Create a separate client for dani-dex Mobile with **write** access only. Copy its Client ID and
    Client Secret. Do not use an organization/root client or a client with read access.
 2. In the Expo dashboard, open the **openbot** project → **Environment variables**, select the
@@ -971,7 +971,7 @@ The endpoint is fixed to `https://analytics.openbot.run/api`. No analytics crede
 React Native requires a Client Secret according to OpenPanel's native SDK guide. In this direct
 native integration it is an **embedded write credential**, not a confidential server secret.
 Expo's `EXPO_PUBLIC_` values are visible in the shipped bundle. Use only a dedicated write client;
-never embed a key for Export, Insights, Manage, or an dani-dex account/session. EAS visibility can hide
+never embed a key for Export, Insights, Manage, or a dani-dex account/session. EAS visibility can hide
 values in its UI but does not hide them in the app. See [OpenPanel client access levels](https://openpanel.dev/docs/api/authentication)
 and [Expo environment variables](https://docs.expo.dev/guides/environment-variables/).
 
@@ -1047,7 +1047,7 @@ Opt-out and process exit discard the buffer. Sign-out ends the previous account'
 new signed-out activity can be claimed by the next sign-in. There is no disk queue.
 Existing anonymous events already sent by older builds are not reassigned by this fix.
 If mobile credentials belong to another project, replace both production variables with credentials
-for a write-only client in **Openbot**, then ship a build or compatible update with those values.
+for a write-only client in **DaniDex**, then ship a build or compatible update with those values.
 
 Mobile schema generation 2 adds safe error diagnostics. Native error alerts and chat send errors
 emit `notification_shown`; existing failed actions emit a separate `client_operation_failed`.
@@ -1055,7 +1055,7 @@ Only fixed cause, source, operation, and provider/model fields are sent. No aler
 
 Mobile schema generation 3 adds sign-in, hosted server plans, first-run, notification settings,
 Live Activity, voice, agent template and opt-out events, `entry_point` on pairing, and `scope` on
-`usage_viewed`. The generation comes from `ANALYTICS_GENERATIONS.mobile` in `@openbot/telemetry`.
+`usage_viewed`. The generation comes from `ANALYTICS_GENERATIONS.mobile` in `@dani-dex/telemetry`.
 The file queue holds at most 1,000 reports, 1 MiB, and seven days, and sends only after a local
 write succeeds. Foreground and host reconnection trigger retries. Opt-out and account changes
 clear this queue. See [the analytics contract](../../../docs/architecture/analytics.md).

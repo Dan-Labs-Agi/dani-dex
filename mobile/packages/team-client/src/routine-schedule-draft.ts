@@ -1,5 +1,5 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import { isRoutineDate, type RoutineSchedule } from "@openbot/contracts/ipc";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
+import { isRoutineDate, type RoutineSchedule } from "@dani-dex/contracts/ipc";
 
 export type RoutineClock = string;
 

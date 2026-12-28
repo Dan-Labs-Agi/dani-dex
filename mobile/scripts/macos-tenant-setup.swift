@@ -227,7 +227,7 @@ enum TenantSetupCommand {
     static func main() {
         var names = Array(CommandLine.arguments.dropFirst())
         if names == ["--help"] {
-            print("Usage: sudo openbot-create-tenants <new-standard-user>...")
+            print("Usage: sudo dani-dex-create-tenants <new-standard-user>...")
             return
         }
         let json = names.first == "--json"

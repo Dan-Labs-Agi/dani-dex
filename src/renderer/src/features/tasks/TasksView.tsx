@@ -60,8 +60,8 @@ import { createPageHeaderFrame } from "../window/page-header-frame";
 import type { TaskEvent, TasksSource } from "./tasks-port";
 
 const UNDO_MS = 6_000;
-const TASK_AGENT_STORAGE_KEY = "openbot:task-agent:v1";
-const TASK_PANEL_WIDTH_STORAGE_KEY = "openbot:task-panel-width";
+const TASK_AGENT_STORAGE_KEY = "dani-dex:task-agent:v1";
+const TASK_PANEL_WIDTH_STORAGE_KEY = "dani-dex:task-panel-width";
 
 export interface TasksVoiceControls {
   serverId: () => string;

@@ -1,6 +1,6 @@
-import type { CentralAuthUser } from "@openbot/contracts/ipc";
-import { normalizeEmailAddress } from "@openbot/contracts/validation";
-import { classifyFailure, type Operation, type ReportQueue, safeProperties } from "@openbot/telemetry";
+import type { CentralAuthUser } from "@dani-dex/contracts/ipc";
+import { normalizeEmailAddress } from "@dani-dex/contracts/validation";
+import { classifyFailure, type Operation, type ReportQueue, safeProperties } from "@dani-dex/telemetry";
 import { Effect } from "effect";
 import { type MobileEventName, type MobileEventProperties, type SafeProperties, sanitizeMobileEvent } from "./events";
 

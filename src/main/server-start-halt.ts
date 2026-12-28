@@ -1,10 +1,10 @@
 import { readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 import { Effect, Option, Schema } from "effect";
 import { NewerDatabaseError } from "../backend/dani-dex-database-schema";
+import { dataFilePath } from "../backend/files/data-file-path";
 
 export const START_LOOP_EXIT_CODE = 78;
-const START_HALT_FILE = "openbot-start-halt-v1.json";
+const START_HALT_FILE = "dani-dex-start-halt-v1.json";
 
 const StartHaltReason = Schema.Literals(["newer_database", "start_failed"]);
 export type StartHaltReason = typeof StartHaltReason.Type;
@@ -34,7 +34,7 @@ export function startHaltReason(error: unknown): StartHaltReason {
 }
 
 export function takeStartHalt(userDataPath: string): StartHaltRecord | null {
-  const path = join(userDataPath, START_HALT_FILE);
+  const path = dataFilePath(userDataPath, START_HALT_FILE);
   const read = Effect.runSync(
     Effect.try({
       try: () => decodeStartHalt(JSON.parse(readFileSync(path, "utf8"))),
@@ -51,7 +51,7 @@ export function takeStartHalt(userDataPath: string): StartHaltRecord | null {
 }
 
 export function writeStartHalt(userDataPath: string, record: Omit<StartHaltRecord, "version">): void {
-  const path = join(userDataPath, START_HALT_FILE);
+  const path = dataFilePath(userDataPath, START_HALT_FILE);
   const temporaryPath = `${path}.tmp`;
   const content = `${JSON.stringify({ version: 1, ...record } satisfies StartHaltRecord)}\n`;
   Effect.runSync(
@@ -66,7 +66,7 @@ export function writeStartHalt(userDataPath: string, record: Omit<StartHaltRecor
 }
 
 export function takeServerStartGuardTest(environment: NodeJS.ProcessEnv, isPackaged: boolean): boolean {
-  const value = environment.OPENBOT_E2E_SERVER_START_GUARD;
-  delete environment.OPENBOT_E2E_SERVER_START_GUARD;
+  const value = environment.DANI_DEX_E2E_SERVER_START_GUARD;
+  delete environment.DANI_DEX_E2E_SERVER_START_GUARD;
   return !isPackaged && value === "1";
 }

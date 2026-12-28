@@ -27,7 +27,7 @@ semantics and native verification steps are in [the mobile README](https://githu
 link preference. The side panel and the background service worker call it; the offscreen page does
 not, because it has no `chrome.storage`. Each event posts straight to the OpenPanel `/track` route
 with the public client ID, with no SDK and no queue, so a send never blocks a UI action and a failed
-send is dropped. The build sets `VITE_OPENBOT_ANALYTICS_URL`: OpenPanel for a production build
+send is dropped. The build sets `VITE_DANI_DEX_ANALYTICS_URL`: OpenPanel for a production build
 against `https://api.openbot.run`, the loopback `OPENBOT_ANALYTICS_CAPTURE_URL` when that is set,
 and empty (no sends) otherwise. `scripts/e2e/interface/browser-extension-e2e.ts` builds with a capture server and
 checks the event names, the surface, the opt-out and that no user content is sent.
@@ -110,12 +110,12 @@ main log holds every line of the `main` logger, redacted, in two files of 1 MB. 
 keeps local crash dumps in `app.getPath("crashDumps")` and never uploads them. A process that ends
 with no `exit` span and no dump was stopped from outside dani-dex (#2675).
 
-`run-marker.ts` keeps `openbot-run-marker-v1.json` in the user data folder of the process that holds
+`run-marker.ts` keeps `dani-dex-run-marker-v1.json` in the user data folder of the process that holds
 the single-instance lock. It writes `running` at the start, the time of the last sign of life once a
 minute and at sleep and wake, `quitting` with the reason in `recordExit`, `quit_timeout` before the
 shutdown deadline exit, and `clean` after `teardown.runAll()`. It adds no teardown step, so the
 ordinals do not change. The heartbeat and the wake write the newest record asynchronously, through
-`openbot-run-marker-v1.json.pending`, so a slow disk, a file lock or an antivirus scan on Windows does
+`dani-dex-run-marker-v1.json.pending`, so a slow disk, a file lock or an antivirus scan on Windows does
 not stop the main thread. One write runs at a time; records that come during a write are not written,
 only the newest one after it. The start, sleep, `shutdown` event, `quitting`, `quit_timeout` and
 `clean` writes are synchronous, because the process can stop right after them. An asynchronous write
@@ -131,7 +131,7 @@ keeps it in memory only. `scripts/e2e/integration/unclean-exit-e2e.ts` kills the
 it with SIGTERM, and checks the event and the marker on each start. `bun run dev:stop` sends SIGKILL
 to the process group after 3 s, so a dev stop can count as `quitting`.
 
-`start-attempts.ts` keeps `openbot-start-attempts-v1.json` beside the run marker. It counts the
+`start-attempts.ts` keeps `dani-dex-start-attempts-v1.json` beside the run marker. It counts the
 starts of one app version that did not finish. It writes `starting` before the database host and
 the migrations, and clears the attempt when the main window has loaded with the database open. A
 start error, an uncaught exception before that point, and a `starting` attempt with a new `.dmp`
@@ -140,7 +140,7 @@ restart (the `powerMonitor` event, or a boot time after the attempt) with no err
 kill from outside (no dump) do not count and keep the count. A new version starts from zero. After 3 failures in a row,
 the desktop shows `start-recovery-window.ts` before the start continues. The window has its own
 in-memory session, no preload and no IPC: the page is a `data:` URL whose links go to fixed
-`https://openbot.invalid/recovery/<action>` URLs, and `will-navigate` stops each navigation and runs
+`https://dani-dex.invalid/recovery/<action>` URLs, and `will-navigate` stops each navigation and runs
 only an exact action URL. The page needs a renderer, and a renderer that security software stops at
 launch cannot show it. When the renderer of the window stops, its page does not load, or it does not
 show in 15 seconds, the window stays hidden and a native message box shows the same text and choices.
@@ -150,7 +150,7 @@ renderer exit of the main window writes its reason and exit code to `main.log`. 
 `ApplePersistenceIgnoreState`: else AppKit asks with a modal alert, before `ready`, whether to reopen
 the windows, and the start waits for that answer. A server or a hosted server shows no window; it
 logs the loop and starts as before. `scripts/e2e/integration/start-recovery-e2e.ts` forces crashes and a hang with
-`OPENBOT_E2E_FORCE_START_FAILURE`, and stops a renderer with `OPENBOT_E2E_STOP_RENDERER`
+`DANI_DEX_E2E_FORCE_START_FAILURE`, and stops a renderer with `DANI_DEX_E2E_STOP_RENDERER`
 (`first-load` or `recovery`). A packaged app ignores both.
 
 The pure part (`resource-summary.ts`) keeps each day as sparse histograms with two significant digits,
@@ -179,7 +179,7 @@ App windows (`src/renderer/src/renderer-timing.ts`) count long tasks and input d
 The main handler decodes bounded counts only; `ResourceMonitor` buffers them and adds them to the day
 at the next sample. The same channel carries the main window's `workspaceReady` flag:
 `StartupTiming` (`src/main/lifecycle/startup-timing.ts`) reads the time on the main clock and sends one
-`system_startup` per main process from the `openbot:*` startup marks. It keeps the last start in
+`system_startup` per main process from the `dani-dex:*` startup marks. It keeps the last start in
 `startup-history.json` to tell a cold start from a warm one. Turn timing comes from the drain
 scheduler and `TurnLifecycle`, which keep the queue pick, the provider start and the first output of
 each turn until `HostAnalytics` takes them at `turn-completed`.

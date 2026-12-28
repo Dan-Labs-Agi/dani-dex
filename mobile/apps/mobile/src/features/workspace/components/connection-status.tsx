@@ -1,4 +1,4 @@
-import { REMOTE_RETRY_LIMIT } from "@openbot/team-client";
+import { REMOTE_RETRY_LIMIT } from "@dani-dex/team-client";
 import { router } from "expo-router";
 import { Typography } from "heroui-native";
 import { Pressable, View } from "react-native";

@@ -21,7 +21,7 @@ import { ProviderRuntimeManager } from "../../../src/main/providers/provider-run
 const OUT = resolve(import.meta.dirname, "../../../.dani-build/onboarding-autoinstall-e2e");
 const ALL_RUNTIMES = ["opencode", "kilocode", "hermes"] as const;
 const RUNTIMES = ALL_RUNTIMES.filter(
-  (runtime) => process.env.OPENBOT_E2E_RUNTIMES?.split(",").includes(runtime) ?? true,
+  (runtime) => process.env.DANI_DEX_E2E_RUNTIMES?.split(",").includes(runtime) ?? true,
 );
 // The ids this branch's picker stores for the two Dani rows. The shipped build shows them with a
 // "custom:" prefix; that form comes from another line, so the assertion follows the code it runs.
@@ -39,7 +39,7 @@ function record(check: string, pass: boolean, detail: string): void {
   process.stdout.write(`${pass ? "ok  " : "FAIL"} ${check}: ${detail}\n`);
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-autoinstall-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-autoinstall-"));
 const home = join(root, "home");
 mkdirSync(home, { recursive: true });
 process.env.HOME = home;
@@ -105,6 +105,6 @@ try {
   mkdirSync(OUT, { recursive: true });
   const passed = checks.length > 0 && checks.every((check) => check.pass);
   writeFileSync(join(OUT, "report.json"), `${JSON.stringify({ passed, checks }, null, 2)}\n`);
-  if (!process.env.OPENBOT_KEEP_E2E_HOME) await rm(root, { recursive: true, force: true });
+  if (!process.env.DANI_DEX_KEEP_E2E_HOME) await rm(root, { recursive: true, force: true });
   assert.ok(passed, `${checks.filter((check) => !check.pass).length} check(s) failed; see ${OUT}/report.json`);
 }

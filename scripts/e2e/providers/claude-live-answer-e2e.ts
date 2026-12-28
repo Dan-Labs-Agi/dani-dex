@@ -34,7 +34,7 @@ const CLAUDE_MODEL = defaultProviderModel("claude");
 const WORKING_TEXT = "I will look at the files.";
 
 process.env.HOME = home;
-process.env.OPENBOT_CLAUDE_PATH = claudeExecutable;
+process.env.DANI_DEX_CLAUDE_PATH = claudeExecutable;
 process.env.CLAUDE_CONFIG_DIR = claudeConfig;
 mkdirSync(projectsDir, { recursive: true });
 mkdirSync(gatesDir, { recursive: true });
