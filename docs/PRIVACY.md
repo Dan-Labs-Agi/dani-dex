@@ -987,6 +987,11 @@ no review reads are deleted after 30 days. Turning the setting off deletes all r
   indexes, team configuration, local team members and sessions, the browser profiles and their
   cookies, application preferences, and the provider CLIs dani-dex downloads. The downloaded CLIs are kept in
   one store for the whole computer, which no other profile data shares.
+- `~/Library/Application Support/dani-dex/harness-runs` contains the newest 500 finished turns of the
+  agents: the message, the commands and tool results in shortened form, the errors, and the answer, with
+  secrets redacted. They help a developer find out why an agent failed. dani-dex does not send them
+  anywhere. A turn is deleted with its message, side thread, channel, chat history or agent. Start
+  dani-dex with `DANI_HARNESS_CAPTURE=0` to save no turns.
 - The local team configuration contains team member profiles, password hashes and salts when local
   password sign-in is used, invite and session token hashes, and the team identity key pair.
 - `~/.codex` is owned by Codex CLI and contains its login and thread data. dani-dex does not copy or

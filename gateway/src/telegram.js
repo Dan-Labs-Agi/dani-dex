@@ -24,6 +24,10 @@ export class TelegramChief {
       try { this.offset = JSON.parse(readFileSync(statePath, "utf8")).offset ?? 0; } catch {}
     }
   }
+  #isChief(senderId) {
+    const chief = this.pairing?.chief();
+    return Boolean(chief) && String(chief.senderId) === String(senderId ?? "");
+  }
   #busyTask() {
     for (const t of this.store.tasks.values()) if (t.kind === "agent" && (t.state === "queued" || t.state === "running")) return t;
     return null;
@@ -77,7 +81,7 @@ export class TelegramChief {
       const m = u.message;
       if (m?.document && !m.text) { await this.#importDocument(m).catch((e) => this.log(`import error: ${e.message}`)); continue; }
       if (!m?.text) continue;
-      if (this.inbox) this.inbox.add(u.update_id, m.chat.id, m.text);
+      if (this.inbox && this.#isChief(m.from?.id)) this.inbox.add(u.update_id, m.chat.id, m.text, m.from.id);
       else await this.#handle(m).catch((e) => this.log(`handle error: ${e.message}`));
     }
     if (this.inbox) await this.drainInbox().catch((e) => this.log(`drain error: ${e.message}`));
@@ -111,7 +115,10 @@ export class TelegramChief {
   // nothing he said is ever dropped.
   async drainInbox() {
     for (const item of this.inbox.pending()) {
-      const m = { chat: { id: item.chatId }, from: { id: this.pairing?.chief()?.senderId }, text: item.text };
+      // Items saved before the sender was kept have only the chat. In a private chat the two ids are equal.
+      const senderId = item.senderId ?? item.chatId;
+      if (!this.#isChief(senderId)) { this.inbox.markDone(item); continue; }
+      const m = { chat: { id: item.chatId }, from: { id: senderId }, text: item.text };
       const isCommand = item.text.startsWith("/");
       const isTaste = /^(more|less)(\s+of)?\s+/i.test(item.text) || /^stop(\s+with)?(\s+the)?\s+/i.test(item.text);
       if (!isCommand && !isTaste && this.#busyTask()) {

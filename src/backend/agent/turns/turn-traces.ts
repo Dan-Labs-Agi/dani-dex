@@ -18,6 +18,8 @@ export interface ToolOutcome {
   tool: string | null;
   result: string | null;
   shell: boolean;
+  /** The command line of a shell step. Not every provider puts it on the step itself. */
+  shellCommand?: string | null;
 }
 
 export interface AnsweredCall {
@@ -72,6 +74,7 @@ export class TurnTraces {
       tool?: string | null;
       result?: string | null;
       shell?: boolean;
+      shellCommand?: string | null;
     },
   ): void {
     const trace = this.#turns.get(turnId);
@@ -102,6 +105,7 @@ export class TurnTraces {
         tool: outcome?.tool ?? event.tool ?? null,
         result: event.result ?? outcome?.result ?? null,
         shell: event.shell === true || outcome?.shell === true,
+        shellCommand: outcome?.shellCommand ?? event.shellCommand ?? null,
       });
     }
   }

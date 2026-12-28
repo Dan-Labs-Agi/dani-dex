@@ -335,6 +335,7 @@ import {
 import { AgentToolGate } from "./goals/agent-tool-gate";
 import type { ApprovalAutomationPolicy } from "./goals/approval-automation";
 import { PlanContinuation } from "./goals/plan-continuation";
+import type { TurnRuns } from "./harness-improvement/turn-capture";
 import { HostedSiteCoordinator } from "./hosting/hosted-site-coordinator";
 import { ContextCompaction, compactsOnRequest } from "./instructions/context-compaction";
 import type { SectionTeammates } from "./instructions/developer-instructions";
@@ -454,6 +455,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   readonly #memories: AgentMemories;
   readonly #instructionChanges = new InstructionsChanges();
   readonly #memoryReview: MemoryReview;
+  readonly #turnRuns: TurnRuns | undefined;
   readonly #waits: AgentWaits;
   readonly #tasks: AgentTasks;
   readonly #history: AgentHistoryTransfer;
@@ -1919,6 +1921,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         turnSession: (turnId) => this.#turn.turnSession(turnId),
       },
     });
+    this.#turnRuns = options.turnRuns;
     this.#turn = new TurnLifecycle({
       store,
       mailbox,
@@ -1950,6 +1953,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
           ? { checkFinish: (agentId: string, input: FinishCheckInput) => this.#checkFinish(agentId, input) }
           : {}),
         emitToolUsage: (usage) => this.emit("toolUsage", usage),
+        recordTurn: (input) => void this.#turnRuns?.capture(input, (text) => redactText(this.#mcp.redact(text))),
         turnModel: (agentId, turnId) => this.#drain.modelForTurn(agentId, turnId),
         mayFailOver: (agentId) => this.#mayFailOver(agentId),
         backupReadyAt: (agentId) => this.#backupReadyAt(agentId),
@@ -5045,6 +5049,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         return { result: undefined, snapshot };
       }),
     );
+    this.#turnRuns?.forgetThread(target.threadId);
     yield* this.#store
       .clearPreview(agentId)
       .pipe(
@@ -5207,6 +5212,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
 
   #deleteChannelThreadHistory(agentId: string, threadId: string): void {
     const revision = this.#store.database.deleteThreadHistory({ agentId, threadId });
+    this.#turnRuns?.forgetThread(threadId);
     this.#conversation.forgetDeletedHistory(threadId);
     const loaded = this.#conversation.executionSnapshot(threadId);
     if (!loaded) return;
@@ -5437,6 +5443,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   deleteAgent(agentId: string): Effect.Effect<void, AgentLifecycleFailed> {
     return Effect.sync(() => this.#planContinuation.cancel(agentId)).pipe(
       Effect.andThen(this.#removal.delete(agentId)),
+      Effect.tap(() => Effect.sync(() => this.#turnRuns?.forgetAgent(agentId))),
       Effect.mapError((failure) => new AgentLifecycleFailed({ operation: "deleteAgent", cause: failure.cause })),
     );
   }
@@ -7030,7 +7037,12 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     access: MessageDeleteAccess,
   ): Effect.Effect<void, MessageDeleteRefused | AgentLifecycleFailed> {
     return this.#messageDeletion.delete(input, access).pipe(
-      Effect.tap(() => Effect.sync(() => this.#messagePins.messagesDeleted(input.agentId))),
+      Effect.tap(() =>
+        Effect.sync(() => {
+          this.#turnRuns?.forgetMessage(input.agentId, input.messageId);
+          this.#messagePins.messagesDeleted(input.agentId);
+        }),
+      ),
       Effect.catchTag("StoredStateFailure", ({ cause }) =>
         Effect.fail(new AgentLifecycleFailed({ operation: "deleteConversationMessage", cause })),
       ),
@@ -8151,5 +8163,6 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     }
     this.#conversation.forgetExecutionThread(threadId);
     this.#turn.fileHistory.forgetThread(threadId);
+    this.#turnRuns?.forgetThread(threadId);
   }, Effect.uninterruptible);
 }

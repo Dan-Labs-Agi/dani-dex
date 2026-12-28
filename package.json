@@ -497,6 +497,7 @@
     "test:agent-create-retry": "bun scripts/e2e/agents/agent-create-retry-e2e.ts",
     "test:agent-hide-restore": "bun scripts/e2e/agents/agent-hide-restore-e2e.ts",
     "test:memory-review": "bun scripts/e2e/agents/memory-review-e2e.ts",
+    "test:turn-runs": "bun scripts/e2e/agents/turn-runs-e2e.ts",
     "test:skill-revision": "bun scripts/e2e/marketplace/skill-revision-e2e.ts",
     "test:plan-continuation": "bun scripts/e2e/integration/plan-continuation-e2e.ts",
     "test:plan-times": "bun --conditions=solid --conditions=browser scripts/e2e/agents/plan-times-e2e.ts",

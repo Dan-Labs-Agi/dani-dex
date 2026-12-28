@@ -98,6 +98,7 @@ import {
 import { readAgentGoal } from "../goals/agent-goal";
 import { type FinishCheckMode, type PlanContinuation, promisesWork, waitsForUser } from "../goals/plan-continuation";
 import { PLAN_UPDATED_METHOD, planFromNotification } from "../goals/plan-updates";
+import type { CaptureTurnInput } from "../harness-improvement/turn-capture";
 import { type ContextCompaction, compactsOnRequest } from "../instructions/context-compaction";
 import { type InstructionsChanges, instructionsChangeMessage } from "../instructions/instructions-changes";
 import { codexAppNeedsAutoReview } from "../instructions/prompts";
@@ -139,6 +140,7 @@ import {
   stopRunningSubagents,
   subagentsFromNotification,
 } from "../subagent-updates";
+import { shellCommand } from "../tools/step-labels";
 import { collectProviderUsage } from "../usage/usage-collection";
 import { USAGE_LIMIT_METHOD, type UsageLimitGate } from "../usage/usage-limit-gate";
 import { dropPlaceholderAnswers, isEmptyAnswer, isEmptyAttemptText, isRepeatedWork } from "./attempt-text";
@@ -281,6 +283,7 @@ export interface TurnHooks {
   redactMcp(text: string): string;
   checkFinish?(agentId: string, input: FinishCheckInput): Effect.Effect<FinishCheckResult | null>;
   emitToolUsage(usage: ToolUsageSignal): void;
+  recordTurn(input: CaptureTurnInput): void;
   turnModel(agentId: string, turnId: string): string | null;
   mayFailOver(agentId: string): boolean;
   backupReadyAt(agentId: string): number | null;
@@ -2481,7 +2484,7 @@ export class TurnLifecycle {
               ),
             )
           : "";
-        if (trace) this.#attachTrace(snapshot.messages, agentId, turnId, trace, "interrupted");
+        if (trace) this.#attachTrace(snapshot, agentId, turnId, trace, "interrupted", toolOutcomes);
         const traceSteps = trace
           ? trace.steps
               .filter((step) => step.kind === "tool")
@@ -2840,7 +2843,7 @@ export class TurnLifecycle {
           ? quietRunStepsMessage(turnId, trace, noUpdateSteps)
           : null;
       if (quietRunSteps) snapshot.messages.push(quietRunSteps);
-      if (trace) this.#attachTrace(snapshot.messages, agentId, turnId, trace, outcome);
+      if (trace) this.#attachTrace(snapshot, agentId, turnId, trace, outcome, toolOutcomes);
       const memoryLine = memoryChangesMessage(turnId, memoryChanges, (text) => this.#hooks.redactMcp(text));
       if (memoryLine) snapshot.messages.push(memoryLine);
       if (instructionsChange) snapshot.messages.push(instructionsChangeMessage(turnId, instructionsChange));
@@ -2972,6 +2975,7 @@ export class TurnLifecycle {
     this.#clearQuietEnd(turnId);
     this.#markEnded(turnId);
     this.#instructions.dropTurn(agentId, turnId);
+    const toolOutcomes = this.#traces.toolOutcomes(turnId);
     const trace = this.#traces.take(turnId, new Date().toISOString());
     this.#noUpdateSteps.delete(turnId);
     const deliveries = yield* turnStep(() => this.#mailbox.findDeliveriesByTurn(agentId, turnId)).pipe(
@@ -3013,7 +3017,7 @@ export class TurnLifecycle {
         this.#mailboxSync.syncDeliveryMessage(closed, delivery.id);
         changedIds.add(delivery.id);
       }
-      const traced = trace && this.#attachTrace(closed.messages, agentId, turnId, trace, terminal);
+      const traced = trace && this.#attachTrace(closed, agentId, turnId, trace, terminal, toolOutcomes);
       if (traced) changedIds.add(traced.id);
       if (closed.activeTurnId === turnId) closed.activeTurnId = null;
       closed.revision = this.#store.database.persistConversationChanges({
@@ -3739,12 +3743,13 @@ export class TurnLifecycle {
       end: step.end,
       error: step.error,
       ...toolTraceDetail(item),
-      ...(this.#hooks.checkFinish === undefined || !isToolItem(item)
+      ...(!isToolItem(item)
         ? {}
         : {
             tool: toolCallName(item),
             result: completed ? toolResultText(item, (text) => redactText(this.#hooks.redactMcp(text))) : null,
             shell: isShellCommand(item),
+            shellCommand: shellCommand(item),
           }),
     });
   }
@@ -3763,11 +3768,12 @@ export class TurnLifecycle {
   }
 
   #attachTrace(
-    messages: ConversationMessage[],
+    { messages, threadId }: ConversationSnapshot,
     agentId: string,
     turnId: string,
     taken: ConversationTurnTrace,
     status: string,
+    toolOutcomes: ReadonlyMap<string, ToolOutcome>,
   ): ConversationMessage | undefined {
     const result = status === "failed" || status === "interrupted" ? status : "completed";
     const trace: ConversationTurnTrace = { ...taken, result };
@@ -3783,6 +3789,17 @@ export class TurnLifecycle {
     message.trace = usage
       ? { ...trace, tokens: usage.tokens, cachedInput: usage.cachedInput, costUsd: usage.costUsd }
       : trace;
+    this.#hooks.recordTurn({
+      agentId,
+      threadId,
+      turnId,
+      status,
+      model: this.#hooks.turnModel(agentId, turnId),
+      provider: this.#store.get(agentId)?.provider ?? null,
+      trace: message.trace,
+      toolOutcomes,
+      messages,
+    });
     return message;
   }
 

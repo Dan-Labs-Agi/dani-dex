@@ -151,7 +151,15 @@ const PROGRAM_INPUT = /^(?:sql\w*|\w*_sql|code|command|script|statements?|mutati
 const PLAIN_READ_COMMAND =
   /^\s*(?:ls|pwd|cat|head|tail|wc|grep|git\s+(?:status|log|diff|show))(?:\s[^;&|<>`$\n\r\\]*)?$/u;
 const RISKY_COMMAND =
-  /(?:^|[\s;&|(`'"])(?:sudo|doas|su|rm|rmdir|shred|dd|mkfs\S*|fdisk|kill|killall|pkill|shutdown|reboot|chown|crontab|systemctl|launchctl|ssh|scp|rsync|sendmail|mail)\s|\bgit\s+(?:push|reset\s+--hard|clean)|\b(?:npm|bun|pnpm|yarn|cargo|twine|gh)\s+(?:publish|release|pr|issue|repo|api)\b|\bchmod\s+(?:-R|\+s|777)|\b(?:curl|wget)\b.*(?:\||\s-(?:d|F|T|X)|--data|--form|--upload|--request)|\bfind\b.*-(?:delete|exec)|[|]\s*(?:ba|z|da)?sh\b|>\s*(?:\/|~)/u;
+  /(?:^|[\s;&|(`'"])(?:sudo|doas|su|rm|rmdir|shred|dd|mkfs\S*|fdisk|kill|killall|pkill|shutdown|reboot|chown|crontab|systemctl|launchctl|ssh|scp|rsync|sendmail|mail)(?:\.exe)?\s|\bgit(?:\.exe)?\s+(?:push|reset\s+--hard|clean)|\b(?:npm|bun|pnpm|yarn|cargo|twine|gh)\s+(?:publish|release|pr|issue|repo|api)\b|\bchmod\s+(?:-R|\+s|777)|\b(?:curl|wget)\b.*(?:\||\s-(?:d|F|T|X)|--data|--form|--upload|--request)|\bfind\b.*-(?:delete|exec)|[|]\s*(?:ba|z|da)?sh\b|>\s*(?:\/|~)/u;
+
+/** A risky program named by its path, such as `/bin/rm`. A path that is only an argument, such as `cd src/mail`, is not one. */
+const RISKY_PROGRAM_PATH =
+  /(?:(?:^|[\n;&|(`'"])\s*[^\s;&|(`'"]*[\\/]|\s\/(?:usr\/(?:local\/)?)?s?bin\/)(?:sudo|doas|su|rm|rmdir|shred|dd|mkfs\S*|fdisk|kill|killall|pkill|shutdown|reboot|chown|crontab|systemctl|launchctl|ssh|scp|rsync|sendmail|mail|taskkill|schtasks|diskpart|takeown|icacls|vssadmin)(?:\.exe)?\s/iu;
+
+/** `del`, `rd` and `iex` are also ordinary words, so they count only where a command starts. */
+const RISKY_WINDOWS_COMMAND =
+  /(?:^|[\s;&|({`'"])(?:remove-item|clear-content|clear-disk|format-volume|stop-process|stop-computer|restart-computer|taskkill|schtasks|diskpart|takeown|icacls|vssadmin)(?:\.exe)?\s|(?:^|[\n;&|({)=]|\s\/c\s*["']?|\s-c(?:ommand)?\s*["']?|\b(?:do|else)\s|\bexist\s+\S+\s)\s*(?:(?:del|erase|rd|ri|rm|rmdir)(?=[\s/])|iex\b(?!\s+-S))|\binvoke-expression\b|\bformat\s+[a-z]:|\breg(?:\.exe)?\s+(?:add|delete|import)\b|\b(?:iwr|irm|invoke-webrequest|invoke-restmethod)\b.*\s-(?:method|body|infile)\b/iu;
 
 const PURE_MODULES = new Set(
   "base64 bisect collections csv dataclasses datetime decimal enum fractions functools hashlib heapq itertools json math operator random re statistics string textwrap time typing unicodedata uuid zoneinfo".split(
@@ -265,7 +273,10 @@ function pureCode(code: string): boolean {
 }
 
 function riskyCommand(command: string): boolean {
-  return RISKY_COMMAND.test(`${command} `) || INLINE_CODE.test(command);
+  return (
+    [RISKY_COMMAND, RISKY_PROGRAM_PATH, RISKY_WINDOWS_COMMAND].some((risky) => risky.test(`${command} `)) ||
+    INLINE_CODE.test(command)
+  );
 }
 
 function jsonRecords(value: unknown): DynamicRecord[] {

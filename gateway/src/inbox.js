@@ -18,9 +18,9 @@ export class Inbox {
     writeFileSync(tmp, JSON.stringify({ items: this.items.slice(-200) }));
     renameSync(tmp, this.path);
   }
-  add(updateId, chatId, text) {
+  add(updateId, chatId, text, senderId) {
     if (this.items.some((i) => i.updateId === updateId)) return null;
-    const item = { updateId, chatId, text, at: new Date().toISOString(), status: "pending", acked: false };
+    const item = { updateId, chatId, senderId, text, at: new Date().toISOString(), status: "pending", acked: false };
     this.items.push(item);
     this.#save();
     return item;

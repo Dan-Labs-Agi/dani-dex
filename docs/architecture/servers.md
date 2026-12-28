@@ -1429,8 +1429,8 @@ Server settings → General → Agents → Memory review sets it for this comput
 (`hostAdmin.setMemoryReview`, local handler) and for a joined server.
 
 `skill-learning-v1` reads and sets what the background memory reviews of the host's agents do when a
-chat teaches an agent a skill (`dani-dex-skill-learning-v1.json`; `automatic`, the default, writes
-and installs the skill for that agent; `ask` asks the user in the chat first; `off` does neither).
+chat teaches an agent a skill (`dani-dex-skill-learning-v1.json`; `ask`, the default, asks the
+user in the chat first; `automatic` writes and installs the skill for that agent; `off` does neither).
 The snapshot gives the mode and the modes that the host permits; the host refuses other values. A
 client shows an unknown mode from a later host as its raw value. The agent service reads the value
 at each review. Server settings → General → Agents → Skill learning sets it for this computer

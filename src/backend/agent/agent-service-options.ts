@@ -45,6 +45,7 @@ import type { ScreenCaptureHost } from "./browser/screen-capture";
 import type { ToolUsageSignal } from "./conversation/thread-items";
 import type { FailureSignal } from "./failure-signal";
 import type { ApprovalAutomationPolicy } from "./goals/approval-automation";
+import type { TurnRuns } from "./harness-improvement/turn-capture";
 import type { AgentHostedSites } from "./hosting/hosted-site-coordinator";
 import type { ChatVisualPreviewHost } from "./media/chat-visual-preview";
 import type { ImageFitter } from "./media/image-reader";
@@ -126,6 +127,7 @@ export interface AgentServiceOptions {
   reviewSkillsFull?: ((agentId: string) => Effect.Effect<boolean, unknown>) | undefined;
   skillLearning?: (() => SkillLearningMode) | undefined;
   userBrowsing?: Pick<UserBrowsingLog, "pending" | "reviewed" | "forgetAgent"> | undefined;
+  turnRuns?: TurnRuns | undefined;
   skillLearner?: (() => SkillLearner) | undefined;
   routineFlowTools?: () => RoutineFlowTools;
   workflowTools?: () => WorkflowTools;

@@ -3851,6 +3851,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
       turn.toolItems.set(update.toolCallId, item);
       if (update.locations?.length) turn.toolLocations.set(update.toolCallId, update.locations);
       this.#foldSubagentTool(thread, turn, update.toolCallId, update.content, item);
+      if (update.status === "completed" && !swept) item.result ??= toolContentText(update.content);
       const mediaKind = this.#flavor.mediaTools?.kind(update) ?? turn.mediaKinds.get(update.toolCallId);
       if (mediaKind) turn.mediaKinds.set(update.toolCallId, mediaKind);
       const shown =
@@ -5177,6 +5178,14 @@ function claimApprovedEdit(
     index = 0;
   }
   return index < 0 ? undefined : approvedEdits.splice(index, 1)[0]?.id;
+}
+
+/** Hermes reports a tool's output only as content blocks, with no raw output. */
+export function toolContentText(content: AcpToolCallUpdate["content"]): string | undefined {
+  const text = (content ?? [])
+    .flatMap((block) => (block.type === "content" && block.content.type === "text" ? [block.content.text] : []))
+    .join("\n");
+  return text.trim() ? text : undefined;
 }
 
 function toolOutputText(rawOutput: unknown): string {
