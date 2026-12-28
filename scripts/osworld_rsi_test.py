@@ -46,7 +46,7 @@ class RsiTest(unittest.TestCase):
     def write_report(self, directory, overlay, score, backend):
         (directory / "score.json").write_text(json.dumps({
             "model": "1", "mode": "model", "status": "complete", "manifest": MANIFEST, "osworld_revision": REVISION,
-            "provider": "docker", "observation": "screenshot", "action_space": "computer_13", "max_steps": 8,
+            "provider": "docker", "observation": "screenshot+a11y_tree", "action_space": "computer_13+code", "max_steps": 8,
             "overlay_sha256": overlay.digest(), "score": score,
             "tasks": [{"task": self.task, "steps": 1, "score": score, "outcome": "done"}],
         }))

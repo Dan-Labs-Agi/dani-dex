@@ -88,8 +88,8 @@ def read_result(directory, model, tasks, max_steps, overlay):
     report = json.loads((directory / "score.json").read_text())
     expected = {
         "status": "complete", "mode": "model", "model": model, "manifest": MANIFEST,
-        "osworld_revision": REVISION, "provider": "docker", "action_space": "computer_13",
-        "observation": "screenshot", "max_steps": max_steps, "overlay_sha256": overlay.digest(),
+        "osworld_revision": REVISION, "provider": "docker", "action_space": "computer_13+code",
+        "observation": "screenshot+a11y_tree", "max_steps": max_steps, "overlay_sha256": overlay.digest(),
     }
     if any(report.get(key) != value for key, value in expected.items()):
         raise ValueError("Unexpected evaluation protocol.")
