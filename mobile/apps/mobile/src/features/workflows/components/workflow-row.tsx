@@ -1,4 +1,4 @@
-import type { WorkflowSummary } from "@openbot/contracts/ipc";
+import type { WorkflowSummary } from "@dani-dex/contracts/ipc";
 import { Typography } from "heroui-native";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
 import Pin from "lucide-react-native/icons/pin";
@@ -45,10 +45,10 @@ export function WorkflowRow({
   const { t, format } = useText();
   const { theme } = useUniwind();
   const [muted, control, iconColor, iconBackground] = useCSSVariable([
-    "--openbot-text-grouped-secondary",
-    "--openbot-bg-control",
-    "--openbot-file-default",
-    "--openbot-file-default-soft",
+    "--dani-text-grouped-secondary",
+    "--dani-bg-control",
+    "--dani-file-default",
+    "--dani-file-default-soft",
   ]);
   const menu = useRef<MenuComponentRef | null>(null);
   const [width, setWidth] = useState<number>();

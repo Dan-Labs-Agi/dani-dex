@@ -119,7 +119,7 @@ export const messages = {
   "settings.externalLinks.description":
     "Les liens des discussions, des pages de connexion et de facturation s’ouvrent ici.",
   "settings.externalLinks.defaultBrowser": "Navigateur par défaut",
-  "settings.externalLinks.openbot": "dani-dex",
+  "settings.externalLinks.daniDex": "dani-dex",
   "settings.externalLinks.defaultBrowserNamed": "Navigateur par défaut ({name})",
   "settings.externalLinks.otherApp": "Autre app…",
   "settings.externalLinks.command": "Commande…",
@@ -440,9 +440,9 @@ export const messages = {
   "settings.mobileConnect.route.description":
     "Pour les téléphones, autres ordinateurs et membres de l’équipe qui se connectent à cet ordinateur.",
   "settings.mobileConnect.route.chipLabel": "Connexion des appareils : {route}",
-  "settings.mobileConnect.route.openbot.title": "Via dani-dex",
-  "settings.mobileConnect.route.openbot.badge": "Recommandé",
-  "settings.mobileConnect.route.openbot.description":
+  "settings.mobileConnect.route.daniDex.title": "Via dani-dex",
+  "settings.mobileConnect.route.daniDex.badge": "Recommandé",
+  "settings.mobileConnect.route.daniDex.description":
     "Fonctionne sur tout réseau. Les chats et fichiers sont chiffrés entre vos appareils.",
   "settings.mobileConnect.route.private.title": "Réseau privé",
   "settings.mobileConnect.route.private.tailscale": "Tailscale détecté",
@@ -489,7 +489,7 @@ export const messages = {
   "settings.profile.share.copied": "Image copiée",
   "settings.profile.share.copyFailed": "Impossible de copier l’image.",
   "settings.profile.share.createFailed": "Impossible de créer l’image.",
-  "settings.profile.share.fileName": "openbot-activity.png",
+  "settings.profile.share.fileName": "dani-dex-activity.png",
   "settings.profile.share.caption": "Mes six derniers mois avec dani-dex",
   "settings.profile.activity.title": "Activité sur cet ordinateur",
   "settings.profile.activity.activeDays": {

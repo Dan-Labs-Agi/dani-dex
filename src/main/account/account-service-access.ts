@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { sourceText } from "@dani-dex/i18n/source";
 import { app, net } from "electron";
+import { dataFilePath } from "../../backend/files/data-file-path";
 import type { CompanySignInBrowser } from "../company-sign-in-browser";
 import {
   createSecretStorage,
@@ -10,7 +11,7 @@ import {
 } from "../secret-storage-cipher";
 import { CentralAuthManager, readCentralAuthApiUrl, readMobileConnectApiUrl } from "./central-auth-manager";
 
-const CENTRAL_AUTH_FILE = "openbot-central-auth-v1.bin";
+const CENTRAL_AUTH_FILE = "dani-dex-central-auth-v1.bin";
 
 let userDataSecretStorage: SecretStorage | null = null;
 
@@ -47,7 +48,7 @@ async function accountServiceFetch(input: string | URL | Request, init?: Request
 
 export function centralAuthApiUrl(): string {
   return readCentralAuthApiUrl(
-    process.env.OPENBOT_AUTH_API_URL,
+    process.env.DANI_DEX_AUTH_API_URL,
     app.isPackaged ? "https://auth.dani.danlab.dev" : "http://127.0.0.1:3100",
   );
 }
@@ -59,8 +60,8 @@ export function createCentralAuthManager(options: {
   const apiUrl = centralAuthApiUrl();
   return new CentralAuthManager({
     apiUrl,
-    mobileConnectApiUrl: readMobileConnectApiUrl(process.env.OPENBOT_MOBILE_AUTH_API_URL, apiUrl),
-    storagePath: join(app.getPath("userData"), CENTRAL_AUTH_FILE),
+    mobileConnectApiUrl: readMobileConnectApiUrl(process.env.DANI_DEX_MOBILE_AUTH_API_URL, apiUrl),
+    storagePath: dataFilePath(app.getPath("userData"), CENTRAL_AUTH_FILE),
     fetch: accountServiceFetch,
     ...safeStorageCipher("error.app.sessionStorageLocked"),
     keyringChanged: () => secretStorage().madeKeyFile(),

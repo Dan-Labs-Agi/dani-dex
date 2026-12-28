@@ -224,7 +224,7 @@ export function useSettingChoices() {
   }
 
   function linkLabel(target: ExternalLinkTarget): string {
-    if (target.kind === "openbot") return t("settings.externalLinks.openbot");
+    if (target.kind === "openbot") return t("settings.externalLinks.daniDex");
     if (target.kind === "default") return t("settings.externalLinks.defaultBrowser");
     return externalLinkAppName(target.path);
   }

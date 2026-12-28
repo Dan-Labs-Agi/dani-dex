@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer, type Server as HttpServer } from "node:http";
 import { join, resolve } from "node:path";
+import type { McpServerConfig } from "@dani-dex/contracts/ipc";
+import type { DynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
-import type { McpServerConfig } from "@openbot/contracts/ipc";
-import type { DynamicRecord } from "@openbot/contracts/runtime-values";
 import { Effect, Result } from "effect";
 import { readCodexMcpConfig } from "../src/backend/agent/codex-mcp-config";
 import { CodexAppServerClient } from "../src/backend/app-server-client";
@@ -24,7 +24,7 @@ import {
 } from "../src/backend/mcp-provider-shapes";
 import { decodeRecordResponse, getRecord, getString } from "../src/backend/protocol";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/codex-mcp-name-clash-e2e");
+const OUT = resolve(import.meta.dirname, "../.dani-build/codex-mcp-name-clash-e2e");
 const NL = String.fromCharCode(10);
 const DEADLINE_MS = 60_000;
 
@@ -362,7 +362,7 @@ try {
       assert.ok(o.offered.includes("mcp__openbot_github"), `offered ${o.offered.join(", ")}`);
       assert.ok(!o.offered.includes("mcp__github"), "the user's turned-off server was offered");
       assert.deepEqual(table(o.file, "github"), ['command = "node"', `args = ["${script}"]`, "enabled = true"]);
-      assert.deepEqual(table(o.file, "openbot_github"), ['command = "openbot-mcp"', "enabled = false"]);
+      assert.deepEqual(table(o.file, "openbot_github"), ['command = "dani-dex-mcp"', "enabled = false"]);
     },
   );
   await step(
@@ -449,7 +449,7 @@ try {
       assert.equal(o.started, true, o.error ?? "");
       assert.deepEqual(o.keys, []);
       assert.ok(!o.offered.includes("mcp__openbot_browser"), `offered ${o.offered.join(", ")}`);
-      assert.deepEqual(table(o.file, "openbot_browser"), []);
+      assert.deepEqual(table(o.file, "dani_browser"), []);
     },
   );
 
@@ -464,7 +464,7 @@ try {
       assert.equal(o.started, true, o.error ?? "");
       assert.deepEqual(o.keys, ["browser"]);
       assert.ok(o.offered.includes("mcp__browser"), `offered ${o.offered.join(", ")}`);
-      assert.deepEqual(table(o.file, "openbot_browser"), []);
+      assert.deepEqual(table(o.file, "dani_browser"), []);
     },
   );
   await writeFile(

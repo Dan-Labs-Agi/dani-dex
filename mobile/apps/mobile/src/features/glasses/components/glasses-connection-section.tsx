@@ -1,4 +1,4 @@
-import type { MobileTranslate } from "@openbot/i18n/mobile";
+import type { MobileTranslate } from "@dani-dex/i18n/mobile";
 import { Button, Typography } from "heroui-native";
 import { View } from "react-native";
 import { SettingsNote, SettingsSection } from "@/features/settings/components/settings-content";

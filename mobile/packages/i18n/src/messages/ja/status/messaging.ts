@@ -55,8 +55,8 @@ export const messages = {
   "status.messaging.whatsappWelcomeOwn":
     "👋 *dani-dex が接続しました*\n\nここに書いてエージェントに依頼できます。WhatsApp Orchestrator が答えるか、適切なエージェントに仕事を渡します。\n\n依頼を止めるには *stop* と送ってください。",
   "status.messaging.whatsappWelcomeDedicated":
-    "👋 *dani-dex が接続しました*\n\nOpenBot で許可した人がこの番号に書けるようになりました。新しい人にはコードが届きます。dani-dex の「リクエスト」で承認してください。\n\n依頼を止めるには *stop* と送ってください。",
-  "status.messaging.whatsappOtherOpenBot":
+    "👋 *dani-dex が接続しました*\n\nDani Dex で許可した人がこの番号に書けるようになりました。新しい人にはコードが届きます。dani-dex の「リクエスト」で承認してください。\n\n依頼を止めるには *stop* と送ってください。",
+  "status.messaging.whatsappOtherDaniDex":
     "この WhatsApp 番号には別の dani-dex もリンクされているため、回答が 2 件届くことがあります。直すには、スマートフォンの WhatsApp で「リンク済みデバイス」を開き、使っていない dani-dex をログアウトしてください。",
   "status.messaging.whatsappPaused":
     "短時間にメッセージが多すぎたため、dani-dex はここで 10 分間応答を止めています。この番号に別の dani-dex もリンクされている場合は、スマートフォンの WhatsApp で「リンク済みデバイス」を開き、使っていない dani-dex をログアウトしてください。",

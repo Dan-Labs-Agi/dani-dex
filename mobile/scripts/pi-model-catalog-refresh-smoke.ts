@@ -11,7 +11,7 @@ import { getArray, getString } from "../src/backend/protocol";
 import { requireProviderDriver } from "../src/backend/provider-drivers";
 import { stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/pi-model-catalog-refresh-smoke");
+const OUT = resolve(import.meta.dirname, "../.dani-build/pi-model-catalog-refresh-smoke");
 
 interface ListCase {
   access: "full" | "workspace";

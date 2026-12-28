@@ -5,7 +5,7 @@ import { Effect, Schema } from "effect";
 import { signalHttpOrigin } from "../integrations/telegram-files";
 import { PreferenceStore, readPreferenceFile } from "../preference-file";
 
-export const SIGNAL_HOME_PREFERENCE_FILE = "openbot-signal-home-v1.json";
+export const SIGNAL_HOME_PREFERENCE_FILE = "dani-dex-signal-home-v1.json";
 
 const LATENCY_SAMPLES = 3;
 const LATENCY_TIMEOUT_MS = 3_000;

@@ -3,7 +3,7 @@ import { GitHubStarToast } from "@dani-dex/ui/features/github-star/GitHubStarToa
 import { createSignal } from "solid-js";
 import { appPort } from "../../app-port";
 
-const STORAGE_KEY = "openbot:github-star-prompt";
+const STORAGE_KEY = "dani-dex:github-star-prompt";
 const PROMPTED = "shown";
 const SENDS_BEFORE_PROMPT = 3;
 const QUIET_START_MS = 10 * 60_000;

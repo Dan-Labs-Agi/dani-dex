@@ -1,4 +1,4 @@
-import type { AttachmentSummary } from "@openbot/contracts/ipc";
+import type { AttachmentSummary } from "@dani-dex/contracts/ipc";
 
 export interface ImageGalleryEntry {
   serverId: string;

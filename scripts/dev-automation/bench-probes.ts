@@ -6,7 +6,7 @@ import type { Browser, Page } from "playwright-core";
 import type { MetricValues } from "./bench-stats";
 import type { InspectorClient } from "./inspector-client";
 
-export const PROBES_ENVIRONMENT = { OPENBOT_PERF_PROBES: "1" } as const;
+export const PROBES_ENVIRONMENT = { DANI_DEX_PERF_PROBES: "1" } as const;
 
 const MAIN_API = "globalThis.__daniDexPerfProbes";
 const RENDERER_API = "window.__daniDexPerfProbes";

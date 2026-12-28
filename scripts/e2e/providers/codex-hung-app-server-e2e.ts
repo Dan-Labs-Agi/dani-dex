@@ -18,9 +18,9 @@ const REQUEST_TIMEOUT_MS = 1_000;
 
 process.env.HOME = home;
 process.env.CODEX_HOME = join(home, ".codex");
-process.env.OPENBOT_CODEX_PATH = fakeCodex;
-process.env.OPENBOT_FAKE_CODEX_LOG = logPath;
-process.env.OPENBOT_FAKE_CODEX_MODES = modesPath;
+process.env.DANI_DEX_CODEX_PATH = fakeCodex;
+process.env.DANI_DEX_FAKE_CODEX_LOG = logPath;
+process.env.DANI_DEX_FAKE_CODEX_MODES = modesPath;
 mkdirSync(home, { recursive: true });
 
 const { AgentService } = await import("../../../src/backend/agent/agent-service");
@@ -37,9 +37,9 @@ if (process.argv.includes("--version")) {
   process.stdout.write("codex-cli 0.160.1\\n");
   process.exit(0);
 }
-const log = (entry) => fs.appendFileSync(process.env.OPENBOT_FAKE_CODEX_LOG, JSON.stringify({ pid: process.pid, ...entry }) + "\\n");
+const log = (entry) => fs.appendFileSync(process.env.DANI_DEX_FAKE_CODEX_LOG, JSON.stringify({ pid: process.pid, ...entry }) + "\\n");
 const mode = () => {
-  try { return JSON.parse(fs.readFileSync(process.env.OPENBOT_FAKE_CODEX_MODES, "utf8"))[process.pid] ?? null; } catch { return null; }
+  try { return JSON.parse(fs.readFileSync(process.env.DANI_DEX_FAKE_CODEX_MODES, "utf8"))[process.pid] ?? null; } catch { return null; }
 };
 log({ start: true });
 const config = { config: { mcp_servers: {} }, layers: [{ name: { type: "user", file: "/fake/.codex/config.toml", profile: null }, version: "1", config: { mcp_servers: {} } }] };

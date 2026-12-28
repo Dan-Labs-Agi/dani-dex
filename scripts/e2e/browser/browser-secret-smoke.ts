@@ -7,7 +7,7 @@ import type { DynamicToolCallParams } from "../../../src/backend/protocol";
 import { bitwardenLoginFixture, runBitwardenBrowserSmoke } from "../integration/bitwarden-browser-smoke";
 import { waitForPresentedFrame } from "./browser-smoke-frames";
 
-const FRAME_HOSTS = ["login.openbot.test", "login.other-site.test"];
+const FRAME_HOSTS = ["login.dani-dex.test", "login.other-site.test"];
 const FRAME_PASSWORD = "fixture-frame-password-201938";
 const HIDDEN_PASSWORD = "fixture-hidden-password-480317";
 
@@ -22,7 +22,7 @@ async function runFrameScenario(browser: BrowserHost): Promise<void> {
   } = {};
   for (const path of ["framed", "framed-other"] as const) {
     const tab = await runCauseEffect(
-      browser.open(`https://authentication.openbot.test/${path}`, "secret-thread", "secret-agent"),
+      browser.open(`https://authentication.dani-dex.test/${path}`, "secret-thread", "secret-agent"),
     );
     try {
       const contents = webContents.getAllWebContents().find((item) => item.getURL() === tab.url);
@@ -98,7 +98,7 @@ async function runFrameScenario(browser: BrowserHost): Promise<void> {
 
 async function failedFillEndsView(browser: BrowserHost): Promise<string | null> {
   const tab = await runCauseEffect(
-    browser.open("https://authentication.openbot.test/long-form", "secret-thread", "secret-agent"),
+    browser.open("https://authentication.dani-dex.test/long-form", "secret-thread", "secret-agent"),
   );
   try {
     const contents = webContents.getAllWebContents().find((item) => item.getURL() === tab.url);
@@ -148,7 +148,7 @@ async function failedFillEndsView(browser: BrowserHost): Promise<string | null> 
 
 async function runLiveViewScenario(browser: BrowserHost): Promise<void> {
   const tab = await runCauseEffect(
-    browser.open("https://authentication.openbot.test/long-form", "secret-thread", "secret-agent"),
+    browser.open("https://authentication.dani-dex.test/long-form", "secret-thread", "secret-agent"),
   );
   let frameWaiter: (() => void) | undefined;
   let endedReason: string | null = null;
@@ -271,11 +271,11 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
       return new Response(
         `<!doctype html><body>
         <label>Frame password<input id="frame-password" type="password"></label>
-        <button id="frame-submit" onclick="parent.postMessage(document.querySelector('#frame-password').value === '${FRAME_PASSWORD}', 'https://authentication.openbot.test')">Frame sign in</button>
+        <button id="frame-submit" onclick="parent.postMessage(document.querySelector('#frame-password').value === '${FRAME_PASSWORD}', 'https://authentication.dani-dex.test')">Frame sign in</button>
         </body>`,
         { headers: { "Content-Type": "text/html" } },
       );
-    if (url.hostname !== "authentication.openbot.test") return new Response("Not found", { status: 404 });
+    if (url.hostname !== "authentication.dani-dex.test") return new Response("Not found", { status: 404 });
     if (url.pathname === "/framed" || url.pathname === "/framed-other")
       return new Response(
         `<!doctype html><body>
@@ -399,7 +399,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
       ["password", "native-submit"],
     ] as const) {
       const tab = await runCauseEffect(
-        browser.open(`https://authentication.openbot.test/${path}`, "secret-thread", "secret-agent"),
+        browser.open(`https://authentication.dani-dex.test/${path}`, "secret-thread", "secret-agent"),
       );
       const tabContents = webContents.getAllWebContents().find((contents) => contents.getURL() === tab.url);
       if (!tabContents) throw new Error(`Missing ${path} fixture.`);
@@ -457,7 +457,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
       { selector: "#masked-visible", submission: "click", vault: false },
     ] as const) {
       const tab = await runCauseEffect(
-        browser.open("https://authentication.openbot.test/hidden-password", "secret-thread", "secret-agent"),
+        browser.open("https://authentication.dani-dex.test/hidden-password", "secret-thread", "secret-agent"),
       );
       try {
         const contents = webContents.getAllWebContents().find((candidate) => candidate.getURL() === tab.url);
@@ -506,7 +506,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
     }
     {
       const tab = await runCauseEffect(
-        browser.open("https://authentication.openbot.test/address-change", "secret-thread", "secret-agent"),
+        browser.open("https://authentication.dani-dex.test/address-change", "secret-thread", "secret-agent"),
       );
       try {
         const contents = webContents.getAllWebContents().find((candidate) => candidate.getURL() === tab.url);
@@ -546,7 +546,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
     const combinedCode = "604213";
     {
       const tab = await runCauseEffect(
-        browser.open("https://authentication.openbot.test/combined", "secret-thread", "secret-agent"),
+        browser.open("https://authentication.dani-dex.test/combined", "secret-thread", "secret-agent"),
       );
       try {
         const contents = webContents.getAllWebContents().find((candidate) => candidate.getURL() === tab.url);
@@ -606,7 +606,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
       ["#script-password", true, "/complete", "submitted"],
     ] as const) {
       const tab = await runCauseEffect(
-        browser.open("https://authentication.openbot.test/login", "secret-thread", "secret-agent"),
+        browser.open("https://authentication.dani-dex.test/login", "secret-thread", "secret-agent"),
       );
       try {
         const handoff = await runCauseEffect(
@@ -660,7 +660,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
       ["#code", false],
     ] as const) {
       const tab = await runCauseEffect(
-        browser.open("https://authentication.openbot.test/login", "secret-thread", "secret-agent"),
+        browser.open("https://authentication.dani-dex.test/login", "secret-thread", "secret-agent"),
       );
       try {
         const handoff = await runCauseEffect(
@@ -694,7 +694,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
       ],
     ] as const) {
       const staleTab = await runCauseEffect(
-        browser.open("https://authentication.openbot.test/login", "secret-thread", "secret-agent"),
+        browser.open("https://authentication.dani-dex.test/login", "secret-thread", "secret-agent"),
       );
       try {
         const handoff = await runCauseEffect(
@@ -739,7 +739,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
       [[{ kind: "css", selector: "#password" }], undefined, "submission=click needs submitTarget"],
     ] as const) {
       const wrongTab = await runCauseEffect(
-        browser.open("https://authentication.openbot.test/login", "secret-thread", "secret-agent"),
+        browser.open("https://authentication.dani-dex.test/login", "secret-thread", "secret-agent"),
       );
       try {
         const failure = await runCauseEffect(
@@ -775,7 +775,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
       ["#name", "must both be password fields"],
     ] as const) {
       const signupTab = await runCauseEffect(
-        browser.open("https://authentication.openbot.test/signup", "secret-thread", "secret-agent"),
+        browser.open("https://authentication.dani-dex.test/signup", "secret-thread", "secret-agent"),
       );
       try {
         const signupContents = webContents.getAllWebContents().find((item) => item.getURL() === signupTab.url);
@@ -823,7 +823,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
       JSON.stringify({ status: "passed", vaultFillable, signup }, null, 2),
     );
     const mirroredTab = await runCauseEffect(
-      browser.open("https://authentication.openbot.test/mirrored", "secret-thread", "secret-agent"),
+      browser.open("https://authentication.dani-dex.test/mirrored", "secret-thread", "secret-agent"),
     );
     try {
       const mirroredContents = webContents.getAllWebContents().find((item) => item.getURL() === mirroredTab.url);
@@ -881,7 +881,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
       await runCauseEffect(browser.close(mirroredTab.id));
     }
     const modalTab = await runCauseEffect(
-      browser.open("https://authentication.openbot.test/modal", "secret-thread", "secret-agent"),
+      browser.open("https://authentication.dani-dex.test/modal", "secret-thread", "secret-agent"),
     );
     try {
       const modalContents = webContents.getAllWebContents().find((item) => item.getURL() === modalTab.url);
@@ -990,7 +990,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
       await runCauseEffect(browser.close(modalTab.id));
     }
     const stuckTab = await runCauseEffect(
-      browser.open("https://authentication.openbot.test/stuck", "secret-thread", "secret-agent"),
+      browser.open("https://authentication.dani-dex.test/stuck", "secret-thread", "secret-agent"),
     );
     try {
       const stuckContents = webContents.getAllWebContents().find((item) => item.getURL() === stuckTab.url);
@@ -1062,7 +1062,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
     for (const ending of ["after-fill", "during-fill"] as const) {
       lostPageOffline = false;
       const lostTab = await runCauseEffect(
-        browser.open("https://authentication.openbot.test/lost", "secret-thread", "secret-agent"),
+        browser.open("https://authentication.dani-dex.test/lost", "secret-thread", "secret-agent"),
       );
       try {
         const lostContents = webContents.getAllWebContents().find((item) => item.getURL() === lostTab.url);
@@ -1136,7 +1136,7 @@ export async function runSecretHandoffScenario(browser: BrowserHost, localOrigin
     }
     lostPageOffline = false;
     const heldTab = await runCauseEffect(
-      browser.open("https://authentication.openbot.test/lost", "secret-thread", "secret-agent"),
+      browser.open("https://authentication.dani-dex.test/lost", "secret-thread", "secret-agent"),
     );
     try {
       const heldContents = webContents.getAllWebContents().find((item) => item.getURL() === heldTab.url);

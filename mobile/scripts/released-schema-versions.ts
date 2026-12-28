@@ -5,7 +5,7 @@ import { compareReleaseVersions, parseReleaseVersion } from "../packages/contrac
 
 const ROOT = resolve(import.meta.dirname, "..");
 const TABLE = join(ROOT, "src/main/released-schema-versions.ts");
-const SCHEMA_SOURCE = "src/backend/openbot-database-schema.ts";
+const SCHEMA_SOURCE = "src/backend/dani-dex-database-schema.ts";
 const LAST_RELEASE = "0.72.0";
 
 function git(args: string[]): string {

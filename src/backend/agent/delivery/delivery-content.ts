@@ -458,7 +458,7 @@ export function deliveryPromptInput(context: DeliveryContext, sources: DeliveryP
     delivery.replyToMessageId
   ) {
     text = [
-      "This is the result of the request that you sent to an dani-dex channel with dani.send_to_channel. You did that channel work yourself, in the channel.",
+      "This is the result of the request that you sent to a dani-dex channel with dani.send_to_channel. You did that channel work yourself, in the channel.",
       "Give the result to the user naturally now. Do not do the work again here, do not send the request again, and do not answer with dani.send_message. For a blocked or paused status, tell the user what stopped and what they can do in the channel.",
       USER_LANGUAGE_LINE,
       COLLABORATOR_SEPARATOR,

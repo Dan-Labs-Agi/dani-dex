@@ -88,7 +88,7 @@ sends no notification, and uses the registration only to make the Live Activity 
 tells each host again after each connection and when a choice changes, and removes the registration
 when nothing is left for that host or the user signs out. A level of
 "Nothing" and a mute with no end remove it too. `PushNotificationService` in `src/main` keeps the
-registrations in `openbot-push-notifications-v1.json` in the user data folder, readable only by the
+registrations in `dani-dex-push-notifications-v1.json` in the user data folder, readable only by the
 user, so a phone that does not connect after the host restarts still gets notifications. It sends
 only while the phone is away or its connection is closed. iOS can suspend the app before it says
 that it goes away, and the host sees the lost path about 30 seconds later. So an event that comes
@@ -106,7 +106,7 @@ seconds (`TeamApiServer.lastMemberUseElsewhere`, kept in memory); or the compute
 desktop app had input, in any app, in the last 30 seconds (`computer-activity-v1`, see
 [servers](servers.md#computer-activity)). The time is short because a task can end at any time after
 the member leaves the computer. An unpackaged app reads another time in whole seconds from
-`OPENBOT_DEV_AWAY_SECONDS`, for the host and for the desktop that reports its input, so a check
+`DANI_DEX_DEV_AWAY_SECONDS`, for the host and for the desktop that reports its input, so a check
 need not wait 30 seconds. While the phone shows a Live Activity of
 this host that iOS still updates (8 hours from its start, which the phone gives because a host that
 restarted does not know it), and the next view of the activity shows the event, the host sends no
@@ -144,7 +144,7 @@ routine ran in the agent's chat. It sends the turn of another side thread only t
 advertises `push-notification-threads-v1`, because an app from before it opens the agent's chat, and
 only while that phone did not turn these notifications off (`POST /v1/push-notifications/threads`
 with `replies`; Settings > Notifications > Thread replies). The host keeps the choice with the
-registration of the session in `openbot-push-notifications-v1.json` (`threadReplies`), also when the
+registration of the session in `dani-dex-push-notifications-v1.json` (`threadReplies`), also when the
 phone registers again. A request for input, an approval or a browser step of a side thread does not
 read the choice. The level, the mute, the preview and the Live Activity check apply as for the
 agent's chat, but the Live Activity shows the replies and the failed turn of the agent's own chat
@@ -925,7 +925,7 @@ is one linked number (`workspace_id` is the number in digits).
   is AES-256-GCM sealed under a random key that `MessagingCredentialStore` keeps
   (`whatsappStoreKey`), with its table and row as additional data. The file is held in SQLite's
   exclusive locking mode while it is open, so a second process cannot take the same session.
-  `openbot.db` stays the source of truth for the connection, its conversations and its memories.
+  `dani-dex.db` stays the source of truth for the connection, its conversations and its memories.
 - **Runtime.** `WhatsAppRuntime` keeps the open store, the `WhatsAppSession` and the in-memory chat
   state of each number. The driver's adapter and transport share them. A store stays open across a
   restart of its connection and closes when the messaging service stops.

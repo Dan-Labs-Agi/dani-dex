@@ -8,8 +8,8 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { type AppServerNotification, type AppServerRequest, getString, isRecord } from "../src/backend/protocol";
 import { requireProviderDriver } from "../src/backend/provider-drivers";
 
-const out = resolve(import.meta.dirname, "../.openbot-build/hermes-session-processes-e2e");
-const root = await mkdtemp(join(tmpdir(), "openbot-hermes-processes-"));
+const out = resolve(import.meta.dirname, "../.dani-build/hermes-session-processes-e2e");
+const root = await mkdtemp(join(tmpdir(), "dani-dex-hermes-processes-"));
 
 const fixtureSource = String.raw`
 const fs = require("node:fs");

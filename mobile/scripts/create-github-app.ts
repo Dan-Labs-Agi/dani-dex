@@ -4,10 +4,10 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
-import { createOpenBotLogger, registerSecretValue, toLogValue } from "@openbot/logging";
+import { createDaniDexLogger, registerSecretValue, toLogValue } from "@dani-dex/logging";
 import { z } from "zod";
 
-const logger = createOpenBotLogger("create-github-app");
+const logger = createDaniDexLogger("create-github-app");
 const WAIT_MS = 30 * 60_000;
 const MANIFEST_PATH = resolve(import.meta.dirname, "github-app/manifest.json");
 

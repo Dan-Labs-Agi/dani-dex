@@ -1,5 +1,5 @@
-import type { RemoteConnectionStage } from "@openbot/team-client";
-import type { RemoteTeamDiagnostic } from "@openbot/team-client/remote-peer";
+import type { RemoteConnectionStage } from "@dani-dex/team-client";
+import type { RemoteTeamDiagnostic } from "@dani-dex/team-client/remote-peer";
 import type { PhoneVpnState } from "@/features/support/model/phone-network";
 import type { MobileAnalytics } from "./analytics-core";
 

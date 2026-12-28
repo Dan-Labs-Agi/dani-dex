@@ -1,9 +1,9 @@
 import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { createOpenBotLogger } from "@openbot/logging";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Schema } from "effect";
 
-const logger = createOpenBotLogger("umbrel-app");
+const logger = createDaniDexLogger("umbrel-app");
 const ROOT = resolve(import.meta.dirname, "..");
 const TEMPLATE = join(ROOT, "docker/umbrel/openbot");
 const IMAGE = "somdipto/dani-dex";
@@ -27,7 +27,7 @@ if (submission && !/^https:\/\/github\.com\/getumbrel\/umbrel-apps\/pull\/\d+$/u
 if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u.test(appId)) {
   throw new Error("Give the app id as lowercase letters, digits and dashes, such as --id openbot-server.");
 }
-const out = resolve(ROOT, argument("out") ?? `.openbot-build/umbrel/${appId}`);
+const out = resolve(ROOT, argument("out") ?? `.dani-build/umbrel/${appId}`);
 
 const notAppFolder = existsSync(out) && readdirSync(out).length > 0 && !existsSync(join(out, "umbrel-app.yml"));
 if (out === TEMPLATE || notAppFolder) {

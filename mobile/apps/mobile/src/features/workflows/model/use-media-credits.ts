@@ -11,8 +11,8 @@ import {
   workflowMediaKind,
   workflowMediaModel,
   workflowMediaSpecs,
-} from "@openbot/contracts/ipc";
-import { isOneOf } from "@openbot/contracts/runtime-values";
+} from "@dani-dex/contracts/ipc";
+import { isOneOf } from "@dani-dex/contracts/runtime-values";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { useQueryScope } from "@/features/auth/context/mobile-session-context";
 import { useWorkflowMediaSupported } from "@/features/workflows/model/use-workflows";

@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 
-export const MACHINE_HOSTING = "/root/openbot-hosting";
+export const MACHINE_HOSTING = "/root/dani-dex-hosting";
 
 export interface PoolRelease {
   url: string;

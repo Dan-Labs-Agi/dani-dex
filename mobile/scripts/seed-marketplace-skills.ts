@@ -4,7 +4,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { SkillCategory } from "@openbot/contracts/ipc";
+import type { SkillCategory } from "@dani-dex/contracts/ipc";
 import { zipSync } from "fflate";
 
 interface SeedSkill {
@@ -355,7 +355,7 @@ skills.push(
 );
 
 async function main(): Promise<void> {
-  const staging = await mkdtemp(join(tmpdir(), "openbot-skill-seed-"));
+  const staging = await mkdtemp(join(tmpdir(), "dani-dex-skill-seed-"));
   try {
     const records = [];
     for (const [index, skill] of skills.entries()) {

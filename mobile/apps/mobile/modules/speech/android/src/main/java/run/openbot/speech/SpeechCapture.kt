@@ -214,7 +214,7 @@ internal class SpeechCapture(
           executor.execute { if (own == session) handle(copy) }
         }
       }
-    }, "openbot-speech-capture").apply { start() }
+    }, "dani-dex-speech-capture").apply { start() }
   }
 
   /** Runs on `executor`. Recognizes the speech that is left, then sends the end after it. */

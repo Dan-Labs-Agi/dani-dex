@@ -128,7 +128,7 @@ const expected = await Promise.all(QUESTIONS.map((question) => question.answer))
 const cli = await runCauseEffect(resolveCodexCli());
 
 async function runChat(variant: Variant, run: number) {
-  const root = await realpath(await mkdtemp(join(tmpdir(), "openbot-web-search-bench-")));
+  const root = await realpath(await mkdtemp(join(tmpdir(), "dani-dex-web-search-bench-")));
   const workspace = join(root, "ws");
   await makeGitWorkspace(workspace);
   const home = await makeCodexHome(join(root, "home"));

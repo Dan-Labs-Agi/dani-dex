@@ -9,7 +9,7 @@ import { passwordVaultRouter } from "../../../src/backend/vault/password-vault-r
 import { BitwardenConnectorService } from "../../../src/main/vault/bitwarden-connector-service";
 import { waitForPresentedFrame } from "../browser/browser-smoke-frames";
 
-const ORIGIN = "https://authentication.openbot.test";
+const ORIGIN = "https://authentication.dani-dex.test";
 const ID = "12345678-1234-1234-1234-123456789abc";
 const PASSWORD = "fixture-bitwarden-password";
 const CODE = "73918246";
@@ -48,7 +48,7 @@ export async function runBitwardenBrowserSmoke(browser: BrowserHost): Promise<vo
           username: "fixture@example.test",
           password: PASSWORD,
           totp: "fixture-seed",
-          uris: [{ uri: "accounts.openbot.test", match: null }],
+          uris: [{ uri: "accounts.dani-dex.test", match: null }],
         },
       };
       return JSON.stringify(args[1] === "items" ? [item] : item);

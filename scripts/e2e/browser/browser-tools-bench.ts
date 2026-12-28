@@ -27,7 +27,7 @@ const logger = createDaniDexLogger("browser-tools-bench", (line) => process.stde
 const PROJECT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const OUTPUT_ROOT = join(PROJECT_ROOT, ".dani-build", "browser-tools-bench");
 const INSTANCE_ID = developmentInstanceIdForWorktree(`${PROJECT_ROOT}#browser-tools-bench`);
-const CENTRAL_AUTH_FILE = "openbot-central-auth-v1.bin";
+const CENTRAL_AUTH_FILE = "dani-dex-central-auth-v1.bin";
 const MODEL = "claude-haiku-5-5";
 const SECOND = 1_000;
 const MINUTE = 60 * SECOND;
@@ -1294,7 +1294,7 @@ async function main(): Promise<void> {
     projectRoot: PROJECT_ROOT,
     instanceId: INSTANCE_ID,
     logger,
-    environment: { OPENBOT_AUTH_API_URL: authApi.url },
+    environment: { DANI_DEX_AUTH_API_URL: authApi.url },
     logPath: join(OUTPUT_ROOT, "app.log"),
   });
   const rows: RunRow[] = [];

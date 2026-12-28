@@ -54,7 +54,7 @@ export const messages = {
     "👋 *dani-dex est connecté*\n\nÉcrivez ici pour poser vos questions à vos agents. Le WhatsApp Orchestrator répond, ou confie le travail au bon agent.\n\nEnvoyez *stop* pour arrêter une demande.",
   "status.messaging.whatsappWelcomeDedicated":
     "👋 *dani-dex est connecté*\n\nLes personnes que vous autorisez dans dani-dex peuvent maintenant écrire à ce numéro. Une nouvelle personne reçoit un code : approuvez-le dans dani-dex, sous Demandes.\n\nEnvoyez *stop* pour arrêter une demande.",
-  "status.messaging.whatsappOtherOpenBot":
+  "status.messaging.whatsappOtherDaniDex":
     "Un autre dani-dex est associé à ce numéro WhatsApp, vous pouvez donc recevoir deux réponses. Pour corriger cela, ouvrez Appareils connectés dans WhatsApp sur votre téléphone et déconnectez l’dani-dex que vous n’utilisez pas.",
   "status.messaging.whatsappPaused":
     "dani-dex ne répond plus ici pendant 10 minutes : trop de messages sont arrivés en peu de temps. Si un autre dani-dex est associé à ce numéro, ouvrez Appareils connectés dans WhatsApp sur votre téléphone et déconnectez l’dani-dex que vous n’utilisez pas.",

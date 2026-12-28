@@ -286,7 +286,7 @@ install_pre_stop() {
 }
 
 install_boat_ignore() {
-  local marker='# openbot-boatignore: installed by openbot-hosted-update. Changes to this file are replaced.'
+  local marker='# dani-dex-boatignore: installed by openbot-hosted-update. Changes to this file are replaced.'
   local content
   if self_hosted || ! id "$BOAT_USER" >/dev/null 2>&1; then return 0; fi
   content=$(printf '%s\n' "$marker" '/.npm/_cacache/')

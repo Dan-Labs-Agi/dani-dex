@@ -1,13 +1,13 @@
-import { type AgentProviderId, agentProviderName } from "@openbot/contracts/agent-providers";
+import { type AgentProviderId, agentProviderName } from "@dani-dex/contracts/agent-providers";
 import type {
   AgentEvent,
   AgentRuntimeSnapshot,
   ClientAgentSummary,
   ServerNotificationLevel,
   TeamRealtimeEvent,
-} from "@openbot/contracts/ipc";
-import { markdownPreviewText } from "@openbot/contracts/markdown-preview-text";
-import type { AppFormat, AppTranslate } from "@openbot/i18n";
+} from "@dani-dex/contracts/ipc";
+import { markdownPreviewText } from "@dani-dex/contracts/markdown-preview-text";
+import type { AppFormat, AppTranslate } from "@dani-dex/i18n";
 import { hideRedactionMarks, messageSummary } from "./message-summary";
 
 export interface AgentNotificationContent {

@@ -1,4 +1,4 @@
-import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
+import { isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
 import { Effect } from "effect";
 import { accountBookmarkHeaders, rememberAccountBookmark } from "./account-bookmark";
 

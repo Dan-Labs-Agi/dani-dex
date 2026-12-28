@@ -683,7 +683,7 @@ public class RemoteViewerProxyModule: Module {
   }
 
   public func definition() -> ModuleDefinition {
-    Name("OpenBotRemoteViewerProxy")
+    Name("DaniDexRemoteViewerProxy")
 
     Events("onRequest", "onSocketOpen", "onSocketMessage", "onSocketClose")
 

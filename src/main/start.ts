@@ -1,6 +1,9 @@
 import { resolveLocale, translateFor } from "@dani-dex/i18n";
 import { app, dialog, shell } from "electron";
 import { DOWNLOAD_URL } from "./download-url";
+import { adoptLegacyEnvironment } from "./legacy-environment";
+
+adoptLegacyEnvironment(process.env);
 
 function isDamagedInstallation(error: unknown): boolean {
   if (!app.isPackaged || !(error instanceof Error)) return false;
@@ -11,7 +14,7 @@ function isDamagedInstallation(error: unknown): boolean {
 
 function runsAsServer(): boolean {
   return (
-    process.platform === "linux" && (process.env.OPENBOT_SERVER === "1" || process.env.OPENBOT_HOSTED_SERVER === "1")
+    process.platform === "linux" && (process.env.DANI_DEX_SERVER === "1" || process.env.DANI_DEX_HOSTED_SERVER === "1")
   );
 }
 
@@ -32,9 +35,9 @@ async function showDamagedInstallation(): Promise<void> {
   if (response === 0) await shell.openExternal(DOWNLOAD_URL);
 }
 
-performance.mark("openbot:start-entry");
+performance.mark("dani-dex:start-entry");
 
-if (__DANI_DEX_PERF_PROBES__ && !app.isPackaged && process.env.OPENBOT_PERF_PROBES === "1") {
+if (__DANI_DEX_PERF_PROBES__ && !app.isPackaged && process.env.DANI_DEX_PERF_PROBES === "1") {
   const { installPerfProbes } = await import("./lifecycle/perf-probes-install");
   installPerfProbes();
 }

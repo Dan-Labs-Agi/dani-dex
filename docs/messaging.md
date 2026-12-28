@@ -230,7 +230,7 @@ development app's signing secret.
 1. Install `cloudflared` (`brew install cloudflared`).
 2. Write `.env.slack-dev` in the worktree root. Git ignores it.
    ```
-   OPENBOT_DEV_SLACK_SIGNING_SECRET='…'
+   DANI_DEX_DEV_SLACK_SIGNING_SECRET='…'
    ```
    The value is the signing secret of `dani-dex (dev)` (`A0C5G5XGS83`), under **Basic Information**
    at <https://api.slack.com/apps>.

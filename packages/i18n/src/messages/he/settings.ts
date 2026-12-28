@@ -110,7 +110,7 @@ export const messages = {
   "settings.externalLinks.description":
     "קישורים בצ'אטים, בעמודי התחברות ובעמודי חיוב נפתחים כאן. עם Dani Dex, רק קישורים בצ'אטים של החלון הראשי עם סוכנים במחשב הזה נפתחים ב-dani-dex. קישורים אחרים נפתחים בדפדפן ברירת המחדל.",
   "settings.externalLinks.defaultBrowser": "דפדפן ברירת המחדל",
-  "settings.externalLinks.openbot": "Dani Dex",
+  "settings.externalLinks.daniDex": "Dani Dex",
   "settings.externalLinks.defaultBrowserNamed": "דפדפן ברירת המחדל ({name})",
   "settings.externalLinks.otherApp": "אפליקציה אחרת…",
   "settings.externalLinks.command": "פקודה…",
@@ -445,9 +445,9 @@ export const messages = {
   "settings.mobileConnect.route.title": "אופן החיבור של מכשירים",
   "settings.mobileConnect.route.description": "עבור טלפונים, מחשבים אחרים וחברי צוות שמתחברים למחשב הזה.",
   "settings.mobileConnect.route.chipLabel": "אופן החיבור של מכשירים: {route}",
-  "settings.mobileConnect.route.openbot.title": "דרך Dani Dex",
-  "settings.mobileConnect.route.openbot.badge": "מומלץ",
-  "settings.mobileConnect.route.openbot.description": "עובד בכל רשת. צ'אטים וקבצים מוצפנים בין המכשירים שלך.",
+  "settings.mobileConnect.route.daniDex.title": "דרך Dani Dex",
+  "settings.mobileConnect.route.daniDex.badge": "מומלץ",
+  "settings.mobileConnect.route.daniDex.description": "עובד בכל רשת. צ'אטים וקבצים מוצפנים בין המכשירים שלך.",
   "settings.mobileConnect.route.private.title": "רשת פרטית",
   "settings.mobileConnect.route.private.tailscale": "Tailscale נמצא",
   "settings.mobileConnect.route.private.description":

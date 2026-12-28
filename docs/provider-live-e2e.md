@@ -81,9 +81,9 @@ they need a model of their own.
 
 ## The account
 
-The app needs an account. It starts with `OPENBOT_DEV_REMOTE_ROLE=host`, which signs a development
+The app needs an account. It starts with `DANI_DEX_DEV_REMOTE_ROLE=host`, which signs a development
 account in on the local account service, as `bun run dev` does. Each app names its own account in
-`OPENBOT_DEV_HOST_EMAIL` (`dani-dex-live-<provider>@example.com`), and the profile stays between runs
+`DANI_DEX_DEV_HOST_EMAIL` (`dani-dex-live-<provider>@example.com`), and the profile stays between runs
 because it holds that sign-in: the account service permits 5 sign-ins for one email in 15 minutes,
 with a wait of up to 60 seconds between two.
 

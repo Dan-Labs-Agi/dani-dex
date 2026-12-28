@@ -96,17 +96,17 @@ function startKind(saved: SavedStart | null, appVersion: string, bootedAt: numbe
 }
 
 function markMs(name: string): number | undefined {
-  const value = performance.getEntriesByName(`openbot:${name}`, "mark")[0]?.startTime;
+  const value = performance.getEntriesByName(`dani-dex:${name}`, "mark")[0]?.startTime;
   return value === undefined || !Number.isFinite(value) || value < 0 ? undefined : value;
 }
 
-/** Writes the openbot: marks to stderr when OPENBOT_STARTUP_TRACE=1, for measuring startup phases. */
+/** Writes the dani-dex: marks to stderr when DANI_DEX_STARTUP_TRACE=1, for measuring startup phases. */
 function traceMarks(stage: string): void {
-  if (process.env.OPENBOT_STARTUP_TRACE !== "1") return;
+  if (process.env.DANI_DEX_STARTUP_TRACE !== "1") return;
   const marks = performance
     .getEntriesByType("mark")
-    .filter((entry) => entry.name.startsWith("openbot:"))
-    .map((entry) => [entry.name.slice("openbot:".length), Math.round(entry.startTime)]);
+    .filter((entry) => entry.name.startsWith("dani-dex:"))
+    .map((entry) => [entry.name.slice("dani-dex:".length), Math.round(entry.startTime)]);
   process.stderr.write(
     `[startup-trace] ${JSON.stringify({
       stage,

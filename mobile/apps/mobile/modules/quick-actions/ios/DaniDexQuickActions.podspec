@@ -1,8 +1,8 @@
 Pod::Spec.new do |s|
-  s.name           = 'OpenBotShareFiles'
+  s.name           = 'DaniDexQuickActions'
   s.version        = '1.0.0'
-  s.summary        = 'Share many files at once'
-  s.description    = 'Opens one share sheet with all the images of a chat gallery.'
+  s.summary        = 'Home Screen quick actions for dani-dex'
+  s.description    = 'Sets the quick actions of the app icon and gives each chosen action to JavaScript.'
   s.license        = 'PolyForm-Noncommercial-1.0.0'
   s.author         = 'dani-dex'
   s.homepage       = 'https://openbot.run'

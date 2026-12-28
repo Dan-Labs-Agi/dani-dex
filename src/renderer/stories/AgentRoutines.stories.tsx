@@ -135,21 +135,21 @@ function WebhookRoutineStory() {
 
 function FullSettingsPanelStory() {
   const previousApi = window.daniDex;
-  const previousWidth = window.localStorage.getItem("openbot:side-panel-width");
+  const previousWidth = window.localStorage.getItem("dani-dex:side-panel-width");
   const mock = createMockDaniDex({ routines: { chief: storyRoutines } });
   window.daniDex = mock.api;
   mock.api.agent.listRoutineRuns = async (input) =>
     input.routineId === morningBrief.id ? structuredClone(fullPanelRuns) : [];
-  window.localStorage.setItem("openbot:side-panel-width", "380");
+  window.localStorage.setItem("dani-dex:side-panel-width", "380");
 
   onCleanup(() => {
     mock.dispose();
     window.daniDex = previousApi;
     if (previousWidth === null) {
-      window.localStorage.removeItem("openbot:side-panel-width");
+      window.localStorage.removeItem("dani-dex:side-panel-width");
       return;
     }
-    window.localStorage.setItem("openbot:side-panel-width", previousWidth);
+    window.localStorage.setItem("dani-dex:side-panel-width", previousWidth);
   });
 
   return (

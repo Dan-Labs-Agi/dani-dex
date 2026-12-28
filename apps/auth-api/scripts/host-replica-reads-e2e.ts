@@ -279,7 +279,7 @@ function accountUser(id: string) {
 
 async function inAccountRequest(bookmark: string | null, run: () => Promise<boolean>): Promise<boolean> {
   let answered = false;
-  const request = new Request("https://api.openbot.test/v2/remote/hosts", {
+  const request = new Request("https://api.dani-dex.test/v2/remote/hosts", {
     headers: { Authorization: "Bearer account", ...(bookmark === null ? {} : { [ACCOUNT_BOOKMARK_HEADER]: bookmark }) },
   });
   await withD1RequestSession(request, database, async () => {

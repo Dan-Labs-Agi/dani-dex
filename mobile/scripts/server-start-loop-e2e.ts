@@ -16,7 +16,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { createOpenBotLogger } from "@openbot/logging";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { Option, Schema } from "effect";
 import { developmentUserDataName } from "../src/main/development-profile";
 import { START_HALT_FILE, START_LOOP_EXIT_CODE } from "../src/main/server-start-halt";
@@ -25,14 +25,14 @@ import { resolveDevelopmentAppDataRoot } from "./development-state-paths";
 
 const NAME = "server-start-loop-e2e";
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT = join(ROOT, ".openbot-build", NAME);
+const OUT = join(ROOT, ".dani-build", NAME);
 const POLL_MS = 250;
 const RUN_TIMEOUT_MS = 5 * 60_000;
 const NEWER_DATABASE_VERSION = 999_999;
 const MIGRATION_TRIGGER = "server_start_loop_e2e_refuse_marker";
 const HOSTING = join(ROOT, "scripts", "hosting");
 const HOUR_MS = 60 * 60_000;
-const logger = createOpenBotLogger(NAME);
+const logger = createDaniDexLogger(NAME);
 
 const instanceId = `wt-${createHash("sha256").update(`openbot:${NAME}:${ROOT}`).digest("hex")}`;
 const profile = join(resolveDevelopmentAppDataRoot(), developmentUserDataName("app", instanceId));
@@ -105,12 +105,12 @@ function startStack(run: number, mode: Mode): { child: ChildProcess; exit: Promi
   const logFile = openSync(join(OUT, `run-${run}.log`), "w");
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    OPENBOT_DEV_INSTANCE_ID: instanceId,
-    OPENBOT_E2E_SERVER_START_GUARD: "1",
+    DANI_DEX_DEV_INSTANCE_ID: instanceId,
+    DANI_DEX_E2E_SERVER_START_GUARD: "1",
   };
   delete env.ELECTRON_RUN_AS_NODE;
-  if (mode === "crash") env.OPENBOT_E2E_FORCE_START_FAILURE = mode;
-  else delete env.OPENBOT_E2E_FORCE_START_FAILURE;
+  if (mode === "crash") env.DANI_DEX_E2E_FORCE_START_FAILURE = mode;
+  else delete env.DANI_DEX_E2E_FORCE_START_FAILURE;
   const child = spawn("bun", ["run", "dev"], { cwd: ROOT, env, stdio: ["ignore", logFile, logFile] });
   logPath = join(OUT, `run-${run}.log`);
   const exit = new Promise<number | null>((done) => child.once("exit", (code) => done(code)));

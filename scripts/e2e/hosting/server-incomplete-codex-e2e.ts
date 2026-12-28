@@ -18,7 +18,7 @@ const OUT = resolve(import.meta.dirname, "../../../.dani-build/server-incomplete
 const WAIT_MS = 30_000;
 const VERSION = "999.0.0";
 const SYSTEM_VERSION = "0.167.2";
-const root = await mkdtemp(join(tmpdir(), "openbot-server-incomplete-codex-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-server-incomplete-codex-"));
 
 interface Scenario {
   name: string;

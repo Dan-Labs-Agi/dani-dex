@@ -124,7 +124,7 @@ const host: ServerModeOptions["host"] = {
   refreshRegistration: () => Effect.void,
 };
 
-const runtime = await mkdtemp(join(tmpdir(), "openbot-setup-page-"));
+const runtime = await mkdtemp(join(tmpdir(), "dani-dex-setup-page-"));
 const serverMode = new ServerMode({
   environment: { controlSocketPath: join(runtime, "control.sock"), setupPagePort: null },
   version: "0.0.0-e2e",

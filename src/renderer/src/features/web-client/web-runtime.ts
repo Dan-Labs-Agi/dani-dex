@@ -587,7 +587,7 @@ function writePageCopy(text: string): void {
 }
 
 function hostProtocolKey(accountId: string, hostId: string): string {
-  return `openbot.web.host-protocol:${accountId}:${hostId}`;
+  return `dani-dex.web.host-protocol:${accountId}:${hostId}`;
 }
 
 function savedHostProtocol(accountId: string, hostId: string): number | undefined {
@@ -596,7 +596,7 @@ function savedHostProtocol(accountId: string, hostId: string): number | undefine
 }
 
 function pinWebHostKey(accountId: string, host: RemoteTeamHost): void {
-  const key = `openbot.web.host-key:${accountId}:${host.hostId}`;
+  const key = `dani-dex.web.host-key:${accountId}:${host.hostId}`;
   const pinned = localStorage.getItem(key);
   if (pinned && pinned !== host.devicePublicKey) throw new WebHostConnectionError("identity_changed");
   localStorage.setItem(key, host.devicePublicKey);
@@ -619,8 +619,8 @@ export function createWebWorkspaceRuntime(
     inviteLinks: { allowLocalDevelopmentApiUrl: import.meta.env.DEV },
     verifyHostKeySignature: verifyEd25519Base64Url,
     hostKeys: {
-      get: async (id) => localStorage.getItem(`openbot.web.host-key:${accountId}:${id}`),
-      set: async (id, key) => localStorage.setItem(`openbot.web.host-key:${accountId}:${id}`, key),
+      get: async (id) => localStorage.getItem(`dani-dex.web.host-key:${accountId}:${id}`),
+      set: async (id, key) => localStorage.setItem(`dani-dex.web.host-key:${accountId}:${id}`, key),
     },
   });
   let sessionsEnded = false;

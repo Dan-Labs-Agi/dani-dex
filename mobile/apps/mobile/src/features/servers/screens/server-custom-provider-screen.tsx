@@ -1,12 +1,12 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import {
   agentProviderName,
   CUSTOM_PROVIDER_LIMITS,
   type CustomProviderResult,
   type CustomProviderSummary,
   type UpdateCustomProviderInput,
-} from "@openbot/contracts/ipc";
-import type { MobileTextKey } from "@openbot/i18n/mobile";
+} from "@dani-dex/contracts/ipc";
+import type { MobileTextKey } from "@dani-dex/i18n/mobile";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { Typography } from "heroui-native";
 import Bot from "lucide-react-native/icons/bot";
@@ -146,7 +146,7 @@ function CustomProviderPresets({
   customAgents: boolean;
 }) {
   const { t } = useText();
-  const muted = String(useCSSVariable("--openbot-text-grouped-secondary"));
+  const muted = String(useCSSVariable("--dani-text-grouped-secondary"));
   return (
     <SettingsContent>
       <Stack.Screen options={{ title: t("mobile.server.customProviders.add") }} />

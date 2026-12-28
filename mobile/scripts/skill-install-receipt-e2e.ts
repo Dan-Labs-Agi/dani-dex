@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { AgentSummary, InstalledSkill, MarketplaceSkillDetail } from "@openbot/contracts/ipc";
+import type { AgentSummary, InstalledSkill, MarketplaceSkillDetail } from "@dani-dex/contracts/ipc";
 import { Effect, Exit, Result, Schema } from "effect";
 import { zipSync } from "fflate";
 import { AgentLifecycleFailed } from "../src/backend/agent-service";
@@ -133,7 +133,7 @@ async function scenario(
   options: ScenarioOptions,
   check: (state: ScenarioState) => Promise<void>,
 ): Promise<void> {
-  const workspace = await mkdtemp(join(tmpdir(), "openbot-skill-receipt-"));
+  const workspace = await mkdtemp(join(tmpdir(), "dani-dex-skill-receipt-"));
   const receipts: Receipt[] = [];
   const committedReceipts: string[] = [];
   let phase = "service setup";
@@ -318,7 +318,7 @@ await scenario("receipt interruption", { receiptInterrupt: true, refreshes: 0 },
 });
 
 report.status = report.cases.every((item) => item.status === "pass") ? "pass" : "fail";
-await mkdir(".openbot-build", { recursive: true });
-await writeFile(".openbot-build/skill-install-receipt-e2e.json", `${JSON.stringify(report, null, 2)}\n`);
+await mkdir(".dani-build", { recursive: true });
+await writeFile(".dani-build/skill-install-receipt-e2e.json", `${JSON.stringify(report, null, 2)}\n`);
 process.stdout.write(`${JSON.stringify(report)}\n`);
 process.exitCode = report.status === "pass" ? 0 : 1;

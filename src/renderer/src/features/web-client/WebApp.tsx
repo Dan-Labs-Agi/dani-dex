@@ -1,3 +1,4 @@
+import "../../legacy-storage-keys";
 import {
   agentTemplateIdFromWebAppSearch,
   WEB_APP_AGENT_TEMPLATE_PARAM,

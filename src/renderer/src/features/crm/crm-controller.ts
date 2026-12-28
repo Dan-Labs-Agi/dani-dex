@@ -7,7 +7,7 @@ import { createSignal, createStore, onCleanup, reconcile } from "solid-js";
 import { applyCustomerEdit, type CrmCustomerEdit, customerEdit, rollBackCustomerEdit } from "./crm-optimistic";
 import type { CrmChangeCause, CrmHost } from "./crm-port";
 
-const LAYOUT_KEY = "openbot:crm-layout:";
+const LAYOUT_KEY = "dani-dex:crm-layout:";
 const CHANGE_DELAY_MS = 200;
 
 function readLayout(serverId: string): CrmLayout {

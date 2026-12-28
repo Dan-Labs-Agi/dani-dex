@@ -44,7 +44,7 @@ interface AppSettingRowRequest {
   nonce: number;
 }
 
-const ANALYTICS_APP_VERSION_STORAGE_KEY = "openbot:analytics-app-version";
+const ANALYTICS_APP_VERSION_STORAGE_KEY = "dani-dex:analytics-app-version";
 
 function islandSettings(preference: DynamicIslandPreference) {
   return {

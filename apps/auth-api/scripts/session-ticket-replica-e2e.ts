@@ -12,7 +12,7 @@ import { sqliteD1 } from "./sqlite-d1";
 const ROOT = resolve(import.meta.dirname, "../../..");
 const OUT = join(ROOT, ".dani-build", process.env.SESSION_TICKET_REPLICA_REPORT ?? "session-ticket-replica-e2e");
 const MIGRATIONS = join(ROOT, "apps", "auth-api", "migrations");
-const API = "https://account.openbot.test";
+const API = "https://account.dani-dex.test";
 const NOW = Date.now();
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -174,7 +174,7 @@ const env = {
   GITHUB_TOKEN_RATE_LIMITER: limiter,
   AUTH_EXPOSE_DEVELOPMENT_CODE: "true",
   SITE_REPORT_HASH_SECRET: ACCESS_TOKEN_SECRET,
-  REMOTE_SIGNAL_URL: "wss://signal.openbot.test",
+  REMOTE_SIGNAL_URL: "wss://signal.dani-dex.test",
   REMOTE_TICKET_KEY_ID: "ticket-1",
   REMOTE_TICKET_PRIVATE_JWK: JSON.stringify({
     ...(await crypto.subtle.exportKey("jwk", ticketKeyPair.privateKey)),

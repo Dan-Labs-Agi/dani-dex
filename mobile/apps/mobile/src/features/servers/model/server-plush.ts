@@ -1,5 +1,5 @@
-import { serverPlushHex } from "@openbot/brand/bloub-avatar";
-import type { ServerAppearance, ServerAppearanceShape } from "@openbot/contracts/team-protocol/host-appearance-v1";
+import { serverPlushHex } from "@dani-dex/brand/bloub-avatar";
+import type { ServerAppearance, ServerAppearanceShape } from "@dani-dex/contracts/team-protocol/host-appearance-v1";
 import { ImageFormat, Skia } from "@shopify/react-native-skia";
 import { useEffect, useState } from "react";
 import { PixelRatio } from "react-native";

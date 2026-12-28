@@ -53,9 +53,9 @@ const REFUSED_REQUEST =
 const MODEL_NOT_OFFERED = `There's an issue with the selected model (${PRIMARY}). It may not exist or you may not have access to it.`;
 
 process.env.HOME = home;
-process.env.OPENBOT_CLAUDE_PATH = claudeExecutable;
+process.env.DANI_DEX_CLAUDE_PATH = claudeExecutable;
 process.env.CLAUDE_CONFIG_DIR = join(home, ".claude");
-process.env.OPENBOT_CODEX_PATH = codexExecutable;
+process.env.DANI_DEX_CODEX_PATH = codexExecutable;
 process.env.CODEX_HOME = join(home, ".codex");
 mkdirSync(home, { recursive: true });
 

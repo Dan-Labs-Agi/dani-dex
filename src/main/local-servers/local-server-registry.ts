@@ -8,7 +8,7 @@ import {
   writeJsonFileAtomically,
 } from "../../backend/lib/atomic-json-file";
 
-export const LOCAL_SERVERS_FILE = "openbot-local-servers-v1.json";
+export const LOCAL_SERVERS_FILE = "dani-dex-local-servers-v1.json";
 
 const folderId = Schema.String.check(
   Schema.isPattern(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u),

@@ -5,15 +5,15 @@ import { chmod, copyFile, mkdir, mkdtemp, open, readdir, readFile, rm, stat, wri
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { AgentSummary } from "@openbot/contracts/ipc";
-import { sourceText } from "@openbot/i18n/source";
+import type { AgentSummary } from "@dani-dex/contracts/ipc";
+import { sourceText } from "@dani-dex/i18n/source";
 import { Effect } from "effect";
 import { type AgentImportAgents, AgentImportService } from "../src/main/agent-import-service";
 import { LocalSkillLibrary } from "../src/main/local-skill-library";
 
 const run = Effect.runPromise;
-const root = await mkdtemp(join(tmpdir(), "openbot-import-large-"));
-const reportPath = join(dirname(fileURLToPath(import.meta.url)), "..", ".openbot-build", "agent-import-large-e2e.json");
+const root = await mkdtemp(join(tmpdir(), "dani-dex-import-large-"));
+const reportPath = join(dirname(fileURLToPath(import.meta.url)), "..", ".dani-build", "agent-import-large-e2e.json");
 const GiB = 1024 ** 3;
 const MiB = 1024 ** 2;
 const MANY_FILES = 70_000;

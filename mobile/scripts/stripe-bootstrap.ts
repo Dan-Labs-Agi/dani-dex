@@ -14,8 +14,8 @@ import {
   storageTierListPrices,
   storageTierLookupKey,
   storageTierPriceMetadata,
-} from "@openbot/contracts/billing";
-import { VAT_TAX_RATE } from "@openbot/contracts/billing-details";
+} from "@dani-dex/contracts/billing";
+import { VAT_TAX_RATE } from "@dani-dex/contracts/billing-details";
 import {
   CREDIT_LOOKUP_KEYS,
   CREDIT_METADATA,
@@ -25,7 +25,7 @@ import {
   creditLookupKey,
   creditStopPrice,
   creditStops,
-} from "@openbot/contracts/credits";
+} from "@dani-dex/contracts/credits";
 import {
   LICENSE_LOOKUP_KEYS,
   LICENSE_METADATA,
@@ -37,11 +37,11 @@ import {
   licenseIncludedUsers,
   licenseLookupKey,
   licensePlanPrice,
-} from "@openbot/contracts/license";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+} from "@dani-dex/contracts/license";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { z } from "zod";
 
-const logger = createOpenBotLogger("stripe-bootstrap");
+const logger = createDaniDexLogger("stripe-bootstrap");
 const STRIPE_API_VERSION = "2025-03-31.basil";
 
 const PLAN_NAME: Record<BillingPlanId, string> = { starter: "Starter", standard: "Standard", pro: "Pro" };

@@ -14,7 +14,7 @@ import { parseAnswerLine } from "../../../src/main/computer-use/cua-driver-struc
 const ROOT = resolve(import.meta.dirname, "../../..");
 const OUT = join(ROOT, ".dani-build/cua-driver-foreground-input-e2e");
 const DRIVER =
-  process.env.OPENBOT_CUA_DRIVER_PATH ?? join(ROOT, "build/cua-driver", process.platform, process.arch, "cua-driver");
+  process.env.DANI_DEX_CUA_DRIVER_PATH ?? join(ROOT, "build/cua-driver", process.platform, process.arch, "cua-driver");
 const ELECTRON = join(ROOT, "node_modules/electron/dist/electron");
 const WINDOW_MANAGER = join(ROOT, "scripts/e2e/desktop/cua-driver-foreground-input-e2e-wm.py");
 const WINDOW_TITLE = "dani-dex foreground input e2e";

@@ -10,7 +10,7 @@ import { type SidebarCardsPort, sidebarPort } from "./sidebar-port";
 
 const GB = 1024 ** 3;
 
-const DISMISSED_KEY_PREFIX = "openbot:storage-card-dismissed:";
+const DISMISSED_KEY_PREFIX = "dani-dex:storage-card-dismissed:";
 
 function storageLevel(disk: StorageDisk, storageGb: number | null): SidebarStorageLevel | null {
   const { freeBytes, totalBytes } = storageGb === null ? disk : hostedPlanDisk(disk, storageGb);
@@ -36,7 +36,7 @@ function writeDismissed(serverId: string, dismissed: boolean): void {
   } catch {}
 }
 
-const UPGRADE_OFFERED_KEY_PREFIX = "openbot:server-upgrade-offered:";
+const UPGRADE_OFFERED_KEY_PREFIX = "dani-dex:server-upgrade-offered:";
 
 export function readUpgradeOffered(serverId: string): SidebarStorageLevel | null {
   try {

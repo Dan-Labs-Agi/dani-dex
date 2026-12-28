@@ -15,7 +15,7 @@ import {
 import { createSignal } from "solid-js";
 import { currentDevicePlatform } from "./send-shortcut-preference";
 
-const KEYBOARD_SHORTCUTS_STORAGE_KEY = "openbot:keyboard-shortcuts";
+const KEYBOARD_SHORTCUTS_STORAGE_KEY = "dani-dex:keyboard-shortcuts";
 
 let unsavedOverrides: ShortcutOverrides | undefined;
 

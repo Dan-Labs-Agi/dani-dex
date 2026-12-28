@@ -4,7 +4,7 @@ import { optionalServerAppearanceField } from "@dani-dex/contracts/team-protocol
 import type { RemoteTeamHost } from "@dani-dex/team-client/remote-directory";
 
 function cacheKey(accountId: string): string {
-  return `openbot.web.hosts:${accountId}`;
+  return `dani-dex.web.hosts:${accountId}`;
 }
 
 function decodeHost(value: unknown): RemoteTeamHost | null {
@@ -66,7 +66,7 @@ export function deleteCachedWebHosts(accountId: string | null): void {
     if (accountId === null) {
       for (let index = window.localStorage.length - 1; index >= 0; index -= 1) {
         const key = window.localStorage.key(index);
-        if (key?.startsWith("openbot.web.hosts:")) window.localStorage.removeItem(key);
+        if (key?.startsWith("dani-dex.web.hosts:")) window.localStorage.removeItem(key);
       }
       return;
     }

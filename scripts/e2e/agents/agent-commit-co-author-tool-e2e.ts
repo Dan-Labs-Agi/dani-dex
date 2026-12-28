@@ -73,7 +73,7 @@ const agentBrowser: AgentBrowserHost = {
   agentTab: () => null,
 };
 
-const defaultsPath = join(userData, "openbot-agent-defaults-v1.json");
+const defaultsPath = join(userData, "dani-dex-agent-defaults-v1.json");
 const agentDefaults = createAgentDefaultsPreferenceStore(defaultsPath);
 const database = new DaniDexDatabase(userData);
 const store = new AgentStore(userData, home, database, () => agentDefaults.get());

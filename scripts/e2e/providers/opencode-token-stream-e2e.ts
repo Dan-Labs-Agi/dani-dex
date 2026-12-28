@@ -6,8 +6,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const OUT = resolve(import.meta.dirname, "../../../.dani-build/opencode-token-stream-e2e");
-const binary = process.argv[2] ?? process.env.OPENBOT_OPENCODE_PATH;
-if (!binary) throw new Error("Give the OpenCode binary as the first argument or in OPENBOT_OPENCODE_PATH.");
+const binary = process.argv[2] ?? process.env.DANI_DEX_OPENCODE_PATH;
+if (!binary) throw new Error("Give the OpenCode binary as the first argument or in DANI_DEX_OPENCODE_PATH.");
 
 const root = await mkdtemp(join(tmpdir(), "dani-dex-opencode-token-stream-"));
 const home = join(root, "home");

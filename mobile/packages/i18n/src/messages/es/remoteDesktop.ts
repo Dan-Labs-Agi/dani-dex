@@ -9,7 +9,7 @@ export const messages = {
   "remoteDesktop.workspaceLabel": "Control remoto",
   "remoteDesktop.displayLabel": "Pantalla remota",
   "remoteDesktop.selectDisplay": "Seleccionar pantalla",
-  "remoteDesktop.backToOpenBot": "Volver a dani-dex",
+  "remoteDesktop.backToDaniDex": "Volver a dani-dex",
   "remoteDesktop.disconnect": "Desconectar",
   "remoteDesktop.viewerTitle": "Escritorio remoto de Sunshine",
   "remoteDesktop.viewerLoadFailed": "No se pudo cargar el visor de Moonlight.",

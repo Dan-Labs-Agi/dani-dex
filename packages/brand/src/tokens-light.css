@@ -11,7 +11,7 @@
   --dani-bg-grouped: #ffffff;
   --dani-text-grouped-secondary: #6b6b70;
   --dani-border-grouped: #e3e3e6;
-  --openbot-marketplace-detail-bg: #ececee;
+  --dani-marketplace-detail-bg: #ececee;
   --dani-bg-surface: #ffffff;
   --dani-bg-surface-raised: #fcfcfc;
   --dani-bg-control: #ffffff;
@@ -34,7 +34,7 @@
   --dani-border: rgba(20, 20, 20, 0.09);
   --dani-border-strong: rgba(20, 20, 20, 0.15);
   --dani-border-focus: color-mix(in srgb, var(--dani-text-primary) 58%, transparent);
-  --openbot-image-outline: rgba(20, 20, 20, 0.1);
+  --dani-image-outline: rgba(20, 20, 20, 0.1);
   --dani-hover: rgba(20, 20, 20, 0.05);
 
   --dani-text-primary: #141414;

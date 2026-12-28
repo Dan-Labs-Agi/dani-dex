@@ -176,7 +176,7 @@ when a server is idle or boat stops a sandbox; and `error` and `deleted`. The Wo
    hook, but its documentation does not show it yet. `openbot-hosted-update` installs `scripts/hosting/openbot-boat-pre-stop` there
    (`install_hosting`, and `trigger` at each start, so a server that an older release updated gets
    it). The hook makes `/run/openbot-pre-stop` and runs `systemctl stop openbot.service`: dani-dex
-   gets `SIGTERM`, stops its services and closes `openbot.db` last. After 40 seconds the hook kills
+   gets `SIGTERM`, stops its services and closes `dani-dex.db` last. After 40 seconds the hook kills
    the unit, which leaves a database that SQLite recovers. The file makes the unit condition
    `ConditionPathExists=!/run/openbot-pre-stop` fail, so `Restart=` and the end of an update request
    do not start dani-dex during the save. `/run` is empty at each boot. boat can also keep a stopped
@@ -205,9 +205,9 @@ when a server is idle or boat stops a sandbox; and `error` and `deleted`. The Wo
    runs no timer. A hook that dani-dex did not write stays, and a self-hosted server gets
    no hook.
 
-   **Check at a start.** `PRAGMA quick_check` reads every page of `openbot.db`: on a 15.7 GB file
+   **Check at a start.** `PRAGMA quick_check` reads every page of `dani-dex.db`: on a 15.7 GB file
    it stopped the main thread for 77 seconds to about 4 minutes. A clean close removes
-   `openbot.db-wal`. Thus dani-dex runs the check at a start only when that file is there (a crash,
+   `dani-dex.db-wal`. Thus dani-dex runs the check at a start only when that file is there (a crash,
    a kill, or a save while dani-dex ran) or when a migration ran. After a stop that did not close the
    file, the check runs in a separate database host process, so the main thread stays free. When that
    process cannot start or run the check, the main thread runs it as before. The check after a
@@ -646,7 +646,7 @@ failed started again each 10 seconds, without an end, in earlier releases. Now m
   (a full disk, a lock). A start that fails with an error stops the loop at once; after a crash,
   the next start stops it. This is the count of the desktop recovery window (`start-attempts.ts`).
 
-Main then writes `openbot-start-halt-v1.json` in its user data folder. The file has the reason
+Main then writes `dani-dex-start-halt-v1.json` in its user data folder. The file has the reason
 word, the app version and a time only. The journal shows the reason. Then main runs its safe mode
 (`src/main/server-safe-mode.ts`): it keeps a minimal Team API up, so each member's app shows why
 the server does not start and which version it runs. The safe mode opens no database and changes
@@ -798,7 +798,7 @@ again with backoff (30 s to 10 min) and then publishes the host.
 ## Watchdog
 
 Before it starts dani-dex, `openbot-hosted-server` starts itself again with `--watchdog` in the
-background. Main rewrites `~/.config/dani-dex/openbot-run-marker-v1.json` every 60 s from its event
+background. Main rewrites `~/.config/dani-dex/dani-dex-run-marker-v1.json` every 60 s from its event
 loop (`src/main/run-marker.ts`). The watchdog reads the file every 30 s. When the content does not
 change in 20 reads (10 minutes) after it changed once in this run, the watchdog logs "dani-dex did not
 update its heartbeat for 600 seconds" and sends `SIGKILL` to the process in
@@ -807,7 +807,7 @@ entrypoint (`scripts/hosting/openbot-container`) starts the same watchdog; there
 and its restart policy starts it again. The watchdog does nothing:
 
 - before the first change of the file in this run;
-- until the start finishes: `openbot-start-attempts-v1.json` in the same folder has
+- until the start finishes: `dani-dex-start-attempts-v1.json` in the same folder has
   `"attempt":null` only after the migrations, the services and the renderer load. Migrations and the
   database `quick_check` run on the main thread and can take longer than 10 minutes on a large
   database;
@@ -952,7 +952,7 @@ holds it:
    sends it again on the host's next hello: the first socket can close before the host handled it. The
    transports drop an event that they already handled.
 
-The host makes its queue key once (`src/main/ingress-queue-key.ts`, `openbot-ingress-queue-key-v1.json`
+The host makes its queue key once (`src/main/ingress-queue-key.ts`, `dani-dex-ingress-queue-key-v1.json`
 in the user data folder), encrypted by the operating system, and sends the public half in each
 `ingress` hello. An older host sends no key, so Signal keeps nothing for it; a hello with no key
 removes the key that Signal had. A kept delivery that arrives before its connection has started waits
@@ -1061,7 +1061,7 @@ in place, as an older release does when it updates. At the next start, `trigger`
 as `user` with mode 0755. It did not change a current hook, kept a hook that dani-dex did not write
 (a file, a link or a FIFO, with no wait), and replaced a changed dani-dex hook. At a stop of the real dani-dex, the hook
 stopped `openbot.service` in 0.3 seconds and ended with 0. After the resume (a new boot ID), the
-flag was gone, dani-dex ran, and `openbot.db` passed `quick_check`.
+flag was gone, dani-dex ran, and `dani-dex.db` passed `quick_check`.
 
 ## Leaseweb VPS
 
@@ -1579,7 +1579,7 @@ still uses the sandbox. The downtime is the export, the copy, the import and the
    started dani-dex on the VPS while boat cancelled the stop, and the sandbox started dani-dex again. It
    was rolled back.
 
-   The archive also has the SHA-256 of `openbot.db`, `agent-data.db`, `login.keyring` and
+   The archive also has the SHA-256 of `dani-dex.db`, `agent-data.db`, `login.keyring` and
    `keyring-password`, the names of the npm commands and groups of the sandbox, and the Ubuntu
    version. It does not have:
    - `/opt/dani-dex`, `~/.boat`, `~/.boatignore`, `~/.ascii`, `~/.config/ascii`, `~/.Xauthority*` and
@@ -1634,7 +1634,7 @@ still uses the sandbox. The downtime is the export, the copy, the import and the
    `archived` and stops when the stop becomes `failing`. Do not start the sandbox again while the VPS
    runs: two hosts would have one ID.
 8. On the VPS: `move-from-boat.sh start`. It refuses when the import is not complete or when
-   `openbot.db` changed after the import, then enables and starts `openbot.service`. A machine with
+   `dani-dex.db` changed after the import, then enables and starts `openbot.service`. A machine with
    no display manager does not wait for the boat desktop: dani-dex uses two virtual displays at once.
    Confirm in the web client that the server is online and that an agent answers. Set the Leaseweb
    reference.
@@ -2139,7 +2139,7 @@ These were not tested on boat. Test them before a user gets access:
 - whether boat runs the pre-stop hook for a stop that it starts by itself: maintenance (the
   `updating` state) or the end of `ttlSeconds`. A crash of the machine restores the last periodic
   save, which also copies files while they change;
-- that dani-dex closes `openbot.db` at a `systemctl stop` on a server. The install test used a release
+- that dani-dex closes `dani-dex.db` at a `systemctl stop` on a server. The install test used a release
   without the `SIGTERM` handler. The `ExecStop` of the unit stops dani-dex before its Xvfb displays
   (see [Computer Use](architecture/computer-use.md#agent-display-on-a-server)). This was tested in a
   container with a stand-in for dani-dex, not with systemd. When dani-dex does not close the database,

@@ -1287,7 +1287,7 @@ jobs:
         run: bun run build-storybook
         env:
           # This output is not published. Skip Solid's per-component docgen analysis.
-          OPENBOT_STORYBOOK_CHECK: "true"
+          DANI_DEX_STORYBOOK_CHECK: "true"
 
   all-checks-pass:
     # A summary of every job. Branch protection requires `Check`, not this job. A lane that

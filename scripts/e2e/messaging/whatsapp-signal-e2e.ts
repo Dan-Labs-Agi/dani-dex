@@ -63,7 +63,7 @@ import signatureVectors from "../../../packages/whatsapp/test-vectors/signatures
 import x25519Vectors from "../../../packages/whatsapp/test-vectors/x25519.json";
 
 const REPORT = resolve(import.meta.dirname, "../../../.dani-build/whatsapp-signal-e2e.json");
-const ORACLE = process.env.OPENBOT_WA_ORACLE ?? "";
+const ORACLE = process.env.DANI_DEX_WA_ORACLE ?? "";
 const log = createDaniDexLogger("whatsapp-signal-e2e");
 
 type BaileysLogger = SocketConfig["logger"];
@@ -747,7 +747,7 @@ function oracle(command: string, input: { [key: string]: OracleValue }, state?: 
 
 async function checkOracleDifferential(): Promise<"ran" | "skipped"> {
   if (!ORACLE || !existsSync(ORACLE)) {
-    log.info(`SKIP differential: ${ORACLE ? `${ORACLE} does not exist` : "OPENBOT_WA_ORACLE is not set"}`);
+    log.info(`SKIP differential: ${ORACLE ? `${ORACLE} does not exist` : "DANI_DEX_WA_ORACLE is not set"}`);
     return "skipped";
   }
   const dir = await mkdtemp(join(tmpdir(), "dani-dex-wa-oracle-"));

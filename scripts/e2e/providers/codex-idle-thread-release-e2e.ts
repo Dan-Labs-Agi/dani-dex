@@ -17,9 +17,9 @@ const defaultHome = join(home, ".codex");
 
 process.env.HOME = home;
 process.env.CODEX_HOME = defaultHome;
-process.env.OPENBOT_CODEX_PATH = fakeCodex;
-process.env.OPENBOT_FAKE_CODEX_LOG = logPath;
-process.env.OPENBOT_FAKE_CODEX_CONTROL = controlPath;
+process.env.DANI_DEX_CODEX_PATH = fakeCodex;
+process.env.DANI_DEX_FAKE_CODEX_LOG = logPath;
+process.env.DANI_DEX_FAKE_CODEX_CONTROL = controlPath;
 mkdirSync(defaultHome, { recursive: true });
 
 const { AgentService } = await import("../../../src/backend/agent/agent-service");
@@ -39,8 +39,8 @@ const codexHome = process.env.CODEX_HOME;
 const rolloutsPath = path.join(codexHome, "fake-rollouts.json");
 const rollouts = () => { try { return JSON.parse(fs.readFileSync(rolloutsPath, "utf8")); } catch { return []; } };
 const hasRollout = (threadId) => rollouts().some((turn) => turn.threadId === threadId);
-const control = () => { try { return JSON.parse(fs.readFileSync(process.env.OPENBOT_FAKE_CODEX_CONTROL, "utf8")); } catch { return {}; } };
-const log = (entry) => fs.appendFileSync(process.env.OPENBOT_FAKE_CODEX_LOG, JSON.stringify({ pid: process.pid, ...entry }) + "\\n");
+const control = () => { try { return JSON.parse(fs.readFileSync(process.env.DANI_DEX_FAKE_CODEX_CONTROL, "utf8")); } catch { return {}; } };
+const log = (entry) => fs.appendFileSync(process.env.DANI_DEX_FAKE_CODEX_LOG, JSON.stringify({ pid: process.pid, ...entry }) + "\\n");
 log({ start: true });
 const config = { config: { mcp_servers: {} }, layers: [{ name: { type: "user", file: "/fake/.codex/config.toml", profile: null }, version: "1", config: { mcp_servers: {} } }] };
 const loaded = new Set();

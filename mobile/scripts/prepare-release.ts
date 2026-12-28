@@ -1,6 +1,6 @@
 import { readFile, rm, writeFile } from "node:fs/promises";
-import { isDynamicRecord, isOneOf, isString } from "@openbot/contracts/runtime-values";
-import { createOpenBotLogger } from "@openbot/logging";
+import { isDynamicRecord, isOneOf, isString } from "@dani-dex/contracts/runtime-values";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import {
   assembleSection,
   FRAGMENT_DIR,
@@ -13,7 +13,7 @@ import {
   UNRELEASED,
 } from "./release-notes";
 
-const logger = createOpenBotLogger("prepare-release");
+const logger = createDaniDexLogger("prepare-release");
 
 type Increment = "major" | "minor" | "patch";
 

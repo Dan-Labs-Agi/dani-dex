@@ -17,19 +17,19 @@ const DEFAULT_FREE_ROUTE_URL = "http://127.0.0.1:4191/v1";
 const DEFAULT_ACCOUNT_ORIGIN = "https://auth.dani.danlab.dev";
 
 export function freeChatUrl(env: NodeJS.ProcessEnv = process.env): string {
-  return new URL("/v1/free-chat", env.OPENBOT_AUTH_API_URL?.trim() || DEFAULT_ACCOUNT_ORIGIN).href;
+  return new URL("/v1/free-chat", env.DANI_DEX_AUTH_API_URL?.trim() || DEFAULT_ACCOUNT_ORIGIN).href;
 }
 
 export function freeRouteUrl(env: NodeJS.ProcessEnv = process.env): string {
-  // OPENBOT_DANI_PROXY_URL is the one the test client and the lane set; the longer name still wins when both are set.
-  return env.OPENBOT_DANI_FREE_PROXY_URL?.trim() || env.OPENBOT_DANI_PROXY_URL?.trim() || DEFAULT_FREE_ROUTE_URL;
+  // DANI_DEX_DANI_PROXY_URL is the one the test client and the lane set; the longer name still wins when both are set.
+  return env.DANI_DEX_DANI_FREE_PROXY_URL?.trim() || env.DANI_DEX_DANI_PROXY_URL?.trim() || DEFAULT_FREE_ROUTE_URL;
 }
 
 /** Auto sends nothing: the proxy tries OpenCode first and falls back to Kilo Code. Otherwise the pick rides in a header name. */
 export function freeRouteCloudUrl(env: NodeJS.ProcessEnv = process.env): string {
   return (
-    env.OPENBOT_DANI_FREE_CLOUD_URL?.trim() ||
-    new URL("/v1/free-pool", env.OPENBOT_AUTH_API_URL?.trim() || DEFAULT_ACCOUNT_ORIGIN).href
+    env.DANI_DEX_DANI_FREE_CLOUD_URL?.trim() ||
+    new URL("/v1/free-pool", env.DANI_DEX_AUTH_API_URL?.trim() || DEFAULT_ACCOUNT_ORIGIN).href
   );
 }
 

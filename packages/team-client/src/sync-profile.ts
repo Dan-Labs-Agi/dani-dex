@@ -115,7 +115,7 @@ export function startRemoteRequest(
 export function markRemoteSync(name: string): void {
   const clock = globalThis.performance;
   if (!clock || typeof clock.mark !== "function") return;
-  const mark = `openbot:remote-${name}`;
+  const mark = `dani-dex:remote-${name}`;
   if (typeof clock.clearMarks === "function") clock.clearMarks(mark);
   clock.mark(mark);
 }

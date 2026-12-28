@@ -1,5 +1,5 @@
-import type { ConversationMessage, QueueDelivery } from "@openbot/contracts/ipc";
-import { speechTextFromMarkdown } from "@openbot/contracts/speech-text";
+import type { ConversationMessage, QueueDelivery } from "@dani-dex/contracts/ipc";
+import { speechTextFromMarkdown } from "@dani-dex/contracts/speech-text";
 
 export type LiveConversationPhase = "starting" | "listening" | "sending" | "thinking" | "speaking" | "offline";
 

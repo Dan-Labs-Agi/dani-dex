@@ -240,7 +240,7 @@ async function step<T>(
   }
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-remote-sync-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-remote-sync-"));
 const userData = join(root, "user-data");
 const unused = () => Effect.die(new Error("Not used by this check."));
 const agentBrowser: AgentBrowserHost = {
@@ -301,7 +301,7 @@ const database = new DaniDexDatabase(userData);
 const agentStore = new AgentStore(userData, join(root, "home"), database);
 const mailbox = new MailboxStore(userData, agentStore.sharedRoot, agentStore.database);
 const sidebar = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));
-const team = new TeamStore(join(userData, "openbot-team-server-v2.json"));
+const team = new TeamStore(join(userData, "dani-dex-team-server-v2.json"));
 const pins = new SidebarPinStore(join(userData, "sidebar-pins.json"));
 const managers: Manager[] = [];
 let agents: AgentService | undefined;

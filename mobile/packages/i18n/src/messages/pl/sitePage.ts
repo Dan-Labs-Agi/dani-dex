@@ -206,7 +206,7 @@ export const messages = {
   "sitePage.marketplace.emptySkillsQuery": "Żadna umiejętność nie pasuje do „{query}”.",
   "sitePage.marketplace.emptyApps": "Żadna aplikacja nie pasuje.",
   "sitePage.marketplace.breadcrumb": "Ścieżka nawigacji",
-  "sitePage.marketplace.addToOpenBot": "Dodaj do dani-dex",
+  "sitePage.marketplace.addToDaniDex": "Dodaj do dani-dex",
   "sitePage.marketplace.addFromApp":
     "{name} dodajesz w dani-dex. Pobierz aplikację, a potem otwórz ten link jeszcze raz.",
   "sitePage.marketplace.downloadFor": "Pobierz na {platform}",
@@ -454,7 +454,7 @@ export const messages = {
   "sitePage.site.cta.title": "Poznaj swojego pierwszego współpracownika",
   "sitePage.site.cta.description":
     "Uruchamiaj Codex, Claude, Gemini, Grok albo własny model w planach, za które już płacisz, każdy z własnym obszarem roboczym i kontekstem. Twoja praca zostaje na twoim komputerze.",
-  "sitePage.site.downloadOpenBot": "Pobierz dani-dex",
+  "sitePage.site.downloadDaniDex": "Pobierz dani-dex",
   "sitePage.site.contact": "Kontakt",
   "sitePage.site.footer.description":
     "Stali współpracownicy AI na twoim własnym komputerze. Uruchamiaj Codex, Claude, Gemini, Grok, Muse Code, Pi albo własny model w planach, za które już płacisz.",

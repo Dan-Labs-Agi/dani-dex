@@ -7,6 +7,7 @@ import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 import { Effect } from "effect";
 import { app, type BrowserWindow, dialog, shell } from "electron";
 import { runCauseEffect } from "../backend/effect-boundary";
+import { dataFilePath } from "../backend/files/data-file-path";
 import { DOWNLOAD_URL, RELEASES_URL } from "./download-url";
 import { UPDATE_HANDOVER_FILE } from "./updates/update-install-guard";
 import { readUpdatePreference, UPDATE_PREFERENCE_FILE } from "./updates/update-preference-store";
@@ -70,7 +71,7 @@ async function createRecoveryUpdater(
     return null;
   }
   const preference = await runCauseEffect(
-    readUpdatePreference(join(app.getPath("userData"), UPDATE_PREFERENCE_FILE)),
+    readUpdatePreference(dataFilePath(app.getPath("userData"), UPDATE_PREFERENCE_FILE)),
   ).catch(() => null);
   if (!preference?.autoDownload) return null;
   const adapter = await loadElectronUpdater();

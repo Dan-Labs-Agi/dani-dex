@@ -8,7 +8,7 @@ export interface ExtensionConnectRequest {
   tab: boolean;
 }
 
-const STORAGE_KEY = "openbot.web.extension-connect";
+const STORAGE_KEY = "dani-dex.web.extension-connect";
 const REQUEST_LIFE_MS = 10 * 60_000;
 const EXTENSION_ID = /^[a-p]{32}$/u;
 const TOKEN = /^[A-Za-z0-9_-]{16,128}$/u;
@@ -87,7 +87,7 @@ export async function answerExtensionTab(
   }
 }
 
-const ALLOWED_KEY = "openbot.web.extension-allowed.v1";
+const ALLOWED_KEY = "dani-dex.web.extension-allowed.v1";
 
 function readAllowed(): Record<string, string> {
   try {

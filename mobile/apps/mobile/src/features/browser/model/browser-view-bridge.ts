@@ -1,13 +1,13 @@
-import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
+import { isDynamicRecord, isNumber, isString } from "@dani-dex/contracts/runtime-values";
 import {
   type BrowserViewFrame,
   type BrowserViewHostMessage,
   type BrowserViewInput,
   decodeBrowserViewInputValue,
-} from "@openbot/contracts/team-protocol/browser-view-v1";
-import { runTeamEffect } from "@openbot/team-client";
-import { bytesToBase64 } from "@openbot/team-client/base64";
-import { createRemoteBrowserView, type RemoteBrowserView } from "@openbot/team-client/browser-view";
+} from "@dani-dex/contracts/team-protocol/browser-view-v1";
+import { runTeamEffect } from "@dani-dex/team-client";
+import { bytesToBase64 } from "@dani-dex/team-client/base64";
+import { createRemoteBrowserView, type RemoteBrowserView } from "@dani-dex/team-client/browser-view";
 import { failureText } from "@/shared/lib/failure-text";
 
 export const BROWSER_VIEW_PAGE_SIZE = { width: 1_280, height: 800 };

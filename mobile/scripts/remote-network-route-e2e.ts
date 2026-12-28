@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
-import type { RemoteNetworkRoute } from "@openbot/contracts/ipc";
-import { translateFor } from "@openbot/i18n";
+import type { RemoteNetworkRoute } from "@dani-dex/contracts/ipc";
+import { translateFor } from "@dani-dex/i18n";
 import { type Browser, chromium, type Page } from "playwright-core";
 import { isPrivateNetworkAddress } from "../src/renderer/src/features/team/team-webrtc-private-network";
 import { argument, connectChannelE2e, WAIT_MS, waitFor, writeReport } from "./channel-e2e-support";
 
 const NAME = "remote-network-route-e2e";
-const OUT = resolve(import.meta.dirname, `../.openbot-build/${NAME}`);
+const OUT = resolve(import.meta.dirname, `../.dani-build/${NAME}`);
 const UI_WAIT_MS = 30_000;
-const DEV_HOST_EMAIL = "openbot-dev-host@example.com";
+const DEV_HOST_EMAIL = "dani-dex-dev-host@example.com";
 const english = translateFor("en");
 const api = (argument("api") ?? "http://localhost:3100").replace(/\/$/, "");
 const browserExecutable = argument("browser-executable");
@@ -49,7 +49,7 @@ let web: Page | null = null;
 const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const routes = desktop.getByRole("radiogroup", { name: english("settings.mobileConnect.route.title") });
 const routeNames = {
-  openbot: new RegExp(`^${literal(english("settings.mobileConnect.route.openbot.title"))}`),
+  openbot: new RegExp(`^${literal(english("settings.mobileConnect.route.daniDex.title"))}`),
   private: new RegExp(`^${literal(english("settings.mobileConnect.route.private.title"))}`),
 } satisfies Record<RemoteNetworkRoute, RegExp>;
 
@@ -84,7 +84,7 @@ async function selectRoute(route: RemoteNetworkRoute): Promise<void> {
   await waitFor(
     desktop,
     `main saves the ${route} route`,
-    () => desktop.evaluate(() => window.openbot.getRemoteNetworkRoute()),
+    () => desktop.evaluate(() => window.daniDex.getRemoteNetworkRoute()),
     (state) => state.route === route,
     UI_WAIT_MS,
   );
@@ -138,7 +138,7 @@ async function connectedPeer(page: Page, fromIndex: number): Promise<PeerState> 
 }
 
 try {
-  report.routeBefore = (await desktop.evaluate(() => window.openbot.getRemoteNetworkRoute())).route;
+  report.routeBefore = (await desktop.evaluate(() => window.daniDex.getRemoteNetworkRoute())).route;
   await openRoutes();
   await selectRoute("openbot");
 
@@ -202,7 +202,7 @@ try {
   await browser?.close().catch(() => undefined);
   const before = report.routeBefore;
   if (before)
-    await desktop.evaluate((route) => window.openbot.setRemoteNetworkRoute({ route }), before).catch(() => undefined);
+    await desktop.evaluate((route) => window.daniDex.setRemoteNetworkRoute({ route }), before).catch(() => undefined);
   writeReport(NAME, report);
   await session.close();
 }

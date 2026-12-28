@@ -55,7 +55,7 @@ function appendDraftLine(draft: ComposerDraft, line: string): ComposerDraft {
   return { ...draft, text: draft.text ? `${draft.text}\n${line}` : line };
 }
 
-export const QUEUE_EDIT_STORAGE_KEY = "openbot:queue-edit";
+export const QUEUE_EDIT_STORAGE_KEY = "dani-dex:queue-edit";
 type StoredQueueSave = Extract<QueueEditRequest, { action: "save" }>;
 export interface StoredQueueEdit {
   agentId: string;
@@ -163,7 +163,7 @@ export function queueEditChanged(
   );
 }
 
-export const THREAD_QUEUE_EDIT_STORAGE_KEY = "openbot:thread-queue-edit";
+export const THREAD_QUEUE_EDIT_STORAGE_KEY = "dani-dex:thread-queue-edit";
 export interface StoredThreadQueueEdit extends StoredQueueEdit {
   taskId: string;
   draftKey: string;

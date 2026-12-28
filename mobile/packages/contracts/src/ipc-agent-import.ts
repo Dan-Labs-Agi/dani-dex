@@ -13,7 +13,7 @@ export const HERMES_EXPORT_SKILL_ID = "Dan-Labs-Agi/dani-dex/resources/agent-imp
 export const HERMES_SKILL_COMMAND = `/skills install ${HERMES_EXPORT_SKILL_ID}`;
 
 export const AGENT_IMPORT_PROMPT = "Export my agents for dani-dex";
-export const HERMES_EXPORT_PROMPT = "/openbot-export";
+export const HERMES_EXPORT_PROMPT = "/dani-dex-export";
 
 export const AGENT_IMPORT_EXPORT_AGENT_NAME = "dani-dex export";
 

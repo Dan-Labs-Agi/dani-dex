@@ -119,9 +119,9 @@ describe("free route endpoint", () => {
     ]);
   });
 
-  it("OPENBOT_DANI_PROXY_URL points a fresh login at the lane, the longer name wins", () => {
-    expect(freeRouteUrl({ OPENBOT_DANI_PROXY_URL: "http://127.0.0.1:4191/v1" })).toBe("http://127.0.0.1:4191/v1");
-    expect(freeRouteUrl({ OPENBOT_DANI_PROXY_URL: "http://a/v1", OPENBOT_DANI_FREE_PROXY_URL: "http://b/v1" })).toBe(
+  it("DANI_DEX_DANI_PROXY_URL points a fresh login at the lane, the longer name wins", () => {
+    expect(freeRouteUrl({ DANI_DEX_DANI_PROXY_URL: "http://127.0.0.1:4191/v1" })).toBe("http://127.0.0.1:4191/v1");
+    expect(freeRouteUrl({ DANI_DEX_DANI_PROXY_URL: "http://a/v1", DANI_DEX_DANI_FREE_PROXY_URL: "http://b/v1" })).toBe(
       "http://b/v1",
     );
     expect(freeRouteUrl({})).toBe("http://127.0.0.1:4191/v1");
@@ -130,7 +130,7 @@ describe("free route endpoint", () => {
   it("carries the OpenCode or Kilo Code preference as a header, auto as none", () => {
     expect(freeRouteHeaders("auto")).toEqual([]);
     expect(freeRouteHeaders("kilocode")).toEqual([{ name: "x-dani-free-source-kilocode", value: "1" }]);
-    expect(freeRouteEndpoint("opencode", { OPENBOT_DANI_FREE_PROXY_URL: "http://h:1/v1" }).baseUrl).toBe(
+    expect(freeRouteEndpoint("opencode", { DANI_DEX_DANI_FREE_PROXY_URL: "http://h:1/v1" }).baseUrl).toBe(
       "http://h:1/v1",
     );
   });

@@ -64,7 +64,7 @@ export async function openSession(name: string): Promise<Session> {
   }
   const out = join(
     ROOT,
-    ".openbot-build",
+    ".dani-build",
     name,
     `${GNOME ? "gnome-xwayland" : "x11"}${SCALE === 1 ? "" : `-scale-${SCALE}`}`,
   );
@@ -72,7 +72,7 @@ export async function openSession(name: string): Promise<Session> {
   await mkdir(out, { recursive: true });
   return {
     out,
-    root: await mkdtemp(join(tmpdir(), `openbot-${name}-`)),
+    root: await mkdtemp(join(tmpdir(), `dani-dex-${name}-`)),
     environment: { ...withoutElectronRuntimeFlags(process.env) },
     children: [],
   };
@@ -148,7 +148,7 @@ export function startHarness<Command extends { op: string }>(
       ...(SCALE === 1 ? [] : [`--force-device-scale-factor=${SCALE}`]),
     ],
     {
-      env: mode === "server" ? { ...session.environment, OPENBOT_E2E_SERVER: "1" } : session.environment,
+      env: mode === "server" ? { ...session.environment, DANI_DEX_E2E_SERVER: "1" } : session.environment,
       stdio: ["pipe", "pipe", log],
     },
   );

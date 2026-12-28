@@ -20,7 +20,7 @@ const ACCESS_TOKEN = "fake-metering-access-token";
 
 process.env.HOME = home;
 process.env.GEMINI_HOME = geminiHome;
-process.env.OPENBOT_ANTIGRAVITY_PATH = fakeAgy;
+process.env.DANI_DEX_ANTIGRAVITY_PATH = fakeAgy;
 process.env.FAKE_AGY_LOG = logPath;
 mkdirSync(home, { recursive: true });
 

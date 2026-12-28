@@ -25,7 +25,7 @@ class ThemeSnapshotModule : Module() {
   private var worker: HandlerThread? = null
 
   override fun definition() = ModuleDefinition {
-    Name("OpenBotThemeSnapshot")
+    Name("DaniDexThemeSnapshot")
 
     AsyncFunction("snapshot") { promise: Promise ->
       val window = appContext.currentActivity?.window
@@ -37,7 +37,7 @@ class ThemeSnapshotModule : Module() {
         return@AsyncFunction
       }
       val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-      val thread = worker ?: HandlerThread("OpenBotThemeSnapshot").apply { start() }.also { worker = it }
+      val thread = worker ?: HandlerThread("DaniDexThemeSnapshot").apply { start() }.also { worker = it }
       val handler = Handler(thread.looper)
       PixelCopy.request(window, bitmap, { result ->
         if (result != PixelCopy.SUCCESS) {

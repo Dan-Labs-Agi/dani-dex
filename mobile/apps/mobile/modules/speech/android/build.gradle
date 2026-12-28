@@ -48,7 +48,7 @@ def verifySherpaOnnx = tasks.register('verifySherpaOnnx') {
     }
     def actual = digest.digest().encodeHex().toString()
     if (actual != sherpaOnnxSha256) {
-      throw new GradleException("OpenBotSpeech: ${file.name} has SHA-256 ${actual}, expected ${sherpaOnnxSha256}")
+      throw new GradleException("DaniDexSpeech: ${file.name} has SHA-256 ${actual}, expected ${sherpaOnnxSha256}")
     }
   }
 }

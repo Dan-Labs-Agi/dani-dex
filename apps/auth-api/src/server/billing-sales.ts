@@ -1124,9 +1124,9 @@ function validCheckout(input: BillingSalesCheckout): boolean {
 function validReturnUrl(value: string): boolean {
   if (!value || value.length > 1024 || hasControlCharacter(value)) return false;
   if (!value.startsWith("/")) return false;
-  const parsed = new URL(value, "https://openbot.invalid");
+  const parsed = new URL(value, "https://dani-dex.invalid");
   return (
-    parsed.origin === "https://openbot.invalid" &&
+    parsed.origin === "https://dani-dex.invalid" &&
     (parsed.pathname === "/app" || parsed.pathname === "/billing/return") &&
     !parsed.username &&
     !parsed.password

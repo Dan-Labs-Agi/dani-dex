@@ -743,7 +743,7 @@ interface RecordedCall {
 }
 
 mkdirSync(OUT, { recursive: true });
-const root = mkdtempSync(join(tmpdir(), "openbot-team-api-routes-"));
+const root = mkdtempSync(join(tmpdir(), "dani-dex-team-api-routes-"));
 const agentDefaultsPath = join(root, "agent-defaults.json");
 const agentDefaultsPreferences = createAgentDefaultsPreferenceStore(agentDefaultsPath);
 const busyMessageModePreferences = new BusyMessageModePreferenceStore(join(root, "busy-message-mode.json"));
@@ -2326,7 +2326,7 @@ const BW_SESSION_KEY = ["bw", "e2e", "session"].join("-");
 const BW_LOGIN_PASSWORD = ["bw", "e2e", "login", "password"].join("-");
 const BW_SECRETS = [BW_CLIENT_SECRET, BW_MASTER_PASSWORD, BW_SESSION_KEY, BW_LOGIN_PASSWORD];
 const bitwardenData = join(root, "bitwarden-host");
-const bitwardenFile = join(root, "openbot-bitwarden-connector-v1.json");
+const bitwardenFile = join(root, "dani-dex-bitwarden-connector-v1.json");
 const bitwardenCalls: { args: string[]; env: Record<string, string> }[] = [];
 let bitwardenUnlockGate: { started: () => void; released: Promise<void> } | null = null;
 let bitwardenServerRefusesBackfill = false;
@@ -2590,7 +2590,7 @@ const connectors: TeamApiConnectors = {
   },
   messaging: whatsappMessaging,
 };
-const vaultFile = join(root, "openbot-vault-v1.json");
+const vaultFile = join(root, "dani-dex-vault-v1.json");
 const vault = new VaultService({ store: new VaultStore(vaultFile, fakeCipher), canPersist: () => true });
 await Effect.runPromise(vault.load());
 const providerCredentials = new ProviderCredentialStore(join(root, "provider-credentials.json"), fakeCipher);

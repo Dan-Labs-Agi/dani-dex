@@ -34,7 +34,7 @@ const AFTER_STOP = "Stop that and list the tests.";
 
 process.env.HOME = home;
 process.env.HERMES_HOME = join(home, ".hermes");
-process.env.OPENBOT_HERMES_PATH = fakeHermes;
+process.env.DANI_DEX_HERMES_PATH = fakeHermes;
 mkdirSync(home, { recursive: true });
 
 const { AcpAgentClient } = await import("../../../src/backend/providers/acp/acp-client");

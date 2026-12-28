@@ -53,8 +53,8 @@ export const messages = {
   "status.messaging.whatsappWelcomeOwn":
     "👋 *dani-dex bağlandı*\n\nAjanlarına sormak için buraya yaz. WhatsApp Orchestrator yanıtlar ya da işi doğru ajana verir.\n\nBir isteği durdurmak için *stop* gönder.",
   "status.messaging.whatsappWelcomeDedicated":
-    "👋 *dani-dex bağlandı*\n\nOpenBot'ta izin verdiğin kişiler artık bu numaraya yazabilir. Yeni bir kişi bir kod alır: dani-dex'ta İstekler altında onayla.\n\nBir isteği durdurmak için *stop* gönder.",
-  "status.messaging.whatsappOtherOpenBot":
+    "👋 *dani-dex bağlandı*\n\nDani Dex'ta izin verdiğin kişiler artık bu numaraya yazabilir. Yeni bir kişi bir kod alır: dani-dex'ta İstekler altında onayla.\n\nBir isteği durdurmak için *stop* gönder.",
+  "status.messaging.whatsappOtherDaniDex":
     "Bu WhatsApp numarasına başka bir dani-dex da bağlı, bu yüzden iki yanıt alabilirsin. Düzeltmek için telefonundaki WhatsApp'ta Bağlı cihazlar'ı aç ve kullanmadığın dani-dex'tan çıkış yap.",
   "status.messaging.whatsappPaused":
     "dani-dex burada 10 dakika yanıt vermeyi durdurdu: kısa sürede çok fazla mesaj geldi. Bu numaraya başka bir dani-dex da bağlıysa telefonundaki WhatsApp'ta Bağlı cihazlar'ı aç ve kullanmadığın dani-dex'tan çıkış yap.",

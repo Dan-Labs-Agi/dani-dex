@@ -36,7 +36,7 @@ class CliError extends Error {
 }
 
 function automationDir() {
-  const override = process.env.OPENBOT_AUTOMATION_DIR;
+  const override = process.env.DANI_DEX_AUTOMATION_DIR ?? process.env.OPENBOT_AUTOMATION_DIR;
   if (override) return override;
   if (process.platform === "darwin") return join(homedir(), "Library", "Application Support", "dani-dex", "automation");
   if (process.platform === "win32")

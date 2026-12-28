@@ -54,7 +54,7 @@ it.skipIf(process.platform === "win32")("reports failed private-home repair with
   try {
     vi.stubEnv("HOME", root);
     vi.stubEnv("HERMES_HOME", undefined);
-    vi.stubEnv("OPENBOT_HERMES_PATH", undefined);
+    vi.stubEnv("DANI_DEX_HERMES_PATH", undefined);
     await mkdir(bin, { recursive: true });
     await writeFile(
       join(bin, "hermes"),
@@ -121,7 +121,7 @@ describe.skipIf(process.platform === "win32")("prepareInstalledHarness", () => {
     await writeFile(join(downloadRoot, `hermes-install-${HERMES_INSTALLER.version}.sh`), "");
     vi.stubEnv("HOME", root);
     vi.stubEnv("HERMES_HOME", undefined);
-    vi.stubEnv("OPENBOT_HERMES_PATH", undefined);
+    vi.stubEnv("DANI_DEX_HERMES_PATH", undefined);
     const installer = new HermesInstaller({
       downloadRoot,
       providerStateDirectory: join(root, "state"),
@@ -170,9 +170,9 @@ describe.skipIf(process.platform === "win32")("prepareInstalledHarness", () => {
 
   it("does not touch a Hermes that the person chose or installed", async () => {
     const dani = await installedDani();
-    vi.stubEnv("OPENBOT_HERMES_PATH", "/opt/hermes/bin/hermes");
+    vi.stubEnv("DANI_DEX_HERMES_PATH", "/opt/hermes/bin/hermes");
     await dani.installer.prepareInstalledHarness();
-    vi.stubEnv("OPENBOT_HERMES_PATH", undefined);
+    vi.stubEnv("DANI_DEX_HERMES_PATH", undefined);
     await rm(dani.downloadRoot, { recursive: true });
     await dani.installer.prepareInstalledHarness();
     expect(await dani.text()).toBe("old\n");

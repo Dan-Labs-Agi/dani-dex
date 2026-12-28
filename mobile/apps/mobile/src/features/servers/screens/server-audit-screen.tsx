@@ -1,4 +1,4 @@
-import type { AgentAccessLevel, ServerAuditChange, ServerAuditEntry } from "@openbot/contracts/ipc";
+import type { AgentAccessLevel, ServerAuditChange, ServerAuditEntry } from "@dani-dex/contracts/ipc";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { Typography } from "heroui-native";
 import { useThemeColor } from "heroui-native/hooks";
@@ -67,9 +67,9 @@ const LEVEL_CLASS = {
 
 function ChangeMark({ change }: { change: ServerAuditChange }) {
   const colors = {
-    success: [useCSSVariable("--openbot-success-text"), useCSSVariable("--openbot-success-soft")],
-    danger: [useCSSVariable("--openbot-danger-text"), useCSSVariable("--openbot-danger-soft")],
-    accent: [useCSSVariable("--openbot-accent-text"), useCSSVariable("--openbot-accent-soft")],
+    success: [useCSSVariable("--dani-success-text"), useCSSVariable("--dani-success-soft")],
+    danger: [useCSSVariable("--dani-danger-text"), useCSSVariable("--dani-danger-soft")],
+    accent: [useCSSVariable("--dani-accent-text"), useCSSVariable("--dani-accent-soft")],
   } as const;
   const { Icon, tone } = changeMark(change);
   const [color, background] = colors[tone];

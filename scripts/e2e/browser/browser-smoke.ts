@@ -9,7 +9,7 @@ import { withoutElectronRuntimeFlags } from "../../lib/electron-spawn-env";
 
 const scriptsRoot = dirname(fileURLToPath(import.meta.url));
 const projectRoot = join(scriptsRoot, "../../..");
-const outputRoot = await mkdtemp(join(tmpdir(), "openbot-browser-build-"));
+const outputRoot = await mkdtemp(join(tmpdir(), "dani-dex-browser-build-"));
 try {
   const outputPath = join(outputRoot, "browser-smoke.mjs");
   const smokeRoot = join(outputRoot, "single-process");

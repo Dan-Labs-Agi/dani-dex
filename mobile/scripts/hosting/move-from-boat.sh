@@ -945,8 +945,8 @@ restore() {
   command -v age >/dev/null || fail "This machine has no age. Run leaseweb-bootstrap.sh again."
   is_hosted_install || fail "This machine is not prepared. Run \"$0 prepare\" first."
   openbot_is_off || fail "dani-dex is enabled or runs on this machine. It is not a prepared pool server."
-  dir=$(mktemp -d /var/tmp/openbot-restore.XXXXXX)
-  key=$(mktemp /run/openbot-restore-key.XXXXXX)
+  dir=$(mktemp -d /var/tmp/dani-dex-restore.XXXXXX)
+  key=$(mktemp /run/dani-dex-restore-key.XXXXXX)
   trap "rm -rf '$dir' '$key'" EXIT
   printf '%s\n' "$identity" >"$key"
   unset identity

@@ -9,7 +9,7 @@ import type { AgentClient } from "../../../src/backend/providers/agent-client";
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 
 const OUT = resolve(import.meta.dirname, "../../../.dani-build/antigravity-login-path-e2e");
-const ROOT_VARIABLE = "OPENBOT_ANTIGRAVITY_LOGIN_PATH_E2E_ROOT";
+const ROOT_VARIABLE = "DANI_DEX_ANTIGRAVITY_LOGIN_PATH_E2E_ROOT";
 const MCP_COMMAND = "dani-dex-e2e-mcp-server";
 
 if (process.env[ROOT_VARIABLE] === undefined) {

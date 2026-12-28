@@ -2,7 +2,7 @@ import { type ChatBackgroundColor, isChatBackgroundColor } from "@dani-dex/contr
 import { createSignal } from "solid-js";
 import { applyChatBackground } from "../../chat-background";
 
-const STORAGE_KEY = "openbot.web.chat-background";
+const STORAGE_KEY = "dani-dex.web.chat-background";
 
 interface WebChatBackground {
   chatBackgroundLight: ChatBackgroundColor | null;

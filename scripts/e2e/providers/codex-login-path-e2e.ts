@@ -12,7 +12,7 @@ import type { AgentClient } from "../../../src/backend/providers/agent-client";
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 
 const OUT = resolve(import.meta.dirname, "../../../.dani-build/codex-login-path-e2e");
-const ROOT_VARIABLE = "OPENBOT_CODEX_LOGIN_PATH_E2E_ROOT";
+const ROOT_VARIABLE = "DANI_DEX_CODEX_LOGIN_PATH_E2E_ROOT";
 
 if (process.env[ROOT_VARIABLE] === undefined) {
   const root = await mkdtemp(join(tmpdir(), "dani-dex-codex-login-path-e2e-"));
@@ -28,7 +28,7 @@ if (process.env[ROOT_VARIABLE] === undefined) {
     PATH: "/usr/bin:/bin:/usr/sbin:/sbin",
   };
   delete env.ZDOTDIR;
-  delete env.OPENBOT_CODEX_PATH;
+  delete env.DANI_DEX_CODEX_PATH;
   const child = spawnSync(process.execPath, [import.meta.filename], { stdio: "inherit", env });
   await rm(root, { recursive: true, force: true });
   process.exit(child.status ?? 1);

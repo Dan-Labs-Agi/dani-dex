@@ -20,7 +20,7 @@ import { StoredStateFailure, storedIO, storedSync } from "../database/stored-sta
 import { writeFileAtomically } from "../lib/atomic-json-file";
 import { readVersionedJsonFile, type VersionedJsonFormat } from "./versioned-json-store";
 
-export const LIBRARY_FOLDERS_FILE = "openbot-library-folders-v1.json";
+export const LIBRARY_FOLDERS_FILE = "dani-dex-library-folders-v1.json";
 
 const STORED_VERSION = 1;
 

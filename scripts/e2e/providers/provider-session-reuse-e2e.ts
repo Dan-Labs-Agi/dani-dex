@@ -46,9 +46,9 @@ const CLAUDE_MODEL = defaultProviderModel("claude");
 process.env.HOME = home;
 process.env.CODEX_HOME = join(home, ".codex");
 process.env.GEMINI_HOME = join(home, ".gemini");
-process.env.OPENBOT_CLAUDE_PATH = claudeExecutable;
-process.env.OPENBOT_CODEX_PATH = fakeCodex;
-process.env.OPENBOT_ANTIGRAVITY_PATH = fakeAgy;
+process.env.DANI_DEX_CLAUDE_PATH = claudeExecutable;
+process.env.DANI_DEX_CODEX_PATH = fakeCodex;
+process.env.DANI_DEX_ANTIGRAVITY_PATH = fakeAgy;
 mkdirSync(home, { recursive: true });
 
 const { AgentService } = await import("../../../src/backend/agent/agent-service");

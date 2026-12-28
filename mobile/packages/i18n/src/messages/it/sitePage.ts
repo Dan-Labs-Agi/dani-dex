@@ -208,7 +208,7 @@ export const messages = {
   "sitePage.marketplace.emptySkillsQuery": "Nessuna skill corrisponde a «{query}».",
   "sitePage.marketplace.emptyApps": "Nessuna app corrisponde.",
   "sitePage.marketplace.breadcrumb": "Percorso",
-  "sitePage.marketplace.addToOpenBot": "Aggiungi a dani-dex",
+  "sitePage.marketplace.addToDaniDex": "Aggiungi a dani-dex",
   "sitePage.marketplace.addFromApp": "{name} si aggiunge da dani-dex. Scarica l’app, poi apri di nuovo questo link.",
   "sitePage.marketplace.downloadFor": "Scarica per {platform}",
   "sitePage.marketplace.copyLink": "Copia link",
@@ -453,7 +453,7 @@ export const messages = {
   "sitePage.site.cta.title": "Conosci il tuo primo collega",
   "sitePage.site.cta.description":
     "Esegui Codex, Claude, Gemini, Grok o il tuo modello con i piani che paghi già, ognuno con il proprio workspace e contesto. Il tuo lavoro resta sul tuo computer.",
-  "sitePage.site.downloadOpenBot": "Scarica dani-dex",
+  "sitePage.site.downloadDaniDex": "Scarica dani-dex",
   "sitePage.site.contact": "Contatti",
   "sitePage.site.footer.description":
     "Colleghi IA persistenti sul tuo computer. Esegui Codex, Claude, Gemini, Grok, Muse Code, Pi o il tuo modello con i piani che paghi già.",

@@ -201,7 +201,7 @@ private fun displayName(resolver: ContentResolver, uri: Uri): String? =
 
 class ComposerPasteModule : Module() {
   override fun definition() = ModuleDefinition {
-    Name("OpenBotComposerPaste")
+    Name("DaniDexComposerPaste")
 
     // A build before the `ChatDrop` view does not have it, so the app shows the chat without it.
     Constant("chatDrop") { true }

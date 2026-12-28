@@ -3,12 +3,12 @@ import { createHash, randomBytes } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { DEFAULT_TEAM_MEMBER_LIMIT } from "@openbot/contracts/input-limits";
+import { DEFAULT_TEAM_MEMBER_LIMIT } from "@dani-dex/contracts/input-limits";
 import { z } from "zod";
 import { developmentChildEnvironment } from "./development-environment";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const REPORT = join(ROOT, ".openbot-build", "owner-transfer-e2e.json");
+const REPORT = join(ROOT, ".dani-build", "owner-transfer-e2e.json");
 const DAY = 86_400_000;
 const PREFIX = "e2e-owner-transfer";
 const ACCOUNT_NAMES = ["owner", "admin", "recipient", "stranger"] as const;

@@ -44,7 +44,7 @@ async function remoteRules(): Promise<XPageRules | null> {
   if (Date.now() - checkedAt < RULES_CHECK_MS) return stored;
   try {
     const have = await xPageRulesHash(stored ?? X_PAGE_RULES_DEFAULT);
-    const url = new URL(import.meta.env.VITE_OPENBOT_X_RULES_URL);
+    const url = new URL(import.meta.env.VITE_DANI_DEX_X_RULES_URL);
     url.searchParams.set("hash", have);
     const response = await fetch(url, { cache: "no-store" });
     const body = await response.json();

@@ -45,7 +45,7 @@ const LINUX_BUNDLED_LIBRARIES: Readonly<Record<string, string>> = {
 
 const lock = await loadNativeRuntimeLock();
 const outputRoot = resolve("build/remote-desktop-runtime", platform, architecture);
-const workRoot = await mkdtemp(join(tmpdir(), "openbot-remote-desktop-build-"));
+const workRoot = await mkdtemp(join(tmpdir(), "dani-dex-remote-desktop-build-"));
 
 try {
   const sunshineSource = await downloadAndExtract(

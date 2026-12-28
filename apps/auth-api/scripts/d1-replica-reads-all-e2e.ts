@@ -14,7 +14,7 @@ const run = promisify(execFile);
 const ROOT = resolve(import.meta.dirname, "../../..");
 const OUT_DIR = join(ROOT, ".dani-build", "d1-replica-reads-all-e2e");
 const WRANGLER = join(ROOT, "node_modules", ".bin", process.platform === "win32" ? "wrangler.cmd" : "wrangler");
-const API = "https://account.openbot.test";
+const API = "https://account.dani-dex.test";
 const GATEWAY = "https://openbot-media-gateway.internal";
 const REQUESTS_PER_TYPE = 10;
 const DAY_MS = 86_400_000;
@@ -364,7 +364,7 @@ async function measure() {
     CONTACT_IP_RATE_LIMITER: sourceIpLimiter,
     MEDIA_GATEWAY,
     AUTH_EXPOSE_DEVELOPMENT_CODE: "true",
-    REMOTE_SIGNAL_URL: "wss://signal.openbot.test",
+    REMOTE_SIGNAL_URL: "wss://signal.dani-dex.test",
     REMOTE_AUTH_WEBHOOK_SECRET: WEBHOOK_SECRET,
     REMOTE_TICKET_KEY_ID: "ticket-1",
     REMOTE_TICKET_PRIVATE_JWK: JSON.stringify({

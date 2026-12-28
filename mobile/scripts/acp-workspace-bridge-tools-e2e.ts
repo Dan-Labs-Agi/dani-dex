@@ -10,7 +10,7 @@ import { runCauseEffect } from "../src/backend/effect-boundary";
 import { type AppServerRequest, getRecord, getString } from "../src/backend/protocol";
 import { installFakeAgent, readJsonl, runTurn, stopClients } from "./provider-fakes/host";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/acp-workspace-bridge-tools-e2e");
+const OUT = resolve(import.meta.dirname, "../.dani-build/acp-workspace-bridge-tools-e2e");
 
 const BRIDGE_CALLS = [
   { toolCallId: "agy-title", title: "Run mcp_openbot_send_message", kind: "other" },
@@ -76,7 +76,7 @@ const KIMI_CALLS = [
     rawInput: { command: "ls attachments" },
     idOnlyPermission: true,
   },
-  { toolCallId: "kimi-openbot-tool", title: "mcp__openbot__send_message", kind: "other", idOnlyPermission: true },
+  { toolCallId: "kimi-openbot-tool", title: "mcp__dani__send_message", kind: "other", idOnlyPermission: true },
   {
     toolCallId: "kimi-write",
     title: "Write",
@@ -98,7 +98,7 @@ const DYNAMIC_TOOLS = [
   },
   {
     type: "namespace",
-    name: "openbot_browser",
+    name: "dani_browser",
     description: "dani-dex browser",
     tools: [{ type: "function", name: "navigate", description: "Open a page", inputSchema: { type: "object" } }],
   },
@@ -121,7 +121,7 @@ interface Report {
   failure?: string;
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-acp-workspace-bridge-tools-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-acp-workspace-bridge-tools-e2e-"));
 process.env.GEMINI_HOME = join(root, "gemini");
 const report: Report = { passed: false };
 const clients: AgentClient[] = [];
@@ -214,7 +214,7 @@ try {
   report.kimi = kimi;
   assert.equal(kimi.status, "completed", "The confined Kimi turn completes.");
   assert.equal(kimi.outcomes["kimi-bash"], "allow", "A Kimi command runs in the sandbox without a card.");
-  assert.equal(kimi.outcomes["kimi-openbot-tool"], "allow", "A Kimi call of an dani-dex tool runs without a card.");
+  assert.equal(kimi.outcomes["kimi-openbot-tool"], "allow", "A Kimi call of a dani-dex tool runs without a card.");
   assert.deepEqual(
     kimi.requests,
     [

@@ -25,7 +25,7 @@ and state which default you set aside. Do not argue by citing this file.
 
 ## Non-negotiable
 
-- **Migrations are irreversible.** No backup of `openbot.db` is made before an upgrade. Preserve all
+- **Migrations are irreversible.** No backup of `dani-dex.db` is made before an upgrade. Preserve all
   user data and support every shipped source schema. Never assume a backup exists.
 - **Team API support window.** Hosts and clients support the releases of the last 2 months (60 days);
   mobile has at least 2 months. Do not change the meaning of a wire protocol that a release in the

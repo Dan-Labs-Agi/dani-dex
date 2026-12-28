@@ -4,8 +4,8 @@ import type {
   ConversationMessage,
   ConversationPage,
   ConversationPageInfo,
-} from "@openbot/contracts/ipc";
-import type { ChannelPageMeta, ConversationPageMeta } from "@openbot/contracts/team-protocol/sync-logs";
+} from "@dani-dex/contracts/ipc";
+import type { ChannelPageMeta, ConversationPageMeta } from "@dani-dex/contracts/team-protocol/sync-logs";
 
 export interface ConversationSyncWindow {
   readonly olderCursor: string | null;

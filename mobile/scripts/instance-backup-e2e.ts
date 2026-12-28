@@ -3,10 +3,10 @@ import { createHash, randomBytes } from "node:crypto";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { migrateOpenBotDatabase } from "../src/backend/openbot-database-schema";
+import { migrateDaniDexDatabase } from "../src/backend/dani-dex-database-schema";
 
-const reportRoot = resolve(".openbot-build/instance-backup-e2e");
-const dind = `openbot-backup-e2e-${randomBytes(4).toString("hex")}`;
+const reportRoot = resolve(".dani-build/instance-backup-e2e");
+const dind = `dani-dex-backup-e2e-${randomBytes(4).toString("hex")}`;
 const script = "/opt/openbot-docker/instances/openbot-instance";
 const data = "/srv/openbot/main/data";
 const agentId = "agent-e2e-1";
@@ -44,7 +44,7 @@ function check(name: string, ok: boolean, detail: string): void {
 }
 
 function running(): boolean {
-  return shell("docker inspect --format '{{.State.Running}}' openbot-main").stdout.trim() === "true";
+  return shell("docker inspect --format '{{.State.Running}}' dani-dex-main").stdout.trim() === "true";
 }
 
 function completeBackups(): string[] {
@@ -68,7 +68,7 @@ async function writeFixture(root: string): Promise<void> {
   const now = new Date().toISOString();
   const db = new DatabaseSync(join(config, "openbot.db"));
   try {
-    migrateOpenBotDatabase(db);
+    migrateDaniDexDatabase(db);
     db.prepare(
       "INSERT INTO projection_agents (agent_id, thread_id, model, updated_at, sort_order, agent_json, last_event_sequence) VALUES (?, ?, 'test', ?, 0, ?, 1)",
     ).run(agentId, "thread-e2e-1", now, JSON.stringify({ id: agentId, name: "E2E" }));
@@ -159,7 +159,7 @@ async function main(): Promise<void> {
       mount -o loop /srv/openbot/main/data.img ${data}
       cp -a /fixture/. ${data}/ && chown -R 1000:1000 ${data} && chmod 0700 ${data}
       printf 'OPENBOT_NAME=main\\nOPENBOT_CPUS=1\\nOPENBOT_MEM=1g\\nOPENBOT_DISK=256M\\nOPENBOT_BACKUP_DIR=/backups\\nOPENBOT_BACKUP_KEEP=2\\nOPENBOT_BACKUP_MAX_AGE=24\\n' >/opt/openbot-docker/instances/main.env
-      docker run --detach --name openbot-main --stop-timeout 20 -v ${data}:/data ghcr.io/somdipto/dani-dex:latest >/dev/null`);
+      docker run --detach --name dani-dex-main --stop-timeout 20 -v ${data}:/data ghcr.io/somdipto/dani-dex:latest >/dev/null`);
     const dataHash = must(`sha256sum ${data}/.config/dani-dex/openbot.db | cut -d ' ' -f 1`);
 
     let result = instance("backups", "main");
@@ -256,7 +256,7 @@ async function main(): Promise<void> {
       const refused = instance("restore", "main", invalidBackup, "--replace");
       check(
         `restore refuses an invalid ${source.name} before it stops the target`,
-        refused.status > 0 && source.error.test(refused.stderr) && !/Stopping openbot-main/.test(refused.stdout),
+        refused.status > 0 && source.error.test(refused.stderr) && !/Stopping dani-dex-main/.test(refused.stdout),
         summary(refused),
       );
       const targetRunningAfter = running();
@@ -401,14 +401,14 @@ async function main(): Promise<void> {
       `verified ${made}`,
     );
 
-    must("docker rm --force openbot-main >/dev/null");
+    must("docker rm --force dani-dex-main >/dev/null");
     result = instance("backup", "main");
     const removedBackup = completeBackups().at(-1) ?? "";
     const removedVersion = must(
       `sed -n 's/^  "openbotVersion": "\\(.*\\)",$/\\1/p' /backups/main/${removedBackup}/manifest.json`,
     );
     must(
-      `docker run --detach --name openbot-main --stop-timeout 20 -v ${data}:/data ghcr.io/somdipto/dani-dex:latest >/dev/null`,
+      `docker run --detach --name dani-dex-main --stop-timeout 20 -v ${data}:/data ghcr.io/somdipto/dani-dex:latest >/dev/null`,
     );
     check(
       "a backup without a container has the version of the image",
@@ -425,7 +425,7 @@ async function main(): Promise<void> {
 
     must(`echo changed > ${data}/dani-dex/Agents/E2E/after-backup.md && rm ${data}/dani-dex/Agents/E2E/notes.md`);
     must(
-      `mkdir -p /trap && ln -s /trap ${data}/.openbot-replaced && ln -s /trap ${data}/.openbot-restore && ln -s /trap ${data}/.openbot-replaced.x && chown -h 1000:1000 ${data}/.openbot-*`,
+      `mkdir -p /trap && ln -s /trap ${data}/.openbot-replaced && ln -s /trap ${data}/.openbot-restore && ln -s /trap ${data}/.openbot-replaced.x && chown -h 1000:1000 ${data}/.dani-dex-*`,
     );
     result = instance("restore", "main", latest);
     check(
@@ -456,7 +456,7 @@ async function main(): Promise<void> {
     check("restore with --replace", result.status === 0, summary(result));
     check("instance stays stopped after a restore", !running(), `running=${running()}`);
     const restored = must(
-      `cd ${data} && test -f dani-dex/Agents/E2E/notes.md && test ! -e dani-dex/Agents/E2E/after-backup.md && test -z "$(find . -maxdepth 1 -name '.openbot-*')" && sha256sum .config/dani-dex/openbot.db | cut -d ' ' -f 1`,
+      `cd ${data} && test -f dani-dex/Agents/E2E/notes.md && test ! -e dani-dex/Agents/E2E/after-backup.md && test -z "$(find . -maxdepth 1 -name '.dani-dex-*')" && sha256sum .config/dani-dex/openbot.db | cut -d ' ' -f 1`,
     );
     check("restored data is the backup", restored === dataHash, `openbot.db ${restored.slice(0, 12)}`);
     check(
@@ -469,7 +469,7 @@ async function main(): Promise<void> {
       must(`find ${data} -mindepth 1 ! -user 1000 ! -path '${data}/lost+found*' | wc -l`) === "0",
       "owner 1000",
     );
-    must("docker start openbot-main >/dev/null");
+    must("docker start dani-dex-main >/dev/null");
     check("instance starts on the restored data", running(), `running=${running()}`);
   } finally {
     run("docker", ["rm", "--force", "--volumes", dind]);

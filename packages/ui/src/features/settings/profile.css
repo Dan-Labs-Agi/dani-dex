@@ -27,7 +27,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  outline: 1px solid var(--openbot-image-outline);
+  outline: 1px solid var(--dani-image-outline);
   outline-offset: -1px;
   border-radius: inherit;
 }

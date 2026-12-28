@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { lstat, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { AgentEvent, ConversationSnapshot } from "@openbot/contracts/ipc";
-import { type UiBlockSpec, uiBlockAnswersFromResponse } from "@openbot/contracts/ui-blocks";
-import { redactText } from "@openbot/logging";
+import type { AgentEvent, ConversationSnapshot } from "@dani-dex/contracts/ipc";
+import { type UiBlockSpec, uiBlockAnswersFromResponse } from "@dani-dex/contracts/ui-blocks";
+import { redactText } from "@dani-dex/logging";
 import { Effect } from "effect";
 import { AttentionRegistry, type PromptResponder } from "../src/backend/agent/attention-registry";
 import {
@@ -15,14 +15,14 @@ import {
 } from "../src/backend/agent/prompts";
 import { AgentApiKeys } from "../src/backend/agent-api-keys";
 import { CodexAppServerClient } from "../src/backend/app-server-client";
+import { requestApiKeyToolSchema } from "../src/backend/dani-dex-tools";
 import { runCauseEffect } from "../src/backend/effect-boundary";
-import { requestApiKeyToolSchema } from "../src/backend/openbot-tools";
 import type { RequestId } from "../src/backend/protocol";
 import { decodeVaultSaveInput } from "../src/main/vault-inputs";
 import { VaultService } from "../src/main/vault-service";
 import { VaultStore } from "../src/main/vault-store";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/agent-api-keys-e2e");
+const OUT = resolve(import.meta.dirname, "../.dani-build/agent-api-keys-e2e");
 const AGENT = "agent-1";
 const THREAD = "thread-1";
 const KEY = "e2e-key-value-4be1c0d7";
@@ -65,7 +65,7 @@ function agentAnswer(raw: string | undefined): AgentAnswer {
   return JSON.parse(text);
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-api-keys-e2e-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-api-keys-e2e-"));
 const apiKeys = new AgentApiKeys(join(root, "agent-api-keys"));
 const client = new RecordingClient("/nonexistent/codex");
 const snapshot: ConversationSnapshot = {
@@ -96,7 +96,7 @@ const registry = new AttentionRegistry({ ...registryHost, apiKeys });
 
 async function vaultRegistry(name: string) {
   const vault = new VaultService({
-    store: new VaultStore(join(root, `openbot-vault-${name}.json`), REVERSING_CIPHER),
+    store: new VaultStore(join(root, `dani-dex-vault-${name}.json`), REVERSING_CIPHER),
     canPersist: () => true,
   });
   await Effect.runPromise(vault.load());

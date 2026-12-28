@@ -114,7 +114,7 @@ export const messages = {
   "settings.externalLinks.description":
     "Sohbetlerdeki, oturum açma ve faturalandırma sayfalarındaki bağlantılar burada açılır. Dani Dex seçiliyken yalnızca ana pencerede bu bilgisayardaki ajanlarla yapılan sohbetlerin bağlantıları Dani Dex'ta açılır. Diğer bağlantılar varsayılan tarayıcıda açılır.",
   "settings.externalLinks.defaultBrowser": "Varsayılan tarayıcı",
-  "settings.externalLinks.openbot": "Dani Dex",
+  "settings.externalLinks.daniDex": "Dani Dex",
   "settings.externalLinks.defaultBrowserNamed": "Varsayılan tarayıcı ({name})",
   "settings.externalLinks.otherApp": "Başka uygulama…",
   "settings.externalLinks.command": "Komut…",
@@ -454,9 +454,9 @@ export const messages = {
   "settings.mobileConnect.route.description":
     "Bu bilgisayara bağlanan telefonlar, diğer bilgisayarlar ve ekip üyeleri için.",
   "settings.mobileConnect.route.chipLabel": "Cihazlar nasıl bağlanır: {route}",
-  "settings.mobileConnect.route.openbot.title": "Dani Dex üzerinden",
-  "settings.mobileConnect.route.openbot.badge": "Önerilen",
-  "settings.mobileConnect.route.openbot.description":
+  "settings.mobileConnect.route.daniDex.title": "Dani Dex üzerinden",
+  "settings.mobileConnect.route.daniDex.badge": "Önerilen",
+  "settings.mobileConnect.route.daniDex.description":
     "Her ağda çalışır. Sohbetler ve dosyalar cihazlarınız arasında şifrelenir.",
   "settings.mobileConnect.route.private.title": "Özel ağ",
   "settings.mobileConnect.route.private.tailscale": "Tailscale bulundu",

@@ -22,7 +22,7 @@ export interface ProviderAccountListCodec {
 }
 
 function pathname(path: string): string {
-  return new URL(path, "http://openbot.invalid").pathname;
+  return new URL(path, "http://dani-dex.invalid").pathname;
 }
 
 export function providerAccountListCodec(accountLimit: number): ProviderAccountListCodec {

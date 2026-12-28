@@ -11,27 +11,27 @@ import type {
   AgentTurnCompletedEvent,
   ConversationPage,
   ConversationSnapshot,
-} from "@openbot/contracts/ipc";
-import type { LiveActivityRelayPush } from "@openbot/contracts/live-activity-relay";
+} from "@dani-dex/contracts/ipc";
+import type { LiveActivityRelayPush } from "@dani-dex/contracts/live-activity-relay";
 import {
   TEAM_BOOTSTRAP_CAPABILITIES,
   TEAM_CURRENT_CAPABILITIES,
   TEAM_PROTOCOL_V9_ONLY_CAPABILITIES,
   teamCapabilitiesForProtocol,
-} from "@openbot/contracts/team-protocol/current";
-import { optionalRouteCodec } from "@openbot/contracts/team-protocol/optional-routes";
+} from "@dani-dex/contracts/team-protocol/current";
+import { optionalRouteCodec } from "@dani-dex/contracts/team-protocol/optional-routes";
 import {
   PUSH_NOTIFICATION_THREADS_CAPABILITY,
   PUSH_NOTIFICATION_THREADS_ROUTES,
-} from "@openbot/contracts/team-protocol/push-notification-threads-v1";
-import { createOpenBotLogger } from "@openbot/logging";
-import { type AgentLiveActivityProps, readLiveActivityLink } from "@openbot/team-client/live-activity-props";
+} from "@dani-dex/contracts/team-protocol/push-notification-threads-v1";
+import { createDaniDexLogger } from "@dani-dex/logging";
+import { type AgentLiveActivityProps, readLiveActivityLink } from "@dani-dex/team-client/live-activity-props";
 import {
   encodeLiveActivityBytes,
   LIVE_ACTIVITY_SECRET_BYTES,
   liveActivityKeys,
-} from "@openbot/team-client/live-activity-seal";
-import { type PushNotificationContent, pushNotificationKeys } from "@openbot/team-client/push-notification-seal";
+} from "@dani-dex/team-client/live-activity-seal";
+import { type PushNotificationContent, pushNotificationKeys } from "@dani-dex/team-client/push-notification-seal";
 import { Effect } from "effect";
 import {
   liveActivityRoute,
@@ -51,7 +51,7 @@ import { LiveActivityPushService } from "../src/main/live-activity-push";
 import { PushNotificationStore } from "../src/main/push-notification-store";
 import { type NotificationRelayRequest, PushNotificationService } from "../src/main/push-notifications";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/thread-notifications-e2e");
+const OUT = resolve(import.meta.dirname, "../.dani-build/thread-notifications-e2e");
 const STEP_DEADLINE_MS = 20_000;
 const MEMBER = "fixture-member";
 const SERVER = "fixture-server";
@@ -69,7 +69,7 @@ const MAIN_WORK_TURN = "fixture-main-work-turn";
 const NEW_PHONE = "new-phone-session";
 const OLD_PHONE = "old-phone-session";
 const IPHONE = "iphone-session";
-const logger = createOpenBotLogger("thread-notifications-e2e");
+const logger = createDaniDexLogger("thread-notifications-e2e");
 const readOptions = {
   excludeRoutineEvents: true,
   excludeRoutineRunEvents: true,
@@ -207,7 +207,7 @@ const liveActivity = new LiveActivityPushService({
   randomBytes: (size) => new Uint8Array(randomBytes(size)),
 });
 
-const directory = mkdtempSync(join(tmpdir(), "openbot-thread-notifications-"));
+const directory = mkdtempSync(join(tmpdir(), "dani-dex-thread-notifications-"));
 const storePath = join(directory, "push-notifications.json");
 const store = new PushNotificationStore(storePath);
 

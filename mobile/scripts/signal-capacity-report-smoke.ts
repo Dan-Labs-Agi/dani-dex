@@ -5,12 +5,12 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { createOpenBotLogger } from "@openbot/logging";
+import { createDaniDexLogger } from "@dani-dex/logging";
 import { exportJWK } from "jose";
 
-const logger = createOpenBotLogger("signal-capacity-report-smoke");
+const logger = createDaniDexLogger("signal-capacity-report-smoke");
 const root = resolve(import.meta.dirname, "..");
-const outputDirectory = resolve(root, ".openbot-build/signal-capacity-report");
+const outputDirectory = resolve(root, ".dani-build/signal-capacity-report");
 const reporterPath = resolve(root, "remote/api/src/capacity-report.ts");
 const metricsToken = randomBytes(24).toString("hex");
 const clientSecret = `sec_${randomBytes(16).toString("hex")}`;
@@ -41,7 +41,7 @@ const devicePage = (received: number, sent: number) =>
     `  eth0: ${received} 2000 0 0 0 0 0 0 ${sent} 1500 0 0 0 0 0 0`,
     `docker0: ${received * 2} 500 0 0 0 0 0 0 ${sent * 2} 400 0 0 0 0 0 0`,
   ].join("\n");
-const networkDirectory = mkdtempSync(join(tmpdir(), "openbot-capacity-network-"));
+const networkDirectory = mkdtempSync(join(tmpdir(), "dani-dex-capacity-network-"));
 const networkRoutePath = join(networkDirectory, "route");
 const networkDevicePath = join(networkDirectory, "dev");
 writeFileSync(networkRoutePath, ROUTE_PAGE);

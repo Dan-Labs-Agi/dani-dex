@@ -331,7 +331,7 @@ export const messages = defineMessages("error.provider", {
   "error.provider.antigravityMissing": "Gemini is not downloaded. Download it in Dani Dex to continue.",
   "error.provider.antigravityNotStarted": "The Gemini server was found, but its version cannot be read.",
   "error.provider.antigravityOverrideInvalid":
-    "The Gemini server in OPENBOT_ANTIGRAVITY_PATH is missing or is not executable. Correct the path or remove the variable, then restart Dani Dex.",
+    "The Gemini server in DANI_DEX_ANTIGRAVITY_PATH is missing or is not executable. Correct the path or remove the variable, then restart Dani Dex.",
   "error.provider.antigravityVersionUnreadable": "Unable to read the Gemini server version.",
   "error.provider.antigravitySignIn": "Sign in with Google to use Gemini.",
   "error.provider.antigravityModelAtCapacity":

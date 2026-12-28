@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
-import { CHAT_BACKDROP_ITEM_TYPE } from "@openbot/contracts/chat-visual";
-import { translateFor } from "@openbot/i18n";
+import { CHAT_BACKDROP_ITEM_TYPE } from "@dani-dex/contracts/chat-visual";
+import { translateFor } from "@dani-dex/i18n";
 import type { Page } from "playwright-core";
 import { argument, ChannelClient, connectChannelE2e, queueBusy, waitFor, writeReport } from "./channel-e2e-support";
 
-const OUT = resolve(import.meta.dirname, "../.openbot-build/agent-backdrop-e2e");
+const OUT = resolve(import.meta.dirname, "../.dani-build/agent-backdrop-e2e");
 const UI_WAIT_MS = 30_000;
 const CHOICE_KEY = "openbot:chat-backdrop";
 const DATABASE = "openbot-backdrops";
@@ -148,7 +148,7 @@ async function shot(label: string): Promise<void> {
 
 async function askOwnChat(agentId: string, text: string, label: string): Promise<string> {
   const before = new Set(
-    (await desktop.evaluate((id) => window.openbot.agent.readConversation(id), agentId)).messages.map(
+    (await desktop.evaluate((id) => window.daniDex.agent.readConversation(id), agentId)).messages.map(
       (message) => message.id,
     ),
   );
@@ -156,7 +156,7 @@ async function askOwnChat(agentId: string, text: string, label: string): Promise
   const conversation = await waitFor(
     desktop,
     label,
-    () => desktop.evaluate((id) => window.openbot.agent.readConversation(id), agentId),
+    () => desktop.evaluate((id) => window.daniDex.agent.readConversation(id), agentId),
     (snapshot) =>
       snapshot.messages.some((message) => !before.has(message.id) && message.itemType === CHAT_BACKDROP_ITEM_TYPE),
   );

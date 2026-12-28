@@ -2,7 +2,7 @@ import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { Effect, Semaphore } from "effect";
 import { type PreferenceFileFailure, PreferenceStore } from "../preference-file";
 
-export const MCP_SERVER_OWNERS_FILE = "openbot-mcp-server-owners-v1.json";
+export const MCP_SERVER_OWNERS_FILE = "dani-dex-mcp-server-owners-v1.json";
 
 interface McpServerOwnersFile {
   owners: Record<string, string>;

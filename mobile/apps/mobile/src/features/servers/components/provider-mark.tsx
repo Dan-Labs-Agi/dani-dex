@@ -1,5 +1,5 @@
-import { providerLogoShape } from "@openbot/brand/provider-logo-shape";
-import type { AgentProviderId } from "@openbot/contracts/ipc";
+import { providerLogoShape } from "@dani-dex/brand/provider-logo-shape";
+import type { AgentProviderId } from "@dani-dex/contracts/ipc";
 import { useThemeColor } from "heroui-native/hooks";
 import { Image } from "react-native";
 import Svg, { Path } from "react-native-svg";
@@ -7,7 +7,7 @@ import { useCSSVariable } from "uniwind";
 
 function useProviderColor(provider: AgentProviderId): string {
   const foreground = String(useThemeColor("foreground"));
-  const [claude, gemini] = useCSSVariable(["--openbot-provider-claude", "--openbot-provider-antigravity"]);
+  const [claude, gemini] = useCSSVariable(["--dani-provider-claude", "--dani-provider-antigravity"]);
   if (provider === "claude" && claude) return String(claude);
   if (provider === "antigravity" && gemini) return String(gemini);
   return foreground;

@@ -125,7 +125,7 @@ async function runHost(root: string, configure: boolean): Promise<void> {
   const agentStore = new AgentStore(userData, join(root, "home"), database);
   const mailbox = new MailboxStore(userData, agentStore.sharedRoot, agentStore.database);
   const sidebar = new SidebarLayoutStore(join(userData, "sidebar-layout.json"));
-  const team = new TeamStore(join(userData, "openbot-team-server-v2.json"));
+  const team = new TeamStore(join(userData, "dani-dex-team-server-v2.json"));
   await runCauseEffect(sidebar.initialize());
   await runCauseEffect(agentStore.initialize());
   await runCauseEffect(mailbox.initialize());
@@ -245,7 +245,7 @@ function assertRefused(status: number, label: string): void {
   assert.ok(status >= 400 && status < 500, `${label} returned ${status}, not a refusal.`);
 }
 
-const root = await mkdtemp(join(tmpdir(), "openbot-team-revoke-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-team-revoke-"));
 let host: { process: Bun.Subprocess<"pipe", "pipe", "inherit">; exited: Promise<number> } | null = null;
 let port = 0;
 const sockets: WebSocket[] = [];

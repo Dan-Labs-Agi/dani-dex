@@ -327,7 +327,7 @@ function RouteChip(props: { store: SettingsMobileConnectStore; disabled: boolean
         const title = () =>
           current().route === "private"
             ? t("settings.mobileConnect.route.private.title")
-            : t("settings.mobileConnect.route.openbot.title");
+            : t("settings.mobileConnect.route.daniDex.title");
         return (
           <Popover.Root placement="bottom-end" gutter={6}>
             <Popover.Trigger

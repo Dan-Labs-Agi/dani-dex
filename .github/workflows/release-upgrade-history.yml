@@ -2,7 +2,7 @@ name: Release upgrade history
 
 # Once a week, and on demand, checks that the newest build starts on the data of two old releases: the
 # oldest release that the download server has (0.76.1) and a later one that many users had (0.81.10).
-# No copy of openbot.db is made before an upgrade, so an install that skipped many releases must still
+# No copy of dani-dex.db is made before an upgrade, so an install that skipped many releases must still
 # upgrade. The release workflow tests only the release before it; these runs take time that a release
 # must not wait for, so they are here.
 #

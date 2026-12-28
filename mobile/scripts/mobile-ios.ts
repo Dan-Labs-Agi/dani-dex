@@ -43,7 +43,7 @@ if (useRocketSim) {
   process.env.OPENBOT_ROCKETSIM_FRAMEWORK = framework;
 }
 
-process.env.OPENBOT_XCODE_DERIVED_DATA ??= join(mobileRoot, "ios/DerivedData");
+process.env.DANI_DEX_XCODE_DERIVED_DATA ??= join(mobileRoot, "ios/DerivedData");
 process.env.PATH = [fileURLToPath(new URL("mobile-ios-bin", import.meta.url)), process.env.PATH].join(delimiter);
 
 process.env.OPENBOT_KEEP_METRO_CACHE = "1";
@@ -54,15 +54,15 @@ const { mobileBuildCacheRoot }: { mobileBuildCacheRoot: (projectRoot: string) =>
 const buildCacheRoot = mobileBuildCacheRoot(mobileRoot);
 if (buildCacheRoot) {
   const checkout = dirname(dirname(mobileRoot));
-  process.env.OPENBOT_XCODE_COMPILATION_CACHE = join(buildCacheRoot, "xcode");
-  process.env.OPENBOT_XCODE_PREFIX_MAPPINGS = [...new Set([checkout, realpathSync(checkout)])]
+  process.env.DANI_DEX_XCODE_COMPILATION_CACHE = join(buildCacheRoot, "xcode");
+  process.env.DANI_DEX_XCODE_PREFIX_MAPPINGS = [...new Set([checkout, realpathSync(checkout)])]
     .map((path) => `"${path}=/^openbot"`)
     .join(" ");
 }
 
 const podsOutput = join(mobileRoot, "ios/build/generated/autolinking/autolinking.json");
 const podfileLock = join(mobileRoot, "ios/Podfile.lock");
-const podsStamp = join(mobileRoot, "ios/Pods/.openbot-installed");
+const podsStamp = join(mobileRoot, "ios/Pods/.dani-dex-installed");
 const modulesRoot = join(mobileRoot, "modules");
 const nativeInputs = [
   join(mobileRoot, "package.json"),

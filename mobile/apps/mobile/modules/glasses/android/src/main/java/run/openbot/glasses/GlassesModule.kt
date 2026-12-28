@@ -72,7 +72,7 @@ class GlassesModule : Module(), GlassesService.Ui {
   }
 
   override fun definition() = ModuleDefinition {
-    Name("OpenBotGlasses")
+    Name("DaniDexGlasses")
 
     Events("onState", "onLog", "onLevel", "onAskComputer")
 

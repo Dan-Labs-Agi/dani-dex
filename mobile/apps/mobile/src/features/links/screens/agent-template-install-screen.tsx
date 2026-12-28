@@ -1,5 +1,5 @@
-import { type AgentTemplateDetail, canAdministerServer, type RoutineSchedule } from "@openbot/contracts/ipc";
-import type { MobileTextKey } from "@openbot/i18n/mobile";
+import { type AgentTemplateDetail, canAdministerServer, type RoutineSchedule } from "@dani-dex/contracts/ipc";
+import type { MobileTextKey } from "@dani-dex/i18n/mobile";
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { usePreventRemove } from "expo-router/react-navigation";
@@ -277,7 +277,7 @@ function TemplatePreview({ detail, apiUrl }: { detail: AgentTemplateDetail; apiU
 function EmbeddedSkill({ name, markdown }: { name: string; markdown: string }) {
   const { t } = useText();
   const [open, setOpen] = useState(false);
-  const muted = String(useCSSVariable("--openbot-text-grouped-secondary"));
+  const muted = String(useCSSVariable("--dani-text-grouped-secondary"));
   const Chevron = open ? ChevronDown : ChevronRight;
   return (
     <View>

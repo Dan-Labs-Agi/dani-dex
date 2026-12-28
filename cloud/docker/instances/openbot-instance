@@ -15,7 +15,9 @@ LOCKS=/run
 LXCFS=/var/lib/lxcfs
 LXCFS_FILES=(proc/cpuinfo proc/stat proc/meminfo proc/swaps)
 LXCFS_DROP_IN=/etc/systemd/system/lxcfs.service.d/openbot.conf
-REQUIRED_FILES=(.config/dani-dex/openbot.db .local/share/keyrings/login.keyring .config/openbot-container/keyring-password)
+DATABASE=.config/dani-dex/dani-dex.db
+LEGACY_DATABASE=.config/dani-dex/openbot.db
+REQUIRED_FILES=("$DATABASE" .local/share/keyrings/login.keyring .config/openbot-container/keyring-password)
 SHARED_DATABASE=dani-dex/Shared/Data/agent-data.db
 
 fail() {
@@ -410,6 +412,8 @@ container_running() {
 
 check_required_files() {
   local folder=$1 file
+  REQUIRED_FILES[0]=$DATABASE
+  if [ -e "$folder/$LEGACY_DATABASE" ] && [ ! -e "$folder/$DATABASE" ]; then REQUIRED_FILES[0]=$LEGACY_DATABASE; fi
   for file in "${REQUIRED_FILES[@]}"; do
     [ -f "$folder/$file" ] && [ ! -L "$folder/$file" ] && [ -s "$folder/$file" ] ||
       fail "$file is missing. The data cannot open without it."
@@ -649,13 +653,13 @@ verify_steps() {
   as_owner sha256sum --check --quiet --strict - <"$backup/required.sha256" ||
     fail "The databases or keys in the archive do not match the files that were copied."
 
-  integrity=$(sqlite "${REQUIRED_FILES[0]}" "PRAGMA integrity_check;") || fail "dani-dex cannot open openbot.db."
-  [ "$integrity" = ok ] || fail "openbot.db is damaged: $(head -n 1 <<<"$integrity")"
+  integrity=$(sqlite "${REQUIRED_FILES[0]}" "PRAGMA integrity_check;") || fail "dani-dex cannot open its database."
+  [ "$integrity" = ok ] || fail "The database is damaged: $(head -n 1 <<<"$integrity")"
   [ -z "$(sqlite "${REQUIRED_FILES[0]}" "PRAGMA foreign_key_check;")" ] ||
-    warnings+=("openbot.db has rows whose references are missing.")
+    warnings+=("The database has rows whose references are missing.")
   version=$(sqlite "${REQUIRED_FILES[0]}" "SELECT max(version) FROM schema_migrations;") ||
-    fail "openbot.db has no schema version."
-  [[ $version =~ ^[0-9]+$ ]] || fail "openbot.db has no schema version."
+    fail "The database has no schema version."
+  [[ $version =~ ^[0-9]+$ ]] || fail "The database has no schema version."
   agents=$(row_count "${REQUIRED_FILES[0]}" projection_agents)
   threads=$(row_count "${REQUIRED_FILES[0]}" projection_threads)
   messages=$(row_count "${REQUIRED_FILES[0]}" projection_thread_messages)

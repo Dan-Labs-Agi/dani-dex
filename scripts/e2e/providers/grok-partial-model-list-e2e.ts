@@ -19,7 +19,7 @@ const MODEL = "grok-4.7";
 const FALLBACK = "grok-4.6";
 
 process.env.HOME = home;
-process.env.OPENBOT_GROK_PATH = fakeGrok;
+process.env.DANI_DEX_GROK_PATH = fakeGrok;
 mkdirSync(home, { recursive: true });
 
 const { AgentService } = await import("../../../src/backend/agent/agent-service");

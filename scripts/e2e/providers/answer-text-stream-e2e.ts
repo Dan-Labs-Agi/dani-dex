@@ -20,7 +20,7 @@ const stepsFile = join(root, "steps.json");
 process.env.HOME = home;
 process.env.HERMES_HOME = join(home, ".hermes");
 process.env.CODEX_HOME = join(home, ".codex");
-process.env.OPENBOT_CODEX_PATH = executable;
+process.env.DANI_DEX_CODEX_PATH = executable;
 mkdirSync(home, { recursive: true });
 
 const { installFakeAgent } = await import("../../provider-fakes/host");

@@ -145,7 +145,7 @@ function ActivityRow(props: { entry: CreditActivityEntry; credits: CreditsState;
   const actor = () => {
     const entry = props.entry;
     if (entry.actor === "you") return t("billing.credits.you");
-    if (entry.actor === "openbot") return t("billing.credits.activity.openbot");
+    if (entry.actor === "openbot") return t("billing.credits.activity.daniDex");
     return entry.actorName ?? t("billing.credits.activity.member");
   };
   const wallet = () => (props.entry.serverId ? serverName(props.entry.serverId) : t("billing.credits.yours"));

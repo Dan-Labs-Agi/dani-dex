@@ -14,7 +14,7 @@ import { Effect, Result, Schema, Semaphore } from "effect";
 import { isMissingFileError } from "../backend/files/file-errors";
 import { type PreferenceFileFailure, readPreferenceFile, writePreferenceFile } from "./preference-file";
 
-export const AGENT_ACCESS_FILE = "openbot-agent-access-v1.json";
+export const AGENT_ACCESS_FILE = "dani-dex-agent-access-v1.json";
 
 export interface AgentAccessState {
   revision: number;

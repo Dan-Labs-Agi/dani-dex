@@ -39,7 +39,7 @@ const TEAMMATE_NO_ANSWER = sourceText("error.provider.teammateResultsNoAnswer", 
 
 process.env.HOME = home;
 process.env.CODEX_HOME = join(home, ".codex");
-process.env.OPENBOT_CODEX_PATH = fakeCodex;
+process.env.DANI_DEX_CODEX_PATH = fakeCodex;
 mkdirSync(home, { recursive: true });
 
 const { AgentService } = await import("../../../src/backend/agent/agent-service");

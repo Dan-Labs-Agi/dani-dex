@@ -19,7 +19,7 @@ const turnsArgument = process.argv.find((argument) => argument.startsWith("--tur
 const CHAT_TURNS = turnsArgument ? Number(turnsArgument.slice("--turns=".length)) : 20;
 assert.ok(Number.isInteger(CHAT_TURNS) && CHAT_TURNS >= 2, "--turns must be a whole number of 2 or more");
 
-const root = await mkdtemp(join(tmpdir(), "openbot-token-usage-"));
+const root = await mkdtemp(join(tmpdir(), "dani-dex-token-usage-"));
 const userData = join(root, "user-data");
 const home = join(root, "home");
 mkdirSync(home, { recursive: true });

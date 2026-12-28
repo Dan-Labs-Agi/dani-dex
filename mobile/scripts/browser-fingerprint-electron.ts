@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { dirname, join } from "node:path";
-import { redactText } from "@openbot/logging";
+import { redactText } from "@dani-dex/logging";
 import { Effect } from "effect";
 import { app, BrowserWindow, screen, type WebContents, webContents } from "electron";
 import { z } from "zod";
@@ -121,7 +121,7 @@ async function main(): Promise<void> {
     const call = async (tool: string, args: DynamicToolCallParams["arguments"]): Promise<DynamicToolResult> => {
       const result = await Effect.runPromise(
         host.handleDynamicTool({
-          namespace: "openbot_browser",
+          namespace: "dani_browser",
           tool,
           arguments: args,
           ownerAgentId: "fixture-agent",
@@ -305,7 +305,7 @@ async function main(): Promise<void> {
 
       const failed = await Effect.runPromise(
         host.handleDynamicTool({
-          namespace: "openbot_browser",
+          namespace: "dani_browser",
           tool: "evaluate",
           arguments: { tabId, expression: "(() => { throw new Error('page failure') })()" },
           ownerAgentId: "fixture-agent",
@@ -342,7 +342,7 @@ async function main(): Promise<void> {
             };
             document.body.appendChild(frame);
           });
-          return { sync, syncLoadTimes, loaded, openbot: typeof window.openbot + typeof window.require };
+          return { sync, syncLoadTimes, loaded, openbot: typeof window.daniDex + typeof window.require };
         })()`,
         framesSchema,
       );
@@ -351,7 +351,7 @@ async function main(): Promise<void> {
       assert.equal(frames.syncLoadTimes, "function");
       assert.equal(frames.loaded, "function", "The preload did not run in a loaded frame.");
       recordCase("frame-window-chrome-matches-chrome");
-      assert.equal(frames.openbot, "undefinedundefined", "The tab page can reach window.openbot or require.");
+      assert.equal(frames.openbot, "undefinedundefined", "The tab page can reach window.daniDex or require.");
       recordCase("page-has-no-openbot-bridge");
 
       const crossFrame = await page(

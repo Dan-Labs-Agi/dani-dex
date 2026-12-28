@@ -6,8 +6,8 @@ import {
   isSpeechVoice,
   type SpeechSpeed,
   type SpeechVoice,
-} from "@openbot/contracts/ipc";
-import { isDynamicRecord, isOneOf, isString } from "@openbot/contracts/runtime-values";
+} from "@dani-dex/contracts/ipc";
+import { isDynamicRecord, isOneOf, isString } from "@dani-dex/contracts/runtime-values";
 import * as SecureStore from "expo-secure-store";
 import { create } from "zustand";
 import { CLOUD_VOICE_PROVIDERS, type CloudVoiceProvider, isCloudVoiceProvider } from "./cloud-speech";

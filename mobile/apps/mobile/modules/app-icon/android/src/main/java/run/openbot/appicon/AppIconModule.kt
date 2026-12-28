@@ -30,7 +30,7 @@ class AppIconModule : Module() {
   private var callbacks: Application.ActivityLifecycleCallbacks? = null
 
   override fun definition() = ModuleDefinition {
-    Name("OpenBotAppIcon")
+    Name("DaniDexAppIcon")
 
     /** The ID of the selected variant, also when it waits for the background. */
     AsyncFunction("getIcon") {

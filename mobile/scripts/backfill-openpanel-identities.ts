@@ -1,10 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { normalizeEmailAddress } from "@openbot/contracts/validation";
-import { createOpenBotLogger, toLogValue } from "@openbot/logging";
+import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
+import { normalizeEmailAddress } from "@dani-dex/contracts/validation";
+import { createDaniDexLogger, toLogValue } from "@dani-dex/logging";
 
-const logger = createOpenBotLogger("backfill-openpanel-identities");
+const logger = createDaniDexLogger("backfill-openpanel-identities");
 
 const DEFAULT_OPENPANEL_API_URL = "https://analytics.openbot.run/api";
 const MAX_RETRIES = 3;
@@ -143,7 +143,7 @@ async function identifyProfile(
           "content-type": "application/json",
           "openpanel-client-id": clientId,
           "openpanel-client-secret": clientSecret,
-          "openpanel-sdk-name": "openbot-backfill",
+          "openpanel-sdk-name": "dani-dex-backfill",
         },
         body: JSON.stringify({ type: "identify", payload: identity }),
         redirect: "error",

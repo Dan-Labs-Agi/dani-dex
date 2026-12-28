@@ -22,8 +22,8 @@ const EXTENSION = String.raw`export default function (pi) {
     return { block: true, reason: path.replace(/^@/u, "") + ${JSON.stringify(piSkillReadNote())} };
   });
   const slot = Symbol.for("openbot.pi.mcpServers");
-  globalThis[slot] ??= JSON.parse(process.env.OPENBOT_PI_MCP_SERVERS || "[]");
-  delete process.env.OPENBOT_PI_MCP_SERVERS;
+  globalThis[slot] ??= JSON.parse(process.env.DANI_DEX_PI_MCP_SERVERS || "[]");
+  delete process.env.DANI_DEX_PI_MCP_SERVERS;
   for (const server of globalThis[slot]) pi.registerMcpServer(server.name, server.config);
   const workspace = Symbol.for("openbot.pi.workspace");
   pi.on("project_trust", (event) => {
@@ -115,7 +115,7 @@ export const createPiMcpExtension = Effect.fn("PiMcp.createExtension")(function*
     Object.fromEntries(
       Object.entries(pairs).map(([key, value]) => {
         if (value === "") return [key, ""];
-        const variable = `OPENBOT_PI_MCP_VALUE_${count++}`;
+        const variable = `DANI_DEX_PI_MCP_VALUE_${count++}`;
         if (!isInheritedProfileValue(key, value)) secrets.push(value);
         environment[variable] = value;
         return [key, `\${${variable}}`];
@@ -165,7 +165,7 @@ export const createPiMcpExtension = Effect.fn("PiMcp.createExtension")(function*
         : {}),
     },
   }));
-  environment.OPENBOT_PI_MCP_SERVERS = JSON.stringify([...entries, ...bridge]);
+  environment.DANI_DEX_PI_MCP_SERVERS = JSON.stringify([...entries, ...bridge]);
   yield* providerCall(() => writeFile(path, EXTENSION, { mode: 0o600 })).pipe(
     Effect.onError(() =>
       Effect.andThen(

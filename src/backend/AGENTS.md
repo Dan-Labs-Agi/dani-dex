@@ -6,7 +6,7 @@ of something remote — which is what makes the first section below non-negotiab
 
 ## Database migrations
 
-- Nothing copies `openbot.db` before an upgrade. Every migration is an irreversible production data
+- Nothing copies `dani-dex.db` before an upgrade. Every migration is an irreversible production data
   operation: preserve all user data, support every shipped source schema, never depend on a backup.
 - Keep each schema change and its `schema_migrations` marker in one transaction. Roll back on any
   error, restore foreign-key enforcement in `finally`, and run the integrity checks before startup
@@ -156,7 +156,7 @@ touches the agents' shared SQLite files. Two rules keep it that way.
 
 **Its runtime imports are limited to `node:*` and `effect`.** Every repository reference in it is an `import
 type`, which both the bundler and Node's type stripping erase. The Effect v4 migration explicitly permits Effect; no other runtime dependency is allowed.
-This keeps Electron and the `openbot.db` facade out of the host, and it lets a test spawn the `.ts` source under a
+This keeps Electron and the `dani-dex.db` facade out of the host, and it lets a test spawn the `.ts` source under a
 real `node` and drive the true host instead of a fake.
 
 **Its isolation is the process, not a thread.** `sqlite3_step` never returns to JavaScript, so a

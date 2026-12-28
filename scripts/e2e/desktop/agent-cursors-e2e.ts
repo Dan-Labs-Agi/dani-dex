@@ -24,7 +24,7 @@ const ROOT = resolve(import.meta.dirname, "../../..");
 const OUT = join(ROOT, ".dani-build/agent-cursors-e2e");
 const DRIVER_FILE = process.platform === "win32" ? "cua-driver.exe" : "cua-driver";
 const DRIVER =
-  process.env.OPENBOT_CUA_DRIVER_PATH ?? join(ROOT, "build/cua-driver", process.platform, process.arch, DRIVER_FILE);
+  process.env.DANI_DEX_CUA_DRIVER_PATH ?? join(ROOT, "build/cua-driver", process.platform, process.arch, DRIVER_FILE);
 const ELECTRON = join(
   ROOT,
   "node_modules/electron/dist",
@@ -309,11 +309,11 @@ async function openApp(work: string): Promise<RunningApp> {
     CLAUDE_CONFIG_DIR: join(home, ".claude"),
     HERMES_HOME: join(home, ".hermes"),
     DANI_HERMES_ROOT: join(home, ".hermes"),
-    OPENBOT_CODEX_PATH: missing("codex"),
-    OPENBOT_CLAUDE_PATH: missing("claude"),
-    OPENBOT_GROK_PATH: missing("grok"),
-    OPENBOT_HERMES_PATH: missing("hermes"),
-    OPENBOT_CUA_DRIVER_PATH: DRIVER,
+    DANI_DEX_CODEX_PATH: missing("codex"),
+    DANI_DEX_CLAUDE_PATH: missing("claude"),
+    DANI_DEX_GROK_PATH: missing("grok"),
+    DANI_DEX_HERMES_PATH: missing("hermes"),
+    DANI_DEX_CUA_DRIVER_PATH: DRIVER,
   };
   const log = openSync(join(OUT, "app.log"), "a");
   const keychain = process.platform === "darwin" ? ["--use-mock-keychain"] : [];
