@@ -1,3 +1,4 @@
+import { rmSync } from "node:fs";
 import { chmod } from "node:fs/promises";
 import { connect, createServer, type Server, type Socket } from "node:net";
 import { Transform, type TransformCallback } from "node:stream";
@@ -5,8 +6,31 @@ import { StringDecoder } from "node:string_decoder";
 import { type DynamicRecord, isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { createDaniDexLogger, type Logger } from "@dani-dex/logging";
 import { Effect, Result } from "effect";
+import type { Point } from "electron";
+import { windowPidAt } from "./computer-use-target-window";
+import { CuaDriverDaemonClient } from "./cua-driver-daemon-client";
 import { CuaDriverFailure, cuaIO } from "./cua-driver-effects";
+import {
+  aimsAtOwnWindow,
+  desktopPoints,
+  OWN_WINDOW_REFUSAL,
+  type OwnWindows,
+  refusalLine,
+  UNKNOWN_POINT_REFUSAL,
+  withOwnWindowRefusal,
+} from "./cua-driver-own-windows";
 import { parseAnswerLine, rewriteCallAnswer } from "./cua-driver-structured-text";
+import { RUN_STEPS_TOOL, type ToolAction, toolActions } from "./cua-driver-tool-actions";
+import {
+  DesktopReads,
+  type ElementAim,
+  elementAimOf,
+  elementReadArguments,
+  numberIn,
+  type WindowRead,
+  WindowReads,
+  windowReadOf,
+} from "./cua-driver-window-reads";
 
 const MAX_REQUEST_LINE_BYTES = 1_048_576;
 
@@ -15,7 +39,7 @@ const NEWLINE = 0x0a;
 
 const SLOW_CALL_MS = 5_000;
 
-const MAX_SCREENSHOT_WINDOWS = 32;
+const MAX_OWN_SNAPSHOTS = 64;
 
 const defaultLogger = createDaniDexLogger("cua-driver-tap");
 
@@ -27,23 +51,33 @@ export interface ObservedAction {
 }
 
 export interface ObservedPointer {
-  tool: string;
   windowId: number | null;
   screenshotWidth: number | null;
   x: number;
   y: number;
+  screen?: Point;
+}
+
+export interface AgentPointer {
+  agentId: string;
+  tool: string;
   at: number;
+  pointer: ObservedPointer | null;
+}
+
+interface PointerAim {
+  tool: string;
+  aim: ObservedPointer | ElementAim | "unplaced";
 }
 
 interface ObservedRequest {
   tool: string | null;
   list: boolean;
-  action: ObservedAction | null;
-  pointer: ObservedPointer | "unplaced" | null;
+  args: DynamicRecord;
+  session: string;
 }
 
-const NOTHING: ObservedRequest = { tool: null, list: false, action: null, pointer: null };
-const TOOL_LIST: ObservedRequest = { ...NOTHING, list: true };
+const NOTHING: ObservedRequest = { tool: null, list: false, args: {}, session: "" };
 
 const DRIVER_CURSOR_TOOLS = new Set([
   "set_agent_cursor_enabled",
@@ -56,69 +90,19 @@ const FOREGROUND_HIDDEN_TOOLS = new Set([...DRIVER_CURSOR_TOOLS, "parallel_mouse
 
 const FOREGROUND = "foreground";
 
-const POINTER_TOOLS = new Set(["click", "move_cursor", "scroll"]);
+const POINTER_TOOLS = new Set(["click", "double_click", "right_click", "move_cursor", "scroll", "drag"]);
 
-function readRequest(line: string, at: number, screenshotWidth: (windowId: number) => number | null): ObservedRequest {
+function readRequest(line: string): ObservedRequest {
   let parsed: unknown;
   try {
     parsed = JSON.parse(line);
   } catch {
     return NOTHING;
   }
-  if (isDynamicRecord(parsed) && parsed.method === "list") return TOOL_LIST;
-  if (!isDynamicRecord(parsed) || parsed.method !== "call") return NOTHING;
-  const tool = parsed.name;
-  if (typeof tool !== "string") return NOTHING;
+  if (isDynamicRecord(parsed) && parsed.method === "list") return { ...NOTHING, list: true };
+  if (!isDynamicRecord(parsed) || parsed.method !== "call" || typeof parsed.name !== "string") return NOTHING;
   const args: DynamicRecord = isDynamicRecord(parsed.args) ? parsed.args : {};
-  if (tool === RUN_STEPS_TOOL) return { tool, list: false, ...readSteps(args, at, screenshotWidth) };
-  return {
-    tool,
-    list: false,
-    action: readTarget(tool, args, at),
-    pointer: readPointer(tool, args, at, screenshotWidth),
-  };
-}
-
-const RUN_STEPS_TOOL = "run_steps";
-const STEP_KEYS = new Set(["tool", "args", "wait_for", "expect", "timeout_ms"]);
-const WINDOW_KEYS = ["pid", "window_id", "app", "window"] as const;
-
-function readSteps(
-  args: DynamicRecord,
-  at: number,
-  screenshotWidth: (windowId: number) => number | null,
-): Pick<ObservedRequest, "action" | "pointer"> {
-  let context = windowOf(args);
-  let action: ObservedAction | null = null;
-  let pointer: ObservedPointer | "unplaced" | null = null;
-  for (const raw of Array.isArray(args.steps) ? args.steps : []) {
-    const step = readStep(raw);
-    if (!step) continue;
-    const named = windowOf(step.args);
-    if (named) context = named;
-    const stepArgs = named || !context ? step.args : { ...context, ...step.args };
-    action = readTarget(step.tool, stepArgs, at) ?? action;
-    pointer = readPointer(step.tool, stepArgs, at, screenshotWidth) ?? pointer;
-  }
-  return { action, pointer };
-}
-
-function readStep(raw: unknown): { tool: string; args: DynamicRecord } | null {
-  if (!isDynamicRecord(raw)) return null;
-  if (typeof raw.tool === "string") {
-    if (isDynamicRecord(raw.args)) return { tool: raw.tool, args: raw.args };
-    return { tool: raw.tool, args: Object.fromEntries(Object.entries(raw).filter(([key]) => !STEP_KEYS.has(key))) };
-  }
-  const named = Object.keys(raw).filter((key) => !STEP_KEYS.has(key));
-  const tool = named[0];
-  if (named.length !== 1 || tool === undefined) return null;
-  const args = raw[tool];
-  return isDynamicRecord(args) ? { tool, args } : null;
-}
-
-function windowOf(args: DynamicRecord): DynamicRecord | null {
-  const fields = WINDOW_KEYS.filter((key) => args[key] !== undefined && args[key] !== null);
-  return fields.length > 0 ? Object.fromEntries(fields.map((key) => [key, args[key]])) : null;
+  return { tool: parsed.name, list: false, args, session: JSON.stringify([parsed.session_id, args.session || null]) };
 }
 
 function deliveryModeTools(tools: readonly unknown[]): Set<string> {
@@ -163,21 +147,25 @@ function readTarget(tool: string, args: DynamicRecord, at: number): ObservedActi
   return { tool, pid, windowId, at };
 }
 
-function readPointer(
-  tool: string,
-  args: DynamicRecord,
-  at: number,
-  screenshotWidth: (windowId: number) => number | null,
-): ObservedPointer | "unplaced" | null {
+function readPointer({ tool, args }: ToolAction, reads: WindowReads, screenPerPixel: number | null): PointerAim | null {
   if (!POINTER_TOOLS.has(tool)) return null;
-  const x = numberIn(args.x);
-  const y = numberIn(args.y);
-  if (x === null || y === null) return null;
+  const x = numberIn(args.x) ?? numberIn(args.to_x);
+  const y = numberIn(args.y) ?? numberIn(args.to_y);
+  if (x === null || y === null) {
+    const element = elementAimOf(args);
+    return element && { tool, aim: reads.place(element) ?? element };
+  }
   const windowId = pointerWindow(tool, args);
-  if (windowId === undefined) return "unplaced";
-  if (windowId === null) return { tool, windowId, screenshotWidth: null, x, y, at };
-  const width = screenshotWidth(windowId);
-  return width === null ? "unplaced" : { tool, windowId, screenshotWidth: width, x, y, at };
+  if (windowId === undefined) return { tool, aim: "unplaced" };
+  if (windowId === null) {
+    const target: DynamicRecord = isDynamicRecord(args.target) ? args.target : {};
+    const inScreenPoints = tool === "move_cursor" && args.scope !== "desktop" && target.kind !== "desktop";
+    const factor = inScreenPoints ? 1 : screenPerPixel;
+    if (factor === null) return { tool, aim: "unplaced" };
+    return { tool, aim: { windowId, screenshotWidth: null, x: x * factor, y: y * factor } };
+  }
+  const screenshotWidth = reads.screenshotWidth(windowId);
+  return { tool, aim: screenshotWidth === null ? "unplaced" : { windowId, screenshotWidth, x, y } };
 }
 
 function pointerWindow(tool: string, args: DynamicRecord): number | null | undefined {
@@ -191,21 +179,8 @@ function pointerWindow(tool: string, args: DynamicRecord): number | null | undef
   return windowId;
 }
 
-const SCREENSHOT_TOOLS = new Set(["get_window_state", RUN_STEPS_TOOL]);
-
-function screenshotOf(answer: DynamicRecord): { windowId: number; width: number } | null {
-  const result = answer.ok === true && isDynamicRecord(answer.result) ? answer.result : null;
-  const structured = result && isDynamicRecord(result.structuredContent) ? result.structuredContent : null;
-  const observation = structured && isDynamicRecord(structured.observation) ? structured.observation : null;
-  const state = observation && isDynamicRecord(observation.state) ? observation.state : structured;
-  const windowId = numberIn(state?.window_id);
-  const width = numberIn(state?.screenshot_width);
-  return windowId !== null && width !== null && width > 0 ? { windowId, width } : null;
-}
-
-function numberIn(value: unknown): number | null {
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
-}
+const DESKTOP_READ_TOOL = "get_desktop_state";
+const READ_TOOLS = new Set(["get_window_state", RUN_STEPS_TOOL, DESKTOP_READ_TOOL]);
 
 export type CompactScreenshot = (png: Buffer) => Buffer | null;
 
@@ -234,23 +209,48 @@ function compactedImageData(item: unknown, compact: CompactScreenshot): string |
 export interface ActionTapAddresses {
   upstream: string;
   tap: string;
+  agentTap?: (agentId: string) => string;
+}
+
+export interface ActionTapOptions {
+  now?: () => number;
+  logger?: Logger;
+  compact?: CompactScreenshot | null;
+  foregroundInput?: boolean;
+  ownWindows?: OwnWindows | null;
+  placesElements?: boolean;
 }
 
 interface PendingCall {
   tool: string;
   at: number;
+  args: DynamicRecord;
+  session: string;
+}
+
+interface Refusal {
+  refusal: Buffer;
 }
 
 type ExpectedAnswer = PendingCall | "list";
 
+interface TapDoor {
+  agentId: string | null;
+  address: string;
+  server: Server;
+  reads: WindowReads;
+  desktop: DesktopReads;
+  pointer: (PointerAim & { at: number }) | null;
+}
+
 class CallAnswerLines extends Transform {
-  readonly #expected: Array<ExpectedAnswer | null> = [];
+  readonly #expected: Array<ExpectedAnswer | Refusal | null> = [];
   #line: "pass" | "hold" | null = null;
   #answering: ExpectedAnswer | null = null;
   #held: Buffer[] = [];
   #heldBytes = 0;
   readonly #answered: (tool: string, ms: number) => void;
-  readonly #captured: (windowId: number, width: number) => void;
+  readonly #read: (call: PendingCall, answer: DynamicRecord) => void;
   readonly #refused: () => void;
   readonly #now: () => number;
   readonly #compact: CompactScreenshot | null;
@@ -258,7 +258,7 @@ class CallAnswerLines extends Transform {
 
   constructor(
     answered: (tool: string, ms: number) => void,
-    captured: (windowId: number, width: number) => void,
+    read: (call: PendingCall, answer: DynamicRecord) => void,
     refused: () => void,
     now: () => number,
     compact: CompactScreenshot | null,
@@ -266,7 +266,7 @@ class CallAnswerLines extends Transform {
   ) {
     super();
     this.#answered = answered;
-    this.#captured = captured;
+    this.#read = read;
     this.#refused = refused;
     this.#now = now;
     this.#compact = compact;
@@ -277,9 +277,21 @@ class CallAnswerLines extends Transform {
     this.#expected.push(request);
   }
 
+  refuse(refusal: Buffer): void {
+    this.#expected.push({ refusal });
+    if (this.#line === null) this.#answerRefusals();
+  }
+
+  #answerRefusals(): void {
+    for (let next = this.#expected[0]; isRefusal(next); next = this.#expected[0]) {
+      this.push(next.refusal);
+      this.#expected.shift();
+    }
+  }
+
   takeUnanswered(): PendingCall[] {
     const calls = [this.#answering, ...this.#expected].filter(
-      (call): call is PendingCall => call !== null && call !== "list",
+      (call): call is PendingCall => call !== null && call !== "list" && !isRefusal(call),
     );
     this.#answering = null;
     this.#expected.length = 0;
@@ -290,7 +302,8 @@ class CallAnswerLines extends Transform {
     let start = 0;
     while (start < chunk.length) {
       if (this.#line === null) {
-        this.#answering = this.#expected.shift() ?? null;
+        const expected = this.#expected.shift() ?? null;
+        this.#answering = isRefusal(expected) ? null : expected;
         this.#line = this.#answering ? "hold" : "pass";
       }
       const newline = chunk.indexOf(NEWLINE, start);
@@ -313,6 +326,7 @@ class CallAnswerLines extends Transform {
         if (answering && answering !== "list") this.#answered(answering.tool, this.#now() - answering.at);
         this.#answering = null;
         this.#line = null;
+        this.#answerRefusals();
       }
     }
     callback();
@@ -331,17 +345,17 @@ class CallAnswerLines extends Transform {
     if (!whole) this.push(line);
     else if (this.#answering === "list") this.push(this.#listed(line));
     else {
-      const tool = this.#answering?.tool;
-      const read = tool && SCREENSHOT_TOOLS.has(tool) ? this.#readScreenshot : undefined;
-      this.push(withCopy(line, read, this.#compact, tool));
+      const call = this.#answering;
+      const read = call && READ_TOOLS.has(call.tool) ? (answer: DynamicRecord) => this.#read(call, answer) : undefined;
+      const copied = withCopy(line, read, this.#compact, call?.tool);
+      this.push(withOwnWindowRefusal(copied));
       if (isAccessibilityRefusal(line)) this.#refused();
     }
   }
+}
 
-  readonly #readScreenshot = (answer: DynamicRecord): void => {
-    const screenshot = screenshotOf(answer);
-    if (screenshot) this.#captured(screenshot.windowId, screenshot.width);
-  };
+function isRefusal(expected: ExpectedAnswer | Refusal | null | undefined): expected is Refusal {
+  return typeof expected === "object" && expected !== null && "refusal" in expected;
 }
 
 function isAccessibilityRefusal(line: Buffer): boolean {
@@ -390,31 +404,32 @@ function withCopy(
 }
 
 export class CuaDriverActionTap {
-  #server: Server | null = null;
+  readonly #doors = new Map<string | null, TapDoor>();
+  readonly #agentIds = new Set<string>();
+  readonly #ownSnapshots = new Set<string>();
   #sockets = new Set<Socket>();
   #action: ObservedAction | null = null;
-  #pointer: ObservedPointer | null = null;
-  #screenshotWidths = new Map<number, number>();
-  #address: string | null = null;
+  #addresses: ActionTapAddresses | null = null;
   #tools: readonly unknown[] = [];
-  #now: () => number;
-  #logger: Logger;
+  readonly #now: () => number;
+  readonly #logger: Logger;
   #onAccessibilityRefused: (() => void) | null = null;
   #onToolCall: (() => void) | null = null;
   readonly #compact: CompactScreenshot | null;
   readonly #foregroundInput: boolean;
+  readonly #ownWindows: OwnWindows | null;
+  readonly #placesElements: boolean;
+  readonly #elementReads = new CuaDriverDaemonClient(() => this.#addresses?.upstream ?? null);
+  readonly #windowLists = new CuaDriverDaemonClient(() => this.#addresses?.upstream ?? null);
   #deliveryModeTools: ReadonlySet<string> = new Set();
 
-  constructor(
-    now: () => number = Date.now,
-    logger: Logger = defaultLogger,
-    compact: CompactScreenshot | null = null,
-    foregroundInput = false,
-  ) {
-    this.#now = now;
-    this.#logger = logger;
-    this.#compact = compact;
-    this.#foregroundInput = foregroundInput;
+  constructor(options: ActionTapOptions = {}) {
+    this.#now = options.now ?? Date.now;
+    this.#logger = options.logger ?? defaultLogger;
+    this.#compact = options.compact ?? null;
+    this.#foregroundInput = options.foregroundInput ?? false;
+    this.#ownWindows = options.ownWindows ?? null;
+    this.#placesElements = options.placesElements ?? false;
   }
 
   onAccessibilityRefused(listener: () => void): void {
@@ -426,11 +441,15 @@ export class CuaDriverActionTap {
   }
 
   get address(): string | null {
-    return this.#address;
+    return this.#addresses?.tap ?? null;
   }
 
   get tools(): readonly unknown[] {
     return this.#tools;
+  }
+
+  get ownWindows(): OwnWindows | null {
+    return this.#ownWindows;
   }
 
   lastAction(maxAgeMs: number): ObservedAction | null {
@@ -439,23 +458,27 @@ export class CuaDriverActionTap {
     return this.#now() - action.at <= maxAgeMs ? action : null;
   }
 
-  lastPointer(maxAgeMs: number): ObservedPointer | null {
-    const pointer = this.#pointer;
-    if (!pointer) return null;
-    return this.#now() - pointer.at <= maxAgeMs ? pointer : null;
+  agentPointers(): AgentPointer[] {
+    return [...this.#doors.values()].flatMap(({ agentId, reads, pointer }): AgentPointer[] => {
+      if (agentId === null || !pointer) return [];
+      const { tool, aim, at } = pointer;
+      if (aim === "unplaced") return [{ agentId, tool, at, pointer: null }];
+      const placed = "x" in aim ? aim : reads.place(aim);
+      return placed ? [{ agentId, tool, at, pointer: placed }] : [];
+    });
   }
 
-  #screenshotWidth(windowId: number): number | null {
-    return this.#screenshotWidths.get(windowId) ?? null;
+  agentAddress(agentId: string): string | null {
+    const address = this.#addresses?.agentTap?.(agentId);
+    if (address === undefined) return null;
+    this.#agentIds.add(agentId);
+    if (!this.#doors.has(agentId)) this.#openAgentDoor(agentId, address);
+    return address;
   }
 
-  listen = Effect.fn("CuaDriverActionTap.listen")(function* (
-    this: CuaDriverActionTap,
-    { upstream, tap }: ActionTapAddresses,
-  ) {
-    if (this.#server) return;
-    const server = createServer((client) => this.#join(client, upstream));
-    this.#server = server;
+  listen = Effect.fn("CuaDriverActionTap.listen")(function* (this: CuaDriverActionTap, addresses: ActionTapAddresses) {
+    if (this.#doors.size > 0) return;
+    const { server } = this.#openDoor(null, addresses.tap, addresses.upstream);
     const result = yield* Effect.result(
       Effect.callback<void, CuaDriverFailure>((resume) => {
         const fail = (cause: Error) => resume(Effect.fail(new CuaDriverFailure({ cause })));
@@ -464,7 +487,7 @@ export class CuaDriverActionTap {
           resume(Effect.void);
         };
         server.once("error", fail);
-        server.listen(tap, ready);
+        server.listen(addresses.tap, ready);
         return Effect.sync(() => {
           server.removeListener("error", fail);
           server.removeListener("listening", ready);
@@ -476,33 +499,65 @@ export class CuaDriverActionTap {
       yield* this.close();
       return yield* result.failure;
     }
-    yield* cuaIO(() => chmod(tap, 0o600)).pipe(Effect.catch(() => Effect.void));
-    this.#address = tap;
+    yield* cuaIO(() => chmod(addresses.tap, 0o600)).pipe(Effect.catch(() => Effect.void));
+    this.#addresses = addresses;
+    for (const agentId of this.#agentIds) this.agentAddress(agentId);
   }, Effect.uninterruptible);
 
   close = Effect.fn("CuaDriverActionTap.close")(function* (this: CuaDriverActionTap) {
-    const server = this.#server;
-    this.#server = null;
-    this.#address = null;
+    const servers = [...this.#doors.values()].map((door) => door.server);
+    this.#doors.clear();
+    this.#ownSnapshots.clear();
+    this.#addresses = null;
     this.#tools = [];
     this.#action = null;
-    this.#pointer = null;
-    this.#screenshotWidths.clear();
     for (const socket of this.#sockets) socket.destroy();
     this.#sockets.clear();
-    if (!server) return;
-    yield* Effect.callback<void>((resume) => {
-      server.close(() => resume(Effect.void));
-    });
+    yield* Effect.all([this.#elementReads.close(), this.#windowLists.close()]).pipe(Effect.ignore);
+    for (const server of servers)
+      yield* Effect.callback<void>((resume) => {
+        server.close(() => resume(Effect.void));
+      });
   }, Effect.uninterruptible);
 
-  #join(client: Socket, upstream: string): void {
+  #openDoor(agentId: string | null, address: string, upstream: string): TapDoor {
+    const door: TapDoor = {
+      agentId,
+      address,
+      server: createServer((client) => this.#join(client, upstream, door)),
+      reads: new WindowReads(),
+      desktop: new DesktopReads(),
+      pointer: null,
+    };
+    this.#doors.set(agentId, door);
+    return door;
+  }
+
+  #openAgentDoor(agentId: string, address: string): void {
+    const upstream = this.#addresses?.upstream;
+    if (upstream === undefined) return;
+    if (!address.startsWith("\\\\")) rmSync(address, { force: true });
+    const { server } = this.#openDoor(agentId, address, upstream);
+    server.on("error", (error) => {
+      this.#logger.warn("An agent has no Computer Use connection", { error: error.message });
+      if (this.#doors.get(agentId)?.server === server) this.#doors.delete(agentId);
+    });
+    server.listen(address, () => {
+      Effect.runFork(cuaIO(() => chmod(address, 0o600)).pipe(Effect.ignore));
+    });
+  }
+
+  #join(client: Socket, upstream: string, door: TapDoor): void {
     const daemon = connect(upstream);
     this.#sockets.add(client);
     this.#sockets.add(daemon);
     const answers = new CallAnswerLines(
       (tool, ms) => this.#logAnswered(tool, ms),
-      (windowId, width) => this.#keepScreenshotWidth(windowId, width),
+      ({ tool, args, session }, answer) => {
+        if (tool === DESKTOP_READ_TOOL) door.desktop.keep(session, answer);
+        const window = windowReadOf(answer);
+        if (window) this.#keepRead(door, window, args);
+      },
       () => this.#onAccessibilityRefused?.(),
       this.#now,
       this.#compact,
@@ -522,37 +577,86 @@ export class CuaDriverActionTap {
       if (hadError) end();
     });
     daemon.pipe(answers).pipe(client);
+    const send = async (line: string) => {
+      const { tool, list, args, session } = readRequest(line);
+      const actions = tool === null ? [] : toolActions(tool, args);
+      const screenPerPixel = (asked: DynamicRecord) => door.desktop.screenPerPixel(session, asked);
+      const refusal = await this.#refusal(actions, screenPerPixel);
+      if (daemon.destroyed) return;
+      if (tool !== null) this.#onToolCall?.();
+      if (refusal !== null) {
+        this.#logger.info("Computer Use refused an action on a dani-dex window", { tool });
+        answers.refuse(refusalLine(refusal));
+        return;
+      }
+      if (tool === DESKTOP_READ_TOOL || tool === "end_session") door.desktop.forget(session);
+      const at = this.#now();
+      answers.expect(list ? "list" : tool === null ? null : { tool, at, args, session });
+      daemon.write(`${this.#foregroundInput ? inForeground(line, this.#deliveryModeTools) : line}\n`);
+      for (const action of actions) {
+        this.#action = readTarget(action.tool, action.args, at) ?? this.#action;
+        const aimed = readPointer(action, door.reads, screenPerPixel(action.args));
+        if (aimed) door.pointer = { ...aimed, at };
+      }
+    };
+    const waiting: (() => Promise<void> | void)[] = [];
+    let sending = false;
+    const sendWaiting = async () => {
+      if (sending) return;
+      sending = true;
+      for (let next = waiting.shift(); next; next = waiting.shift()) await next();
+      sending = false;
+    };
     let pending = "";
     let skipping = false;
     const decoder = new StringDecoder("utf8");
-    const foreground = this.#foregroundInput;
     client.on("data", (chunk: Buffer) => {
-      if (!foreground) daemon.write(chunk);
       pending += decoder.write(chunk);
       let newline = pending.indexOf("\n");
       while (newline >= 0) {
         const line = pending.slice(0, newline);
         pending = pending.slice(newline + 1);
-        if (foreground) daemon.write(`${skipping ? line : inForeground(line, this.#deliveryModeTools)}\n`);
-        if (skipping) {
-          answers.expect(null);
-        } else {
-          const at = this.#now();
-          const { tool, list, action, pointer } = readRequest(line, at, (windowId) => this.#screenshotWidth(windowId));
-          answers.expect(list ? "list" : tool === null ? null : { tool, at });
-          if (tool !== null) this.#onToolCall?.();
-          if (action) this.#action = action;
-          if (pointer) this.#pointer = pointer === "unplaced" ? null : pointer;
-        }
+        if (skipping)
+          waiting.push(() => {
+            answers.expect(null);
+            daemon.write(`${line}\n`);
+          });
+        else waiting.push(() => send(line));
         skipping = false;
         newline = pending.indexOf("\n");
       }
       if (pending.length > MAX_REQUEST_LINE_BYTES) {
-        if (foreground) daemon.write(pending);
+        const part = pending;
+        waiting.push(() => {
+          daemon.write(part);
+        });
         pending = "";
         skipping = true;
       }
+      sendWaiting().catch(end);
     });
+  }
+
+  #refusal(
+    actions: readonly ToolAction[],
+    screenPerPixel: (args: DynamicRecord) => number | null,
+  ): string | null | Promise<string | null> {
+    const own = this.#ownWindows;
+    if (!own || actions.length === 0) return null;
+    if (aimsAtOwnWindow(actions, own, this.#ownSnapshots)) return OWN_WINDOW_REFUSAL;
+    const points = desktopPoints(actions, screenPerPixel);
+    if (points.length === 0) return null;
+    if (points.includes(null)) return UNKNOWN_POINT_REFUSAL;
+    return Effect.runPromise(
+      this.#windowLists.listWindows().pipe(
+        Effect.map((windows) =>
+          points.some((point) => point !== null && windowPidAt(windows, point, own.clickThroughIds()) === own.pid)
+            ? OWN_WINDOW_REFUSAL
+            : null,
+        ),
+        Effect.catch(() => Effect.succeed(UNKNOWN_POINT_REFUSAL)),
+      ),
+    );
   }
 
   #listed(line: Buffer): Buffer {
@@ -562,12 +666,23 @@ export class CuaDriverActionTap {
     });
   }
 
-  #keepScreenshotWidth(windowId: number, width: number): void {
-    this.#screenshotWidths.delete(windowId);
-    this.#screenshotWidths.set(windowId, width);
-    const oldest = this.#screenshotWidths.keys().next();
-    if (this.#screenshotWidths.size > MAX_SCREENSHOT_WINDOWS && !oldest.done)
-      this.#screenshotWidths.delete(oldest.value);
+  #keepRead(door: TapDoor, read: WindowRead, asked: DynamicRecord): void {
+    const { windowId, pid, snapshotId } = read;
+    door.reads.keep(read);
+    if (snapshotId === null || pid === null) return;
+    if (pid === this.#ownWindows?.pid) {
+      this.#ownSnapshots.add(snapshotId);
+      const [oldest] = this.#ownSnapshots;
+      if (this.#ownSnapshots.size > MAX_OWN_SNAPSHOTS && oldest !== undefined) this.#ownSnapshots.delete(oldest);
+      return;
+    }
+    if (!this.#placesElements || !read.hasElements || door.agentId === null) return;
+    Effect.runFork(
+      this.#elementReads.readWindow(elementReadArguments(read, asked)).pipe(
+        Effect.map((answer) => door.reads.keepElements(windowId, snapshotId, answer)),
+        Effect.ignore,
+      ),
+    );
   }
 
   #logAnswered(tool: string, ms: number): void {

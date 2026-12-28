@@ -1,6 +1,6 @@
 import { type AgentProviderId, agentProviderName } from "@dani-dex/contracts/agent-providers";
 import type { AppFormat } from "@dani-dex/i18n";
-import { Button, ErrorReference, Info, TriangleAlert } from "@dani-dex/ui";
+import { Button, Info, TriangleAlert } from "@dani-dex/ui";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createSignal, Show } from "solid-js";
 import { createCodeSignInFallback } from "../../components/createCodeSignInFallback";
@@ -88,7 +88,6 @@ function NoticeContent(props: {
       <div class="composer-notice-copy">
         <Show when={props.title}>{(title) => <strong>{title()}</strong>}</Show>
         <p>{props.body}</p>
-        <ErrorReference reference={props.reference} />
       </div>
       <Show when={props.action}>{props.action}</Show>
     </>

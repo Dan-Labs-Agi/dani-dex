@@ -98,7 +98,7 @@ export const messages = {
   "error.provider.removeDownloadsFailed": "No se pudieron quitar las descargas de la CLI de {providers}.",
   "error.provider.cliOverride": "Elimina la ruta de CLI definida explícitamente antes de actualizar en Dani Dex.",
   "error.provider.runtimeUpdateIncomplete": "La actualización del entorno de ejecución no se completó.",
-  "error.provider.downloadHttp": "La descarga del entorno de ejecución falló con HTTP {status}.",
+  "error.provider.downloadHttp": "La descarga del entorno de ejecución falló.",
   "error.provider.downloadNoData": "La descarga del entorno de ejecución no devolvió datos.",
   "error.provider.downloadStalled":
     "La descarga se detuvo porque no llegaron datos durante un minuto. Comprueba la conexión a internet y vuelve a intentarlo.",
@@ -108,7 +108,7 @@ export const messages = {
     "No se pudo instalar el entorno de ejecución porque otra instancia lo está reemplazando.",
   "error.provider.runtimeFilesInUse":
     "No se pudo instalar el entorno de ejecución porque otro programa tiene sus archivos abiertos. Ciérralo e inténtalo de nuevo.",
-  "error.provider.metadataHttp": "La descarga de metadatos del entorno de ejecución falló con HTTP {status}.",
+  "error.provider.metadataHttp": "La descarga de metadatos del entorno de ejecución falló.",
   "error.provider.metadataIntegrity":
     "Los metadatos del entorno de ejecución no superaron la comprobación de integridad.",
   "error.provider.diskSpace": "No hay suficiente espacio libre en disco para este proveedor.",
@@ -126,7 +126,7 @@ export const messages = {
   "error.provider.releaseNoDownload": "La versión de {name} no tiene una descarga verificable.",
   "error.provider.releaseSizeUnknown": "Se desconoce el tamaño de la descarga de la versión.",
   "error.provider.releaseMetadataNotObject": "Los metadatos de la versión no son un objeto JSON.",
-  "error.provider.releaseCheckHttp": "La comprobación de la versión falló con HTTP {status}.",
+  "error.provider.releaseCheckHttp": "La comprobación de la versión falló.",
   "error.provider.releaseMetadataTooLarge": "Los metadatos de la versión son demasiado grandes.",
   "error.provider.idInvalid": "Un ID de proveedor debe contener letras minúsculas, dígitos, `-` o `_`.",
   "error.provider.baseUrlInvalid": "La URL base no es una URL.",

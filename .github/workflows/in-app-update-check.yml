@@ -1,0 +1,69 @@
+name: In-app update check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: in-app-update-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: In-app update on ${{ matrix.runner }}
+    if: github.repository == 'Dan-Labs-Agi/dani-dex'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            target: macos
+          - runner: macos-26
+            target: macos
+          - runner: macos-15-intel
+            target: macos
+          - runner: windows-2025
+            target: windows
+          - runner: ubuntu-24.04
+            target: linux
+          - runner: ubuntu-24.04-arm
+            target: linux-arm64
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - name: Check out the test
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: ./.github/actions/setup-bun
+
+      - name: Prepare Linux for the AppImage
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends --yes xvfb fuse3
+          sudo install -m 0644 build/linux/openbot.apparmor /etc/apparmor.d/openbot
+          sudo apparmor_parser -r /etc/apparmor.d/openbot
+          sudo install -d -o "$(id -u)" -g "$(id -g)" /opt/dani-dex
+
+      - name: Update from the Stable release to the Beta release with the updater of the app
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a bun scripts/e2e/releases/in-app-update-e2e.ts "$TARGET"
+          else
+            bun scripts/e2e/releases/in-app-update-e2e.ts "$TARGET"
+          fi
+
+      - name: Show the report
+        if: always()
+        shell: bash
+        run: cat .dani-build/in-app-update-e2e/report.json || true

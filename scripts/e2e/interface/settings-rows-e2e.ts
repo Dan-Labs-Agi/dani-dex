@@ -8,6 +8,7 @@ import { createDaniDexLogger } from "@dani-dex/logging";
 import type { Page } from "playwright-core";
 import { assertMutationAllowed, connectToDevApp } from "../../dev-automation/cdp-client";
 import { readDevInstanceRecords } from "../../dev-automation/instance-registry";
+import { openSettings as openSettingsPage } from "../../dev-automation/open-settings";
 
 declare global {
   interface Window {
@@ -118,10 +119,7 @@ async function openSettings(page: Page) {
     if (await title.isVisible()) await page.keyboard.press("Escape");
     await title.waitFor({ state: "hidden" });
   }
-  await page
-    .locator(".window-rail-button")
-    .and(page.getByRole("button", { name: new RegExp(`^${t("app.rail.settings")}(?:\\.|$)`, "u") }))
-    .click();
+  await openSettingsPage(page);
   await title.waitFor();
   const tasks = page.getByRole("list", { name: t("settings.home.tasks") });
   for (const task of [t("settings.task.looks.title"), t("settings.task.quiet.title")])

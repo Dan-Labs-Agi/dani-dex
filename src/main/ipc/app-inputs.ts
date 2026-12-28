@@ -489,6 +489,10 @@ export function parseExternalDestination(input: unknown): ExternalDestination {
     input !== "changelog" &&
     input !== "guides" &&
     input !== "github" &&
+    input !== "x" &&
+    input !== "linkedin" &&
+    input !== "x-post" &&
+    input !== "linkedin-post" &&
     input !== "grok-bot-export" &&
     input !== "hosted-server-contact" &&
     input !== "download" &&

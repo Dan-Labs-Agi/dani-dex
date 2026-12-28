@@ -101,7 +101,7 @@ export const messages = {
   "error.provider.removeDownloadsFailed": "{providers} の CLI のダウンロードを削除できませんでした。",
   "error.provider.cliOverride": "Dani Dex で更新する前に、明示的な CLI パスの指定を削除してください。",
   "error.provider.runtimeUpdateIncomplete": "ランタイムの更新が完了しませんでした。",
-  "error.provider.downloadHttp": "ランタイムのダウンロードが HTTP {status} で失敗しました。",
+  "error.provider.downloadHttp": "ランタイムのダウンロードに失敗しました。",
   "error.provider.downloadNoData": "ランタイムのダウンロードでデータが返されませんでした。",
   "error.provider.downloadStalled":
     "1 分間データが届かなかったため、ダウンロードが停止しました。インターネット接続を確認してから、もう一度お試しください。",
@@ -110,7 +110,7 @@ export const messages = {
   "error.provider.runtimeReplacing": "別のインスタンスがランタイムを置き換えているため、インストールできませんでした。",
   "error.provider.runtimeFilesInUse":
     "別のプログラムがランタイムのファイルを開いているため、インストールできませんでした。そのプログラムを閉じてから、もう一度お試しください。",
-  "error.provider.metadataHttp": "ランタイムのメタデータのダウンロードが HTTP {status} で失敗しました。",
+  "error.provider.metadataHttp": "ランタイムのメタデータのダウンロードに失敗しました。",
   "error.provider.metadataIntegrity": "ランタイムのメタデータが整合性チェックに失敗しました。",
   "error.provider.diskSpace": "このプロバイダーに必要な空きディスク容量が足りません。",
   "error.provider.unexpectedVersion": "プロバイダーのランタイムが予期しないバージョンを返しました。",
@@ -128,7 +128,7 @@ export const messages = {
   "error.provider.releaseNoDownload": "{name} のリリースには検証可能なダウンロードがありません。",
   "error.provider.releaseSizeUnknown": "リリースのダウンロードのサイズが不明です。",
   "error.provider.releaseMetadataNotObject": "リリースのメタデータが JSON オブジェクトではありません。",
-  "error.provider.releaseCheckHttp": "リリースの確認が HTTP {status} で失敗しました。",
+  "error.provider.releaseCheckHttp": "リリースの確認に失敗しました。",
   "error.provider.releaseMetadataTooLarge": "リリースのメタデータが大きすぎます。",
   "error.provider.idInvalid": "プロバイダー ID には英小文字、数字、`-`、`_` のみを使用してください。",
   "error.provider.baseUrlInvalid": "ベース URL が URL ではありません。",

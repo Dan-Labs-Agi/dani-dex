@@ -67,7 +67,6 @@ import type {
   SidebarPin,
   SidebarPinsSnapshot,
   SteerQueuedMessageInput,
-  TeamInviteSummary,
   TeamMemberSummary,
   TeamRealtimeEvent,
   UpdateAgentInput,
@@ -266,8 +265,6 @@ import {
   RemoteDirectoryError,
   RemoteTeamDirectoryClient,
   type RemoteTeamHost,
-  type RemoteTeamInvite,
-  type RemoteTeamMember,
 } from "@dani-dex/team-client/remote-directory";
 import {
   createRemoteTeamPeer,
@@ -333,6 +330,7 @@ import {
   type WebHostTabMessage,
 } from "./web-host-lock";
 import { closeWebChatNotifications } from "./web-notifications";
+import { toTeamInvite, toTeamMember } from "./web-team-members";
 
 export interface WebAdminRuntime {
   request: TeamApiRequest;
@@ -2154,31 +2152,6 @@ function hostRefusal(result: RemoteTeamCommandResult): string | null {
   if (!isString(reason) || !reason.trim()) return null;
   const text = reason.trim();
   return text.length > 300 ? `${text.slice(0, 299)}…` : text;
-}
-
-function toTeamMember(member: RemoteTeamMember): TeamMemberSummary {
-  return {
-    id: member.membershipId,
-    username: member.email,
-    email: member.email,
-    name: member.name,
-    avatarUrl: member.avatarUrl ?? null,
-    role: member.role,
-    createdAt: new Date(member.createdAt ?? 0).toISOString(),
-    disabled: member.status !== "active",
-  };
-}
-
-function toTeamInvite(invite: RemoteTeamInvite): TeamInviteSummary {
-  return {
-    id: invite.inviteId,
-    role: invite.role,
-    expiresAt: new Date(invite.expiresAt).toISOString(),
-    usedAt: invite.usedAt === null ? null : new Date(invite.usedAt).toISOString(),
-    email: invite.email,
-    permanent: invite.permanent,
-    useCount: invite.useCount,
-  };
 }
 
 function queueSnapshot(agentId: string, value: unknown): QueueSnapshot {

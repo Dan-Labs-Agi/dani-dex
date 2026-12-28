@@ -1,16 +1,15 @@
 name: Release upgrade history
 
-# Once a week, and on demand, checks that the newest public release starts on the data of two old
-# releases: the oldest public release with a database (v0.1.14) and the newest release that is at
-# least 60 days old. No copy of dani-dex.db is made before an upgrade, so an install that skipped many
-# releases must still upgrade. The release workflow tests only the release before it; these runs take
-# time that a release must not wait for, so they are here.
+# Once a week, and on demand, checks that the newest build starts on the data of two old releases: the
+# oldest release that the download server has (0.76.1) and a later one that many users had (0.81.10).
+# No copy of dani-dex.db is made before an upgrade, so an install that skipped many releases must still
+# upgrade. The release workflow tests only the release before it; these runs take time that a release
+# must not wait for, so they are here.
 #
-# Each run checks out the newest release tag, so that `scripts/e2e/releases/release-upgrade-e2e.ts` and its
-# migrations are the ones of the build that it installs, and runs the signed macOS ARM64 ZIPs from
-# GitHub Releases: v0.1.14 shipped only that artifact. `--history` seeds only what the old release
-# has (`scripts/e2e/releases/release-upgrade-e2e.ts` says what). The script must have `--history` at that tag, so
-# the first run that can pass is on the first release that has it.
+# Each run checks out the commit of the last successful Beta build, so that
+# `scripts/e2e/releases/release-upgrade-e2e.ts` and its migrations are the ones of the build that it
+# installs, and runs the macOS ARM64 ZIPs from the download server. `--history` seeds only what the old
+# release has (`scripts/e2e/releases/release-upgrade-e2e.ts` says what).
 #
 # The `large-database` job upgrades a generated database shaped like the largest user database
 # (`scripts/e2e/integration/migration-large-db-e2e.ts`) from the source of the default branch, and uploads the time,
@@ -22,11 +21,11 @@ on:
   workflow_dispatch:
     inputs:
       oldest:
-        description: The tag of the oldest release to start from
-        default: v0.1.14
-      age_days:
-        description: Also start from the newest release that is at least this many days old
-        default: "60"
+        description: The version of the oldest release to start from
+        default: 0.76.1
+      later:
+        description: The version of a later release to start from
+        default: 0.81.10
       size_gb:
         description: The size of the generated large database, in GB
         default: "1.5"
@@ -44,54 +43,77 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 45
     permissions:
+      actions: read
       contents: read
     strategy:
       fail-fast: false
       matrix:
         include:
           - label: the oldest release
-            previous: --previous=${{ inputs.oldest || 'v0.1.14' }}
-          - label: a release ${{ inputs.age_days || '60' }} days old
-            previous: --previous-age-days=${{ inputs.age_days || '60' }}
+            previous: ${{ inputs.oldest || '0.76.1' }}
+          - label: a later release
+            previous: ${{ inputs.later || '0.81.10' }}
     env:
-      GH_TOKEN: ${{ github.token }}
       PREVIOUS: ${{ matrix.previous }}
     steps:
-      - name: Read the newest published release
-        id: latest
+      - name: Find the commit of the newest build
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
-          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "The newest release has the tag '$tag', not vX.Y.Z." >&2
+          sha=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow desktop-release-direct.yml --branch main \
+            --status success --limit 1 --json headSha --jq '.[0].headSha // empty')
+          if [[ ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "No successful Beta build exists on main." >&2
             exit 1
           fi
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
-      - name: Check out the newest release
+      - name: Check out the newest build
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ steps.latest.outputs.tag }}
+          ref: ${{ steps.build.outputs.sha }}
           persist-credentials: false
 
       - name: Set up Bun
         uses: ./.github/actions/setup-bun
 
-      - name: Download the newest release
+      - name: Download the two builds
         id: download
         env:
-          TAG: ${{ steps.latest.outputs.tag }}
+          SERVER: https://dl.dani.danlab.dev/desktop
         run: |
-          name="dani-dex-${TAG#v}-arm64.zip"
-          directory="$RUNNER_TEMP/newest"
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$directory" \
-            --pattern "$name" --pattern SHA256SUMS.txt
-          (cd "$directory" && grep -E "^[0-9a-f]{64} [ *]?${name//./\\.}\$" SHA256SUMS.txt | shasum -a 256 -c -)
-          echo "zip=$directory/$name" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          if [[ ! "$PREVIOUS" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "'$PREVIOUS' is not a version." >&2
+            exit 1
+          fi
+          version=$(jq -r .version package.json)
+          directory="$RUNNER_TEMP/builds"
+          mkdir "$directory"
+          get() { curl --fail --silent --show-error --retry 3 --max-time 600 --output "$directory/$1" "$SERVER/$1"; }
+          get beta-mac.yml
+          new="dani-dex-$version-arm64.zip"
+          old="dani-dex-$PREVIOUS-arm64.zip"
+          expected=$(awk -v name="$new" '$2 == "url:" { found = ($3 == name) } found && $1 == "sha512:" { print $2; exit }' "$directory/beta-mac.yml")
+          if [ -z "$expected" ]; then
+            echo "The Beta feed does not list $new." >&2
+            exit 1
+          fi
+          get "$new"
+          get "$old"
+          if [ "$(openssl dgst -sha512 -binary "$directory/$new" | openssl base64 -A)" != "$expected" ]; then
+            echo "$new does not match the Beta feed." >&2
+            exit 1
+          fi
+          echo "new=$directory/$new" >> "$GITHUB_OUTPUT"
+          echo "old=$directory/$old" >> "$GITHUB_OUTPUT"
 
       - name: Upgrade from the old release
         env:
-          NEW_ZIP: ${{ steps.download.outputs.zip }}
-        run: bun scripts/e2e/releases/release-upgrade-e2e.ts macos --history "--new=$NEW_ZIP" "$PREVIOUS"
+          NEW_ZIP: ${{ steps.download.outputs.new }}
+          OLD_ZIP: ${{ steps.download.outputs.old }}
+        run: bun scripts/e2e/releases/release-upgrade-e2e.ts macos --history "--new=$NEW_ZIP" "--previous-artifact=$OLD_ZIP"
 
       # Versions and counts only, no user text.
       - name: Upload the report

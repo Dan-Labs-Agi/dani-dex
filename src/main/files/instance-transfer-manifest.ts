@@ -312,3 +312,16 @@ function hasSafePaths(agent: TransferAgent): boolean {
 export function agentPrefix(key: string): string {
   return `agents/${key}/`;
 }
+
+export function filePositionKey(
+  nodeKey: string,
+  agentKeys: ReadonlyMap<string, string>,
+  routineKeys: ReadonlySet<string>,
+): string | null {
+  const [kind, id] = nodeKey.split(":", 2);
+  if (kind === "agent" && id) {
+    const key = agentKeys.get(id);
+    return key ? `agent:${key}` : null;
+  }
+  return kind === "routine" && id && routineKeys.has(id) ? nodeKey : null;
+}

@@ -7,7 +7,6 @@ import type {
 import type { AppTextKey } from "@dani-dex/i18n";
 import { createEffect, createMemo, createSignal, onCleanup, Show, untrack } from "solid-js";
 import { Button, IconButton } from "../../button";
-import { ErrorReference } from "../../error-reference";
 import { X } from "../../icons";
 import { useText } from "../../text";
 import { toast } from "../../toast";
@@ -87,7 +86,6 @@ export function ServerConnectionNotice(props: ServerConnectionNoticeProps) {
   const starting = () => props.phase === "waking" && !props.issue;
   const urgent = () =>
     Boolean(props.issue) || (props.phase !== "loading" && props.phase !== "connecting" && !starting());
-  const reference = () => (starting() ? null : props.reference);
   createEffect(round, () => {
     const timer = setTimeout(() => setWaitedLong(true), FIRST_LOAD_TOAST_DELAY_MS);
     return () => clearTimeout(timer);
@@ -233,7 +231,6 @@ export function ServerConnectionNotice(props: ServerConnectionNoticeProps) {
       </Show>
       <strong class="server-connection-toast-title">{title()}</strong>
       <Show when={detail()}>{(text) => <p class="server-connection-toast-body">{text()}</p>}</Show>
-      <ErrorReference reference={reference()} />
       {upsell()}
       <Show when={!starting()}>
         <div class="server-connection-toast-actions ui-toast-card-actions">
@@ -286,7 +283,6 @@ export function ServerConnectionNotice(props: ServerConnectionNoticeProps) {
             <div>
               <p>{title()}</p>
               <p class="server-connection-detail">{detail()}</p>
-              <ErrorReference reference={reference()} />
               {upsell()}
             </div>
             <div class="server-connection-actions">{actions()}</div>

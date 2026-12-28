@@ -13,6 +13,7 @@ export interface FakeCodexOptions {
   reasoning?: boolean;
   commands?: boolean;
   approval?: boolean;
+  secondModel?: string;
 }
 
 export interface FakeCodex {
@@ -107,6 +108,7 @@ const MARKDOWN = process.env.DANI_DEX_BENCH_CODEX_CORPUS === "markdown";
 const REASONING = process.env.DANI_DEX_BENCH_CODEX_REASONING === "1";
 const COMMANDS = process.env.DANI_DEX_BENCH_CODEX_COMMANDS === "1";
 const APPROVAL = process.env.DANI_DEX_BENCH_CODEX_APPROVAL === "1";
+const MODELS = ["gpt-5.5", process.env.DANI_DEX_BENCH_CODEX_SECOND_MODEL].filter(Boolean);
 const REASONING_DELTAS = 40;
 const COMMAND_COUNT = 5;
 const COMMAND_OUTPUT_DELTAS = 4;
@@ -235,7 +237,7 @@ const answer = (message) => {
       return write({ id: message.id, result: {} });
     case "account/read": return write({ id: message.id, result: { account: { type: "chatgpt", email: "codex@example.com" } } });
     case "account/rateLimits/read": return write({ id: message.id, result: { rateLimits: { limitId: "codex", primary: null, secondary: null }, rateLimitsByLimitId: null } });
-    case "model/list": return write({ id: message.id, result: { data: [{ model: "gpt-5.5", displayName: "GPT-5.5", supportedReasoningEfforts: [{ reasoningEffort: "low" }], defaultReasoningEffort: "low" }] } });
+    case "model/list": return write({ id: message.id, result: { data: MODELS.map((model) => ({ model, displayName: model.toUpperCase(), supportedReasoningEfforts: [{ reasoningEffort: "low" }], defaultReasoningEffort: "low" })) } });
     case "plugin/list": return write({ id: message.id, result: { marketplaces: [] } });
     case "config/read": return write({ id: message.id, result: config });
     case "config/batchWrite": return write({ id: message.id, result: {} });
@@ -252,6 +254,7 @@ const answer = (message) => {
     case "turn/start": {
       const turnId = prefix + "turn-" + (++turns);
       write({ id: message.id, result: { turn: { id: turnId, status: "inProgress", items: [] } } });
+      if (!sideProcess) log({ turnStarted: turnId, model: params.model, input: JSON.stringify(params.input || []) });
       write({ method: "turn/started", params: { threadId: params.threadId, turn: { id: turnId } } });
       if (sideProcess) return answerSideTurn(params.threadId, turnId);
       const input = JSON.stringify(params.input || []);
@@ -319,6 +322,7 @@ export async function writeFakeCodex(directory: string, options: FakeCodexOption
       DANI_DEX_BENCH_CODEX_REASONING: options.reasoning ? "1" : "0",
       DANI_DEX_BENCH_CODEX_COMMANDS: options.commands ? "1" : "0",
       DANI_DEX_BENCH_CODEX_APPROVAL: options.approval ? "1" : "0",
+      DANI_DEX_BENCH_CODEX_SECOND_MODEL: options.secondModel ?? "",
     },
   };
 }

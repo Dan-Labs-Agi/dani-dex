@@ -216,9 +216,9 @@ dmg:
   iconTextSize: 14
   window:
     x: 400
-    y: 467
+    y: 120
     width: 680
-    height: 506
+    height: 668
   contents:
     - x: 190
       y: 220

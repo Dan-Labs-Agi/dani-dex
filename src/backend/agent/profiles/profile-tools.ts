@@ -155,10 +155,7 @@ export const updateProfileToolSchema = z
       .enum(AGENT_ACCESS_MODES)
       .describe("workspace limits the agent to writing in its workspace. Only the user can set full.")
       .optional(),
-    computerUse: z
-      .boolean()
-      .describe("false turns Computer Use off for the agent. Only the user can turn it on.")
-      .optional(),
+    computerUse: z.boolean().describe("false turns it off. update_agents can ask the owner to turn it on.").optional(),
     notifications: z.boolean().describe("Whether the user gets notifications for the agent.").optional(),
   })
   .strict();

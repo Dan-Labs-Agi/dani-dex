@@ -5,6 +5,7 @@
 import { mkdirSync } from "node:fs";
 import electronPath from "electron";
 import { _electron, type Page } from "playwright-core";
+import { openSettings } from "../dev-automation/open-settings";
 
 mkdirSync("shots", { recursive: true });
 
@@ -71,7 +72,6 @@ for (const label of [
   "Library",
   "Workflows",
   "Skills",
-  "Settings",
   "Sign in",
   "Get started",
   "Continue",
@@ -85,6 +85,12 @@ for (const label of [
   } catch (error) {
     console.log("skip", label, String(error).slice(0, 120));
   }
+}
+try {
+  await openSettings(win);
+  await snap("settings");
+} catch (error) {
+  console.log("skip", "Settings", String(error).slice(0, 120));
 }
 const labels = await win
   .getByRole("button")

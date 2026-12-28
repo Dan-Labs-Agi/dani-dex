@@ -13,7 +13,6 @@ import {
   showsOnline,
 } from "@/features/workspace/model/server-status";
 import type { MobileServer } from "@/features/workspace/model/workspace-types";
-import { ErrorReference } from "@/shared/components/error-reference";
 import { isIOS } from "@/shared/lib/platform";
 import { useText } from "@/shared/lib/text";
 
@@ -28,7 +27,6 @@ function StatusText({ server: shown }: { server: MobileServer }) {
     : server.connectionMessage && sourceText(server.connectionMessage);
   const remainingSeconds = reconnecting ? recoveryCountdown(recovery) : null;
   const failure = server.connectionFailure;
-  const reference = failure?.reference ?? null;
 
   return (
     <View
@@ -40,7 +38,6 @@ function StatusText({ server: shown }: { server: MobileServer }) {
           ? t("mobile.workspace.status.retryIn", { seconds: remainingSeconds })
           : null,
         reconnecting && failure ? sourceText(failure.message) : null,
-        reference ? t("error.reference.label", { code: reference }) : null,
       ]
         .filter(Boolean)
         .join(". ")}
@@ -59,8 +56,6 @@ function StatusText({ server: shown }: { server: MobileServer }) {
               /{REMOTE_RETRY_LIMIT}
             </Typography.Paragraph>
           </>
-        ) : reference ? (
-          <ErrorReference reference={reference} numberOfLines={1} />
         ) : detail ? (
           <Typography.Paragraph
             type="body-xs"

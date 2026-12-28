@@ -58,7 +58,7 @@ export const messages = {
   "error.remote.invalidData": "O computador anfitrião retornou dados inválidos.",
   "error.remote.unsafeData":
     "O computador anfitrião retornou dados que este aplicativo não conseguiu usar com segurança.",
-  "error.remote.requestFailedStatus": "A solicitação ao servidor remoto falhou ({status}).",
+  "error.remote.requestFailedStatus": "A solicitação ao servidor remoto falhou.",
   "error.remote.appUpdateRequired": "Atualize este aplicativo Dani Dex antes de conectar ao computador anfitrião.",
   "error.remote.identityNotVerified": "Não foi possível verificar a identidade do servidor.",
   "error.remote.webRtcUnavailable": "O transporte WebRTC está indisponível.",
@@ -229,7 +229,7 @@ export const messages = {
   "error.remote.accountSessionInactive": "Seu login não está mais ativo. Entre novamente.",
   "error.remote.hostOtherAccount": "Este computador anfitrião pertence a outra conta.",
   "error.remote.remoteNotConfigured": "As conexões remotas não estão configuradas neste serviço do Dani Dex.",
-  "error.remote.hostRefused": "O computador anfitrião recusou a solicitação ({status}).",
+  "error.remote.hostRefused": "O computador anfitrião recusou a solicitação.",
   "error.remote.formUnavailable": "Este formulário não está mais disponível.",
   "error.remote.hostedServerRemoval": "Use a seção Cobrança para excluir um servidor hospedado.",
   "error.remote.hostRemoved": "O proprietário removeu este servidor da conta.",

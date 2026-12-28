@@ -96,7 +96,7 @@ export const messages = {
   "error.provider.removeDownloadsFailed": "Не удалось удалить загруженные CLI: {providers}.",
   "error.provider.cliOverride": "Удалите явно заданный путь к CLI, прежде чем обновлять в Dani Dex.",
   "error.provider.runtimeUpdateIncomplete": "Обновление среды выполнения не завершено.",
-  "error.provider.downloadHttp": "Загрузка среды выполнения не удалась: HTTP {status}.",
+  "error.provider.downloadHttp": "Загрузка среды выполнения не удалась.",
   "error.provider.downloadNoData": "Загрузка среды выполнения не вернула данных.",
   "error.provider.downloadStalled":
     "Загрузка остановилась, потому что данные не поступали в течение минуты. Проверьте подключение к интернету и повторите попытку.",
@@ -105,7 +105,7 @@ export const messages = {
   "error.provider.runtimeReplacing": "Не удалось установить среду выполнения, потому что другой экземпляр заменяет её.",
   "error.provider.runtimeFilesInUse":
     "Не удалось установить среду выполнения, потому что другая программа держит её файлы открытыми. Закройте её и повторите попытку.",
-  "error.provider.metadataHttp": "Загрузка метаданных среды выполнения не удалась: HTTP {status}.",
+  "error.provider.metadataHttp": "Загрузка метаданных среды выполнения не удалась.",
   "error.provider.metadataIntegrity": "Метаданные среды выполнения не прошли проверку целостности.",
   "error.provider.diskSpace": "Для этого провайдера недостаточно свободного места на диске.",
   "error.provider.unexpectedVersion": "Среда выполнения провайдера вернула неожиданную версию.",
@@ -122,7 +122,7 @@ export const messages = {
   "error.provider.releaseNoDownload": "У релиза {name} нет проверяемой загрузки.",
   "error.provider.releaseSizeUnknown": "У загрузки релиза неизвестен размер.",
   "error.provider.releaseMetadataNotObject": "Метаданные релиза — не объект JSON.",
-  "error.provider.releaseCheckHttp": "Проверка релиза не удалась: HTTP {status}.",
+  "error.provider.releaseCheckHttp": "Проверка релиза не удалась.",
   "error.provider.releaseMetadataTooLarge": "Метаданные релиза слишком большие.",
   "error.provider.idInvalid": "ID провайдера должен состоять из строчных букв, цифр, `-` или `_`.",
   "error.provider.baseUrlInvalid": "Базовый URL — не URL.",

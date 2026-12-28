@@ -19,7 +19,7 @@ export interface AppFormat {
 
 function fileSizeExponent(bytes: number, base = 1024): number {
   let exponent = 0;
-  while (exponent < 4 && bytes >= base ** (exponent + 1)) exponent += 1;
+  while (exponent < 4 && bytes >= base ** exponent * (base - ([0, 0.5][exponent] ?? 0.05))) exponent += 1;
   return exponent;
 }
 

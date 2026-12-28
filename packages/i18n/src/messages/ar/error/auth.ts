@@ -16,7 +16,7 @@ export const messages = {
   "error.auth.serviceError": "أعادت خدمة الحساب خطأً.",
   "error.auth.serviceUnreachable": "تعذّر على Dani Dex الوصول إلى خدمة الحساب. تحقّق من اتصالك، ثم أعد المحاولة.",
   "error.auth.serviceTimeout": "لم تستجب خدمة الحساب في الوقت المحدد. أعد المحاولة.",
-  "error.auth.serviceStatus": "أعادت خدمة الحساب خطأً ({status}). أعد المحاولة لاحقًا.",
+  "error.auth.serviceStatus": "أعادت خدمة الحساب خطأً. أعد المحاولة لاحقًا.",
   "error.auth.invalidHostedServer": "أعادت خدمة الحساب خادمًا مستضافًا غير صالح.",
   "error.auth.invalidServerClaim": "أعادت خدمة الحساب رمز خادم غير صالح.",
   "error.auth.codeNotSent": "تعذّر على Dani Dex إرسال رمز تسجيل الدخول.",

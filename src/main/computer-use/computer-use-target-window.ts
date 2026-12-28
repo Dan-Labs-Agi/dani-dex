@@ -30,8 +30,6 @@ const AGENT_ACTION_SECONDS = 2;
 
 export const COMPUTER_USE_ACTION_MAX_AGE_MS = 60_000;
 
-export const COMPUTER_USE_CURSOR_MAX_AGE_MS = 15_000;
-
 export interface LiveSession {
   idleSeconds: number;
 }
@@ -65,9 +63,23 @@ export interface TargetChoice {
 export function pointerOnDesktop(pointer: ObservedPointer, windows: unknown): Point | null {
   if (pointer.windowId === null || pointer.screenshotWidth === null) return { x: pointer.x, y: pointer.y };
   const window = readWindows(windows).find((entry) => entry.windowId === pointer.windowId);
-  if (!window) return null;
+  if (!window) return pointer.screen ?? null;
   const scale = window.bounds.width / pointer.screenshotWidth;
   return { x: window.bounds.x + pointer.x * scale, y: window.bounds.y + pointer.y * scale };
+}
+
+export function windowPidAt(windows: unknown, point: Point, skippedIds: ReadonlySet<number>): number | null {
+  const under = readWindows(windows).filter(
+    ({ windowId, bounds, onScreen, onCurrentSpace }) =>
+      onScreen &&
+      onCurrentSpace &&
+      !skippedIds.has(windowId) &&
+      point.x >= bounds.x &&
+      point.y >= bounds.y &&
+      point.x < bounds.x + bounds.width &&
+      point.y < bounds.y + bounds.height,
+  );
+  return frontWindow(under)?.pid ?? null;
 }
 
 export function chooseTarget({

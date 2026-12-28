@@ -76,6 +76,7 @@ import {
   requestPerson,
 } from "./channel-management";
 import { ChannelMemoryStore } from "./channel-memory-store";
+import { withoutOwnNameLabel } from "./channel-own-name-label";
 import { CHANNEL_REPLY_ID_PREFIX, channelReplyExpectedResult, checkChannelReply, isReplyTask } from "./channel-replies";
 import { type ChannelAssignment, type ChannelContext, ChannelStore } from "./channel-store";
 
@@ -3987,19 +3988,6 @@ function routingFailureText(error: unknown): string | null {
   return keys.some((key) => key.startsWith("error.backend.")) ? error.message : null;
 }
 
-const OWN_LABEL_WORDS = new Set([
-  "answer",
-  "check",
-  "here",
-  "item",
-  "note",
-  "reply",
-  "report",
-  "result",
-  "summary",
-  "update",
-]);
-
 const CHANNEL_RESULT_NOTE_SUFFIX = ":result";
 
 function channelNote(
@@ -4018,21 +4006,6 @@ function channelNote(
 }
 
 const withoutSpaces = (text: string): string => text.replace(/\s+/gu, "");
-
-const LINE_LABEL = /\n\s*(?:[-*]\s+)?(?:\*\*|__)?\p{Lu}[^\n:*_ ]{0,30}(?:\*\*|__)?:(?:\*\*|__)?\s+\S/u;
-
-function withoutOwnNameLabel(text: string, name: string, streaming = false): string {
-  const own = name.trim().toLocaleLowerCase();
-  const match = /^\s*(?:\*\*|__)?([^\n:*_]{1,80}?)\s*(?:\*\*|__)?\s*:\s*(?:\*\*|__)?\s*/u.exec(text);
-  if (!own || !match?.[1]) return text;
-  const label = match[1].trim().toLocaleLowerCase();
-  const word = label.startsWith(`${own} `) ? label.slice(own.length + 1).trim() : null;
-  if (label !== own && !(word && OWN_LABEL_WORDS.has(word))) return text;
-  const rest = text.slice(match[0].length);
-  if (LINE_LABEL.test(rest)) return text;
-  if (rest.trim()) return rest;
-  return streaming ? "" : text;
-}
 
 const CHANNEL_KEY_MIN_LENGTH = 8;
 const KEY_CHARACTER = /[\p{L}\p{N}_\-+/~.]/u;

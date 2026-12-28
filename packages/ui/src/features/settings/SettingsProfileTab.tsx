@@ -4,7 +4,6 @@ import {
   Badge,
   Button,
   ConfirmDialog,
-  ErrorReference,
   Item,
   ItemActions,
   ItemContent,
@@ -172,7 +171,6 @@ export function SettingsProfileTab(props: SettingsProfileTabProps) {
             {(error) => (
               <Text role="alert" class="settings-modal-error">
                 {error().message}
-                <ErrorReference reference={error().reference} />
               </Text>
             )}
           </Show>

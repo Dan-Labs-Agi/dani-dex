@@ -11,6 +11,7 @@ import { ensureBenchAuthApi, signInBenchAccount } from "../../dev-automation/ben
 import { writeFakeCodex } from "../../dev-automation/bench-fake-codex";
 import { type BenchApp, launchBenchApp } from "../../dev-automation/bench-launch";
 import { verifyBrowserOwnership } from "../../dev-automation/cdp-client";
+import { openSettings } from "../../dev-automation/open-settings";
 
 const NAME = "rail-names-e2e";
 const ROOT = resolve(import.meta.dirname, "../../..");
@@ -21,7 +22,7 @@ const INSTANCE_ID = developmentInstanceIdForWorktree(`${ROOT}#${NAME}`);
 const WAIT_MS = 60_000;
 const LARGE = { width: 1400, height: 1000 };
 const NARROW = { width: 1000, height: 1000 };
-const LOW = { width: 1400, height: 420 };
+const LOW = { width: 1400, height: 320 };
 const HEIGHT_STEP = 10;
 const SETTLE_MS = 200;
 
@@ -64,9 +65,9 @@ async function start(environment: Record<string, string>): Promise<Session> {
   });
   try {
     const url = `http://127.0.0.1:${app.remoteDebuggingPort}`;
-    await until("the debug port of the app", () =>
-      fetch(`${url}/json/version`).then(
-        (response) => response.ok || null,
+    await until("the app window on the debug port", () =>
+      fetch(`${url}/json/list`).then(
+        async (response) => (await response.text()).includes("openbot-app://app/index.html") || null,
         () => null,
       ),
     );
@@ -98,8 +99,6 @@ const PAGES = [
   english("app.rail.tasks"),
   english("app.rail.usage"),
   english("app.rail.marketplace"),
-  english("app.help.label"),
-  english("app.rail.settings"),
   english("app.rail.more"),
 ];
 
@@ -138,7 +137,7 @@ async function expectOneColumn(page: Page): Promise<void> {
       }),
     };
   });
-  assert.ok(layout.buttons.length > PAGES.length, "The rail has no server button.");
+  assert.ok(layout.buttons.length >= PAGES.length + 2, "The rail has no account button or no server button.");
   for (const { label, width, named, middle } of layout.buttons) {
     assert.ok(Math.abs(middle - layout.centre) <= 1, `${label} is not in the centre of the rail.`);
     if (named) assert.ok(Math.abs(width - layout.inside) <= 1, `The button ${label} does not have the full width.`);
@@ -166,7 +165,7 @@ async function lowestHeightWithNames(page: Page): Promise<number> {
 }
 
 async function openNamesSetting(page: Page): Promise<void> {
-  await railButton(page, english("app.rail.settings")).click();
+  await openSettings(page);
   const title = english("settings.iconNames.title");
   await page.getByRole("searchbox", { name: english("app.settingsPage.search"), exact: true }).fill(title);
   const result = page

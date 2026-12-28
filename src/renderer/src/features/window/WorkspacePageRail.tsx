@@ -5,7 +5,6 @@ import { creditsRailWallet } from "@dani-dex/ui/features/credits/credits-store";
 import { RailMoveCreditsDialog } from "@dani-dex/ui/features/credits/MoveCreditsDialog";
 import { ServerMenu } from "@dani-dex/ui/features/servers/ServerMenu";
 import { fixedShortcutChords, shortcutText } from "@dani-dex/ui/features/settings/keyboard-shortcuts";
-import { HelpMenu } from "@dani-dex/ui/features/updates/HelpMenu";
 import { PageRail, type PageRailPage, type PageRailProps } from "@dani-dex/ui/features/window/PageRail";
 import { useText } from "@dani-dex/ui/text";
 import { createSignal, Show } from "solid-js";
@@ -205,7 +204,6 @@ export function WorkspacePageRail(props: { hidden?: boolean; children?: PageRail
             />
           </Show>
         }
-        help={<HelpMenu {...help} creditsHidden={layout.railHidden().includes("credits")} />}
         accountMenu={accountMenu()}
       >
         {props.children}

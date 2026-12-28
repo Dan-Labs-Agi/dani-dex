@@ -1,12 +1,5 @@
-import { type AgentProviderId, isKeyOnlyProvider, isKnownAgentProvider } from "@dani-dex/contracts/agent-providers";
-import {
-  type AgentModelChoice,
-  type CentralAuthUser,
-  DEFAULT_AGENT_ACCESS,
-  sameAgentModelChoice,
-  type UpdateAgentAdminSettingsInput,
-  type UpdateAgentInput,
-} from "@dani-dex/contracts/ipc";
+import { type AgentProviderId, isKnownAgentProvider } from "@dani-dex/contracts/agent-providers";
+import { type AgentModelChoice, type CentralAuthUser, sameAgentModelChoice } from "@dani-dex/contracts/ipc";
 import { BROWSER_PROFILES_CAPABILITY } from "@dani-dex/contracts/team-protocol/browser-profiles-v1";
 import { CONVERSATION_UNREAD_FROM_CAPABILITY } from "@dani-dex/contracts/team-protocol/conversation-unread-from-v1";
 import { MESSAGE_DELETE_CAPABILITY } from "@dani-dex/contracts/team-protocol/message-delete-v1";
@@ -17,7 +10,7 @@ import type { UsageLimitAskCardProps } from "@dani-dex/ui/features/conversation/
 import { unloadedHistory } from "@dani-dex/ui/features/conversation/ChatScrollRail";
 import { sidebarAgentWaits } from "@dani-dex/ui/features/sidebar/sidebar-agent-states";
 import { useText } from "@dani-dex/ui/text";
-import { createEffect, createMemo } from "solid-js";
+import { createMemo } from "solid-js";
 import { ProviderSignInDialogs } from "../../components/ProviderSignInDialogs";
 import { useNavigation } from "../../navigation";
 import { usePlatform } from "../../platform";
@@ -34,13 +27,9 @@ import { useAgentActions } from "../agents/agent-actions";
 import { attentionKey } from "../agents/agent-runtime-snapshot";
 import { agentTakeoverTabIds, agentThreadAttention } from "../agents/agent-thread-attention";
 import { useAgents } from "../agents/agents-context";
-import { agentsPort } from "../agents/agents-port";
-import { withHostAccountUsage } from "../agents/host-provider-accounts";
-import { createRemoteAgentAdmin, updateRemoteAgent } from "../agents/remote-agent-admin";
 import { useBrowserTabs } from "../browser/browser-context";
 import { useChannels } from "../channels/channels-context";
 import { useConnectors } from "../connectors/connectors-context";
-import { useCustomAgents } from "../custom-agents/custom-agents-context";
 import { useCustomProviders } from "../custom-providers/custom-providers-context";
 import { useRemoteDesktop } from "../remote-desktop/remote-desktop-context";
 import { useServerActions } from "../servers/server-actions";
@@ -60,6 +49,7 @@ import { useSettings } from "../settings/settings-context";
 import { isReaderAuthor } from "../team/reader-identity";
 import { usePresence } from "../team/team-context";
 import { useWindowPage } from "../window/window-page-context";
+import { createAgentComposerProps } from "./agent-composer-props";
 import { backgroundWorkKey } from "./background-work-key";
 import { Conversation } from "./Conversation";
 import { useConversation } from "./conversation-context";
@@ -90,42 +80,16 @@ export function WorkspaceConversation(props: { account: () => CentralAuthUser })
     refreshMcpSignIns,
     setPendingPluginSlug,
     setPendingPluginConnect,
-    agentAutoApproves,
-    agentModeOf,
     generalSettings,
     openNotificationLevels,
     openAppSettingRow,
   } = useSettings();
-  const {
-    providerRuntimeStatuses,
-    providerRuntimeDownloadsAvailable,
-    downloadProviderRuntime,
-    cancelProviderRuntimeDownload,
-    providerAdminServerId,
-    connection,
-    activeCustomProviders,
-  } = useProviders();
-  const connectFromComposer = async (provider: AgentProviderId) => {
-    const server = activeServer();
-    if (isKeyOnlyProvider(provider) && server) openServerSettings(server.id, null, "providers");
-    else await connection.connect(provider, "composer");
-  };
+  const { connection } = useProviders();
   const signInWithCode = (provider: AgentProviderId) => connection.alternative(provider, "composer");
   const responseStyle = createServerResponseStyle(activeServer, window.daniDex.hostAdmin);
-  const { customAgents } = useCustomAgents();
   const localEndpoints = useCustomProviders();
-  const {
-    agentStatus,
-    hostAccountLimits,
-    agentList,
-    agentListConnecting,
-    activeAgent,
-    userPausedAgentIds,
-    modelOptions,
-    settingsRequest,
-    updateAgent,
-    setAgentAvatar,
-  } = useAgents();
+  const { agentStatus, agentList, agentListConnecting, activeAgent, modelOptions, settingsRequest, setAgentAvatar } =
+    useAgents();
   const {
     contextStates,
     threadContextStates,
@@ -136,8 +100,6 @@ export function WorkspaceConversation(props: { account: () => CentralAuthUser })
     pendingPrompts,
     approvals,
     approvalOfThread,
-    approvalControls,
-    activeTurns,
     turnProgress,
     turnStepLines,
     answerPrompt,
@@ -230,12 +192,8 @@ export function WorkspaceConversation(props: { account: () => CentralAuthUser })
     return agent ? approvalOfThread(agent.id, agent.threadId) : undefined;
   });
 
-  const remoteAgentAdmin = createRemoteAgentAdmin(() => {
-    const server = activeServer();
-    const agent = activeAgent();
-    return server && agent ? { server, agentId: agent.id, updatedAt: agent.updatedAt ?? null } : null;
-  });
-  const remoteAgentSettings = remoteAgentAdmin.settings;
+  const composer = createAgentComposerProps(activeAgent);
+  const { remoteAgentAdmin, connectProvider } = composer;
 
   const clearActiveAgentContext = createMemo(() => {
     const agent = activeAgent();
@@ -274,72 +232,12 @@ export function WorkspaceConversation(props: { account: () => CentralAuthUser })
     return (taskId: string) => turnsPort().agent.compactTaskContext({ agentId: agent.id, taskId }, server.id);
   });
 
-  const conversationAgent = createMemo(() => {
-    const agent = activeAgent();
-    const settings = remoteAgentSettings();
-    const automation = remoteAgentAdmin.automation();
-    const busyMessageMode = remoteAgentAdmin.busyMessageMode();
-    const backupModels = remoteAgentAdmin.backupModels();
-    const usageLimitReturn = remoteAgentAdmin.usageLimitReturn();
-    const quickAcknowledgement = remoteAgentAdmin.quickAcknowledgement();
-    const memory = remoteAgentAdmin.memory();
-    const fastMode = remoteAgentAdmin.fastMode();
-    const ultrafast = remoteAgentAdmin.ultrafast();
-    const computerUse = remoteAgentAdmin.computerUse();
-    const allowNewChat = remoteAgentAdmin.allowNewChat();
-    return agent
-      ? {
-          ...agent,
-          ...(settings ? { access: settings.access } : {}),
-          ...(activeServer()?.kind === "remote" && automation !== undefined ? { allowAutomation: automation } : {}),
-          ...(activeServer()?.kind === "remote" && busyMessageMode ? { busyMessageMode } : {}),
-          ...(activeServer()?.kind === "remote" && backupModels ? { backupModels } : {}),
-          ...(activeServer()?.kind === "remote" && usageLimitReturn ? { usageLimitReturn } : {}),
-          ...(activeServer()?.kind === "remote" && quickAcknowledgement !== undefined ? { quickAcknowledgement } : {}),
-          ...(activeServer()?.kind === "remote" && memory !== undefined ? { memory } : {}),
-          ...(activeServer()?.kind === "remote" && typeof fastMode === "boolean" ? { fastMode, ultrafast } : {}),
-          ...(activeServer()?.kind === "remote" && computerUse !== undefined ? { computerUse } : {}),
-          ...(activeServer()?.kind === "remote" && allowNewChat !== undefined ? { allowNewChat } : {}),
-        }
-      : agent;
-  });
-  const permissionsEditable = () => activeServer()?.kind === "local" || remoteAgentSettings() !== null;
-
-  async function writeAgentPermissions(input: UpdateAgentAdminSettingsInput): Promise<void> {
-    if (activeServer()?.kind === "local") await agentsPort().agent.updateAgentAdminSettings(input);
-    else {
-      await remoteAgentAdmin.update(input);
-      const settings = remoteAgentSettings();
-      if (settings && activeAgent()?.id === input.agentId) approvalControls.adoptSettings(input.agentId, settings);
-    }
-  }
-  createEffect(
-    () => {
-      const agentId = activeAgent()?.id;
-      return { agentId, settings: agentId === undefined ? undefined : approvalControls.settingsOf(agentId) };
-    },
-    ({ agentId, settings }, previous) => {
-      if (agentId === undefined || settings === undefined) return;
-      if (previous?.agentId === agentId && previous.settings !== settings) remoteAgentAdmin.adopt(agentId, settings);
-    },
-  );
-
-  const activeAgentAutoApproves = () =>
-    activeServer()?.kind === "local" ? agentAutoApproves(activeAgent()?.id ?? "") : remoteAgentAdmin.autoApproves();
-
-  const activeAgentMode = () => {
-    const agent = conversationAgent();
-    if (!agent || activeServer()?.kind !== "local") return undefined;
-    const mode = agentModeOf(agent.id);
-    return (agent.access ?? DEFAULT_AGENT_ACCESS) === "workspace" && mode !== "plan" ? "auto" : mode;
-  };
-
   const composerSignIn = () => {
-    const provider = conversationAgent()?.provider;
+    const provider = composer.props.agent?.provider;
     return provider !== undefined && isKnownAgentProvider(provider) && connection.connectKind(provider) !== null;
   };
   const composerCodeSignIn = () => {
-    const provider = conversationAgent()?.provider;
+    const provider = composer.props.agent?.provider;
     return (
       composerSignIn() &&
       provider !== undefined &&
@@ -348,32 +246,11 @@ export function WorkspaceConversation(props: { account: () => CentralAuthUser })
     );
   };
 
-  async function updateConversationAgent(agentId: string, updates: Omit<UpdateAgentInput, "agentId">): Promise<void> {
-    if (activeServer()?.kind === "local") return updateAgent(agentId, updates);
-    await updateRemoteAgent(remoteAgentAdmin, { agentId, ...updates }, ({ agentId: id, ...rest }) =>
-      updateAgent(id, rest),
-    );
-  }
-
-  const providerDownloads = createMemo(
-    () =>
-      (activeServer()?.kind === "local" || providerAdminServerId() !== undefined) &&
-      providerRuntimeDownloadsAvailable(),
-  );
-  const manageProviders = createMemo(() => activeServer()?.kind === "local" || providerAdminServerId() !== undefined);
-  const openProviderSettings = (trigger: HTMLElement) => {
-    const server = activeServer();
-    if (server) openServerSettings(server.id, trigger, "providers");
-  };
   const manageBrowserProfiles = createMemo(() => serverCanAdminister(activeServer(), BROWSER_PROFILES_CAPABILITY));
   const openBrowserProfileSettings = (trigger: HTMLElement) => {
     const server = activeServer();
     if (server) openServerSettings(server.id, trigger, "browser-profiles");
   };
-  const localProviderDownloads = createMemo(
-    () => activeServer()?.kind === "local" && providerRuntimeDownloadsAvailable(),
-  );
-
   const usageLimited = (choice: AgentModelChoice) =>
     usageLimitedModels().some((limited) => sameAgentModelChoice(limited, choice));
   const providerFailed = (choice: AgentModelChoice) =>
@@ -471,10 +348,10 @@ export function WorkspaceConversation(props: { account: () => CentralAuthUser })
     modelOptions,
     providers: () => agentStatus().providers,
     limited: usageLimited,
-    update: updateConversationAgent,
+    update: composer.props.onUpdateAgent,
   });
   const usageLimitAsk = createMemo((): UsageLimitAskCardProps | undefined => {
-    const agent = conversationAgent();
+    const agent = composer.props.agent;
     if (!agent || !queues()[agent.id]?.deliveries.some((delivery) => delivery.status === "queued")) return undefined;
     return usageLimitAskFor(agent);
   });
@@ -487,9 +364,9 @@ export function WorkspaceConversation(props: { account: () => CentralAuthUser })
   return (
     <>
       <Conversation
+        {...composer.props}
         contextState={contextStates()[activeAgent()?.id ?? ""]}
         platform={platform.appInfo()?.platform}
-        onOpenMarketplace={() => setSkillsMarketplaceOpen(true)}
         connectors={connectors.active}
         onOpenMarketplaceApp={(request) => {
           setPendingPluginConnect(request.connect);
@@ -526,26 +403,13 @@ export function WorkspaceConversation(props: { account: () => CentralAuthUser })
         onOpenUsage={(trigger) => windowPage.openUsage(trigger, activeAgent()?.id)}
         agentStatus={panelAgentStatus()}
         agentsConnecting={agentListConnecting() || (remoteLoading() && activeServer()?.state === "online")}
-        accountUsage={withHostAccountUsage(auth.accountUsage(), hostAccountLimits())}
-        providerRuntimeStatuses={providerDownloads() ? providerRuntimeStatuses() : undefined}
-        customProviders={activeCustomProviders()}
         onUpdateCustomProvider={activeServer()?.kind === "local" ? localEndpoints.updateCustomProvider : undefined}
-        customAgents={activeServer()?.kind === "local" ? customAgents() : undefined}
-        onDownloadProvider={providerDownloads() ? downloadProviderRuntime : undefined}
-        onCancelProviderDownload={providerDownloads() ? cancelProviderRuntimeDownload : undefined}
-        onConnectProvider={localProviderDownloads() || providerAdminServerId() ? connectFromComposer : undefined}
-        canConnectProvider={(provider) => connection.connectKind(provider) !== null}
-        onSignInProvider={composerSignIn() ? connectFromComposer : undefined}
+        onSignInProvider={composerSignIn() ? connectProvider : undefined}
         onSignInWithCodeProvider={composerCodeSignIn() ? signInWithCode : undefined}
-        onManageProviders={manageProviders() ? openProviderSettings : undefined}
         onManageBrowserProfiles={manageBrowserProfiles() ? openBrowserProfileSettings : undefined}
         onOpenNotificationSettings={openNotificationLevels}
-        agent={conversationAgent()}
-        agents={agentList()}
-        mentionAgents={agentList().filter((agent) => !userPausedAgentIds().has(agent.id))}
         availableRoutineIds={activeRoutineIds()}
         routines={activeRoutines()}
-        modelOptions={modelOptions()}
         messages={activeMessages()}
         messageReferences={activeAgent() ? (conversations[activeAgent()?.id ?? ""]?.references ?? {}) : {}}
         missingMessageReferences={activeAgent() ? conversations[activeAgent()?.id ?? ""]?.missingReferences : undefined}
@@ -571,7 +435,6 @@ export function WorkspaceConversation(props: { account: () => CentralAuthUser })
         browserVisibilitySuspended={browserVisibilitySuspended()}
         workspaceCovered={windowPage.conversationCovered()}
         browserControlState={browserControlState()}
-        server={activeServer()}
         responseStyle={responseStyle()}
         presence={teamPresence()}
         currentUserEmail={props.account().email}
@@ -593,7 +456,6 @@ export function WorkspaceConversation(props: { account: () => CentralAuthUser })
         usageLimited={usageLimitsShown() ? usageLimited : undefined}
         providerFailed={usageLimitsShown() ? providerFailed : undefined}
         browserTakeover={activeBrowserTakeover()}
-        activeTurnId={activeAgent() ? activeTurns()[activeAgent()?.id ?? ""] : null}
         subagentTurnId={stoppableSubagentTurn(activeAgent())}
         activityDetail={activeAgent() ? turnProgress()[activeAgent()?.id ?? ""]?.detail : undefined}
         activityRunning={activeAgent() ? turnProgress()[activeAgent()?.id ?? ""]?.running : undefined}
@@ -602,7 +464,6 @@ export function WorkspaceConversation(props: { account: () => CentralAuthUser })
           return agentId ? backgroundWork()[backgroundWorkKey(agentId, taskId)] : undefined;
         }}
         turnStepLines={turnStepLines()}
-        skillsMarketplaceOpen={skillsMarketplaceOpen()}
         mcpSettingsOpen={skillsMarketplaceOpen()}
         globalOverlayOpen={
           globalSearchOpen() ||
@@ -617,7 +478,6 @@ export function WorkspaceConversation(props: { account: () => CentralAuthUser })
         onSelectAgent={selectAgent}
         agentWaits={agentWaits()}
         agentTakeoverTabIds={agentTakeoverTabs()}
-        onUpdateAgent={updateConversationAgent}
         onSetAgentAvatar={setAgentAvatar}
         onSendMessage={sendMessage}
         onMarkRead={() => markAgentMessagesRead()}
@@ -650,15 +510,12 @@ export function WorkspaceConversation(props: { account: () => CentralAuthUser })
         onPromptResolutionPresented={presentPromptResolution}
         onRespondToApproval={respondToApproval}
         mediaApproval={mediaApproval}
-        agentAutoApproves={activeAgentAutoApproves()}
-        agentMode={activeAgentMode()}
         remoteBackupModelsLoaded={remoteAgentAdmin.backupModels() !== undefined}
         remotePlanCardLoaded={remoteAgentAdmin.quickAcknowledgement() !== undefined}
         remoteBuiltinMemoryLoaded={remoteAgentAdmin.memory() !== undefined}
         remoteComputerUseLoaded={remoteAgentAdmin.computerUse() !== undefined}
         remoteNewChatLoaded={remoteAgentAdmin.allowNewChat() !== undefined}
         remoteBusyMessageModeLoaded={remoteAgentAdmin.busyMessageMode() !== undefined}
-        onUpdateAgentPermissions={permissionsEditable() ? writeAgentPermissions : undefined}
         defaultBusyMessageMode={
           activeServer()?.kind === "remote"
             ? remoteAgentAdmin.defaultBusyMessageMode()

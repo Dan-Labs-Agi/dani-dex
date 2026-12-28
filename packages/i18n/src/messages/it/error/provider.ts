@@ -98,7 +98,7 @@ export const messages = {
   "error.provider.removeDownloadsFailed": "Impossibile rimuovere i download della CLI di {providers}.",
   "error.provider.cliOverride": "Rimuovi l'override esplicito del percorso della CLI prima di aggiornare da Dani Dex.",
   "error.provider.runtimeUpdateIncomplete": "L'aggiornamento del runtime non è stato completato.",
-  "error.provider.downloadHttp": "Download del runtime non riuscito con HTTP {status}.",
+  "error.provider.downloadHttp": "Download del runtime non riuscito.",
   "error.provider.downloadNoData": "Il download del runtime non ha restituito dati.",
   "error.provider.downloadStalled":
     "Il download si è interrotto perché non sono arrivati dati per un minuto. Controlla la connessione a internet, poi riprova.",
@@ -107,7 +107,7 @@ export const messages = {
   "error.provider.runtimeReplacing": "Impossibile installare il runtime perché un'altra istanza lo sta sostituendo.",
   "error.provider.runtimeFilesInUse":
     "Impossibile installare il runtime perché un altro programma ha aperto i suoi file. Chiudilo e riprova.",
-  "error.provider.metadataHttp": "Download dei metadati del runtime non riuscito con HTTP {status}.",
+  "error.provider.metadataHttp": "Download dei metadati del runtime non riuscito.",
   "error.provider.metadataIntegrity": "I metadati del runtime non hanno superato il controllo di integrità.",
   "error.provider.diskSpace": "Non c'è abbastanza spazio libero su disco per questo provider.",
   "error.provider.unexpectedVersion": "Il runtime del provider ha restituito una versione inattesa.",
@@ -124,7 +124,7 @@ export const messages = {
   "error.provider.releaseNoDownload": "La release di {name} non ha un download verificabile.",
   "error.provider.releaseSizeUnknown": "Il download della release non ha una dimensione nota.",
   "error.provider.releaseMetadataNotObject": "I metadati della release non sono un oggetto JSON.",
-  "error.provider.releaseCheckHttp": "Il controllo della release non è riuscito con HTTP {status}.",
+  "error.provider.releaseCheckHttp": "Il controllo della release non è riuscito.",
   "error.provider.releaseMetadataTooLarge": "I metadati della release sono troppo grandi.",
   "error.provider.idInvalid": "L'ID di un provider deve contenere lettere minuscole, cifre, `-` o `_`.",
   "error.provider.baseUrlInvalid": "L'URL di base non è un URL.",

@@ -178,12 +178,7 @@ const uiActionSchema = z.strictObject({
 const uiStringOptionsSchema = (max: number) => z.array(uiLabelSchema).min(1).max(max);
 
 export const routineReportFailureToolSchema = z.object({
-  reason: z
-    .string()
-    .trim()
-    .min(1)
-    .max(INPUT_LIMITS.routineFailureReason)
-    .describe("Why the task could not be done, in one short sentence."),
+  reason: z.string().trim().min(1).max(INPUT_LIMITS.routineFailureReason).describe("Why, in one short sentence."),
 });
 
 export const ACKNOWLEDGE_REQUEST_ACTIONS = { start: "start", alternative: "alternative", cancel: "cancel" } as const;
@@ -209,7 +204,7 @@ export const acknowledgeRequestToolSchema = z.object({
 });
 
 export const askUiToolSchema = z.object({
-  blockId: uiBlockIdSchema.optional().describe("Your id for this block. dani-dex makes one when you omit it."),
+  blockId: uiBlockIdSchema.optional().describe("Omit for an automatic id."),
   block: z.strictObject({
     type: z.literal("confirm"),
     title: uiTextSchema(UI_BLOCK_LIMITS.title),
@@ -338,7 +333,7 @@ export const DANI_DEX_TOOL_DEFINITIONS: readonly DaniDexToolDefinition[] = [
   {
     name: "attach_files_to_response",
     description:
-      'Attach existing local files, such as screenshots, charts, reports or ZIP archives, to the current response for the user. dani-dex copies each file and shows image previews in the conversation. Pass folder, such as "Reports/2026", only when the user or your instructions name a Library folder; a missing folder is made.',
+      'Attach existing local files, such as charts, reports or ZIP archives, to the current response. dani-dex copies each file and shows image previews. Pass folder, such as "Reports/2026", only when the user or your instructions name a Library folder; a missing folder is made.',
     shape: {
       paths: z.array(z.string().min(1).max(INPUT_LIMITS.path)).min(1).max(INPUT_LIMITS.attachments),
       folder: libraryFolderArgument.optional(),
@@ -509,7 +504,7 @@ export const DANI_DEX_TOOL_DEFINITIONS: readonly DaniDexToolDefinition[] = [
   {
     name: "update_agents",
     description:
-      "Give several local dani-dex agents the same provider, model, reasoning effort, access, Computer Use, or notifications setting in one call, from the user's request. Each agent gets the checks of update_profile and its own change, one after the other. A failure for one agent does not stop the others and does not undo the earlier changes. The result has updated and failed counts and, for each agent id, ok with its new settings or the error. A provider or model that list_models does not list fails the whole call. Tell the user which agents failed and why. You can restrict access to workspace and turn Computer Use off; only the user can widen them again. Call list_models before you change a model.",
+      "Give several local dani-dex agents the same provider, model, reasoning effort, access, Computer Use, or notifications setting in one call, from the user's request. Each agent gets the checks of update_profile and its own change, one after the other. A failure for one agent does not stop the others and does not undo the earlier changes. The result has updated and failed counts and, for each agent id, ok with its new settings or the error. A provider or model that list_models does not list fails the whole call. Tell the user which agents failed and why. You can restrict access to workspace and turn Computer Use off. computerUse true shows the owner one card for all the agents, for yourself too; only the user can widen access again. Call list_models before you change a model.",
     shape: updateAgentsToolSchema.shape,
   },
   {
@@ -642,7 +637,7 @@ export const DANI_DEX_TOOL_DEFINITIONS: readonly DaniDexToolDefinition[] = [
   {
     name: ROUTINE_REPORT_FAILURE_TOOL,
     description:
-      "Only in a routine run whose task could not be done, such as when a server, file or service it needs is not available. dani-dex ends the run as failed with your reason. Still give your answer. Not when the task was done, also when its result is bad news.",
+      "Only in a routine run whose task could not be done, such as when a needed server, file or service is not available. The run ends as failed with your reason. Still give your answer. Not for a done task with bad news.",
     shape: routineReportFailureToolSchema.shape,
   },
   {
@@ -666,7 +661,7 @@ export const DANI_DEX_TOOL_DEFINITIONS: readonly DaniDexToolDefinition[] = [
   {
     name: START_TASK_TOOL,
     description:
-      "Start a task: a separate conversation of yours that runs beside this chat, at the same time, with its own context. The brief is its first message: write everything it needs, because it does not see this chat. Its final answer comes back to this chat as a task report. Only your own chat can start a task.",
+      "Start a task: your own separate conversation that runs at the same time as this chat. The brief is its first message: write everything it needs, because it does not see this chat. Its final answer comes back to this chat as a task report. Only your own chat can start a task.",
     shape: startTaskToolSchema.shape,
   },
   {
@@ -694,7 +689,7 @@ export const DANI_DEX_TOOL_DEFINITIONS: readonly DaniDexToolDefinition[] = [
   {
     name: "forget_memory",
     description:
-      "Stage deletion of one saved memory when the user asks you to forget it, or when it is stale or merged into another memory and you need room under the memory limit. The change commits only if the current turn completes.",
+      "Stage deletion of one saved memory: when the user asks, or when it is stale or merged and you need room under the memory limit. Commits only if the turn completes.",
     shape: { memoryId: z.string().min(1) },
   },
   {
@@ -796,7 +791,7 @@ export const DANI_DEX_TOOL_DEFINITIONS: readonly DaniDexToolDefinition[] = [
   {
     name: "suggest_marketplace_app",
     description:
-      "Call this when the user needs an outside service, such as Notion or Slack, and your shell or browser cannot do it. It shows a card in the chat to connect the app; only the user connects it. For an installed app, it tests it and returns the fix, such as a Sign in card or setup steps. An unknown name returns the list of apps.",
+      "Call this when the user needs an outside service that your shell or browser cannot do. It shows a card to connect the app; only the user connects it. It tests an installed app and returns the fix, such as a Sign in card or setup steps. An unknown name returns the list of apps.",
     shape: {
       app: z.string().min(1).max(63).describe("The app id, such as notion or brave-search."),
     },
@@ -804,15 +799,13 @@ export const DANI_DEX_TOOL_DEFINITIONS: readonly DaniDexToolDefinition[] = [
   {
     name: "connect_apps",
     description:
-      "Call this when the user wants to connect apps or asks which apps are connected, or when a task needs an account in an app such as Gmail, Notion, Linear or Jira. It shows one card in the chat with each app, its real status and Connect buttons, and it returns the statuses. The user connects there; dani-dex opens each sign-in, waits for it, and sends you a message when it is done.",
+      "Call this to connect apps, to see which are connected, or when a task needs an account in an app such as Gmail or Jira. One card shows each app with its status and a Connect button, and you get the statuses. The user connects there; dani-dex messages you when it is done.",
     shape: {
       apps: z
         .array(z.string().min(1).max(100))
         .min(1)
         .max(20)
-        .describe(
-          "The apps by name or id, such as gmail or Google Calendar. Give all apps of the request in one call, also the ones that are already connected.",
-        ),
+        .describe("Names or ids of all apps of the request, also connected ones."),
     },
   },
   {
@@ -911,7 +904,7 @@ export const DANI_DEX_TOOL_DEFINITIONS: readonly DaniDexToolDefinition[] = [
       expectsReply: z
         .boolean()
         .describe(
-          "True, the default, for a request, question or delegated task: dani-dex sends the recipient's result back. False for information that the recipient must not answer, such as a status or your own reply to a task; it ends the exchange.",
+          "True, the default, for a request, question or task: dani-dex sends the result back. False for information that needs no answer, such as a status or your reply to a task; it ends the exchange.",
         )
         .optional(),
     },

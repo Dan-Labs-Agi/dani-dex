@@ -15,6 +15,11 @@ export type DeepLink =
   | { kind: "discord-guild"; nonce: string; grant: string }
   | { kind: "near-signature"; nonce: string; data: string };
 
+export type RendererDeepLink = Exclude<
+  DeepLink,
+  { kind: "account-auth" | "mcp-auth" | "slack-workspace" | "discord-guild" | "near-signature" }
+>;
+
 export const MCP_OAUTH_REDIRECT_URL = "openbot://mcp-auth";
 
 const MCP_OAUTH_HOST = "mcp-auth";
@@ -92,4 +97,22 @@ export function findDeepLink(values: string[], options: InviteLinkOptions = {}):
     if (link) return link;
   }
   return null;
+}
+
+export function isDeepLinkKind<Kind extends RendererDeepLink["kind"]>(
+  link: RendererDeepLink,
+  kind: Kind,
+): link is Extract<RendererDeepLink, { kind: Kind }> {
+  return link.kind === kind;
+}
+
+export function takeRendererDeepLink(link: DeepLink | null): RendererDeepLink | null {
+  return link &&
+    link.kind !== "account-auth" &&
+    link.kind !== "mcp-auth" &&
+    link.kind !== "slack-workspace" &&
+    link.kind !== "discord-guild" &&
+    link.kind !== "near-signature"
+    ? link
+    : null;
 }

@@ -5,8 +5,8 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { AGENT_PROVIDERS, type AgentEvent, PLAN_CONTINUATION_ITEM_TYPE } from "@dani-dex/contracts/ipc";
-import { Effect } from "effect";
-import type { AgentBrowserHost } from "../../../src/backend/agent/turns/turn-lifecycle";
+import type { FakeTurn, LoggedTurn, StepStatus, Verdict } from "./plan-continuation-e2e-support";
+import { browser, plan, verdicts, waitFor } from "./plan-continuation-e2e-support";
 
 const OUT = resolve(import.meta.dirname, "../../../.dani-build/plan-continuation-e2e");
 const root = await mkdtemp(join(tmpdir(), "dani-dex-plan-continuation-"));
@@ -29,31 +29,6 @@ const { runCauseEffect } = await import("../../../src/backend/effect-boundary");
 const { MailboxStore } = await import("../../../src/backend/stores/mailbox-store");
 const { DaniDexDatabase } = await import("../../../src/backend/dani-dex-database");
 const { writeAgentGoal } = await import("../../../src/backend/agent/goals/agent-goal");
-
-type StepStatus = "pending" | "inProgress" | "completed";
-
-interface FakeTurn {
-  steps: [string, StepStatus][];
-  answer?: string;
-  noAnswer?: boolean;
-  delayMs?: number;
-  holdUntil?: string;
-  background?: string;
-  later?: string;
-  commands?: string[];
-  files?: string[];
-  fileStatus?: "failed";
-  calls?: { tool: string; arguments: Record<string, string | string[] | boolean> }[];
-}
-
-const plan = (...turns: FakeTurn[]) =>
-  `<<PLAN${JSON.stringify(turns).replaceAll("<", "\\u003c").replaceAll(">", "\\u003e")}PLAN>>`;
-
-type Verdict =
-  | { verdict: "done" | "continue" | "user" | "blocked" | "waiting"; missing?: string; delayMs?: number }
-  | string;
-
-const verdicts = (...answers: Verdict[]) => `<<VERDICT${JSON.stringify(answers)}VERDICT>>`;
 
 const FAKE_CODEX = `#!/usr/bin/env node
 const fs = require("node:fs");
@@ -206,46 +181,6 @@ const report: {
   notChecked: ["a message sent in the short gap before a continuation starts (check 7 covers the same rule)"],
   passed: false,
 };
-
-const unused = () => Effect.die(new Error("Not used by this check."));
-const browser: AgentBrowserHost = {
-  listTabs: () => [],
-  toolCanUseTab: () => false,
-  beginTakeover: unused,
-  endTakeover: () => {},
-  resolveUploadTarget: unused,
-  handleDynamicTool: unused,
-  userControlTabFor: () => null,
-  awaitUserControlRelease: unused,
-  onChanged: () => () => {},
-  onControlChanged: () => () => {},
-  onDocumentChanged: () => () => {},
-  clearControls: () => {},
-  endControl: () => {},
-  close: () => Effect.void,
-  clearAgentSession: () => Effect.void,
-  shareTab: () => undefined,
-  unshareThread: () => undefined,
-  agentTab: () => null,
-};
-
-async function waitFor<T>(label: string, read: () => T | null | undefined | false, timeoutMs = 20_000): Promise<T> {
-  const deadline = Date.now() + timeoutMs;
-  for (;;) {
-    const value = read();
-    if (value) return value;
-    if (Date.now() > deadline) throw new Error(`Timed out waiting for ${label}.`);
-    await new Promise((done) => setTimeout(done, 25));
-  }
-}
-
-interface LoggedTurn {
-  method: string;
-  threadId: string;
-  turnId: string;
-  note: boolean;
-  text: string;
-}
 
 function loggedTurns(): LoggedTurn[] {
   let text = "";

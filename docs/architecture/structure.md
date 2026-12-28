@@ -36,6 +36,7 @@ src/
     migrations/      Frozen migration files; keep their paths and contents unchanged
   main/              Electron lifecycle, trusted IPC, host server, and operating-system adapters
     ipc/             Trusted IPC handlers grouped by contract domain
+    agent-cursors/   Named cursors of the agents, from the events of any computer-use engine
     computer-use/    Desktop teaching, native input, and Computer Use services
     providers/       Desktop provider configuration, discovery, and sign-in
     remote-servers/  Joined-server adapters and state
@@ -260,7 +261,9 @@ always shows `rail`, so the web client and its phone layout keep the icon rail. 
   chats of a folder is on its closed header; the number in the filter menu counts the chats that agree with
   the filter. The styles are in `one-sidebar.css` and `one-sidebar-rows.css`.
 - `rail`: the icon rail with the list beside it, the tabs above the list, and rows of 62 px with the role,
-  the time and the last message.
+  the time and the last message. Marketplace and the usage ring stand in the top group of the rail. The foot has two
+  buttons: the account and the server. The account button opens the same menu as the account row of `one`
+  (`AccountRow.tsx`), so Settings, Usage, Help, Send feedback and Sign out are there.
 
 Desktop sidebar persistence stays in `sidebar-pins-storage.ts` and `sidebar-sections-storage.ts`.
 The main conversation controller, application contexts, and platform adapters stay in the

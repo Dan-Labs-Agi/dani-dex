@@ -19,7 +19,7 @@ export const messages = {
   "error.auth.serviceUnreachable":
     "Dani Dex hesap hizmetine ulaşamadı. Bağlantınızı kontrol edin, ardından tekrar deneyin.",
   "error.auth.serviceTimeout": "Hesap hizmeti zamanında yanıt vermedi. Tekrar deneyin.",
-  "error.auth.serviceStatus": "Hesap hizmeti bir hata döndürdü ({status}). Daha sonra tekrar deneyin.",
+  "error.auth.serviceStatus": "Hesap hizmeti bir hata döndürdü. Daha sonra tekrar deneyin.",
   "error.auth.invalidHostedServer": "Hesap hizmeti geçersiz bir barındırılan sunucu döndürdü.",
   "error.auth.invalidServerClaim": "Hesap hizmeti geçersiz bir sunucu kodu döndürdü.",
   "error.auth.codeNotSent": "Dani Dex giriş kodunu gönderemedi.",

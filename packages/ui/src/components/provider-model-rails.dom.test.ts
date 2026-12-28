@@ -37,7 +37,15 @@ describe("provider model rails", () => {
           },
           text,
         );
-        expect(rails.railKeys().slice(0, 4)).toEqual(["custom:dani-model", "claude", "codex", "openrouter"]);
+        expect(rails.railKeys().slice(0, 6)).toEqual([
+          "custom:dani-model",
+          "claude",
+          "codex",
+          "opencode",
+          "kilocode",
+          "openrouter",
+        ]);
+        expect(rails.entryName("custom:dani-free")).toBe("Model 1");
         expect(rails.railKeys()).not.toContain("custom:dani-free-retired");
         // The cloud endpoint is retired with the Model 2 removal, so a leftover entry is hidden like any other
         // retired route rather than offered as a second row.

@@ -50,7 +50,14 @@ import { type ApplicationServices, createApplicationServices } from "./applicati
 import { type BackgroundTray, createBackgroundTray } from "./background-tray";
 import { guardConsoleOutput } from "./console-output";
 import { receiveDaniAccountAuthToken } from "./dani-account";
-import { type DeepLink, findDeepLink, parseDeepLink } from "./deep-link-router";
+import {
+  type DeepLink,
+  findDeepLink,
+  isDeepLinkKind,
+  parseDeepLink,
+  type RendererDeepLink,
+  takeRendererDeepLink,
+} from "./deep-link-router";
 import { requestNotificationPermission, showRetainedNotification } from "./desktop-notifications";
 import {
   developmentUserDataName,
@@ -496,10 +503,6 @@ let systemSessionEnding = false;
 let systemSessionEndFlushStarted = false;
 let relaunchRequested = false;
 let quitStarted = false;
-type RendererDeepLink = Exclude<
-  DeepLink,
-  { kind: "account-auth" | "mcp-auth" | "slack-workspace" | "discord-guild" | "near-signature" }
->;
 
 let pendingDeepLink: RendererDeepLink | null = takeRendererDeepLink(findDeepLink(process.argv, inviteLinkOptions));
 let deepLinkReceiverReady = false;
@@ -1405,24 +1408,6 @@ function takePendingDeepLink<Kind extends RendererDeepLink["kind"]>(
   if (!link || !isDeepLinkKind(link, kind)) return null;
   pendingDeepLink = null;
   return link;
-}
-
-function isDeepLinkKind<Kind extends RendererDeepLink["kind"]>(
-  link: RendererDeepLink,
-  kind: Kind,
-): link is Extract<RendererDeepLink, { kind: Kind }> {
-  return link.kind === kind;
-}
-
-function takeRendererDeepLink(link: DeepLink | null): RendererDeepLink | null {
-  return link &&
-    link.kind !== "account-auth" &&
-    link.kind !== "mcp-auth" &&
-    link.kind !== "slack-workspace" &&
-    link.kind !== "discord-guild" &&
-    link.kind !== "near-signature"
-    ? link
-    : null;
 }
 
 function receiveNearSignature(link: Extract<DeepLink, { kind: "near-signature" }>): void {

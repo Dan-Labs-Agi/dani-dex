@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -135,7 +135,6 @@ import type {
   UpdateChannelRoutineInput,
   UpdateQueuedMessageInput,
   UpdateRoutineInput,
-  VoiceLiveEvent,
   VoiceLiveSession,
   VoiceLiveStart,
   WithdrawFeedbackInput,
@@ -171,12 +170,8 @@ import {
   SKILL_EVENT_ITEM_TYPE_PREFIX,
   sameAgentBrowserProfile,
   sameAgentModelChoice,
-  WORKFLOW_CATALOG_PROVIDERS,
   WORKFLOW_MEDIA_CATALOG_MAX,
-  WORKFLOW_MEDIA_SERVICE_ACCOUNT_MAX,
-  WORKFLOW_MEDIA_SERVICE_ACCOUNT_NAME_MAX,
   WORKFLOWS_USAGE_ID,
-  type WorkflowCatalogProvider,
   type WorkflowCatalogSource,
   type WorkflowMediaCatalog,
   type WorkflowMediaCredits,
@@ -202,7 +197,7 @@ import {
 } from "@dani-dex/contracts/ui-blocks";
 import { sourceText } from "@dani-dex/i18n/source";
 import { createDaniDexLogger, redactText, toLogValue } from "@dani-dex/logging";
-import { workflowMediaCreditsOf, workflowMediaProvidersOf } from "@dani-dex/team-client/workflow-decoding";
+import { workflowMediaProvidersOf } from "@dani-dex/team-client/workflow-decoding";
 import { type CauseCode, classifyFailure, isCauseCode } from "@dani-dex/telemetry";
 import { Cause, Deferred, Effect, Exit, Fiber, Result, Schema, Scope, Semaphore } from "effect";
 import type { AgentTables } from "../agent-data/agent-tables";
@@ -235,7 +230,7 @@ import {
   operatorSendRole,
 } from "../operator/operator-chat";
 import type { BundledProviderExecutables } from "../process/cli";
-import { activeInstallerStage, canConfineProcesses } from "../process/process-confinement";
+import { activeInstallerStage } from "../process/process-confinement";
 import {
   type AppServerNotification,
   decodeRecordResponse,
@@ -246,7 +241,6 @@ import {
 } from "../protocol";
 import { type AgentProvider, fixedContextCompaction } from "../providers/agent-client";
 import type { SignInRegion } from "../providers/kimi/kimi-region";
-import type { CustomProviderConfig } from "../providers/opencode/opencode-config";
 import { NO_PROVIDER_CREDENTIALS, requireProviderDriver } from "../providers/provider-drivers";
 import { providerHistoryPersistence } from "../providers/provider-history-persistence";
 import { shortenDiagnostic } from "../providers/stderr-diagnostics";
@@ -267,9 +261,9 @@ import { type MailboxStore, MESSAGING_LANE } from "../stores/mailbox-store";
 import type { SidebarLayoutStore } from "../stores/sidebar-layout-store";
 import { extractJsonObject } from "../structured-output";
 import { CreditMediaWorkflows } from "../workflows/credit-media";
-import { generateHiggsfieldMedia, HIGGSFIELD_MCP_HOST, readHiggsfieldCredits } from "../workflows/higgsfield-media";
+import { generateHiggsfieldMedia } from "../workflows/higgsfield-media";
 import { WorkflowMediaCatalogCache } from "../workflows/media-catalog";
-import { generateSunraMedia, readSunraCredits, SUNRA_MCP_HOST } from "../workflows/sunra-media";
+import { generateSunraMedia } from "../workflows/sunra-media";
 import type { WorkflowTools } from "../workflows/workflow-tools";
 import { type MediaImageRole, type MediaPictureRole, mediaInputText } from "../workflows/workflow-walk";
 import type { WorkflowRunEnd } from "../workflows/workflows";
@@ -281,7 +275,32 @@ import {
   type ImportHistoryThreadInput,
 } from "./agent-history-transfer";
 import { AgentLifecycleFailed, failureMessages, lifecycleStep, settleLifecycleTasks } from "./agent-service-lifecycle";
-import type { AgentServiceOptions } from "./agent-service-options";
+import type { AgentServiceEvents, AgentServiceOptions, AgentUpdate, WorkflowModelInput } from "./agent-service-options";
+import {
+  agentCreateKey,
+  agentModelChoice,
+  CODEX_IDLE_SESSION_LIMIT,
+  CODEX_SESSION_IDLE_RELEASE_MS,
+  FROM_CHROME_LIMIT,
+  isDaniRouteModel,
+  LIVE_VOICE_RELAYED_LIMIT,
+  localWorkspaceAccess,
+  logUnlistedEndpoints,
+  MAX_SECTION_TEAMMATES,
+  type ModelMove,
+  PARTIAL_LIST_RECHECK_MS,
+  POOL_READ_INTERVAL_MS,
+  PROVIDER_ACCOUNT_REMOVAL_POLL_MS,
+  PROVIDER_BOUND_UPDATE_KEYS,
+  RUNTIME_UPDATE_KEYS,
+  stopKey,
+  TASK_STOP_WAIT_MS,
+  USER_SEND_RETRY_WINDOW_MS,
+  usageLimitOf,
+  userSendKey,
+  withoutRuntimeFields,
+  workspaceOnlyUnavailable,
+} from "./agent-service-rules";
 import {
   type ApprovalResponder,
   AttentionRegistry,
@@ -295,13 +314,7 @@ import { DeltaBuffer } from "./conversation/delta-buffer";
 import { MessageDeletion } from "./conversation/message-deletion";
 import { MessagePins } from "./conversation/message-pins";
 import { SIDE_QUESTION_CHAT_MESSAGES, sideQuestionPrompt } from "./conversation/side-question";
-import {
-  agentProviderAccount,
-  isRequestTimeout,
-  providerForAgent,
-  providerLabel,
-  type ToolUsageSignal,
-} from "./conversation/thread-items";
+import { agentProviderAccount, isRequestTimeout, providerForAgent, providerLabel } from "./conversation/thread-items";
 import { type RuntimeRefreshTiming, ThreadLifecycle } from "./conversation/thread-lifecycle";
 import { agentNamesById, displayMessageReferences, type TagReferenceSource } from "./delivery/delivery-content";
 import { DrainScheduler } from "./delivery/drain-scheduler";
@@ -309,7 +322,7 @@ import { MailboxSync } from "./delivery/mailbox-sync";
 import { QueueControls } from "./delivery/queue-controls";
 import type { AgentMessageSteer } from "./delivery/sent-delivery";
 import { DuplicationGate, toAgentDuplicationFailed } from "./duplication-gate";
-import type { FailureContext, FailureSignal } from "./failure-signal";
+import type { FailureContext } from "./failure-signal";
 import { FeedbackWithdrawal } from "./feedback-withdrawal";
 import { type FinishCheckInput, FinishCheckResult, finishCheckPrompt } from "./finish-check";
 import {
@@ -326,7 +339,7 @@ import { HostedSiteCoordinator } from "./hosting/hosted-site-coordinator";
 import { ContextCompaction, compactsOnRequest } from "./instructions/context-compaction";
 import type { SectionTeammates } from "./instructions/developer-instructions";
 import { InstructionsChanges } from "./instructions/instructions-changes";
-import { confinedWritesAllowed, effectiveAgentFolders } from "./instructions/workspace-sandbox";
+import { confinedWritesAllowed } from "./instructions/workspace-sandbox";
 import { AttachmentGateway } from "./media/attachment-gateway";
 import { ImageGenRuntime } from "./media/image-gen-runtime";
 import {
@@ -339,6 +352,7 @@ import {
   imageGenerationUsageLimited,
 } from "./media/image-generation";
 import { LiveVoice, type LiveVoiceOwner, type LiveVoiceRelayed, type LiveVoiceReply } from "./media/live-voice";
+import { mediaServiceAccounts, mediaSignIn, mediaStepSignIn, readServiceCredits } from "./media/media-service-accounts";
 import { AgentMemories } from "./memory/agent-memories";
 import { MemoryHold } from "./memory/memory-hold";
 import { MEMORY_REVIEW_MESSAGES, MemoryReview } from "./memory/memory-review";
@@ -371,6 +385,7 @@ import {
   startingModel,
   workflowProvider,
 } from "./providers/model-choice";
+import { modelSwitchNote } from "./providers/model-switch-note";
 import { DANI_WAIT_ROUTE, providerWaitReason } from "./providers/model-tools";
 import { pickPoolAccount, pickSpreadPoolAccount } from "./providers/provider-account-pool";
 import { isBalanceDiagnostic, isPlanLimitDiagnostic, providerResetDelayMs } from "./providers/provider-diagnostics";
@@ -388,7 +403,7 @@ import { removeWebhookSecretKey } from "./routines/webhook-routine-tool";
 import type { AgentLibraryFolders } from "./skills/library-folder-tools";
 import { routedSkillLine } from "./skills/skill-router";
 import type { LocalSkillTools } from "./skills/skill-tools";
-import { type CreditMediaReport, CreditMediaTools, DEFAULT_MEDIA_APPROVAL_CREDITS } from "./tools/credit-media-tools";
+import { CreditMediaTools, DEFAULT_MEDIA_APPROVAL_CREDITS } from "./tools/credit-media-tools";
 import { DaniDexToolRouter } from "./tools/dani-dex-tool-router";
 import { McpGateway, type TestMcpServerOptions } from "./tools/mcp-gateway";
 import { agentFallbackMcpServers, mcpServersFromGateway } from "./tools/mcp-tools";
@@ -397,12 +412,12 @@ import { ToolOperationFailed, toToolOperationFailed } from "./tools/tool-operati
 import { BootRecovery } from "./turns/boot-recovery";
 import { buildRuntimeSnapshot } from "./turns/runtime-snapshot";
 import { SessionSettings } from "./turns/session-settings";
-import { threadToSteerAfterStart } from "./turns/steer-after-start";
+import { recordFailedStop, threadToSteerAfterStart } from "./turns/steer-after-start";
 import { TurnContext } from "./turns/turn-context";
 import { type AgentBrowserHost, FAILOVER_CAUSES, isStreamingDelta, TurnLifecycle } from "./turns/turn-lifecycle";
 import { WarmGenerations } from "./turns/warm-generations";
 import { sideSessionUsageObserver, workflowUsageObserver } from "./usage/usage-collection";
-import { toUsageReadFailed, UsageLimitGate, type UsageLimitKey } from "./usage/usage-limit-gate";
+import { toUsageReadFailed, UsageLimitGate } from "./usage/usage-limit-gate";
 import { workflowGenerationError, workflowMediaAnswerError, workflowMediaError } from "./workflow-generation-error";
 
 export { AgentLifecycleFailed } from "./agent-service-lifecycle";
@@ -412,63 +427,11 @@ const logger = createDaniDexLogger("agent-service");
 const routingLogger = createDaniDexLogger("channel-routing");
 const errorLogger = createDaniDexLogger("agent-error");
 
-const MEDIA_SERVICE_HOSTS: Readonly<Record<WorkflowCatalogProvider, string>> = {
-  sunra: SUNRA_MCP_HOST,
-  higgsfield: HIGGSFIELD_MCP_HOST,
-};
-const MEDIA_SERVICE_NAMES: Readonly<Record<WorkflowCatalogProvider, string>> = {
-  sunra: "Sunra",
-  higgsfield: "Higgsfield",
-};
-
 const DEFAULT_BUNDLED_EXECUTABLES: BundledProviderExecutables = { claude: null, grok: null };
 
 export type { ResolvedSharedFile } from "../skills/workspace-paths";
 export type { RoutineMutationOptions } from "./routines/routine-scheduler";
 export type { TestMcpServerOptions } from "./tools/mcp-gateway";
-
-interface AgentServiceEvents {
-  failure: [failure: FailureSignal];
-  event: [event: AgentEvent, memberId?: string];
-  toolUsage: [usage: ToolUsageSignal];
-  workflowRun: [end: WorkflowRunEnd];
-  creditMedia: [report: CreditMediaReport];
-  liveVoice: [event: VoiceLiveEvent, memberId: string | null];
-}
-
-const USER_SEND_RETRY_WINDOW_MS = 24 * 60 * 60 * 1000;
-const LIVE_VOICE_RELAYED_LIMIT = 50;
-const FROM_CHROME_LIMIT = 200;
-
-function userSendKey(sender: ConversationMessageSender | undefined, agentId: string, clientMessageId: string): string {
-  return `user-send:${createHash("sha256")
-    .update(JSON.stringify([sender?.id ?? null, agentId, clientMessageId]))
-    .digest("hex")}`;
-}
-
-function agentCreateKey(sender: ConversationMessageSender | undefined, operationId: string): string {
-  return `agent-create:${createHash("sha256")
-    .update(JSON.stringify([sender?.id ?? null, operationId]))
-    .digest("hex")}`;
-}
-const MAX_SECTION_TEAMMATES = 32;
-const TASK_STOP_WAIT_MS = 15_000;
-const PARTIAL_LIST_RECHECK_MS = 5_000;
-const CODEX_SESSION_IDLE_RELEASE_MS = 5 * 60_000;
-const CODEX_IDLE_SESSION_LIMIT = 1;
-
-export type AgentUpdate = UpdateAgentInput & {
-  ownBrowserSession?: boolean;
-  browserProfileId?: string | null;
-  additionalFolders?: string[];
-  excludedFolders?: string[];
-};
-
-interface WorkflowModelInput {
-  provider: AgentProvider | null;
-  model: string | null;
-  effort: AgentReasoningEffort | null;
-}
 
 export class AgentService extends EventEmitter<AgentServiceEvents> {
   readonly channels: ChannelService;
@@ -623,7 +586,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       },
     });
     this.#mediaCatalog = new WorkflowMediaCatalogCache({
-      signIn: (provider) => this.#mediaSignIn(provider),
+      signIn: (provider) => mediaSignIn(this.#mcp, provider),
       warn: (message, details) => logger.warn(message, details),
     });
     this.#creditMedia = options.creditMedia
@@ -2868,9 +2831,10 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     return this.#mcpServersFor(this.#mcp.enabled(), agentId);
   }
 
-  #mcpServersFor(configs: readonly McpServerConfig[], agentId: string | null | undefined): McpServerConfig[] {
+  #mcpServersFor(shared: readonly McpServerConfig[], agentId: string | null | undefined): McpServerConfig[] {
+    const configs = this.#mcp.forAgent(shared, agentId ? this.#store.get(agentId) : null);
     const allows = this.#mcpAgentAccess;
-    if (agentId === undefined || !allows) return [...configs];
+    if (agentId === undefined || !allows) return configs;
     const saved = new Set(this.#mcp.list().map((server) => server.id));
     return configs.filter((config) => !saved.has(config.id) || allows(config.id, agentId));
   }
@@ -3170,39 +3134,6 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     ),
   ).bind(this);
 
-  #mediaSignIn(provider: WorkflowCatalogProvider) {
-    return this.#mcp.serviceSignIn(MEDIA_SERVICE_HOSTS[provider]);
-  }
-
-  #mediaServiceAccounts() {
-    const perService = Math.floor(WORKFLOW_MEDIA_SERVICE_ACCOUNT_MAX / WORKFLOW_CATALOG_PROVIDERS.length);
-    return WORKFLOW_CATALOG_PROVIDERS.flatMap((provider) =>
-      this.#mcp
-        .serviceSignIns(MEDIA_SERVICE_HOSTS[provider])
-        .slice(0, perService)
-        .map((signIn) => ({
-          provider,
-          signIn,
-          account: {
-            provider,
-            id: signIn.id,
-            name: signIn.name?.slice(0, WORKFLOW_MEDIA_SERVICE_ACCOUNT_NAME_MAX) ?? null,
-          },
-        })),
-    );
-  }
-
-  #mediaStepSignIn(provider: WorkflowCatalogProvider, account: string | null) {
-    const signIn = this.#mcp.serviceSignIn(MEDIA_SERVICE_HOSTS[provider], account);
-    return account !== null && !signIn
-      ? Effect.fail(
-          new ProfileGenerationFailed({
-            cause: new Error(sourceText("error.provider.accountNotFound", { provider: MEDIA_SERVICE_NAMES[provider] })),
-          }),
-        )
-      : Effect.succeed(() => this.#mcp.serviceSignIn(MEDIA_SERVICE_HOSTS[provider], account));
-  }
-
   readonly workflowMediaCatalog = Effect.fn("AgentService.workflowMediaCatalog")(function* (
     this: AgentService,
     only?: WorkflowCatalogSource,
@@ -3239,7 +3170,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
 
   workflowMediaProviders(): WorkflowMediaProviders {
     return {
-      ...workflowMediaProvidersOf(this.#mediaServiceAccounts().map(({ account }) => account)),
+      ...workflowMediaProvidersOf(mediaServiceAccounts(this.#mcp).map(({ account }) => account)),
       openbot: this.#creditMedia?.available() === true,
     };
   }
@@ -3253,29 +3184,9 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       this.#creditMedia && (only === undefined || only === "openbot") ? yield* this.#creditMedia.credits() : null;
     if (only === "openbot")
       return { sunra: null, higgsfield: null, accounts: null, openbot } satisfies WorkflowMediaCredits;
-    const all = this.#mediaServiceAccounts();
+    const all = mediaServiceAccounts(this.#mcp);
     const accounts = only ? all.filter((account) => account.provider === only).slice(0, 1) : all;
-    const orNull = <A>(read: Effect.Effect<A, { readonly message: string }>, service: string) =>
-      read.pipe(
-        Effect.catch((failure) =>
-          Effect.sync(() => {
-            logger.warn("Could not read the media credits.", { service, error: failure.message });
-            return null;
-          }),
-        ),
-      );
-    const credits = yield* Effect.all(
-      accounts.map(({ provider, signIn }) =>
-        orNull(provider === "sunra" ? readSunraCredits(signIn) : readHiggsfieldCredits(signIn), provider),
-      ),
-      { concurrency: "unbounded" },
-    );
-    const listed = accounts.map(({ account }, index) => ({ ...account, credits: credits[index] ?? null }));
-    return {
-      ...workflowMediaCreditsOf(listed),
-      accounts: only ? null : listed,
-      ...(only ? {} : { openbot }),
-    } satisfies WorkflowMediaCredits;
+    return yield* readServiceCredits(accounts, only ? null : { openbot });
   }).bind(this);
 
   readonly generateWorkflowMedia = Effect.fn("AgentService.generateWorkflowMedia")(
@@ -3327,7 +3238,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       }
       if (input.provider === "sunra") {
         if (this.#stopping) return yield* failed(sourceText("error.backend.shuttingDown"));
-        const signIn = yield* this.#mediaStepSignIn("sunra", input.account);
+        const signIn = yield* mediaStepSignIn(this.#mcp, "sunra", input.account);
         const plan = yield* this.#mediaCatalog.sunraPlan(input.catalogId, input.kind);
         return yield* generateSunraMedia(
           {
@@ -3352,7 +3263,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       }
       if (input.provider === "higgsfield") {
         if (this.#stopping) return yield* failed(sourceText("error.backend.shuttingDown"));
-        const signIn = yield* this.#mediaStepSignIn("higgsfield", input.account);
+        const signIn = yield* mediaStepSignIn(this.#mcp, "higgsfield", input.account);
         const plan = yield* this.#mediaCatalog.higgsfieldPlan(input.catalogId, input.model, input.kind);
         return yield* generateHiggsfieldMedia(
           {
@@ -4993,32 +4904,10 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     const joined = agentModelChoice(agent);
     // Free route to free route changes nothing the person can see, so there is nothing to announce.
     if (left !== undefined && /dani[-/]auto$/iu.test(left.model) && /dani[-/]auto$/iu.test(joined.model)) return;
-    const accountOnly = left !== undefined && left.provider === joined.provider && left.model === joined.model;
-    const name = (choice: AgentModelChoice, email: boolean) => {
-      // The free route is one fixed row for people: never its endpoint or raw model id.
-      if (/dani[-/]auto$/iu.test(choice.model)) return sourceText("status.provider.freeRouteName");
-      const model =
-        this.#agentModels(choice).find((option) => option.provider === choice.provider && option.id === choice.model)
-          ?.name ?? choice.model;
-      if (!accountOnly) return model;
-      const id = choice.providerAccountId ?? DEFAULT_PROVIDER_ACCOUNT_ID;
-      const account = this.getStatus()
-        .providers?.find((status) => status.id === choice.provider)
-        ?.accounts?.find((candidate) => candidate.id === id);
-      const accountName = account?.label || (email ? account?.email : null);
-      return accountName ? `${accountName} · ${model}` : model;
-    };
-    const note = (email: boolean) => {
-      const model = name(joined, email);
-      if (spent && left)
-        return sourceText("status.agent.modelSwitchedForSpentBalance", { previous: name(left, email), model });
-      if (reason === "model-removed")
-        return sourceText("status.agent.modelSwitchedForRemovedModel", {
-          previous: name(left ?? joined, email),
-          model,
-        });
-      return sourceText(MODEL_SWITCH_TEXT[reason], { model });
-    };
+    const note = (email: boolean) =>
+      modelSwitchNote({ joined, left, reason, spent, email }, this.getStatus().providers, (choice) =>
+        this.#agentModels(choice),
+      );
     const text = note(true);
     try {
       this.channels.noteModelSwitch(agent.id, note(false), MODEL_SWITCH_ITEM_TYPES[reason]);
@@ -7028,7 +6917,8 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     const turnId = this.#conversation.loadedExecutionSnapshot(task.threadId)?.activeTurnId;
     if (turnId) {
       this.#tasks.markStopped(task.taskId, turnId, byUser);
-      yield* this.#steerAfterFailedStop(
+      yield* recordFailedStop(
+        this.#failedStops,
         task.agentId,
         task.taskId,
         turnId,
@@ -7693,25 +7583,6 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     return turnId === this.#stoppedTurn(agentId, taskId) && this.#failedStops.get(stopKey(agentId, taskId)) !== turnId;
   }
 
-  #steerAfterFailedStop<E>(
-    agentId: string,
-    taskId: string | null,
-    turnId: string,
-    stop: Effect.Effect<boolean, E>,
-  ): Effect.Effect<boolean, E> {
-    const key = stopKey(agentId, taskId);
-    return Effect.suspend(() => {
-      this.#failedStops.delete(key);
-      return stop.pipe(
-        Effect.onExit((exit) =>
-          Effect.sync(() => {
-            if (!Exit.isSuccess(exit) || !exit.value) this.#failedStops.set(key, turnId);
-          }),
-        ),
-      );
-    });
-  }
-
   #steerAfterTurnStart(agentId: string, threadId: string): void {
     const waiting: Array<{ deliveryId: string; taskId: string | null }> = [];
     for (const [deliveryId, pending] of this.#steersAfterTurnStart) {
@@ -7938,7 +7809,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         executionThreadId && taskId === null ? Effect.void : this.#drain.endPlanContinuation(agentId, taskId);
       const stop = this.#interruptTurn(agentId, turnId, executionThreadId);
       return endContinuation.pipe(
-        Effect.andThen(executionThreadId ? stop : this.#steerAfterFailedStop(agentId, null, turnId, stop)),
+        Effect.andThen(executionThreadId ? stop : recordFailedStop(this.#failedStops, agentId, null, turnId, stop)),
       );
     }).pipe(Effect.asVoid);
   }
@@ -8281,82 +8152,4 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     this.#conversation.forgetExecutionThread(threadId);
     this.#turn.fileHistory.forgetThread(threadId);
   }, Effect.uninterruptible);
-}
-
-const POOL_READ_INTERVAL_MS = 4 * 60_000;
-const PROVIDER_ACCOUNT_REMOVAL_POLL_MS = 1_000;
-
-type ModelMove = "return" | "provider-error" | "next-turn" | "pool";
-
-const RUNTIME_UPDATE_KEYS: ReadonlySet<string> = new Set([
-  "agentId",
-  "provider",
-  "model",
-  "reasoningEffort",
-  "providerAccountId",
-  "leaveUsageLimit",
-]);
-
-const PROVIDER_BOUND_UPDATE_KEYS: ReadonlySet<string> = new Set(["access", "fastMode", "ultrafast"]);
-
-function withoutRuntimeFields(update: AgentUpdate): AgentUpdate {
-  const fields: AgentUpdate = { ...update };
-  for (const key of RUNTIME_UPDATE_KEYS) if (key !== "agentId") Reflect.deleteProperty(fields, key);
-  return fields;
-}
-
-const MODEL_SWITCH_TEXT = {
-  "usage-limit": "status.agent.modelSwitchedForLimit",
-  "usage-limit-ended": "status.agent.modelReturnedAfterLimit",
-  "provider-error": "status.agent.modelSwitchedForError",
-  "provider-error-ended": "status.agent.modelReturnedAfterError",
-} as const;
-
-/** A model id on one of the Dani free routes: "custom:dani-free:<model>", "custom:dani-auto", "dani-free/...". */
-export function isDaniRouteModel(model: string | null | undefined): boolean {
-  return typeof model === "string" && /dani[-/:](?:free|auto)/iu.test(model);
-}
-
-function agentModelChoice(agent: AgentSummary): AgentModelChoice {
-  return {
-    provider: agent.provider,
-    model: agent.model,
-    ...(agent.providerAccountId ? { providerAccountId: agent.providerAccountId } : {}),
-  };
-}
-
-function logUnlistedEndpoints(
-  harness: CustomProviderHarness,
-  endpoints: readonly CustomProviderConfig[],
-  catalog: readonly AgentModelOption[],
-): void {
-  const unlisted = endpoints
-    .filter(
-      (endpoint) => (endpoint.harness ?? DEFAULT_CUSTOM_PROVIDER_HARNESS) === harness && endpoint.models.length > 0,
-    )
-    .filter(
-      (endpoint) => !catalog.some((option) => option.provider === harness && option.id.startsWith(`${endpoint.id}/`)),
-    )
-    .map((endpoint) => endpoint.id);
-  if (unlisted.length === 0) return;
-  logger.warn("The provider lists no model of a saved custom endpoint. Its own config can deny the endpoint id.", {
-    provider: harness,
-    endpointIds: unlisted,
-  });
-}
-
-function workspaceOnlyUnavailable(provider: AgentProvider): boolean {
-  return agentProviderDescriptor(provider).workspaceEnforcement === "confined-process" && !canConfineProcesses();
-}
-
-function usageLimitOf(choice: AgentModelChoice): UsageLimitKey {
-  return { provider: choice.provider, accountId: agentProviderAccount(choice), model: choice.model };
-}
-
-function stopKey(agentId: string, taskId: string | null): string {
-  return taskId === null ? agentId : `${agentId}\u0000${taskId}`;
-}
-
-function localWorkspaceAccess(agent: AgentSummary): { allowOutside: boolean; allowedRoots: readonly string[] } {
-  return { allowOutside: !workspaceAccessEnforced(agent), allowedRoots: effectiveAgentFolders(agent) };
 }

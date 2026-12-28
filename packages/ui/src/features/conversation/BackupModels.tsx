@@ -16,7 +16,6 @@ import {
   Checkbox,
   ChevronDown,
   ChevronUp,
-  ErrorReference,
   IconButton,
   Plus,
   SearchSelect,
@@ -414,7 +413,6 @@ export function UsageLimitAskCard(props: UsageLimitAskCardProps) {
         {(details) => (
           <p class="usage-limit-ask-error" role="alert">
             {details().message}
-            <ErrorReference reference={details().reference} />
           </p>
         )}
       </Show>

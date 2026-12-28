@@ -71,6 +71,7 @@ export const messages = defineMessages("status.agent", {
   "status.agent.browserProfileNamed":
     "Move {agents} to the browser profile {profile}. They get its sign-ins and cookies. Their open tabs close.",
   "status.agent.commitCoAuthorOff": "Stop adding Dani Dex as a co-author to the commits of all agents.",
+  "status.agent.computerUseOn": "Let {names} see the screen and control apps on this computer.",
   "status.agent.commitCoAuthorOn": "Add Dani Dex as a co-author to the commits of all agents again.",
   "status.agent.browserProfileNew":
     "Make the new browser profile {profile} and move {agents} to it. It has no sign-ins. Their open tabs close.",
@@ -275,7 +276,7 @@ export const messages = defineMessages("status.agent", {
   "status.agent.operatorNeedsComposio":
     "Autopilot works in your own apps. Open Apps, connect one app, then type /autopilot again.",
   "status.agent.operatorNeedsAnthropic":
-    "Autopilot needs an Anthropic API key. Open Settings, Local server settings, Providers, then Claude. Download Claude if the page asks, then add your key.",
+    "Autopilot is not ready yet. Open Settings, Local server settings, Providers, then Claude. Download Claude if the page asks, then add your key there.",
   "status.agent.operatorNeedsHermes":
     "Autopilot needs Dani, and Dani is not installed yet. The first install can take several minutes. To see its progress, open Settings, Local server settings, Providers, then Dani.",
   "status.agent.operatorNotInstalled": "Autopilot is not part of this build.",

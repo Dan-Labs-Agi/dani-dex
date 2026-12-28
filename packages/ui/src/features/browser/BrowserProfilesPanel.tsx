@@ -11,7 +11,6 @@ import {
   ConfirmDialog,
   DropdownMenu,
   Ellipsis,
-  ErrorReference,
   Input,
   Item,
   ItemActions,
@@ -216,12 +215,7 @@ export function BrowserProfilesPanel(props: BrowserProfilesPanelProps) {
   const dialogError = (open: boolean): JSX.Element | undefined => {
     const failure = open ? draft.failure : null;
     if (!failure) return undefined;
-    return (
-      <>
-        {failure.message}
-        <ErrorReference reference={failure.reference} />
-      </>
-    );
+    return <>{failure.message}</>;
   };
 
   const deleteProxyDescription = () => {
@@ -432,7 +426,6 @@ export function BrowserProfilesPanel(props: BrowserProfilesPanelProps) {
         {(failure) => (
           <Text tone="danger" variant="caption" role="alert">
             {failure().message}
-            <ErrorReference reference={failure().reference} />
           </Text>
         )}
       </Show>
@@ -449,14 +442,7 @@ export function BrowserProfilesPanel(props: BrowserProfilesPanelProps) {
             : t("browser.profiles.deleteDescription")
         }
         confirmLabel={draft.confirming?.kind === "clear" ? t("browser.profiles.clear") : t("common.delete")}
-        error={
-          draft.confirming && draft.failure ? (
-            <>
-              {draft.failure.message}
-              <ErrorReference reference={draft.failure.reference} />
-            </>
-          ) : undefined
-        }
+        error={draft.confirming && draft.failure ? draft.failure.message : undefined}
         onCancel={() =>
           setDraft((state) => {
             state.confirming = null;

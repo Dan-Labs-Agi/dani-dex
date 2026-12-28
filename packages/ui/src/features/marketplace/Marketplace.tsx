@@ -1,4 +1,4 @@
-import { ErrorReference, IconButton, X } from "@dani-dex/ui";
+import { IconButton, X } from "@dani-dex/ui";
 import { createScrollFades } from "@dani-dex/ui/components/createScrollFades";
 import { PageHeader, type PageHeaderParent } from "@dani-dex/ui/features/window/PageHeader";
 import { useText } from "@dani-dex/ui/text";
@@ -27,7 +27,7 @@ export interface MarketplaceProps {
   model: MarketplaceModel;
   nav: MarketplaceNavigation;
   open: boolean;
-  onOpenChange: (open: boolean) => void;
+  onClose: () => void;
 }
 
 type Translate = ReturnType<typeof useText>["t"];
@@ -211,10 +211,7 @@ function MarketplaceWindow(props: MarketplaceProps) {
         <Show when={props.model.error()}>
           {(message) => (
             <div class="skills-marketplace-error">
-              <span>
-                {message()}
-                <ErrorReference reference={props.model.errorReference?.()} />
-              </span>
+              <span>{message()}</span>
               <IconButton label={t("common.close")} variant="ghost" size="icon-sm" onClick={props.model.clearError}>
                 <X />
               </IconButton>
@@ -265,7 +262,7 @@ function MarketplacePage(props: MarketplaceProps) {
         nav.set((draft) => {
           draft.query = "";
         });
-      else props.onOpenChange(false);
+      else props.onClose();
     };
     document.addEventListener("keydown", closeOnEscape);
     return () => {
@@ -281,7 +278,7 @@ function MarketplacePage(props: MarketplaceProps) {
   });
   return (
     <section ref={root} class="skills-marketplace skills-marketplace-page" aria-label={t("marketplace.title")}>
-      <MarketplaceWindow model={props.model} nav={nav} open={props.open} onOpenChange={props.onOpenChange} />
+      <MarketplaceWindow model={props.model} nav={nav} open={props.open} onClose={props.onClose} />
     </section>
   );
 }

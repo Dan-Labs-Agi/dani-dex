@@ -119,9 +119,7 @@ export const requestJson = Effect.fn("RemoteHttp.requestJson")(function* <T>(
   }
   if (!response.ok) {
     const message =
-      isDynamicRecord(value) && isString(value.error)
-        ? value.error
-        : sourceText("error.remote.requestFailedStatus", { status: response.status });
+      isDynamicRecord(value) && isString(value.error) ? value.error : sourceText("error.remote.requestFailedStatus");
     const code = isDynamicRecord(value) && isString(value.code) ? value.code : null;
     return yield* Effect.fail(new RemoteRequestError(response.status, message, code));
   }
@@ -199,10 +197,7 @@ export const throwRemoteResponseError = Effect.fn("RemoteHttp.responseError")(fu
     catch: (cause) =>
       response.headers.get("content-type")?.toLowerCase().includes("json")
         ? new RemoteProtocolError("protocol_error", sourceText("error.remote.unsafeData"), null, { cause })
-        : new RemoteRequestError(
-            response.status,
-            sourceText("error.remote.requestFailedStatus", { status: response.status }),
-          ),
+        : new RemoteRequestError(response.status, sourceText("error.remote.requestFailedStatus")),
   });
   const value = yield* Effect.try({
     try: () => decodeTeamProtocolV1CurrentHttpResponse(method, path, response.status, body),

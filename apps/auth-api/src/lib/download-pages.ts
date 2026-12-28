@@ -157,7 +157,7 @@ export const DOWNLOAD_PAGES: Record<DownloadPagePlatform, DownloadPageContent> =
     specs: [
       { label: "System", value: "macOS 13 Ventura or later" },
       { label: "Processor", value: "Apple silicon or Intel" },
-      { label: "File", value: "DMG, notarized by Apple" },
+      { label: "File", value: "DMG" },
       UPDATES_SPEC,
     ],
     installSteps: [
@@ -166,7 +166,7 @@ export const DOWNLOAD_PAGES: Record<DownloadPagePlatform, DownloadPageContent> =
       },
       { text: "Open the DMG and drag dani-dex to the Applications folder." },
       {
-        text: "Open dani-dex from Applications. The app is signed by its developer and notarized by Apple, so macOS only asks you once to confirm that you want to open an app from the internet.",
+        text: "Open dani-dex from Applications. The app is not signed with an Apple certificate yet, so macOS can say “Not Opened”. Click Done, open System Settings, then Privacy & Security, scroll down and click Open Anyway. You do this once.",
       },
       CONNECT_STEP,
     ],

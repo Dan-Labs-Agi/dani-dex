@@ -1,4 +1,4 @@
-import { ConfirmDialog, ErrorReference } from "@dani-dex/ui";
+import { ConfirmDialog } from "@dani-dex/ui";
 import { AgentAvatar } from "@dani-dex/ui/features/agents/AgentAvatar";
 import { errorReference, type UserErrorDetails } from "@dani-dex/user-errors";
 import { createSignal } from "solid-js";
@@ -34,14 +34,7 @@ export function AgentDeleteHistoryDialog(props: {
       title={t("agentSettings.deleteHistory.confirmTitle", { name: props.agent.name })}
       description={t("agentSettings.deleteHistory.confirmDescription")}
       confirmLabel={t("agentSettings.deleteHistory.confirm")}
-      error={
-        failure() ? (
-          <>
-            {failure()?.message}
-            <ErrorReference reference={failure()?.reference} />
-          </>
-        ) : undefined
-      }
+      error={failure() ? failure()?.message : undefined}
       restoreFocusTarget={props.restoreFocusTarget}
       onCancel={() => {
         setFailure(null);

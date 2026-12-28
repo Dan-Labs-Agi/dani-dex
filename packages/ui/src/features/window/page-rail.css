@@ -154,16 +154,6 @@
   height: var(--dani-icon-lg);
 }
 
-:root:has(.window-rail .usage-summary-trigger) .usage-summary-card {
-  --window-rail-card-start: calc(var(--kb-popper-anchor-width, var(--dani-control-lg)) + var(--dani-space-3));
-
-  translate: var(--window-rail-card-start) calc(var(--dani-control-lg) + var(--dani-space-2));
-}
-
-:root:has(.window-rail .usage-summary-trigger) .usage-summary-card:dir(rtl) {
-  translate: calc(-1 * var(--window-rail-card-start)) calc(var(--dani-control-lg) + var(--dani-space-2));
-}
-
 .window-rail-more-menu .window-rail-more-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--dani-control-md);
@@ -232,10 +222,6 @@
     width: 100%;
   }
 
-  :root:has(.window-rail[data-names] .usage-summary-trigger) .usage-summary-card {
-    --window-rail-card-start: calc(var(--kb-popper-anchor-width, var(--dani-control-lg)) + var(--dani-space-1));
-  }
-
   .window-rail[data-names] .window-rail-button:has(> .window-rail-name) {
     width: auto;
     flex-grow: 1;
@@ -257,7 +243,7 @@
     white-space: nowrap;
   }
 
-  .window-rail[data-names] .window-rail-server > .window-rail-name {
+  .window-rail[data-names] :is(.window-rail-server, :has(> .account-row-picture)) > .window-rail-name {
     width: 0;
     min-width: 100%;
   }

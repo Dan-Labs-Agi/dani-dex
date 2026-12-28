@@ -11,7 +11,6 @@ import {
   AlertTitle,
   Button,
   Dialog,
-  ErrorReference,
   Field,
   Heading,
   IconButton,
@@ -239,14 +238,7 @@ export function JoinServerDialog(props: JoinServerDialogProps) {
                     class={`join-server-field t-input-wrap${previewError() ? " is-error" : ""}`}
                     label={t("server.join.inviteLink")}
                     htmlFor="join-server-invite-url"
-                    error={
-                      previewError() ? (
-                        <>
-                          <span class="t-error-msg">{previewError()?.message}</span>
-                          <ErrorReference reference={previewError()?.reference} />
-                        </>
-                      ) : undefined
-                    }
+                    error={previewError() ? <span class="t-error-msg">{previewError()?.message}</span> : undefined}
                   >
                     <Input
                       ref={(element) => (inviteInput = element)}
@@ -332,7 +324,6 @@ export function JoinServerDialog(props: JoinServerDialogProps) {
                         <AlertContent>
                           <AlertTitle>{t("server.join.connectionFailed")}</AlertTitle>
                           <AlertDescription>{failure().message}</AlertDescription>
-                          <ErrorReference reference={failure().reference} />
                         </AlertContent>
                       </Alert>
                     )}

@@ -1,6 +1,6 @@
 import type { MarketplaceSkillDetail } from "@dani-dex/contracts/ipc";
 import type { AppTranslate } from "@dani-dex/i18n";
-import { ArrowRight, ErrorReference, IconButton, Puzzle } from "@dani-dex/ui";
+import { ArrowRight, IconButton, Puzzle } from "@dani-dex/ui";
 import { MarkdownMessageText } from "@dani-dex/ui/features/conversation/MarkdownMessageText";
 import { safeBrowserUrl } from "@dani-dex/ui/features/conversation/RichMessageText";
 import { ReferenceChip } from "@dani-dex/ui/reference-chip";
@@ -142,14 +142,7 @@ export function SkillPreview(props: {
           onOpenLink={openLink}
         />
       </div>
-      <Show when={linkError()}>
-        {(error) => (
-          <p role="alert">
-            {error().message}
-            <ErrorReference reference={error().reference} />
-          </p>
-        )}
-      </Show>
+      <Show when={linkError()}>{(error) => <p role="alert">{error().message}</p>}</Show>
     </section>
   );
 }

@@ -15,7 +15,7 @@ export const messages = {
   "error.auth.serviceError": "账号服务返回了错误。",
   "error.auth.serviceUnreachable": "Dani Dex 无法连接账号服务。请检查网络连接后重试。",
   "error.auth.serviceTimeout": "账号服务未及时响应，请重试。",
-  "error.auth.serviceStatus": "账号服务返回了错误（{status}），请稍后重试。",
+  "error.auth.serviceStatus": "账号服务返回了错误，请稍后重试。",
   "error.auth.invalidHostedServer": "账号服务返回了无效的托管服务器。",
   "error.auth.invalidServerClaim": "账号服务返回了无效的服务器代码。",
   "error.auth.codeNotSent": "Dani Dex 无法发送登录验证码。",

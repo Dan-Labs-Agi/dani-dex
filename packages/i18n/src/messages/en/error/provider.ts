@@ -95,7 +95,7 @@ export const messages = defineMessages("error.provider", {
   "error.provider.removeDownloadsFailed": "Could not remove the CLI downloads of {providers}.",
   "error.provider.cliOverride": "Remove the explicit CLI path override before updating in Dani Dex.",
   "error.provider.runtimeUpdateIncomplete": "The runtime update did not complete.",
-  "error.provider.downloadHttp": "Runtime download failed with HTTP {status}.",
+  "error.provider.downloadHttp": "Runtime download failed.",
   "error.provider.downloadNoData": "Runtime download returned no data.",
   "error.provider.downloadStalled":
     "The download stopped because no data arrived for one minute. Check the internet connection, then try again.",
@@ -104,7 +104,7 @@ export const messages = defineMessages("error.provider", {
   "error.provider.runtimeReplacing": "The runtime could not be installed because another instance is replacing it.",
   "error.provider.runtimeFilesInUse":
     "The runtime could not be installed because another program has its files open. Close it and try again.",
-  "error.provider.metadataHttp": "Runtime metadata download failed with HTTP {status}.",
+  "error.provider.metadataHttp": "Runtime metadata download failed.",
   "error.provider.metadataIntegrity": "Runtime metadata failed its integrity check.",
   "error.provider.diskSpace": "There is not enough free disk space for this provider.",
   "error.provider.unexpectedVersion": "Provider runtime returned an unexpected version.",
@@ -121,7 +121,7 @@ export const messages = defineMessages("error.provider", {
   "error.provider.releaseNoDownload": "The {name} release has no verifiable download.",
   "error.provider.releaseSizeUnknown": "The release download has no known size.",
   "error.provider.releaseMetadataNotObject": "The release metadata is not a JSON object.",
-  "error.provider.releaseCheckHttp": "The release check failed with HTTP {status}.",
+  "error.provider.releaseCheckHttp": "The release check failed.",
   "error.provider.releaseMetadataTooLarge": "The release metadata is too large.",
   "error.provider.idInvalid": "A provider ID must be lowercase letters, digits, `-` or `_`.",
   "error.provider.baseUrlInvalid": "The base URL is not a URL.",

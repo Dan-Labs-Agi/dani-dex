@@ -11,13 +11,11 @@ import { useText } from "@dani-dex/ui/text";
 import { createEffect, createSignal, Show, untrack } from "solid-js";
 import { McpServerControls } from "../servers/McpServerControls";
 import { McpServerForm } from "../servers/McpServerForm";
-import {
-  createMarketplaceController,
-  type MarketplaceControllerProps,
-  type PendingSkillConfirm,
-} from "./marketplace-controller";
+import { createMarketplaceController, type PendingSkillConfirm } from "./marketplace-controller";
+import type { MarketplaceControllerProps } from "./marketplace-controller-types";
 
 interface MarketplaceModalProps extends MarketplaceControllerProps {
+  onClose: () => void;
   initialPluginSlug?: string | undefined;
   initialPluginConnect?: boolean | undefined;
   onInitialPluginSlugConsumed?: (() => void) | undefined;
@@ -160,7 +158,7 @@ export function MarketplaceModal(props: MarketplaceModalProps) {
 
   return (
     <>
-      <Marketplace model={controller.model} nav={nav} open={props.open} onOpenChange={props.onOpenChange} />
+      <Marketplace model={controller.model} nav={nav} open={props.open} onClose={props.onClose} />
       <Show when={controller.uninstalling()} keyed>
         {(plugin) => (
           <PluginUninstallDialog

@@ -35,6 +35,8 @@ jobs:
           install: ignore-scripts
 
       - name: Run the provider CLI canary
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: bun run test:provider-cli-canary
 
       - name: Upload the report

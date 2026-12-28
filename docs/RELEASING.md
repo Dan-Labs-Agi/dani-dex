@@ -735,6 +735,13 @@ binaries.
 `dl.dani.danlab.dev`. Installs with Settings > Updates > Beta get that version. Other installs do
 not.
 
+Before the first Stable step of a version, run `in-app-update-check.yml` from `main`
+(`gh workflow run in-app-update-check.yml`). On each platform it installs the version of the Stable
+feed, sets that install to the Beta track, and lets the updater of the app get the version of the
+Beta feed, install it and start it (`scripts/e2e/releases/in-app-update-e2e.ts`). Continue only when
+all jobs pass. A job that cannot do the test fails with `NOT tested`. This occurs when the Beta feed
+has no version newer than the Stable feed, thus also after the first Stable step of that version.
+
 When the testers accept the version, run `desktop-release-control.yml` from `main`. It copies the
 Beta manifests to the Stable feed (`latest*.yml`), so all users get the same files that the testers
 had:
@@ -1070,9 +1077,8 @@ to correct the links. The Windows test installs dani-dex for the user, so it run
 Actions runner.
 
 `Release upgrade history` (`.github/workflows/release-upgrade-history.yml`) runs the same script each
-week and on demand, outside the release time. It installs the newest public release over the oldest
-public release with a database (`v0.1.14`) and over the newest release that is at least 60 days old,
-on macOS ARM64. `--history` seeds only what the old release has, compares the row count of each table,
+week and on demand, outside the release time. It installs the newest Beta build over the oldest
+release that the download server has (0.76.1) and over a later release (0.81.10), on macOS ARM64. `--history` seeds only what the old release has, compares the row count of each table,
 and records a forced end of the old release as a warning. A red run means that an install that skipped
 releases cannot upgrade; fix it in the next release.
 

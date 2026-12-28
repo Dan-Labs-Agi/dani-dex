@@ -1,11 +1,13 @@
 import { type AgentApproval, LOCAL_SERVER_ID } from "@dani-dex/contracts/ipc";
 import { currentText } from "@dani-dex/ui/text";
 import { appendVoiceTranscript } from "@dani-dex/ui/voice-recording";
-import { createEffect, createSignal, onCleanup } from "solid-js";
+import { createEffect, createSignal, merge, onCleanup } from "solid-js";
 import { actionToast } from "../../action-toast";
 import { appPort } from "../../app-port";
+import { ProviderSignInDialogs } from "../../components/ProviderSignInDialogs";
 import { useNavigation } from "../../navigation";
 import { usePlatform } from "../../platform";
+import { useProviders } from "../../providers";
 import { deviceSendShortcut } from "../../send-shortcut-preference";
 import { useTurns } from "../../turns";
 import { useAgentTasks } from "../agent-tasks/agent-tasks-context";
@@ -13,19 +15,19 @@ import { useAgentThreads } from "../agent-threads/agent-threads-context";
 import { remoteAgentError } from "../agents/agent-error-text";
 import { attentionKey } from "../agents/agent-runtime-snapshot";
 import { useAgents } from "../agents/agents-context";
+import { createAgentComposerProps } from "../conversation/agent-composer-props";
 import { createAttachmentDownloads } from "../conversation/attachment-downloads";
 import { EMPTY_DRAFT } from "../conversation/composer-draft";
-import { composerDraftKey } from "../conversation/conversation-keys";
+import { composerDraftKey, TASKS_DRAFT_OWNER_ID } from "../conversation/conversation-keys";
 import type { ComposerDraft } from "../conversation/conversation-types";
 import { useDesktopMediaApproval } from "../conversation/desktop-media-approval";
 import { useNearPaymentApproval } from "../conversation/near-payment-approval";
 import { createVoiceStore, VOICE_LEVEL_COUNT, type VoiceStoreDeps } from "../conversation/stores/voice-store";
 import { createServerResponseStyle } from "../servers/server-personality";
 import { useServers } from "../servers/servers-context";
+import { createStartComposer, type StartComposerTarget } from "./start-composer";
 import { TasksView, type TasksVoiceAdapter, type TasksVoiceControls } from "./TasksView";
 import { desktopTasksSource } from "./tasks-port";
-
-const VOICE_TARGET_AGENT_ID = "tasks";
 
 interface TasksPanelProps {
   serverId: string;
@@ -35,6 +37,7 @@ interface TasksPanelProps {
 
 export function TasksPanel(props: TasksPanelProps) {
   const { agentList } = useAgents();
+  const { connection } = useProviders();
   const { approvals, pendingPrompts, respondToApprovalRequest } = useTurns();
   const threads = useAgentTasks();
   const mediaApproval = useDesktopMediaApproval();
@@ -75,40 +78,58 @@ export function TasksPanel(props: TasksPanelProps) {
       },
     });
 
+  function startComposer(target: StartComposerTarget) {
+    const { props: composer } = createAgentComposerProps(() =>
+      agentList().find((agent) => agent.id === target.agentId()),
+    );
+    return createStartComposer(
+      merge(composer, {
+        get threads() {
+          return { running: target.runningThreads() };
+        },
+      }),
+      target,
+    );
+  }
+
   return (
-    <TasksView
-      {...props}
-      source={desktopTasksSource()}
-      failureText={props.serverId === LOCAL_SERVER_ID ? undefined : remoteAgentError}
-      agents={agentList()}
-      mediaApproval={mediaApproval}
-      voice={createTasksVoice}
-      onOpenLink={(url) => void appPort().openUrl(url)}
-      onAttachmentAction={attachmentFiles.open}
-      downloads={attachmentFiles.downloads}
-      files={{
-        accepted: threads.filesAccepted,
-        import: (data, serverId) => window.daniDex.agent.importAttachmentData(data, serverId),
-        discard: (id, serverId) => window.daniDex.agent.discardDraftAttachment(id, serverId),
-      }}
-      approvals={approvals()}
-      waitsForAnswer={(task) => pendingPrompts()[attentionKey(task.agentId, task.threadId)] !== undefined}
-      onOpenInChat={(task) => {
-        tabs.open(task.agentId, task.id);
-        selectAgent(task.agentId);
-      }}
-      sendShortcut={deviceSendShortcut(platform.appInfo()?.platform)}
-      responseStyle={responseStyle()}
-      onRead={(input, messageId) => threads.markTaskRead(input.agentId, input.taskId, messageId)}
-      onRespondApproval={(approval, decision) => respondApproval(approval, decision)}
-      approvalCard={(approval) =>
-        nearPaymentCard(
-          approval,
-          () => respondApproval(approval, "accept", true),
-          () => respondApproval(approval, "decline", true),
-        )
-      }
-    />
+    <>
+      <TasksView
+        {...props}
+        composer={startComposer}
+        source={desktopTasksSource()}
+        failureText={props.serverId === LOCAL_SERVER_ID ? undefined : remoteAgentError}
+        agents={agentList()}
+        mediaApproval={mediaApproval}
+        voice={createTasksVoice}
+        onOpenLink={(url) => void appPort().openUrl(url)}
+        onAttachmentAction={attachmentFiles.open}
+        downloads={attachmentFiles.downloads}
+        files={{
+          accepted: threads.filesAccepted,
+          import: (data, serverId) => window.daniDex.agent.importAttachmentData(data, serverId),
+          discard: (id, serverId) => window.daniDex.agent.discardDraftAttachment(id, serverId),
+        }}
+        approvals={approvals()}
+        waitsForAnswer={(task) => pendingPrompts()[attentionKey(task.agentId, task.threadId)] !== undefined}
+        onOpenInChat={(task) => {
+          tabs.open(task.agentId, task.id);
+          selectAgent(task.agentId);
+        }}
+        sendShortcut={deviceSendShortcut(platform.appInfo()?.platform)}
+        responseStyle={responseStyle()}
+        onRead={(input, messageId) => threads.markTaskRead(input.agentId, input.taskId, messageId)}
+        onRespondApproval={(approval, decision) => respondApproval(approval, decision)}
+        approvalCard={(approval) =>
+          nearPaymentCard(
+            approval,
+            () => respondApproval(approval, "accept", true),
+            () => respondApproval(approval, "decline", true),
+          )
+        }
+      />
+      <ProviderSignInDialogs api={connection} opener="composer" />
+    </>
   );
 }
 
@@ -120,7 +141,7 @@ function createTasksVoice(controls: TasksVoiceControls): TasksVoiceAdapter {
   const [liveText, setLiveText] = createSignal("");
   const [modelProgress, setModelProgress] = createSignal<number | null>(null);
   let mounted = true;
-  const target = () => ({ agentId: VOICE_TARGET_AGENT_ID, serverId: controls.serverId() });
+  const target = () => ({ agentId: TASKS_DRAFT_OWNER_ID, serverId: controls.serverId() });
   const key = () => composerDraftKey(target());
   const draft = (): ComposerDraft => ({ ...EMPTY_DRAFT, text: controls.draft() });
   const resources: VoiceStoreDeps["resources"] = {
@@ -144,7 +165,7 @@ function createTasksVoice(controls: TasksVoiceControls): TasksVoiceAdapter {
   };
   const store = createVoiceStore({
     props: {
-      agent: { id: VOICE_TARGET_AGENT_ID },
+      agent: { id: TASKS_DRAFT_OWNER_ID },
       get server() {
         return { id: controls.serverId() };
       },

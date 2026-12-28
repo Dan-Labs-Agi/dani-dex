@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isDaniRouteModel } from "../agent-service";
+import { isDaniRouteModel } from "../agent-service-rules";
 
 describe("isDaniRouteModel", () => {
   it("recognises every id a Dani free route is stored under", () => {

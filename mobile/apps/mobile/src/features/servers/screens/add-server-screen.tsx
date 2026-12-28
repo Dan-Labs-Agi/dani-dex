@@ -20,7 +20,6 @@ import { LocalServerOptions, type LocalServerPathname } from "@/features/servers
 import { SERVER_ROLE_KEYS } from "@/features/servers/model/server-role";
 import { useMobileWorkspace } from "@/features/workspace/context/mobile-workspace-context";
 import { useLiveServerRecovery } from "@/features/workspace/context/server-recovery-countdown";
-import { ErrorReference } from "@/shared/components/error-reference";
 import { SheetFormField } from "@/shared/components/sheet-form-field";
 import { SheetScrollView } from "@/shared/components/sheet-scroll-view";
 import { readClipboardText } from "@/shared/lib/clipboard";
@@ -175,9 +174,6 @@ export function AddServerScreen({
               : joinedStatus(joinedServer?.name, joinStatus)
             : t("mobile.server.join.description")}
         </Typography.Paragraph>
-        {joinedId && !connected ? (
-          <ErrorReference reference={joinedServer?.connectionFailure?.reference} align="center" />
-        ) : null}
       </View>
 
       {joinedId ? (
@@ -250,7 +246,6 @@ export function AddServerScreen({
               <Typography.Paragraph accessibilityRole="alert" align="center" className="text-danger-text">
                 {error.message}
               </Typography.Paragraph>
-              <ErrorReference reference={error.reference} align="center" />
             </View>
           ) : null}
 
