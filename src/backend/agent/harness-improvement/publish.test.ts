@@ -6,13 +6,18 @@ import { learnedRulesSection } from "../instructions/learned-rules";
 import { ArtefactStore, DEFAULT_ARTEFACTS } from "./artefacts";
 import { PUBLISH_HELD_OUT_ID } from "./eval-set";
 import { publishableRules } from "./publish";
-import type { EvalOutcome, RewriteProposal } from "./types";
+import type { EvalOutcome, GateResult, RewriteProposal } from "./types";
 
 function outcome(passed: number): EvalOutcome {
   return { artefactVersion: "v", passed, total: 48, scored: 48, results: [] };
 }
 
-function adopted(artefactId: string, nextText: string, route = "nebius"): RewriteProposal {
+function adopted(
+  artefactId: string,
+  nextText: string,
+  route = "nebius",
+  gate: Partial<GateResult> = {},
+): RewriteProposal {
   return {
     id: `rewrite-${artefactId}`,
     target: "skill",
@@ -42,6 +47,7 @@ function adopted(artefactId: string, nextText: string, route = "nebius"): Rewrit
       inconclusive: false,
       reason: "",
       evaluatedAt: "",
+      ...gate,
     },
   };
 }
@@ -75,9 +81,8 @@ describe("publishableRules", () => {
   });
 
   it("refuses a rewrite that passed only the small set, or without repeats", () => {
-    const proposal = adopted("skill:task-craft", "Read first.");
-    const small = { ...proposal, eval: proposal.eval && { ...proposal.eval, heldOutSetId: "heldout-v1" } };
-    const once = { ...proposal, eval: proposal.eval && { ...proposal.eval, repeats: 1 } };
+    const small = adopted("skill:task-craft", "Read first.", "nebius", { heldOutSetId: "heldout-v1" });
+    const once = adopted("skill:task-craft", "Read first.", "nebius", { repeats: 1 });
     for (const weak of [small, once])
       expect(() => publishableRules(storeWith(weak), DEFAULT_ARTEFACTS, [weak])).toThrow(/full gate/);
   });
