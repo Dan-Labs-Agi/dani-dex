@@ -66,6 +66,7 @@ import {
   readDevelopmentInstanceId,
   readDevelopmentProfile,
   readDevelopmentRemoteDebuggingPort,
+  readDevelopmentRemoteRole,
   shouldAutoStartHost,
 } from "./development/development-profile";
 import { tintDevelopmentIcon } from "./development/development-worktree-icon";
@@ -277,11 +278,7 @@ try {
 
 const commandLineUserDataDirectory = app.commandLine.getSwitchValue("user-data-dir").trim();
 const developmentProfile = !app.isPackaged ? readDevelopmentProfile(process.env.DANI_DEX_DEV_PROFILE) : null;
-const developmentRemoteRole =
-  !app.isPackaged &&
-  (process.env.DANI_DEX_DEV_REMOTE_ROLE === "host" || process.env.DANI_DEX_DEV_REMOTE_ROLE === "client")
-    ? process.env.DANI_DEX_DEV_REMOTE_ROLE
-    : null;
+const developmentRemoteRole = !app.isPackaged ? readDevelopmentRemoteRole(process.env.DANI_DEX_DEV_REMOTE_ROLE) : null;
 const developmentTestClientEnabled = !app.isPackaged && process.env.DANI_DEX_DEV_TEST_CLIENT_ENABLED === "1";
 removeClaudeCodeSessionEnvironment(process.env);
 removeOrcaPaneEnvironment(process.env);
