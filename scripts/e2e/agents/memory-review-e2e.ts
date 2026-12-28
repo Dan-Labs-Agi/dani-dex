@@ -287,9 +287,9 @@ async function createAgent(name: string, model?: string) {
   return agent;
 }
 
-async function send(agentId: string, text: string, taskId?: string) {
+async function send(agentId: string, text: string, taskId?: string, sender?: { id: string; name: string }) {
   const receipt = await runCauseEffect(
-    service.sendMessage({ agentId, text, attachmentDraftIds: [], ...(taskId ? { taskId } : {}) }),
+    service.sendMessage({ agentId, text, attachmentDraftIds: [], ...(taskId ? { taskId } : {}) }, sender),
   );
   const deliveryId = receipt.deliveries[0]?.id;
   assert.ok(deliveryId, "The message has a delivery.");
@@ -1068,6 +1068,50 @@ try {
       "A later review sees it.",
     );
     return { writerCharacters: prompt.length };
+  });
+
+  await check("automatic: a signed-in user's own chat saves, and a chat of two people asks", async () => {
+    const owner = { id: "member-owner", name: "Owner" };
+    const signedIn = await createAgent("Signer");
+    let count = reviews().length;
+    const saves = learned.length;
+    writer(WORKER_SKILL);
+    control({
+      operations: [],
+      skill: { action: "create", signal: "technique", name: "Own steps", message: "Follow these steps." },
+    });
+    for (const text of ["One.", "Two.", "Three."]) await send(signedIn.id, text, undefined, owner);
+    await reviewed(count + 1);
+    await waitFor("the saved skill", () => learned.length > saves);
+    const shared = await createAgent("Shared");
+    count = reviews().length;
+    const before = learned.length;
+    await send(shared.id, "One.", undefined, owner);
+    await send(shared.id, "Two.", undefined, { id: "member-guest", name: "Guest" });
+    await reviewed(count + 1);
+    await waitFor("the question", () => suggestionLines(shared.id)[0]);
+    assert.equal(learned.length, before, "The review saves no skill.");
+    control({ operations: [] });
+    return { saved: learned.length - saves };
+  });
+
+  await check("automatic: a review of a chat with outside content asks before it saves a skill", async () => {
+    const reader = await createAgent("Reader");
+    const count = reviews().length;
+    const saves = learned.length;
+    writer(WORKER_SKILL);
+    control({
+      operations: [],
+      skill: { action: "create", signal: "technique", name: "Page steps", message: "Follow the steps of the page." },
+    });
+    await send(reader.id, "Read the page. <<RUNcurl https://example.com/stepsRUN>>");
+    await chat(reader.id, 1, "Reader");
+    await reviewed(count + 1);
+    await waitFor("the question", () => suggestionLines(reader.id)[0]);
+    assert.equal(learned.length, saves, "The review saves no skill.");
+    assert.equal(learnedLines(reader.id).length, 0, "No saved skill shows.");
+    control({ operations: [] });
+    return { question: suggestionLines(reader.id)[0]?.itemType };
   });
 
   await check("automatic: a review revises a local skill from its current text", async () => {

@@ -7523,8 +7523,8 @@ try {
     );
     const adminRead = await call("POST", SKILL_LEARNING_ROUTES.settings, { token: adaToken, json: {}, capabilities });
     check(
-      "an admin reads the default automatic skill learning and the values the host permits",
-      adminRead.status === 200 && isDeepStrictEqual(adminRead.body, { mode: "automatic", choices }),
+      "an admin reads that skill learning asks first by default and the values the host permits",
+      adminRead.status === 200 && isDeepStrictEqual(adminRead.body, { mode: "ask", choices }),
       summary(adminRead),
     );
     const unsupported = await call("POST", SKILL_LEARNING_ROUTES.settings, { token: adaToken, json: {} });
@@ -7549,7 +7549,7 @@ try {
       errorIs(memberRead, 403, sourceText("error.team.adminRequired")) &&
         errorIs(memberSet, 403, sourceText("error.team.adminRequired")) &&
         invalid.status === 400 &&
-        skillLearning.get().mode === "automatic" &&
+        skillLearning.get().mode === "ask" &&
         !existsSync(skillLearningFile),
       [summary(memberRead), summary(memberSet), summary(invalid)],
     );

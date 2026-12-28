@@ -43,7 +43,7 @@ import {
   isRequestBodyLimitDiagnostic,
   isUnreadableContentDiagnostic,
 } from "../providers/provider-diagnostics";
-import { stepLabel } from "../tools/step-labels";
+import { downloadsFromWeb, stepLabel } from "../tools/step-labels";
 import { BUILTIN_TOOL_CATALOG } from "../tools/tool-catalog";
 
 export function isNonActionableCodexWarning(message: string): boolean {
@@ -761,7 +761,9 @@ export function toolActivity(item: ThreadItem): AgentStepKind {
   if (app !== null) return "app";
   const titled =
     getString(item, "toolKind") === null ? undefined : DANI_ENGINE_TITLES.find(([title]) => title.test(name));
-  return titled?.[1] ?? TOOL_USAGE_ACTIVITIES[toolUsage(item)?.kind ?? "other"];
+  if (titled) return titled[1];
+  const kind = toolUsage(item)?.kind ?? "other";
+  return kind === "command" && downloadsFromWeb(item) ? "browsing" : TOOL_USAGE_ACTIVITIES[kind];
 }
 
 export function toolApp(item: ThreadItem): string | null {

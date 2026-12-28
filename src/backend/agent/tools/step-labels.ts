@@ -14,6 +14,14 @@ const LIST_PROGRAMS = new Set(["ls", "find", "fd", "tree", "mdfind", "locate"]);
 const SEARCH_PROGRAMS = new Set(["rg", "grep", "ag", "ack", "git-grep"]);
 const PROCESS_PROGRAMS = new Set(["ps", "top", "htop", "lsof", "pgrep", "vm_stat", "iostat", "uptime", "pmset"]);
 
+const DOWNLOAD = /\b(?:curl|wget|Invoke-WebRequest|Invoke-RestMethod|iwr|irm|gh|git\s+clone)\b/iu;
+
+/** Whether a shell command can bring text from the web into the chat. */
+export function downloadsFromWeb(item: ThreadItem): boolean {
+  const command = shellCommand(item);
+  return command !== null && DOWNLOAD.test(command);
+}
+
 export function stepLabel(item: ThreadItem): string | null {
   const actions = codexActionLabel(item);
   if (actions) return actions;
@@ -63,7 +71,7 @@ function codexActionLabel(item: ThreadItem): string | null {
   }
 }
 
-function shellCommand(item: ThreadItem): string | null {
+export function shellCommand(item: ThreadItem): string | null {
   const command = getString(item, "command");
   if (command) return command;
   if (getString(item, "toolKind") !== "execute") return null;

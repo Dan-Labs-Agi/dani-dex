@@ -77,6 +77,23 @@ export function workSteps(messages: readonly ConversationMessage[]): WorkStep[] 
   return all.filter((_, index) => kept.has(index));
 }
 
+const OUTSIDE_ACTIVITIES = new Set(["browsing", "searching", "app"]);
+
+/**
+ * Whether the chat holds text from outside it: a web page, an app, another agent, or more than one person.
+ * A signed-in user's own messages name their sender too, so one name does not make a chat foreign. The app
+ * writes messages with no name, such as the first one, so those do not count as a person.
+ */
+export function hasOutsideContent(messages: readonly ConversationMessage[]): boolean {
+  const people = new Set(messages.flatMap((message) => message.senderMember?.id ?? []));
+  if (people.size > 1) return true;
+  return messages.some(
+    (message) =>
+      message.senderAgentId !== undefined ||
+      (message.trace?.steps ?? []).some((step) => step.kind === "tool" && OUTSIDE_ACTIVITIES.has(step.activity ?? "")),
+  );
+}
+
 export function recoveredFromFailure(messages: readonly ConversationMessage[]): boolean {
   return workSteps(messages).some((step) => step.recovered);
 }

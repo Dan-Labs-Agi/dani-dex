@@ -251,12 +251,16 @@ from the OpenClaw skill workshop (MIT) suggested: check a limit when the review 
 the save fails. Update suggestions stay. When the read fails, the review can still suggest `create`.
 
 Skill learning is a setting of the server that runs the agents: Server settings > Memory >
-Skill learning, with Automatic (the default), Ask first, or Off. An owner or admin of a joined server
+Skill learning, with Ask first (the default), Automatic, or Off. An owner or admin of a joined server
 sets it through `skill-learning-v1` (see [servers.md](servers.md)). Main owns
 `dani-dex-skill-learning-v1.json` (`SkillLearningPreferenceStore`) and passes `skillLearning()` to
 the agent service, which reads it at each review. Off sends no skill rules, skills or work steps to
 the review. Ask first shows the suggestion as a question, as below. Automatic saves the skill
 without a question, as Hermes does.
+
+Automatic also asks first when the reviewed chat has outside content: a web page, a search, a connected
+app, or a message from another agent or person (`hasOutsideContent`). Text there could try to teach the
+agent a harmful habit.
 
 In the Automatic mode, the review's message is the lesson in one to three sentences, not a question.
 After the review commits its memory changes, a second profile-client generation without tools

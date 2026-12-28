@@ -296,7 +296,7 @@ export type InstallLocalSkillInput = LocalSkillRevisionInput & { agentId: string
 
 export const SKILL_LEARNING_MODES = ["automatic", "ask", "off"] as const;
 export type SkillLearningMode = (typeof SKILL_LEARNING_MODES)[number];
-export const DEFAULT_SKILL_LEARNING_MODE: SkillLearningMode = "automatic";
+export const DEFAULT_SKILL_LEARNING_MODE: SkillLearningMode = "ask";
 
 export function isSkillLearningMode(value: unknown): value is SkillLearningMode {
   return isOneOf(SKILL_LEARNING_MODES, value);

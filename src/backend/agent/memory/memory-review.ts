@@ -34,6 +34,7 @@ import {
   writerCanRevise,
 } from "../skills/skill-learning";
 import {
+  hasOutsideContent,
   recoveredFromFailure,
   reviewedChat,
   skillSuggestionMessages,
@@ -405,7 +406,7 @@ export class MemoryReview {
           .filter((entry, index) => entry.memory.text !== base.memories[index]?.memory.text)
           .map((entry) => entry.memory.id),
       );
-      const skillInput = yield* this.#skillInput(agentId, messages);
+      const skillInput = yield* this.#skillInput(agentId, messages, excerpt);
       if (!memoryEnabled && !skillInput) return yield* this.#saveCursor(conversation);
       const browsing = options.browsing && memoryEnabled ? yield* options.browsing.pending(agentId) : [];
       const prompt = memoryReviewPrompt(
@@ -474,7 +475,11 @@ export class MemoryReview {
     return this.#options.skills !== undefined && (this.#options.skillLearning?.() ?? "ask") !== "off";
   }
 
-  #skillInput(agentId: string, messages: readonly ConversationMessage[]): Effect.Effect<SkillReviewInput | null> {
+  #skillInput(
+    agentId: string,
+    messages: readonly ConversationMessage[],
+    excerpt: readonly ConversationMessage[],
+  ): Effect.Effect<SkillReviewInput | null> {
     const { skills, skillsFull, redact, skillLearner } = this.#options;
     const mode = this.#options.skillLearning?.() ?? "ask";
     if (!skills || !this.#skillLearningOn()) return Effect.succeed(null);
@@ -490,7 +495,7 @@ export class MemoryReview {
             description: skill.description === undefined ? undefined : redact(skill.description),
           })),
           earlierSuggestions: earlierSkillLines(messages).map(redact),
-          automatic: mode === "automatic" && skillLearner !== undefined,
+          automatic: mode === "automatic" && skillLearner !== undefined && !hasOutsideContent(excerpt),
           canCreate: !atLimit,
         }),
       ),
