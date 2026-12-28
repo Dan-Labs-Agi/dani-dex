@@ -38,15 +38,16 @@ const CONSECUTIVE_FAILURES = 3;
 export function scoreRun(run: RunRecord, signals: TaskSignals = {}): RunScore {
   const findings: FailureFinding[] = [];
   const steps = run.steps;
-  const toolSteps = steps.filter((step) => step.kind === "tool");
+  // The evaluation records its final answer as a "finish" step. It is not an attempt at the task.
+  const toolSteps = steps.filter((step) => step.kind === "tool" && step.tool !== "finish");
   const failedTools = toolSteps.filter((step) => step.ok === false);
 
-  const invalid = steps.find((step) => step.errorText?.startsWith("invalid call") === true);
+  const invalid = steps.find((step) => errorOf(step).startsWith("invalid call"));
   if (invalid) {
     findings.push(finding("invalid_call", invalid.index, invalid.errorText ?? "the model output was not a tool call"));
   }
 
-  const hallucinated = toolSteps.find((step) => step.errorText?.startsWith("unknown tool") === true);
+  const hallucinated = toolSteps.find((step) => errorOf(step).startsWith("unknown tool"));
   if (hallucinated) {
     findings.push(
       finding(
@@ -59,9 +60,9 @@ export function scoreRun(run: RunRecord, signals: TaskSignals = {}): RunScore {
   }
 
   for (const step of toolSteps) {
-    if (step.errorText?.startsWith("invalid arguments") !== true) continue;
+    if (!errorOf(step).startsWith("invalid arguments")) continue;
     findings.push(
-      finding("wrong_arguments", step.index, step.errorText, `${step.tool ?? "?"}|${argumentFamily(step.errorText)}`),
+      finding("wrong_arguments", step.index, errorOf(step), `${step.tool ?? "?"}|${argumentFamily(errorOf(step))}`),
     );
   }
 
@@ -123,6 +124,11 @@ export function scoreRun(run: RunRecord, signals: TaskSignals = {}): RunScore {
     findings,
     primary: findings[0]?.class ?? null,
   };
+}
+
+/** The error of a step without the "error: " that the sandbox puts before it. */
+function errorOf(step: RunStep): string {
+  return (step.errorText ?? "").replace(/^error:\s*/u, "");
 }
 
 export function scoreRuns(runs: readonly RunRecord[], signals: Readonly<Record<string, TaskSignals>> = {}): RunScore[] {
@@ -194,10 +200,10 @@ function findSkippedPrerequisite(
   steps: readonly RunStep[],
   requiresBefore: Readonly<Record<string, readonly string[]>>,
 ): { index: number; evidence: string; signature: string } | null {
-  const called = new Set(steps.flatMap((step) => (step.ok !== false && step.tool ? [step.tool] : [])));
+  const called = new Set<string>();
   for (const step of steps) {
-    const needs = step.tool ? requiresBefore[step.tool] : undefined;
-    if (!step.tool || !needs) continue;
+    if (!step.tool) continue;
+    const needs = Object.hasOwn(requiresBefore, step.tool) ? (requiresBefore[step.tool] ?? []) : [];
     const missing = needs.filter((need) => !called.has(need));
     if (missing.length > 0) {
       return {
@@ -206,6 +212,7 @@ function findSkippedPrerequisite(
         signature: `${step.tool}|before|${missing.join("|")}`,
       };
     }
+    if (step.ok !== false) called.add(step.tool);
   }
   return null;
 }

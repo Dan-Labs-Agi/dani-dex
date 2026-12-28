@@ -90,7 +90,7 @@ function jsonObjects(text: string): string[] {
       else if (char === '"') inString = false;
       continue;
     }
-    if (char === '"') {
+    if (char === '"' && depth > 0) {
       inString = true;
       continue;
     }
@@ -142,7 +142,6 @@ export async function runEvalTask(options: RunEvalOptions): Promise<RunRecord> {
   ];
 
   let answer: string | null = null;
-  let reason = "the step budget ran out before the agent finished";
   try {
     for (let step = 0; step < maxSteps; step += 1) {
       const reply = await route.complete(messages, { temperature: 0, maxTokens: 600 });
@@ -189,18 +188,15 @@ export async function runEvalTask(options: RunEvalOptions): Promise<RunRecord> {
       has: (path) => sandbox.has(path),
       answer: answer ?? "",
     });
-    const record = recorder.finish({
+    return recorder.finish({
       status: check.passed ? "success" : "failure",
       outcome: { passed: check.passed, reason: check.detail },
       finalAnswer: answer,
     });
-    reason = check.detail;
-    return record;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return recorder.finish({ status: "abandoned", outcome: { passed: false, reason: message }, finalAnswer: answer });
+    return recorder.finish({ status: "abandoned", outcome: { passed: null, reason: message }, finalAnswer: answer });
   } finally {
     sandbox.dispose();
-    void reason;
   }
 }

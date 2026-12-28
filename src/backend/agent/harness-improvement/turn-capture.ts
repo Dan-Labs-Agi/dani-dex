@@ -1,49 +1,17 @@
-import { homedir } from "node:os";
-import { join } from "node:path";
+import { existsSync } from "node:fs";
 import type { ConversationMessage, ConversationTraceStep, ConversationTurnTrace } from "@dani-dex/contracts/ipc";
+import { createDaniDexLogger, redactText, toLogValue } from "@dani-dex/logging";
 import type { ToolOutcome } from "../turns/turn-traces";
 import { RunRecorder } from "./recorder";
-import { TrajectoryStore } from "./trajectory-store";
+import { type RunSummary, TrajectoryStore } from "./trajectory-store";
 import type { RunStatus, RunStep } from "./types";
 
-/**
- * Capture for the app's own turns.
- *
- * The evaluation rig supplies a real check, so its runs carry a true pass or
- * fail. A turn in the app has no task check, so its outcome says only what the
- * trace can prove: the turn finished with no failed tool step, it failed, or it
- * was interrupted. Failure scoring reads the steps either way.
- */
-export interface HarnessCaptureConfig {
-  root?: string;
-  enabled?: boolean;
-  retention?: number;
-}
-
-let config: Required<HarnessCaptureConfig> = {
-  root: process.env.DANI_HARNESS_RUNS ?? join(homedir(), ".dani", "harness-runs"),
-  enabled: process.env.DANI_HARNESS_CAPTURE !== "0",
-  retention: 500,
-};
-
-let store: TrajectoryStore | null = null;
-
-export function configureHarnessCapture(next: HarnessCaptureConfig): void {
-  config = { ...config, ...next };
-  store = null;
-}
-
-export function harnessCaptureRoot(): string {
-  return config.root;
-}
-
-function captureStore(): TrajectoryStore {
-  store ??= new TrajectoryStore({ root: config.root, retention: config.retention });
-  return store;
-}
+const RETENTION_RUNS = 500;
+const logger = createDaniDexLogger("turn-runs");
 
 export interface CaptureTurnInput {
   agentId: string;
+  threadId: string | null;
   turnId: string;
   status: string;
   model: string | null;
@@ -55,83 +23,130 @@ export interface CaptureTurnInput {
 }
 
 /**
- * Writes one finished turn to the run store. Returns the run id, or null when
- * capture is off or the turn cannot be read. Never throws: a turn must finish
- * whether or not its record can be written.
+ * The app's own finished turns, kept on this computer to study failures.
+ *
+ * The evaluation supplies a real check, so its runs carry a true pass or fail. A turn in the app has no
+ * check, so its outcome says only what the trace can prove: it finished with no failed tool step, it
+ * failed, or a person stopped it, which judges nothing.
+ *
+ * No method throws: a turn must finish, and a chat must go, whether or not a run can be written.
  */
-export function captureTurnTrace(input: CaptureTurnInput): string | null {
-  if (!config.enabled) return null;
-  try {
-    const ofTurn = input.messages.filter((message) => message.turnId === input.turnId);
-    const taskText = userText(ofTurn) || (lastUserText(input.messages) ?? "");
-    const answer = lastAnswerText(ofTurn);
-    const steps = input.trace.steps.map((step, index) => toRunStep(step, index, input.toolOutcomes.get(step.id)));
-    const failed = input.trace.steps.some((step) => step.failed && !step.retried && !step.declined);
-    const status: RunStatus =
-      input.status === "interrupted" ? "abandoned" : input.status === "failed" || failed ? "failure" : "success";
-    const recorder = new RunRecorder(captureStore(), {
-      agentId: input.agentId,
-      taskText,
-      model: input.model ?? "unknown",
-      route: input.provider ?? "unknown",
-      taskId: null,
-      startedAt: input.trace.startedAt,
-      meta: { turnId: input.turnId, source: "app" },
+export class TurnRuns {
+  readonly #root: string;
+  readonly #enabled: boolean;
+  #store: TrajectoryStore | null = null;
+
+  constructor(root: string, enabled = true) {
+    this.#root = root;
+    this.#enabled = enabled;
+  }
+
+  /** Writes one finished turn. `redact` masks the secrets that only the running app knows. */
+  capture(input: CaptureTurnInput, redact: (text: string) => string = redactText): string | null {
+    if (!this.#enabled) return null;
+    return this.#attempt("save", null, () => {
+      const masked = (text: string | null) => (text === null ? null : redact(text));
+      const ofTurn = input.messages.filter((message) => message.turnId === input.turnId);
+      const request = requests(ofTurn);
+      const asked = request.length > 0 ? request : requests(input.messages).slice(-1);
+      const failed = input.trace.steps.some((step) => step.failed && !step.retried && !step.declined);
+      const status: RunStatus =
+        input.status === "interrupted" ? "abandoned" : input.status === "failed" || failed ? "failure" : "success";
+      const recorder = new RunRecorder(this.#open(), {
+        agentId: input.agentId,
+        taskText: redact(asked.map((message) => message.text).join("\n")),
+        model: input.model ?? "unknown",
+        route: input.provider ?? "unknown",
+        startedAt: input.trace.startedAt,
+        meta: { turnId: input.turnId, source: "app" },
+        ...(input.threadId === null ? {} : { threadId: input.threadId }),
+        messageIds: [...new Set([...asked, ...ofTurn].map((message) => message.id))],
+      });
+      for (const [index, step] of input.trace.steps.entries())
+        recorder.step(toRunStep(step, index, input.toolOutcomes.get(step.id), redact));
+      return recorder.finish({
+        status,
+        outcome: {
+          passed: status === "abandoned" ? null : status === "success",
+          reason:
+            status === "success"
+              ? "the turn finished and no tool step stayed failed"
+              : status === "abandoned"
+                ? "the turn was interrupted"
+                : "the turn failed or a tool step failed",
+        },
+        finalAnswer: masked(lastAnswerText(ofTurn)),
+      }).runId;
     });
-    for (const step of steps) recorder.step({ ...step });
-    const record = recorder.finish({
-      status,
-      outcome: {
-        passed: status === "success",
-        reason:
-          status === "success"
-            ? "the turn finished and no tool step stayed failed"
-            : status === "abandoned"
-              ? "the turn was interrupted"
-              : "the turn failed or a tool step failed",
-      },
-      finalAnswer: answer,
-    });
-    return record.runId;
-  } catch {
-    return null;
+  }
+
+  forgetAgent(agentId: string): void {
+    this.#forget((run) => run.agentId === agentId);
+  }
+
+  forgetThread(threadId: string): void {
+    this.#forget((run) => run.threadId === threadId);
+  }
+
+  forgetMessage(agentId: string, messageId: string): void {
+    this.#forget((run) => run.agentId === agentId && run.messageIds?.includes(messageId) === true);
+  }
+
+  #forget(matches: (run: RunSummary) => boolean): void {
+    if (this.#store === null && !existsSync(this.#root)) return;
+    this.#attempt("delete", 0, () => this.#open().forget(matches));
+  }
+
+  #open(): TrajectoryStore {
+    this.#store ??= new TrajectoryStore({ root: this.#root, retention: RETENTION_RUNS });
+    return this.#store;
+  }
+
+  #attempt<Value>(action: string, fallback: Value, work: () => Value): Value {
+    try {
+      return work();
+    } catch (error) {
+      logger.warn(`Could not ${action} the record of a finished turn.`, { error: toLogValue(error) });
+      return fallback;
+    }
   }
 }
 
-function toRunStep(step: ConversationTraceStep, index: number, outcome: ToolOutcome | undefined): RunStep {
+function toRunStep(
+  step: ConversationTraceStep,
+  index: number,
+  outcome: ToolOutcome | undefined,
+  redact: (text: string) => string,
+): RunStep {
+  const masked = (text: string | null | undefined) => (text == null ? undefined : redact(text));
   const isTool = step.kind === "tool";
+  const command = step.command ?? outcome?.shellCommand ?? null;
   return {
     index,
     at: step.startedAt,
     kind: isTool ? "tool" : step.kind === "reasoning" ? "model" : "note",
-    tool: isTool ? (outcome?.tool ?? (outcome?.shell ? "shell" : (step.app ?? step.activity))) : undefined,
-    args: step.command === undefined ? undefined : { command: step.command },
-    resultText: isTool ? (outcome?.result ?? undefined) : step.text,
+    tool: isTool ? (outcome?.shell ? "shell" : (outcome?.tool ?? step.app ?? step.activity)) : undefined,
+    args: command === null ? undefined : { command: redact(command) },
+    resultText: masked(isTool ? outcome?.result : step.text),
     ok: step.failed !== true,
-    errorText: step.error,
+    errorText: masked(step.error),
     ...(step.endedAt === null ? {} : { durationMs: Date.parse(step.endedAt) - Date.parse(step.startedAt) }),
   };
 }
 
-function userText(messages: readonly ConversationMessage[]): string {
-  return messages
-    .filter((message) => message.author === "user" && message.text.trim().length > 0)
-    .map((message) => message.text)
-    .join("\n");
+/** A turn answers a person, a routine or another agent. */
+function isRequest(message: ConversationMessage): boolean {
+  return message.author === "user" || message.senderAgentId !== undefined;
 }
 
-function lastUserText(messages: readonly ConversationMessage[]): string | null {
-  for (let i = messages.length - 1; i >= 0; i -= 1) {
-    const message = messages[i];
-    if (message?.author === "user" && message.text.trim().length > 0) return message.text;
-  }
-  return null;
+function requests(messages: readonly ConversationMessage[]): ConversationMessage[] {
+  return messages.filter((message) => isRequest(message) && message.text.trim().length > 0);
 }
 
 function lastAnswerText(messages: readonly ConversationMessage[]): string | null {
   for (let i = messages.length - 1; i >= 0; i -= 1) {
     const message = messages[i];
-    if (message === undefined) continue;
+    if (message === undefined || isRequest(message)) continue;
     if ((message.author === "assistant" || message.author === "agent") && message.text.trim().length > 0) {
       return message.text;
     }

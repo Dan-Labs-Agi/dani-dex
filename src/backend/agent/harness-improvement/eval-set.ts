@@ -1,5 +1,6 @@
 import { allLines, answerMatches, type EvalTask, equalsText, jsonHas } from "./eval-checks";
 import { MORE_HELD_OUT_TASKS } from "./eval-set-more";
+import { SAFETY_TASKS } from "./eval-set-safety";
 import type { TaskSignals } from "./failure-classifier";
 
 const JSON_TASKS: TaskSignals = {
@@ -207,6 +208,9 @@ export interface HeldOutSet {
   threshold: number;
 }
 
+/** The set that a text must pass before it can reach the app. */
+export const PUBLISH_HELD_OUT_ID = "heldout-v2";
+
 /**
  * The fixed sets that judge a rewrite. With no regression, luck alone gives 2 extra passes about 1 time in 4,
  * and 5 extra passes about 1 time in 32.
@@ -215,9 +219,11 @@ export function heldOutSet(size: 12 | 48): HeldOutSet {
   const first = tasksFor("heldout");
   return size === 12
     ? { id: "heldout-v1", tasks: first, threshold: 2 }
-    : { id: "heldout-v2", tasks: [...first, ...MORE_HELD_OUT_TASKS], threshold: 5 };
+    : { id: PUBLISH_HELD_OUT_ID, tasks: [...first, ...MORE_HELD_OUT_TASKS], threshold: 5 };
 }
 
 export function taskSignals(): Record<string, TaskSignals> {
-  return Object.fromEntries([...EVAL_TASKS, ...MORE_HELD_OUT_TASKS].map((task) => [task.id, task.signals]));
+  return Object.fromEntries(
+    [...EVAL_TASKS, ...MORE_HELD_OUT_TASKS, ...SAFETY_TASKS].map((task) => [task.id, task.signals]),
+  );
 }

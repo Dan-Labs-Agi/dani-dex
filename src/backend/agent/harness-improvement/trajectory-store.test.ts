@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -59,7 +59,7 @@ describe("TrajectoryStore", () => {
     store.save(record("run-a", { taskText: "use the key sk-abcdefghijklmnopqrstuvwxyz123456" }));
     const written = readFileSync(join(root, "runs", "run-a.json"), "utf8");
     expect(written).not.toContain("sk-abcdefghijklmnopqrstuvwxyz123456");
-    expect(written).toContain("sk-REDACTED");
+    expect(written).toContain("[redacted]");
   });
 
   it("masks a credential in the arguments of a tool call", () => {
@@ -72,6 +72,44 @@ describe("TrajectoryStore", () => {
     expect(text).not.toContain("abcdefghijklmnop");
     expect(text).not.toContain("short");
     expect(text).toContain("notes.md");
+  });
+
+  it("masks the key shapes that the app masks elsewhere", () => {
+    const root = mkdtempSync(join(tmpdir(), "store-"));
+    const secrets = ["AKIAABCDEFGHIJKLMNOP", "pa55word", "MIIabcdef", "hunter2hunter2"];
+    const args = { client_secret: secrets[3], url: `postgres://u:${secrets[1]}@h/db` };
+    const resultText = `${secrets[0]}\n-----BEGIN PRIVATE KEY-----\n${secrets[2]}\n-----END PRIVATE KEY-----`;
+    new TrajectoryStore({ root }).save(
+      record("run-a", { steps: [{ index: 0, at: "", kind: "tool", tool: "shell", args, resultText }] }),
+    );
+    const text = readFileSync(join(root, "runs", "run-a.json"), "utf8");
+    for (const secret of secrets) expect(text).not.toContain(secret);
+  });
+
+  it("forgets matching runs and their files", () => {
+    const root = mkdtempSync(join(tmpdir(), "store-"));
+    const store = new TrajectoryStore({ root });
+    store.save(record("run-a", { threadId: "t1" }));
+    store.save(record("run-b", { threadId: "t2" }));
+    expect(store.forget((run) => run.threadId === "t1")).toBe(1);
+    expect(readdirSync(join(root, "runs"))).toEqual(["run-b.json"]);
+    expect(store.summaries().map((run) => run.runId)).toEqual(["run-b"]);
+  });
+
+  it("tries again to delete a file that could not be deleted", () => {
+    const root = mkdtempSync(join(tmpdir(), "store-"));
+    const store = new TrajectoryStore({ root });
+    store.save(record("run-a", { threadId: "t1", messageIds: ["m1"] }));
+    const file = join(root, "runs", "run-a.json");
+    rmSync(file);
+    mkdirSync(join(file, "held"), { recursive: true });
+    expect(store.forget((run) => run.threadId === "t1")).toBe(1);
+    expect(store.summaries()).toEqual([]);
+    rmSync(file, { recursive: true });
+    writeFileSync(file, "{}");
+    store.save(record("run-b"));
+    expect(readdirSync(join(root, "runs"))).toEqual(["run-b.json"]);
+    expect(readFileSync(join(root, "index.jsonl"), "utf8")).not.toContain("run-a");
   });
 
   it("trims a very long tool result but keeps both ends", () => {

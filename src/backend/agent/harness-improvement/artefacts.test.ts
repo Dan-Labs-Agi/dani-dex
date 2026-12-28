@@ -1,8 +1,8 @@
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ArtefactStore, DEFAULT_ARTEFACTS, isProtectedArtefact } from "./artefacts";
+import { ArtefactStore, DEFAULT_ARTEFACTS, isProtectedArtefact, withProposal } from "./artefacts";
 import { clusterFailures } from "./failure-clusters";
 import { artefactForCluster } from "./rewriter";
 import type { RunRecord } from "./types";
@@ -42,8 +42,49 @@ describe("ArtefactStore", () => {
     const store = fresh();
     const original = store.current("system_prompt");
     store.apply("system_prompt", "changed text", "rewrite-1", "because");
-    expect(store.rollback("system_prompt").version).toBe(1);
+    expect(store.rollback("system_prompt").restored).toBe(original);
     expect(store.current("system_prompt")).toBe(original);
+    expect(() => store.rollback("system_prompt")).toThrow(/no earlier version/);
+  });
+
+  it("keeps every version, and walks back through rollbacks and later edits", () => {
+    const store = fresh();
+    const id = "skill:task-craft";
+    store.apply(id, "one", "p1", "r");
+    store.apply(id, "two", "p2", "r");
+    expect(store.rollback(id)).toEqual({ version: 4, restored: "one" });
+    store.apply(id, "three", "p3", "r");
+    expect(store.lineage(id).map((version) => version.text)).toEqual(["three", "one", ""]);
+    expect(store.rollback(id).restored).toBe("one");
+    expect(store.rollback(id).restored).toBe("");
+    expect(store.get(id)?.versions.map((version) => version.text)).toEqual([
+      "",
+      "one",
+      "two",
+      "one",
+      "three",
+      "one",
+      "",
+    ]);
+  });
+
+  it("stops on a damaged file and leaves it as it is", () => {
+    const root = mkdtempSync(join(tmpdir(), "artefacts-"));
+    new ArtefactStore(root, DEFAULT_ARTEFACTS);
+    const file = join(root, "artefacts.json");
+    for (const damaged of ["{torn", "[]x", '{"system_prompt":{"versions":[]}}']) {
+      writeFileSync(file, damaged);
+      expect(() => new ArtefactStore(root, DEFAULT_ARTEFACTS)).toThrow(/Repair it/);
+      expect(readFileSync(file, "utf8")).toBe(damaged);
+    }
+  });
+
+  it("gives a candidate and a changed tool hint their own version name", () => {
+    const store = fresh();
+    store.apply("tool_hint:read_file", "read it whole", "p1", "r");
+    expect(store.texts().version).toBe("prompt@1+skill@1+read_file@2");
+    const candidate = withProposal(store.texts(), { id: "p2", artefactId: "tool_hint:write_file", nextText: "w" });
+    expect(candidate).toMatchObject({ version: "prompt@1+skill@1+read_file@2+p2", toolHints: { write_file: "w" } });
   });
 
   it("names the version of every artefact it composes", () => {

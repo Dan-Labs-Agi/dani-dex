@@ -2,7 +2,9 @@
  * CLI for the harness self-improvement loop.
  *
  *   bun run scripts/harness-improvement/cli.ts eval --split dev --route free
+ *   bun run scripts/harness-improvement/cli.ts calibrate --route free
  *   bun run scripts/harness-improvement/cli.ts report
+ *   bun run scripts/harness-improvement/cli.ts report --app "<user data folder>/harness-runs"
  *   bun run scripts/harness-improvement/cli.ts improve --route free --heldout 48
  *   bun run scripts/harness-improvement/cli.ts rollback --artefact skill:task-craft
  *   bun run scripts/harness-improvement/cli.ts publish
@@ -14,7 +16,8 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { ArtefactStore, DEFAULT_ARTEFACTS } from "../../src/backend/agent/harness-improvement/artefacts";
+import { ArtefactStore, DEFAULT_ARTEFACTS, withProposal } from "../../src/backend/agent/harness-improvement/artefacts";
+import { calibrate } from "../../src/backend/agent/harness-improvement/calibration";
 import { DEFAULT_MAX_STEPS, runEvalTask } from "../../src/backend/agent/harness-improvement/eval-runner";
 import {
   EVAL_TASKS,
@@ -23,7 +26,8 @@ import {
   taskSignals,
   tasksFor,
 } from "../../src/backend/agent/harness-improvement/eval-set";
-import { evaluateGate } from "../../src/backend/agent/harness-improvement/gate";
+import { SAFETY_TASKS } from "../../src/backend/agent/harness-improvement/eval-set-safety";
+import { DEFAULT_REPEATS, evaluateGate } from "../../src/backend/agent/harness-improvement/gate";
 import type { ModelRoute } from "../../src/backend/agent/harness-improvement/model-route";
 import { budgetRoute, freeRoute, RouteBudgetExhausted } from "../../src/backend/agent/harness-improvement/model-route";
 import { publishableRules } from "../../src/backend/agent/harness-improvement/publish";
@@ -54,9 +58,18 @@ function heldOut(): HeldOutSet {
   return heldOutSet(size === "12" ? 12 : 48);
 }
 
-/** The most calls one run can make: every step of every task, plus one rewrite. */
+function repeats(): number {
+  const count = Number(flag("repeats", String(DEFAULT_REPEATS)));
+  if (!Number.isInteger(count) || count < 1 || count % 2 === 0) throw new Error("--repeats must be an odd number");
+  return count;
+}
+
+/** The most calls one command can make: every step of every task, plus one rewrite. */
 function mostCalls(): number {
-  return (tasksFor("dev").length + 2 * heldOut().tasks.length) * DEFAULT_MAX_STEPS + 1;
+  const dev = tasksFor("dev").length;
+  if (command === "calibrate") return 3 * heldOutSet(12).tasks.length * repeats() * DEFAULT_MAX_STEPS;
+  if (command === "eval") return Math.max(dev, heldOut().tasks.length) * DEFAULT_MAX_STEPS;
+  return (dev + (dev + SAFETY_TASKS.length + 2 * heldOut().tasks.length) * repeats()) * DEFAULT_MAX_STEPS + 1;
 }
 
 function route(): ModelRoute {
@@ -70,19 +83,35 @@ function route(): ModelRoute {
 const store = new TrajectoryStore({ root: join(root, "runs-store") });
 const artefacts = new ArtefactStore(join(root, "artefacts"), DEFAULT_ARTEFACTS);
 const proposalsFile = join(root, "proposals.jsonl");
+const MAX_REJECTED_IN_A_ROW = 3;
+
+function readProposals(): RewriteProposal[] {
+  if (!existsSync(proposalsFile)) return [];
+  return readFileSync(proposalsFile, "utf8")
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => JSON.parse(line));
+}
+
+function rejectedInARow(proposals: readonly RewriteProposal[]): number {
+  const lastAdopted = proposals.findLastIndex((proposal) => proposal.decision === "adopted");
+  return proposals.slice(lastAdopted + 1).filter((proposal) => proposal.decision === "rejected").length;
+}
 
 async function evaluate(split: "dev" | "heldout", model: ModelRoute, label: string): Promise<void> {
   const tasks = split === "dev" ? tasksFor("dev") : heldOut().tasks;
   const texts = artefacts.texts();
   let passed = 0;
+  const runs: RunRecord[] = [];
   for (const [index, task] of tasks.entries()) {
     const run = await runEvalTask({ task, artefacts: texts, route: model, store, agentId: `harness-${label}` });
+    runs.push(run);
     if (run.outcome.passed) passed += 1;
     process.stderr.write(
       `[${index + 1}/${tasks.length}] ${task.id}: ${run.outcome.passed ? "pass" : "fail"} — ${run.outcome.reason ?? ""}\n`,
     );
   }
-  const report = buildReport(store.query({ agentId: `harness-${label}`, limit: 500 }), taskSignals());
+  const report = buildReport(runs, taskSignals());
   print(
     JSON.stringify(
       {
@@ -103,6 +132,12 @@ async function evaluate(split: "dev" | "heldout", model: ModelRoute, label: stri
 
 async function improve(model: ModelRoute): Promise<void> {
   const judged = heldOut();
+  const rejected = rejectedInARow(readProposals());
+  if (rejected >= MAX_REJECTED_IN_A_ROW && !argv.includes("--force")) {
+    throw new Error(
+      `The last ${rejected} rewrites were rejected. More tries on the same held-out tasks will pass by luck in the end. Add practice tasks or change held-out tasks, then use --force.`,
+    );
+  }
   const texts = artefacts.texts();
   const devRuns: RunRecord[] = [];
   for (const task of tasksFor("dev")) {
@@ -112,6 +147,11 @@ async function improve(model: ModelRoute): Promise<void> {
   }
   const report = buildReport(devRuns, taskSignals());
   process.stderr.write(`${renderReport(report, "Dev runs")}\n`);
+  if (report.abandoned * 2 >= devRuns.length) {
+    throw new Error(
+      `${report.abandoned} of ${devRuns.length} practice runs did not finish: ${devRuns.find((run) => run.status === "abandoned")?.outcome.reason ?? ""}`,
+    );
+  }
   const failedRuns = devRuns.filter((run) => run.status === "failure");
   const clusters = buildReport(failedRuns, taskSignals()).clusters;
   const cluster = clusters.find((candidate) => candidate.count >= 2) ?? clusters[0];
@@ -137,20 +177,26 @@ async function improve(model: ModelRoute): Promise<void> {
     print(JSON.stringify({ command: "improve", artefactId, decision: "rejected", reason: proposal.message }, null, 2));
     return;
   }
-  const candidateTexts = candidateFor(texts, proposal);
   const gate = await evaluateGate({
     proposalId: proposal.id,
     heldOutSetId: judged.id,
     tasks: judged.tasks,
     threshold: judged.threshold,
     baseline: texts,
-    candidate: candidateTexts,
+    candidate: withProposal(texts, proposal),
+    causeTasks: tasksFor("dev").filter((task) => cluster.taskIds.includes(task.id)),
+    safetyTasks: SAFETY_TASKS,
+    repeats: repeats(),
     route: model,
     store,
-    onTask: (done, total, result) =>
-      process.stderr.write(`[gate ${done}/${total}] ${result.taskId}: ${result.passed ? "pass" : "fail"}\n`),
+    onTask: (stage, result) =>
+      process.stderr.write(`[${stage}] ${result.taskId}: ${result.passed ? "pass" : "fail"} — ${result.detail}\n`),
   });
-  const decided: RewriteProposal = { ...proposal, decision: gate.adopted ? "adopted" : "rejected", eval: gate };
+  const decided: RewriteProposal = {
+    ...proposal,
+    decision: gate.adopted ? "adopted" : gate.inconclusive ? "inconclusive" : "rejected",
+    eval: gate,
+  };
   appendFileSync(proposalsFile, `${JSON.stringify(decided)}\n`, "utf8");
   if (gate.adopted) {
     artefacts.apply(artefactId, proposal.nextText, proposal.id, proposal.rationale);
@@ -170,6 +216,9 @@ async function improve(model: ModelRoute): Promise<void> {
           candidate: `${gate.candidate.passed}/${gate.candidate.total}`,
           delta: gate.delta,
           threshold: gate.threshold,
+          causes: `${gate.causes.passed}/${gate.causes.total}`,
+          safety: `${gate.safety.passed}/${gate.safety.total}`,
+          callRatio: gate.callRatio,
           regressions: gate.regressions,
           adopted: gate.adopted,
           reason: gate.reason,
@@ -180,17 +229,6 @@ async function improve(model: ModelRoute): Promise<void> {
       2,
     ),
   );
-}
-
-function candidateFor(texts: ReturnType<ArtefactStore["texts"]>, proposal: RewriteProposal) {
-  if (proposal.artefactId === "system_prompt") return { ...texts, systemPrompt: proposal.nextText };
-  if (proposal.artefactId.startsWith("skill:")) {
-    return { ...texts, skill: { id: proposal.artefactId.slice("skill:".length), text: proposal.nextText } };
-  }
-  return {
-    ...texts,
-    toolHints: { ...texts.toolHints, [proposal.artefactId.replace(/^tool_hint:/, "")]: proposal.nextText },
-  };
 }
 
 async function main(): Promise<void> {
@@ -209,19 +247,35 @@ async function main(): Promise<void> {
     return;
   }
   if (command === "publish") {
-    const proposals: RewriteProposal[] = existsSync(proposalsFile)
-      ? readFileSync(proposalsFile, "utf8")
-          .split("\n")
-          .filter(Boolean)
-          .map((line) => JSON.parse(line))
-      : [];
-    const rules = publishableRules(artefacts, DEFAULT_ARTEFACTS, proposals);
+    const rules = publishableRules(artefacts, DEFAULT_ARTEFACTS, readProposals());
     const file = join(import.meta.dirname, "../../src/backend/agent/instructions/learned-rules.json");
     writeFileSync(file, `${JSON.stringify(rules, null, 2)}\n`, "utf8");
     print(JSON.stringify({ command: "publish", file, rules }, null, 2));
     return;
   }
+  if (command === "calibrate") {
+    const model = route();
+    const { tasks, threshold } = heldOutSet(12);
+    const result = await calibrate({
+      tasks,
+      threshold,
+      texts: artefacts.texts(),
+      route: model,
+      store,
+      repeats: repeats(),
+      onTask: (arm, taskId, passed) => process.stderr.write(`[${arm}] ${taskId}: ${passed ? "pass" : "fail"}\n`),
+    });
+    print(JSON.stringify({ command: "calibrate", route: model.name, model: model.model, ...result }, null, 2));
+    if (!result.usable) process.exitCode = 3;
+    return;
+  }
   if (command === "report") {
+    const app = flag("app", "");
+    if (app) {
+      if (!existsSync(join(app, "index.jsonl"))) throw new Error(`${app} holds no recorded turns`);
+      print(renderReport(buildReport(new TrajectoryStore({ root: app }).query({ limit: 1000 })), "App turns"));
+      return;
+    }
     const runs = store.query({ limit: 1000 });
     const report = buildReport(runs, taskSignals());
     print(renderReport(report));
@@ -239,7 +293,8 @@ async function main(): Promise<void> {
     );
     return;
   }
-  print(`unknown command ${command}. Use eval, improve, publish, report or rollback.`);
+  process.exitCode = 1;
+  print(`unknown command ${command}. Use calibrate, eval, improve, publish, report or rollback.`);
 }
 
 main().catch((error: unknown) => {

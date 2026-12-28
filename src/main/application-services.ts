@@ -76,6 +76,7 @@ import {
 } from "electron";
 import { AgentApiKeys } from "../backend/agent/agent-api-keys";
 import { AgentLifecycleFailed, AgentService } from "../backend/agent/agent-service";
+import { TurnRuns } from "../backend/agent/harness-improvement/turn-capture";
 import { toHostedSiteOperationFailed } from "../backend/agent/hosting/hosted-site-coordinator";
 import { toAgentRemovalFailed } from "../backend/agent/profiles/agent-removal";
 import { pasteCodeLoginSupported } from "../backend/agent/providers/cli-code-login";
@@ -2310,6 +2311,7 @@ export async function createApplicationServices({
       reviewed: (agentId, through) => userBrowsing.reviewed(agentId, through),
       forgetAgent: (agentId) => userBrowsing.forgetAgent(agentId),
     },
+    turnRuns: new TurnRuns(join(app.getPath("userData"), "harness-runs"), process.env.DANI_HARNESS_CAPTURE !== "0"),
     skillLearner: () => localSkillLearner(skills),
     responseStyle: () => serverPersonality.responseStyle(),
     timezone: () => serverTimezone.effective(),

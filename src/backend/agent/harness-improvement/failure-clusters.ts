@@ -52,7 +52,7 @@ export function clusterFailures(runs: readonly RunRecord[], scores: readonly Run
 function toolOf(run: RunRecord, finding: FailureFinding): string | null {
   const step = finding.stepIndex >= 0 ? run.steps[finding.stepIndex] : undefined;
   if (step?.tool) return step.tool;
-  const first = run.steps.find((s) => s.kind === "tool" && s.tool);
+  const first = run.steps.find((s) => s.kind === "tool" && s.tool && s.tool !== "finish");
   return first?.tool ?? null;
 }
 

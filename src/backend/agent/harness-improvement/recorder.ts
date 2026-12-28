@@ -11,6 +11,8 @@ export interface RunStart {
   startedAt?: string;
   artefacts?: RunArtefacts;
   meta?: JsonObject;
+  threadId?: string;
+  messageIds?: string[];
 }
 
 export interface RunFinish {
@@ -74,6 +76,8 @@ export class RunRecorder {
       tokens: finish.tokens ?? null,
       artefacts: this.#start.artefacts,
       meta: this.#start.meta,
+      threadId: this.#start.threadId,
+      messageIds: this.#start.messageIds,
     };
     return this.#store.save(record);
   }

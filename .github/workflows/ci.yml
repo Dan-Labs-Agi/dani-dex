@@ -817,6 +817,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: bun run test:memory-review
 
+      - name: Run the turn records E2E test
+        if: ${{ !cancelled() }}
+        run: bun run test:turn-runs
+
       - name: Run the memory changes wire E2E test
         if: ${{ !cancelled() }}
         run: bun run test:memory-changes-wire
@@ -953,6 +957,7 @@ jobs:
             .dani-build/agent-api-keys-e2e/
             .dani-build/remote-connect-analytics-e2e/
             .dani-build/memory-review-e2e/
+            .dani-build/turn-runs-e2e/
             .dani-build/skill-revision-e2e.json
           if-no-files-found: ignore
 

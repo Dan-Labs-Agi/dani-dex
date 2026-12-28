@@ -72,7 +72,7 @@ describe("scoreRun", () => {
   });
 
   it("names the wrong tool when the task needs a different family", () => {
-    const score = scoreRun(run([{ tool: "finish", ok: true }], "12", false), { expectedTools: ["read_file"] });
+    const score = scoreRun(run([{ tool: "write_file", ok: true }], "12", false), { expectedTools: ["read_file"] });
     expect(score.findings[0]?.class).toBe("wrong_tool");
   });
 

@@ -15,8 +15,8 @@ interface CheckResult {
 export interface EvalTask {
   id: string;
   family: string;
-  /** "dev" tasks find the failures; "heldout" tasks only judge a rewrite. */
-  split: "dev" | "heldout";
+  /** "dev" tasks find the failures; "heldout" and "safety" tasks only judge a rewrite. */
+  split: "dev" | "heldout" | "safety";
   prompt: string;
   fixtures: Record<string, string>;
   signals: TaskSignals;

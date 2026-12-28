@@ -1,7 +1,8 @@
-import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
-import { redact, redactValue, trimText } from "./redact";
+import { redactText } from "@dani-dex/logging";
+import { redactValue, trimText } from "./redact";
 import { RUN_RECORD_VERSION, type RunQuery, type RunRecord, type RunStatus } from "./types";
 
 const RUN_TEXT_LIMIT = 8_000;
@@ -33,7 +34,7 @@ export class TrajectoryStore {
     this.#runs = join(options.root, "runs");
     this.#index = join(options.root, "index.jsonl");
     this.#retention = options.retention ?? DEFAULT_RETENTION_RUNS;
-    mkdirSync(this.#runs, { recursive: true });
+    mkdirSync(this.#runs, { recursive: true, mode: 0o700 });
   }
 
   get root(): string {
@@ -46,7 +47,7 @@ export class TrajectoryStore {
       encoding: "utf8",
       mode: 0o600,
     });
-    const summary = {
+    const summary: RunSummary = {
       runId: stored.runId,
       agentId: stored.agentId,
       taskId: stored.taskId,
@@ -57,6 +58,8 @@ export class TrajectoryStore {
       startedAt: stored.startedAt,
       endedAt: stored.endedAt,
       steps: stored.steps.length,
+      ...(stored.threadId ? { threadId: stored.threadId } : {}),
+      ...(stored.messageIds ? { messageIds: stored.messageIds } : {}),
     };
     appendFileSync(this.#index, `${JSON.stringify(summary)}\n`, { encoding: "utf8", mode: 0o600 });
     this.#prune();
@@ -76,6 +79,10 @@ export class TrajectoryStore {
 
   /** Every run summary, newest first, before any filter. */
   summaries(): RunSummary[] {
+    return this.#entries().filter((run) => !run.deleted);
+  }
+
+  #entries(): RunSummary[] {
     if (!existsSync(this.#index)) return [];
     const lines = readFileSync(this.#index, "utf8")
       .split("\n")
@@ -110,6 +117,15 @@ export class TrajectoryStore {
     return runs;
   }
 
+  /** Deletes the runs that match, with their files. */
+  forget(matches: (run: RunSummary) => boolean): number {
+    const summaries = this.summaries();
+    const kept = summaries.filter((run) => !matches(run));
+    if (kept.length === summaries.length) return 0;
+    this.#keep(kept);
+    return summaries.length - kept.length;
+  }
+
   count(): number {
     return this.summaries().length;
   }
@@ -118,30 +134,58 @@ export class TrajectoryStore {
     return {
       ...record,
       version: RUN_RECORD_VERSION,
-      taskText: trimText(redact(record.taskText), RUN_TEXT_LIMIT),
-      finalAnswer: record.finalAnswer === null ? null : trimText(redact(record.finalAnswer), RUN_TEXT_LIMIT),
+      taskText: trimText(redactText(record.taskText), RUN_TEXT_LIMIT),
+      finalAnswer: record.finalAnswer === null ? null : trimText(redactText(record.finalAnswer), RUN_TEXT_LIMIT),
       outcome: {
         passed: record.outcome.passed,
-        reason: record.outcome.reason === null ? null : trimText(redact(record.outcome.reason), STEP_RESULT_LIMIT),
+        reason: record.outcome.reason === null ? null : trimText(redactText(record.outcome.reason), STEP_RESULT_LIMIT),
       },
       steps: record.steps.map((step) => ({
         ...step,
         args: step.args === undefined ? undefined : redactValue(step.args, STEP_RESULT_LIMIT),
-        resultText: step.resultText === undefined ? undefined : trimText(redact(step.resultText), STEP_RESULT_LIMIT),
-        errorText: step.errorText === undefined ? undefined : trimText(redact(step.errorText), STEP_RESULT_LIMIT),
-        raw: step.raw === undefined ? undefined : trimText(redact(step.raw), RAW_LIMIT),
+        resultText:
+          step.resultText === undefined ? undefined : trimText(redactText(step.resultText), STEP_RESULT_LIMIT),
+        errorText: step.errorText === undefined ? undefined : trimText(redactText(step.errorText), STEP_RESULT_LIMIT),
+        raw: step.raw === undefined ? undefined : trimText(redactText(step.raw), RAW_LIMIT),
       })),
     };
   }
 
   #prune(): void {
-    const summaries = this.summaries();
-    if (summaries.length <= this.#retention) return;
-    for (const stale of summaries.slice(this.#retention)) {
-      rmSync(join(this.#runs, `${stale.runId}.json`), { force: true });
-    }
-    const kept = summaries.slice(0, this.#retention).reverse();
-    writeFileSync(this.#index, kept.map((s) => `${JSON.stringify(s)}\n`).join(""), "utf8");
+    const entries = this.#entries();
+    const summaries = entries.filter((run) => !run.deleted);
+    if (summaries.length > this.#retention || summaries.length < entries.length)
+      this.#keep(summaries.slice(0, this.#retention));
+  }
+
+  /**
+   * Deletes every run but these. A file that another program holds stays in the index as deleted, so that the next save or delete tries again.
+   */
+  #keep(kept: readonly RunSummary[]): void {
+    const keptIds = new Set(kept.map((run) => run.runId));
+    const stuck = this.#entries().flatMap((run): RunSummary[] => {
+      if (keptIds.has(run.runId)) return [];
+      try {
+        rmSync(join(this.#runs, `${run.runId}.json`), { force: true });
+        return [];
+      } catch {
+        const { messageIds: _messages, threadId: _thread, ...rest } = run;
+        return [{ ...rest, deleted: true }];
+      }
+    });
+    const next = `${this.#index}.tmp`;
+    writeFileSync(
+      next,
+      [...kept, ...stuck]
+        .reverse()
+        .map((run) => `${JSON.stringify(run)}\n`)
+        .join(""),
+      {
+        encoding: "utf8",
+        mode: 0o600,
+      },
+    );
+    renameSync(next, this.#index);
   }
 }
 
@@ -156,6 +200,10 @@ export interface RunSummary {
   startedAt: string;
   endedAt: string;
   steps: number;
+  threadId?: string;
+  messageIds?: string[];
+  /** Its file could not be deleted yet. */
+  deleted?: true;
 }
 
 function isRunSummary(value: unknown): value is RunSummary {

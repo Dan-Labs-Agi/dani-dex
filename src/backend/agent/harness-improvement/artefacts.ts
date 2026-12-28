@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { unifiedDiff } from "./diff";
@@ -12,6 +12,8 @@ interface ArtefactVersion {
   /** The proposal that produced this version, or null for the starting text. */
   proposalId: string | null;
   reason: string;
+  /** Set on a rollback: the version whose text is in use again. */
+  restores?: number;
 }
 
 export interface StoredArtefact {
@@ -34,12 +36,10 @@ export function isProtectedArtefact(id: string): boolean {
 }
 
 export class ArtefactStore {
-  readonly #root: string;
   readonly #file: string;
   #artefacts: Record<string, StoredArtefact>;
 
   constructor(root: string, seed: Record<string, { kind: RewriteTargetKind; text: string }>) {
-    this.#root = root;
     mkdirSync(root, { recursive: true });
     this.#file = join(root, "artefacts.json");
     this.#artefacts = this.#load(seed);
@@ -82,12 +82,37 @@ export class ArtefactStore {
     return { version: artefact.versions.length, diff };
   }
 
-  /** Restores the version before the current one. One step, no confirmation. */
+  /** The versions that the current text was built from, newest first. A rolled-back version is not one of them. */
+  lineage(id: string): ArtefactVersion[] {
+    const versions = this.#artefacts[id]?.versions ?? [];
+    const line: ArtefactVersion[] = [];
+    for (let index = versions.length - 1; index >= 0; ) {
+      const version = versions[index];
+      if (version === undefined) break;
+      if (version.restores !== undefined) {
+        index = version.restores - 1;
+        continue;
+      }
+      line.push(version);
+      index -= 1;
+    }
+    return line;
+  }
+
+  /** Puts the text before the current one back in use, as a new version, so the history stays complete. */
   rollback(id: string): { version: number; restored: string } {
     const artefact = this.#artefacts[id];
     if (!artefact) throw new Error(`unknown artefact ${id}`);
-    if (artefact.versions.length < 2) throw new Error(`${id} has no earlier version to restore`);
-    artefact.versions.pop();
+    const [current, earlier] = this.lineage(id);
+    if (!current || !earlier) throw new Error(`${id} has no earlier version to restore`);
+    artefact.versions.push({
+      version: artefact.versions.length + 1,
+      text: earlier.text,
+      at: new Date().toISOString(),
+      proposalId: earlier.proposalId,
+      reason: `rollback of version ${current.version}`,
+      restores: earlier.version,
+    });
     this.#save();
     return { version: artefact.versions.length, restored: this.current(id) };
   }
@@ -103,6 +128,10 @@ export class ArtefactStore {
     }
     const parts = [`prompt@${this.version("system_prompt")}`];
     if (skill) parts.push(`skill@${this.version(skill.id)}`);
+    for (const tool of Object.keys(hints).sort()) {
+      const version = this.version(`tool_hint:${tool}`);
+      if (version > 1) parts.push(`${tool}@${version}`);
+    }
     return {
       version: parts.join("+"),
       systemPrompt: prompt,
@@ -113,12 +142,7 @@ export class ArtefactStore {
 
   #load(seed: Record<string, { kind: RewriteTargetKind; text: string }>): Record<string, StoredArtefact> {
     if (existsSync(this.#file)) {
-      try {
-        const saved: Record<string, StoredArtefact> | null = JSON.parse(readFileSync(this.#file, "utf8"));
-        if (isDynamicRecord(saved)) return { ...seeded(seed), ...saved };
-      } catch {
-        // A corrupt file is rebuilt from the seed rather than blocking the loop.
-      }
+      return { ...seeded(seed), ...readArtefacts(this.#file) };
     }
     const fresh = seeded(seed);
     this.#artefacts = fresh;
@@ -127,9 +151,40 @@ export class ArtefactStore {
   }
 
   #save(): void {
-    writeFileSync(this.#file, `${JSON.stringify(this.#artefacts, null, 2)}\n`, "utf8");
-    void this.#root;
+    const next = `${this.#file}.tmp`;
+    writeFileSync(next, `${JSON.stringify(this.#artefacts, null, 2)}\n`, "utf8");
+    renameSync(next, this.#file);
   }
+}
+
+/** Stops on a file it cannot read: starting again from the seed would drop every adopted text. */
+function readArtefacts(file: string): Record<string, StoredArtefact> {
+  let saved: Record<string, StoredArtefact> | null = null;
+  try {
+    saved = JSON.parse(readFileSync(file, "utf8"));
+  } catch (cause) {
+    throw new Error(`${file} is not valid JSON. Repair it or move it away, then try again.`, { cause });
+  }
+  const valid =
+    isDynamicRecord(saved) &&
+    Object.values(saved).every(
+      (artefact) => isDynamicRecord(artefact) && Array.isArray(artefact.versions) && artefact.versions.length > 0,
+    );
+  if (!saved || !valid) throw new Error(`${file} does not hold artefacts. Repair it or move it away, then try again.`);
+  return saved;
+}
+
+/** The texts with one proposed edit in place, under a version that names the proposal. */
+export function withProposal(
+  texts: ArtefactTexts,
+  proposal: { id: string; artefactId: string; nextText: string },
+): ArtefactTexts {
+  const next = { ...texts, version: `${texts.version}+${proposal.id}` };
+  if (proposal.artefactId === "system_prompt") return { ...next, systemPrompt: proposal.nextText };
+  if (proposal.artefactId.startsWith("skill:"))
+    return { ...next, skill: { id: proposal.artefactId.slice("skill:".length), text: proposal.nextText } };
+  const tool = proposal.artefactId.replace(/^tool_hint:/, "");
+  return { ...next, toolHints: { ...texts.toolHints, [tool]: proposal.nextText } };
 }
 
 function seeded(seed: Record<string, { kind: RewriteTargetKind; text: string }>): Record<string, StoredArtefact> {

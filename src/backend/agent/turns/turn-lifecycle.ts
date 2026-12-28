@@ -98,7 +98,7 @@ import {
 import { readAgentGoal } from "../goals/agent-goal";
 import { type FinishCheckMode, type PlanContinuation, promisesWork, waitsForUser } from "../goals/plan-continuation";
 import { PLAN_UPDATED_METHOD, planFromNotification } from "../goals/plan-updates";
-import { captureTurnTrace } from "../harness-improvement/turn-capture";
+import type { CaptureTurnInput } from "../harness-improvement/turn-capture";
 import { type ContextCompaction, compactsOnRequest } from "../instructions/context-compaction";
 import { type InstructionsChanges, instructionsChangeMessage } from "../instructions/instructions-changes";
 import { codexAppNeedsAutoReview } from "../instructions/prompts";
@@ -140,6 +140,7 @@ import {
   stopRunningSubagents,
   subagentsFromNotification,
 } from "../subagent-updates";
+import { shellCommand } from "../tools/step-labels";
 import { collectProviderUsage } from "../usage/usage-collection";
 import { USAGE_LIMIT_METHOD, type UsageLimitGate } from "../usage/usage-limit-gate";
 import { dropPlaceholderAnswers, isEmptyAnswer, isEmptyAttemptText, isRepeatedWork } from "./attempt-text";
@@ -282,6 +283,7 @@ export interface TurnHooks {
   redactMcp(text: string): string;
   checkFinish?(agentId: string, input: FinishCheckInput): Effect.Effect<FinishCheckResult | null>;
   emitToolUsage(usage: ToolUsageSignal): void;
+  recordTurn(input: CaptureTurnInput): void;
   turnModel(agentId: string, turnId: string): string | null;
   mayFailOver(agentId: string): boolean;
   backupReadyAt(agentId: string): number | null;
@@ -2482,7 +2484,7 @@ export class TurnLifecycle {
               ),
             )
           : "";
-        if (trace) this.#attachTrace(snapshot.messages, agentId, turnId, trace, "interrupted", toolOutcomes);
+        if (trace) this.#attachTrace(snapshot, agentId, turnId, trace, "interrupted", toolOutcomes);
         const traceSteps = trace
           ? trace.steps
               .filter((step) => step.kind === "tool")
@@ -2841,7 +2843,7 @@ export class TurnLifecycle {
           ? quietRunStepsMessage(turnId, trace, noUpdateSteps)
           : null;
       if (quietRunSteps) snapshot.messages.push(quietRunSteps);
-      if (trace) this.#attachTrace(snapshot.messages, agentId, turnId, trace, outcome, toolOutcomes);
+      if (trace) this.#attachTrace(snapshot, agentId, turnId, trace, outcome, toolOutcomes);
       const memoryLine = memoryChangesMessage(turnId, memoryChanges, (text) => this.#hooks.redactMcp(text));
       if (memoryLine) snapshot.messages.push(memoryLine);
       if (instructionsChange) snapshot.messages.push(instructionsChangeMessage(turnId, instructionsChange));
@@ -3015,7 +3017,7 @@ export class TurnLifecycle {
         this.#mailboxSync.syncDeliveryMessage(closed, delivery.id);
         changedIds.add(delivery.id);
       }
-      const traced = trace && this.#attachTrace(closed.messages, agentId, turnId, trace, terminal, toolOutcomes);
+      const traced = trace && this.#attachTrace(closed, agentId, turnId, trace, terminal, toolOutcomes);
       if (traced) changedIds.add(traced.id);
       if (closed.activeTurnId === turnId) closed.activeTurnId = null;
       closed.revision = this.#store.database.persistConversationChanges({
@@ -3747,6 +3749,7 @@ export class TurnLifecycle {
             tool: toolCallName(item),
             result: completed ? toolResultText(item, (text) => redactText(this.#hooks.redactMcp(text))) : null,
             shell: isShellCommand(item),
+            shellCommand: shellCommand(item),
           }),
     });
   }
@@ -3765,7 +3768,7 @@ export class TurnLifecycle {
   }
 
   #attachTrace(
-    messages: ConversationMessage[],
+    { messages, threadId }: ConversationSnapshot,
     agentId: string,
     turnId: string,
     taken: ConversationTurnTrace,
@@ -3786,20 +3789,17 @@ export class TurnLifecycle {
     message.trace = usage
       ? { ...trace, tokens: usage.tokens, cachedInput: usage.cachedInput, costUsd: usage.costUsd }
       : trace;
-    try {
-      captureTurnTrace({
-        agentId,
-        turnId,
-        status,
-        model: this.#hooks.turnModel(agentId, turnId),
-        provider: this.#store.get(agentId)?.provider ?? null,
-        trace: message.trace,
-        toolOutcomes,
-        messages,
-      });
-    } catch (error) {
-      logger.warn("A finished turn could not be recorded for harness improvement.", { error });
-    }
+    this.#hooks.recordTurn({
+      agentId,
+      threadId,
+      turnId,
+      status,
+      model: this.#hooks.turnModel(agentId, turnId),
+      provider: this.#store.get(agentId)?.provider ?? null,
+      trace: message.trace,
+      toolOutcomes,
+      messages,
+    });
     return message;
   }
 

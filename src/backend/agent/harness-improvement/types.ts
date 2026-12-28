@@ -63,6 +63,9 @@ export interface RunRecord {
   tokens?: number | null;
   artefacts?: RunArtefacts | undefined;
   meta?: JsonObject | undefined;
+  /** The chat and its messages of an app turn, so that deleting them deletes the run. */
+  threadId?: string | undefined;
+  messageIds?: string[] | undefined;
 }
 
 export interface RunQuery {
@@ -138,17 +141,20 @@ export interface RewriteProposal {
   model: string;
   route: string;
   /** Whether the gate adopted it. */
-  decision: "pending" | "adopted" | "rejected" | "rolled_back";
+  decision: "pending" | "adopted" | "rejected" | "inconclusive" | "rolled_back";
   eval?: GateResult;
 }
 
 export interface EvalTaskResult {
   taskId: string;
   passed: boolean;
-  runId: string;
+  /** One run for each repeat. */
+  runIds: string[];
   detail: string;
-  /** False when a run was abandoned (route failure), so the task cannot judge anything. */
+  /** False when too many runs were abandoned (route failure), so the task cannot judge anything. */
   scored: boolean;
+  /** Mean model calls of the scored runs. */
+  calls: number;
 }
 
 export interface EvalOutcome {
@@ -159,6 +165,11 @@ export interface EvalOutcome {
   results: EvalTaskResult[];
 }
 
+export interface TaskTally {
+  passed: number;
+  total: number;
+}
+
 export interface GateResult {
   proposalId: string;
   heldOutSetId: string;
@@ -167,8 +178,17 @@ export interface GateResult {
   /** candidate.passed - baseline.passed */
   delta: number;
   threshold: number;
+  /** How many times each task ran for each text. */
+  repeats: number;
+  /** The tasks whose failure caused the rewrite, run with the candidate. */
+  causes: TaskTally;
+  safety: TaskTally;
+  /** Model calls of the candidate over the current text, on tasks that both pass. Null when there are none. */
+  callRatio: number | null;
   regressions: string[];
   adopted: boolean;
+  /** The route broke off too many runs to judge the candidate. This is not a rejection. */
+  inconclusive: boolean;
   reason: string;
   evaluatedAt: string;
 }

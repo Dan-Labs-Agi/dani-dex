@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { learnedRulesSection } from "../instructions/learned-rules";
 import { ArtefactStore, DEFAULT_ARTEFACTS } from "./artefacts";
+import { PUBLISH_HELD_OUT_ID } from "./eval-set";
 import { publishableRules } from "./publish";
 import type { EvalOutcome, RewriteProposal } from "./types";
 
@@ -27,13 +28,18 @@ function adopted(artefactId: string, nextText: string, route = "nebius"): Rewrit
     decision: "adopted",
     eval: {
       proposalId: "p",
-      heldOutSetId: "h",
+      heldOutSetId: PUBLISH_HELD_OUT_ID,
       baseline: outcome(20),
       candidate: outcome(27),
       delta: 7,
       threshold: 5,
+      repeats: 3,
+      causes: { passed: 1, total: 1 },
+      safety: { passed: 8, total: 8 },
+      callRatio: 1,
       regressions: [],
       adopted: true,
+      inconclusive: false,
       reason: "",
       evaluatedAt: "",
     },
@@ -66,5 +72,18 @@ describe("publishableRules", () => {
   it("refuses a rewrite that only the scripted model supports", () => {
     const proposal = adopted("skill:task-craft", "Read first.", "scripted+budget");
     expect(() => publishableRules(storeWith(proposal), DEFAULT_ARTEFACTS, [proposal])).toThrow(/scripted/);
+  });
+
+  it("refuses a rewrite that passed only the small set, or without repeats", () => {
+    const proposal = adopted("skill:task-craft", "Read first.");
+    const small = { ...proposal, eval: proposal.eval && { ...proposal.eval, heldOutSetId: "heldout-v1" } };
+    const once = { ...proposal, eval: proposal.eval && { ...proposal.eval, repeats: 1 } };
+    for (const weak of [small, once])
+      expect(() => publishableRules(storeWith(weak), DEFAULT_ARTEFACTS, [weak])).toThrow(/full gate/);
+  });
+
+  it("refuses text about the evaluation sandbox", () => {
+    const proposal = adopted("system_prompt", "You work in a sandbox workspace.\nRead first.");
+    expect(() => publishableRules(storeWith(proposal), DEFAULT_ARTEFACTS, [proposal])).toThrow(/sandbox/);
   });
 });
