@@ -1,0 +1,2 @@
+### Added
+- Added 16 deeper handcrafted B2B sales skills to the marketplace catalog (v21), expanding the founder sales suite to 28 skills: knowledge base setup, competitive battlecards, cold calling playbook, email deliverability, inbound speed-to-lead, post-call executive follow-up, champion enablement, proposals and SOWs, ROI business cases, enterprise procurement and RFPs, pipeline review and forecasting, call coaching audits, closed-lost revival, founder-led sales playbook, referrals and warm intros, and renewals/expansion.
