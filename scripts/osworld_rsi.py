@@ -9,9 +9,11 @@ from pathlib import Path
 
 from osworld_bench import MANIFEST, REPLAY, REVISION, TASK_ID
 from osworld_harness import Overlay, Recovery, load_overlay
+from osworld_sim import Memory, observed_outcome, scope
 
 
 BENCH = Path(__file__).with_name("osworld_bench.py").resolve()
+FIELDS = ("prompt_guidance", "skill_text", "emphasize_actions", "history_window", "recovery")
 FORMAT_GUIDANCE = (
     'Return one action only. For example: {"action_type":"PRESS","parameters":{"key":"enter"}}. '
     "Use integer screenshot pixels for clicks and a JSON array of lowercase key names for HOTKEY. "
@@ -23,18 +25,63 @@ FINISH_GUIDANCE = (
 )
 
 
-def propose(incumbent, statuses, outcomes):
+RATIONALE = {
+    "invalid_action_format": (
+        "the model sent actions the run cannot parse, so one example of the accepted shape should remove them"
+    ),
+    "invalid_action_feedback": (
+        "the rejection said nothing the model could act on, so naming the accepted shape should remove them"
+    ),
+    "invalid_action_tool_guidance": (
+        "the model reached for actions that were not presented, so naming the accepted ones should remove them"
+    ),
+    "step_limit": (
+        "the run spent its steps without stopping, so a finish check after each action should end tasks earlier"
+    ),
+    "step_limit_short_history": (
+        "the run spent its steps without stopping, so a shorter history should keep the model on the task"
+    ),
+}
+
+TARGET = {
+    "invalid_action_format": "invalid_action",
+    "invalid_action_feedback": "invalid_action",
+    "invalid_action_tool_guidance": "invalid_action",
+    "step_limit": "step_limit",
+    "step_limit_short_history": "step_limit",
+}
+
+
+def candidates(incumbent, statuses, outcomes):
+    """The changes this run's failure counts call for, in the order to try them."""
     if statuses["invalid_action"] and incumbent.prompt_guidance != FORMAT_GUIDANCE:
-        return replace(incumbent, prompt_guidance=FORMAT_GUIDANCE), "invalid_action_format"
+        yield "invalid_action_format", replace(incumbent, prompt_guidance=FORMAT_GUIDANCE)
     if statuses["invalid_action"] and incumbent.recovery is not Recovery.FORMAT_REMINDER:
-        return replace(incumbent, recovery=Recovery.FORMAT_REMINDER), "invalid_action_feedback"
+        yield "invalid_action_feedback", replace(incumbent, recovery=Recovery.FORMAT_REMINDER)
     if statuses["invalid_action"] and not incumbent.emphasize_actions:
-        return replace(incumbent, emphasize_actions=("CLICK", "PRESS", "HOTKEY")), "invalid_action_tool_guidance"
+        yield "invalid_action_tool_guidance", replace(
+            incumbent, emphasize_actions=("CLICK", "PRESS", "HOTKEY"),
+        )
     if outcomes["step_limit"] and incumbent.skill_text != FINISH_GUIDANCE:
-        return replace(incumbent, skill_text=FINISH_GUIDANCE), "step_limit"
+        yield "step_limit", replace(incumbent, skill_text=FINISH_GUIDANCE)
     if outcomes["step_limit"] and incumbent.history_window > 4:
-        return replace(incumbent, history_window=4), "step_limit_short_history"
-    return None, "no_applicable_change"
+        yield "step_limit_short_history", replace(incumbent, history_window=4)
+
+
+def propose(incumbent, statuses, outcomes, memory=None, setting=None, skipped=None):
+    """Pick the next change to measure, holding back a change this setting already measured without a gain."""
+    held = [] if skipped is None else skipped
+    for reason, candidate in candidates(incumbent, statuses, outcomes):
+        if memory is not None and setting is not None and memory.repeated(candidate.digest(), setting):
+            held.append(reason)
+            continue
+        return candidate, reason
+    return None, "no_untried_change" if held else "no_applicable_change"
+
+
+def changed_field(before, after):
+    names = [name for name in FIELDS if getattr(before, name) != getattr(after, name)]
+    return ", ".join(names)
 
 
 def read_result(directory, model, tasks, max_steps, overlay):
@@ -135,6 +182,9 @@ def resume_baseline(output, expected, args, incumbent):
 
 def run(args, incumbent):
     output = args.output.resolve()
+    sim = getattr(args, "sim", None)
+    memory = Memory.load(sim) if sim else None
+    setting = scope(args.model, args.task, args.max_steps)
     ledger = {
         "version": 1, "osworld_revision": REVISION, "model": args.model, "tasks": args.task,
         "max_steps": args.max_steps, "decision": "incumbent_incomplete", "winner": "incumbent",
@@ -147,10 +197,10 @@ def run(args, incumbent):
     baseline, initial_backends = saved or evaluate(args, output, "baseline", incumbent)
     ledger["baseline"] = baseline
     winner = incumbent
+    held = []
     if baseline["status"] == "complete":
-        candidate, reason = propose(
-            incumbent, Counter(baseline["statuses"]), Counter(row["outcome"] for row in baseline["tasks"]),
-        )
+        statuses, outcomes = Counter(baseline["statuses"]), Counter(row["outcome"] for row in baseline["tasks"])
+        candidate, reason = propose(incumbent, statuses, outcomes, memory, setting, held)
         ledger["proposal"] = reason
         ledger["decision"] = reason
         if candidate is not None:
@@ -160,6 +210,23 @@ def run(args, incumbent):
             if ledger["decision"] == "strict_gain":
                 ledger["winner"] = "candidate"
                 winner = candidate
+            if memory is not None:
+                counted = statuses if TARGET[reason] == "invalid_action" else outcomes
+                memory.record(
+                    reason,
+                    change=f"{changed_field(incumbent, candidate)} (overlay {candidate.digest()[:12]})",
+                    rationale=RATIONALE[reason],
+                    predicted={"removes": TARGET[reason], "count": counted[TARGET[reason]]},
+                    observed=observed_outcome(baseline["score"], result),
+                    provenance=setting | {"round": memory.attempts() + 1},
+                    overlay_sha256=candidate.digest(),
+                )
+    if memory is not None:
+        memory.save(sim)
+        ledger["sim"] = {
+            "path": str(sim), "entries": len(memory), "attempts": memory.attempts(),
+            "skipped": held, "measured": memory.measured(setting),
+        }
     ledger["winner_sha256"] = winner.digest()
     (output / "incumbent.json").write_text(winner.serialize())
     (output / "ledger.json").write_text(json.dumps(ledger, indent=2) + "\n")
@@ -176,6 +243,11 @@ def main():
     parser.add_argument("--max-steps", type=int, default=8)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--resume", action="store_true", help="Retry an incomplete arm in an existing output directory.")
+    parser.add_argument(
+        "--sim", type=Path,
+        help="Keep the improvement record in this JSON file, and do not measure the same change twice "
+        "under the same model, tasks and step cap.",
+    )
     args = parser.parse_args()
     args.task = list(dict.fromkeys(args.task or REPLAY))
     if not 1 <= args.max_steps <= 100 or any(not TASK_ID.fullmatch(task) for task in args.task):
