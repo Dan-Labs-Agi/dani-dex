@@ -17,6 +17,10 @@ export function readDevelopmentRemoteDebuggingPort(value: string | undefined): s
   return Number.isInteger(port) && port >= 1_024 && port <= 65_535 ? String(port) : null;
 }
 
+export function readDevelopmentRemoteRole(value: string | undefined): "host" | "client" | null {
+  return value === "host" || value === "client" ? value : null;
+}
+
 export function readAnalyticsCaptureUrl(value: string | undefined): string | null {
   const trimmed = value?.trim();
   if (!trimmed || !URL.canParse(trimmed)) return null;
