@@ -28,7 +28,14 @@ const LIMIT_REACHED = { kind: "limitReached" } as const;
 const FINISH_CHECK_LIMIT = 3;
 
 const NEXT_STEP_LIMIT = 2;
-const NEXT_STEP_ANSWER_MAX = 400;
+/**
+ * How much of an answer these detectors read. It was 400 characters, which is shorter than one plan: an answer
+ * that promised the work and then listed the steps ran past it, so the promise was never seen and the turn was
+ * allowed to end on a plan. The cap stays only as a guard against reading a whole transcript as an answer.
+ */
+const NEXT_STEP_ANSWER_MAX = 4_000;
+/** The sentences a promise can hide in, counted from the end. A plan states its promise first and its steps after. */
+const PROMISE_SENTENCES = 3;
 const CONTINUE_VERB = "(?:continue|keep going|go on|carry on|move on)";
 const WORK_PARTS =
   "(?:steps|work|items|parts|ones|tasks|files|tests|changes|fixes|edits|checks|pages|sections|list|plan)";
@@ -147,21 +154,41 @@ function stoppedBeforeNextStep(answer: string | undefined): boolean {
     .replace(/[*_`>#]/g, "")
     .trimEnd()
     .replace(NOTHING_FROM_USER, "");
-  return ANNOUNCES_WORK.test(plain) || STATES_WORK.test(plain) || PT_ANNOUNCES_WORK.test(plain);
+  // The announcement is the first thing a plan says and the steps follow it, so the first sentences are read as
+  // well as the last ones. Reading only the whole string anchored every pattern at its opening sentence.
+  const sentences = plain.split(/(?<=[.!…])\s+|\n+/u).filter((sentence) => sentence.trim() !== "");
+  const openings = sentences.slice(0, PROMISE_SENTENCES).join(" ");
+  return (
+    ANNOUNCES_WORK.test(openings) ||
+    STATES_WORK.test(openings) ||
+    PT_ANNOUNCES_WORK.test(openings) ||
+    ANNOUNCES_WORK.test(plain) ||
+    STATES_WORK.test(plain) ||
+    PT_ANNOUNCES_WORK.test(plain)
+  );
 }
 
 const PROMISES_WORK =
   /(?:^|[^\p{L}'’])(?<!(?:^|[^\p{L}])(?:não|nao|nunca)\s+)(?:i['’]ll|i\s+will|let\s+me|i['’]m\s+going\s+to|i\s+am\s+going\s+to|(?:eu\s+)?vou|(?:eu\s+)?irei|deix[ae](?:-me|\s+eu))\s+(?!(?:not|never|know|wait|hold|pause|stop|be\s+here|aguardar|esperar|ficar\s+(?:aguardando|esperando|no\s+aguardo))(?!\p{L}))\p{L}/iu;
 
+/**
+ * Whether the answer says it is about to do work, which is the case the finish check exists for. Two rules used to
+ * hide that case instead of catching it: the test read only the last sentence, so a plan that promises first and
+ * lists its steps after read as a list; and a trailing question vetoed the whole answer, so "I will set up the team.
+ * Want me to start?" counted as waiting for the person. The question is not a veto any more: the finish check
+ * reads the answer itself and can still answer "user" when the person really is the one who has to decide.
+ */
 export function promisesWork(answer: string | undefined): boolean {
   const text = answer?.trim() ?? "";
-  if (text.length === 0 || text.length > NEXT_STEP_ANSWER_MAX || waitsForUser(answer)) return false;
+  if (text.length === 0 || text.length > NEXT_STEP_ANSWER_MAX) return false;
   const plain = text
     .replace(/[*_`>#]/g, "")
     .trimEnd()
     .replace(NOTHING_FROM_USER, "");
-  const lastSentence = plain.split(/(?<=[.!…])\s+|\n+/u).at(-1) ?? "";
-  return PROMISES_WORK.test(lastSentence);
+  const sentences = plain.split(/(?<=[.!…])\s+|\n+/u).filter((sentence) => sentence.trim() !== "");
+  const openings = sentences.slice(0, PROMISE_SENTENCES);
+  const closings = sentences.slice(-PROMISE_SENTENCES);
+  return [...openings, ...closings].some((sentence) => PROMISES_WORK.test(sentence));
 }
 
 interface ContinuationCount {
