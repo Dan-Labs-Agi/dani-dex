@@ -8,7 +8,9 @@ import {
   SESSION_PREAMBLE_BUDGET_CHARS,
   SESSION_PREAMBLE_LIMIT,
   sessionPreambleOrNothing,
+  sessionPreambleParam,
   type PreambleMessage,
+  type ThreadHistory,
 } from "./session-preamble";
 
 const options = { limit: 4, budgetChars: 2_000 };
@@ -75,6 +77,7 @@ describe("session preamble", () => {
 describe("session preamble fails open", () => {
   it("returns nothing and reports it when the builder throws", () => {
     const report = vi.fn();
+  const agent = { id: "agent-1" };
     const broken = [{ role: "user", text: undefined as unknown as string }];
     expect(sessionPreambleOrNothing(broken, options, report)).toBeNull();
     expect(report).toHaveBeenCalledTimes(1);
@@ -83,12 +86,14 @@ describe("session preamble fails open", () => {
 
   it("stays quiet for a thread that simply has no history", () => {
     const report = vi.fn();
+  const agent = { id: "agent-1" };
     expect(sessionPreambleOrNothing([], options, report)).toBeNull();
     expect(report).not.toHaveBeenCalled();
   });
 
   it("returns nothing and reports it when history yields nothing usable", () => {
     const report = vi.fn();
+  const agent = { id: "agent-1" };
     const unusable = [say("assistant", "[tool] ls"), say("assistant", "<tool_result>x</tool_result>")];
     expect(sessionPreambleOrNothing(unusable, options, report)).toBeNull();
     expect(report).toHaveBeenCalledTimes(1);
@@ -96,6 +101,7 @@ describe("session preamble fails open", () => {
 
   it("returns the block when it can be built, without reporting", () => {
     const report = vi.fn();
+  const agent = { id: "agent-1" };
     expect(sessionPreambleOrNothing([say("user", "hello")], options, report)).toContain("User: hello");
     expect(report).not.toHaveBeenCalled();
   });
@@ -140,5 +146,31 @@ describe("first prompt of a new session", () => {
     expect(SESSION_PREAMBLE_LIMIT).toBeGreaterThan(0);
     expect(SESSION_PREAMBLE_BUDGET_CHARS).toBeGreaterThan(1_000);
     expect(SESSION_PREAMBLE_BUDGET_CHARS).toBeLessThan(20_000);
+  });
+});
+
+describe("the call the turn layer makes", () => {
+  const report = vi.fn();
+  const agent = { id: "agent-1" };
+  const thread = (messages: readonly { author: string; text: string }[]): ThreadHistory => ({
+    ensureSnapshot: () => ({ messages }),
+  });
+
+  it("hands back the preamble to spread on the session-open params", () => {
+    const param = sessionPreambleParam(agent, thread([{ author: "user", text: "hello" }]), "t1", report);
+    expect(param.sessionPreamble).toContain("User: hello");
+  });
+
+  it("hands back nothing at all when the thread cannot be read", () => {
+    const broken: ThreadHistory = {
+      ensureSnapshot: () => {
+        throw new Error("thread belongs to another agent");
+      },
+    };
+    expect(sessionPreambleParam(agent, broken, "t1", report)).toEqual({});
+  });
+
+  it("hands back nothing at all for a thread with no history", () => {
+    expect(sessionPreambleParam(agent, thread([]), "t1", report)).toEqual({});
   });
 });

@@ -128,3 +128,33 @@ export function promptWithPreamble<B extends { type: string; text?: string }>(
   if (preamble === null) return prompt;
   return [{ type: "text", text: preamble } as unknown as B, ...prompt];
 }
+
+/** The slice of the conversation runtime this module needs, so it depends on no agent internals. */
+export interface ThreadHistory {
+  ensureSnapshot(agentId: string, threadId: string | null): { messages: readonly ConversationLike[] };
+}
+
+/**
+ * The one call the turn layer makes. Reads the thread's messages through the conversation runtime, builds the block
+ * and reports anything that goes wrong instead of throwing at a turn that is otherwise fine. Returns the params to
+ * spread, or an empty object, so a session with no preamble is built exactly as it was before this existed.
+ */
+export function sessionPreambleParam(
+  agent: { id: string },
+  conversation: ThreadHistory,
+  threadId: string,
+  report: PreambleReport,
+): { sessionPreamble?: string } {
+  try {
+    const history = preambleHistory(conversation.ensureSnapshot(agent.id, threadId).messages);
+    const built = sessionPreambleOrNothing(
+      history,
+      { limit: SESSION_PREAMBLE_LIMIT, budgetChars: SESSION_PREAMBLE_BUDGET_CHARS },
+      report,
+    );
+    return built === null ? {} : { sessionPreamble: built };
+  } catch (error) {
+    report("A thread's earlier conversation could not be read for a new session.", error);
+    return {};
+  }
+}
