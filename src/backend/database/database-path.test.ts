@@ -1,7 +1,7 @@
-import { DatabaseSync } from "node:sqlite";
 import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
 import { adoptLegacyDatabase, DATABASE_FILE, databasePathFor, LEGACY_DATABASE_FILE } from "./database-path";
 
@@ -30,7 +30,10 @@ function writeLegacyStore(path: string): void {
 function titlesIn(path: string): string[] {
   const db = new DatabaseSync(path, { readOnly: true });
   try {
-    return db.prepare("SELECT title FROM conversations ORDER BY id").all().map((row) => String(row.title));
+    return db
+      .prepare("SELECT title FROM conversations ORDER BY id")
+      .all()
+      .map((row) => String(row.title));
   } finally {
     db.close();
   }

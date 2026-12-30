@@ -9,8 +9,8 @@ import {
   migrateOpenBotDatabase,
   openBotDatabaseNeedsMigration,
 } from "../openbot-database-schema";
-import { databaseRow, errorCode, requiredNumberColumn, requiredStringColumn } from "./database-rows";
 import { adoptLegacyDatabase, databasePathFor } from "./database-path";
+import { databaseRow, errorCode, requiredNumberColumn, requiredStringColumn } from "./database-rows";
 import { withTransaction } from "./sqlite-transaction";
 import { cachedStatement, forgetStatements } from "./statement-cache";
 import { storedIO, storedSync } from "./stored-state-effects";
