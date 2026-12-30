@@ -3223,7 +3223,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
     prompt: ContentBlock[],
   ): Effect.Effect<Result.Result<PromptResponse, ProviderClientOperationError>> {
     // A session that opened empty gets the thread's earlier conversation in front of its first prompt, once.
-    const blocks = [...promptWithPreamble(thread.preamble, prompt)];
+    const blocks = [...promptWithPreamble(thread.preamble, prompt, (text) => ({ type: "text", text }))];
     thread.preamble = null;
     return Effect.suspend(() => {
       const answered = Deferred.makeUnsafe<void>();

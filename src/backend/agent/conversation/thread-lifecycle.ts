@@ -26,7 +26,6 @@ import type { ProviderSession } from "../../database/provider-sessions";
 import { causeHelpers } from "../../effect-boundary";
 import { TimeoutError, withTimeout } from "../../lib/with-timeout";
 import type { McpOperationError } from "../../mcp/mcp-effects";
-import { type PreambleReport, sessionPreambleParam } from "../../providers/acp/session-preamble";
 import {
   agentMcpServers,
   type CodexDisabledMcpServer,
@@ -52,6 +51,7 @@ import {
   usableMcpServers,
 } from "../../mcp/mcp-provider-shapes";
 import { decodeRecordResponse, decodeThreadResponse, getRecord, getString, type ResponseDecoder } from "../../protocol";
+import { type PreambleReport, sessionPreambleParam } from "../../providers/acp/session-preamble";
 import { type AgentClient, type AgentProvider, ProviderStoppedError } from "../../providers/agent-client";
 import { type HomeSkill, listHomeSkills, skillFolderNames, userSkillFolderNames } from "../../skills/home-skills";
 import type { AgentStore } from "../../stores/agent-store";
@@ -162,7 +162,11 @@ const CAPTURE_READ_TIMEOUT_MS = 10_000;
 const preambleReport =
   (agent: AgentSummary): PreambleReport =>
   (message, cause) =>
-    logger.warn(message, { agentId: agent.id, provider: agent.provider, cause: cause instanceof Error ? cause.message : undefined });
+    logger.warn(message, {
+      agentId: agent.id,
+      provider: agent.provider,
+      cause: cause instanceof Error ? cause.message : undefined,
+    });
 
 export interface ThreadLifecycleHooks {
   logRecovery(agentId: string, provider: AgentProvider, outcome: "resumed" | "replaced"): void;

@@ -3,13 +3,13 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   buildSessionPreamble,
+  type PreambleMessage,
   preambleHistory,
   promptWithPreamble,
   SESSION_PREAMBLE_BUDGET_CHARS,
   SESSION_PREAMBLE_LIMIT,
   sessionPreambleOrNothing,
   sessionPreambleParam,
-  type PreambleMessage,
   type ThreadHistory,
 } from "./session-preamble";
 
@@ -24,7 +24,13 @@ describe("session preamble", () => {
 
   it("keeps the last messages in the order they were said", () => {
     const built = buildSessionPreamble(
-      [say("user", "one"), say("assistant", "two"), say("user", "three"), say("assistant", "four"), say("user", "five")],
+      [
+        say("user", "one"),
+        say("assistant", "two"),
+        say("user", "three"),
+        say("assistant", "four"),
+        say("user", "five"),
+      ],
       options,
     );
     expect(built).toContain("User: three");
@@ -70,15 +76,23 @@ describe("session preamble", () => {
   });
 
   it("returns nothing rather than a partial block when the budget cannot hold a line", () => {
-    expect(buildSessionPreamble([say("user", "a message far too long for the budget")], { limit: 4, budgetChars: 20 })).toBeNull();
+    expect(
+      buildSessionPreamble([say("user", "a message far too long for the budget")], { limit: 4, budgetChars: 20 }),
+    ).toBeNull();
   });
 });
 
 describe("session preamble fails open", () => {
   it("returns nothing and reports it when the builder throws", () => {
     const report = vi.fn();
-  const agent = { id: "agent-1" };
-    const broken = [{ role: "user", text: undefined as unknown as string }];
+    const broken: PreambleMessage[] = [{ role: "user", text: "x" }];
+    const first = broken[0];
+    if (first)
+      Object.defineProperty(first, "text", {
+        get: () => {
+          throw new Error("unreadable");
+        },
+      });
     expect(sessionPreambleOrNothing(broken, options, report)).toBeNull();
     expect(report).toHaveBeenCalledTimes(1);
     expect(report.mock.calls[0]?.[0]).toContain("could not be carried");
@@ -86,14 +100,12 @@ describe("session preamble fails open", () => {
 
   it("stays quiet for a thread that simply has no history", () => {
     const report = vi.fn();
-  const agent = { id: "agent-1" };
     expect(sessionPreambleOrNothing([], options, report)).toBeNull();
     expect(report).not.toHaveBeenCalled();
   });
 
   it("returns nothing and reports it when history yields nothing usable", () => {
     const report = vi.fn();
-  const agent = { id: "agent-1" };
     const unusable = [say("assistant", "[tool] ls"), say("assistant", "<tool_result>x</tool_result>")];
     expect(sessionPreambleOrNothing(unusable, options, report)).toBeNull();
     expect(report).toHaveBeenCalledTimes(1);
@@ -101,7 +113,6 @@ describe("session preamble fails open", () => {
 
   it("returns the block when it can be built, without reporting", () => {
     const report = vi.fn();
-  const agent = { id: "agent-1" };
     expect(sessionPreambleOrNothing([say("user", "hello")], options, report)).toContain("User: hello");
     expect(report).not.toHaveBeenCalled();
   });
@@ -127,14 +138,19 @@ describe("preamble history", () => {
 });
 
 describe("first prompt of a new session", () => {
+  const text = (value: string) => ({ type: "text", text: value });
+
   it("sends exactly today's prompt when there is no preamble", () => {
     const prompt = [{ type: "text", text: "hi" }];
-    expect(promptWithPreamble(null, prompt)).toBe(prompt);
+    expect(promptWithPreamble(null, prompt, text)).toBe(prompt);
   });
 
   it("puts the preamble in front and leaves the prompt's own blocks in order", () => {
-    const prompt = [{ type: "text", text: "hi" }, { type: "image", data: "x" }];
-    const sent = promptWithPreamble("Earlier conversation", prompt);
+    const prompt = [
+      { type: "text", text: "hi" },
+      { type: "image", data: "x" },
+    ];
+    const sent = promptWithPreamble("Earlier conversation", prompt, text);
     expect(sent).toHaveLength(3);
     expect(sent[0]).toEqual({ type: "text", text: "Earlier conversation" });
     expect(sent[1]).toBe(prompt[0]);

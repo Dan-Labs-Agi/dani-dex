@@ -41,13 +41,11 @@ const NOT_CONVERSATION_ITEM = /^(?:tool|command|file|attachment|image|diff|patch
 /** Where a failed or empty preamble is reported. The caller decides how loudly. */
 export type PreambleReport = (message: string, cause?: unknown) => void;
 
-export function buildSessionPreamble(
-  messages: readonly PreambleMessage[],
-  options: PreambleOptions,
-): string | null {
+export function buildSessionPreamble(messages: readonly PreambleMessage[], options: PreambleOptions): string | null {
   if (options.limit <= 0 || options.budgetChars <= 0) return null;
   const usable = messages.filter(
-    (message) => (message.role === "user" || message.role === "assistant") && !NOT_CONVERSATION.test(message.text.trim()),
+    (message) =>
+      (message.role === "user" || message.role === "assistant") && !NOT_CONVERSATION.test(message.text.trim()),
   );
   if (!usable.length && !options.goal) return null;
 
@@ -121,12 +119,13 @@ export function preambleHistory(messages: readonly ConversationLike[]): Preamble
  * Puts the preamble in front of the first prompt of a new session. With no preamble the prompt is returned as it
  * was, by identity, so the caller sends exactly what it sent before this existed.
  */
-export function promptWithPreamble<B extends { type: string; text?: string }>(
+export function promptWithPreamble<B>(
   preamble: string | null,
   prompt: readonly B[],
+  text: (value: string) => B,
 ): readonly B[] {
   if (preamble === null) return prompt;
-  return [{ type: "text", text: preamble } as unknown as B, ...prompt];
+  return [text(preamble), ...prompt];
 }
 
 /** The slice of the conversation runtime this module needs, so it depends on no agent internals. */
