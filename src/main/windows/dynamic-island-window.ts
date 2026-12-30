@@ -81,6 +81,7 @@ export class DynamicIslandWindowController {
   readonly #collapseTimers = new Map<number, ReturnType<typeof setTimeout>>();
   readonly #inputRegions = new Map<number, AgentDockInputRect[]>();
   readonly #appliedShapes = new WeakMap<BrowserWindow, string>();
+  readonly #followedMainWindows = new Set<BrowserWindow>();
   readonly #keyboardReturn = new Map<number, BrowserWindow | null>();
   readonly #preferenceMutation = Semaphore.makeUnsafe(1);
   readonly #windowReconciliation = Semaphore.makeUnsafe(1);
@@ -253,11 +254,30 @@ export class DynamicIslandWindowController {
   }
 
   /**
+   * Follow the main window while it moves, resizes, maximises or goes full screen. Without this the
+   * island keeps the position it was last given, which is how it ended up over the tab chips of a
+   * maximised window and left behind lower down after the window was dragged.
+   */
+  #followMainWindow(): void {
+    const main = this.#options.getMainWindow();
+    if (!main || main.isDestroyed() || this.#followedMainWindows.has(main)) return;
+    this.#followedMainWindows.add(main);
+    const follow = () => this.reposition();
+    main.on("moved", follow);
+    main.on("resized", follow);
+    main.on("maximize", follow);
+    main.on("unmaximize", follow);
+    main.on("enter-full-screen", follow);
+    main.on("leave-full-screen", follow);
+  }
+
+  /**
    * Re-place every island window after the main window's focus or bounds changed. The island is
    * pinned to the display top while Dani is in the background, and drops below the main window's top
    * row while Dani is focused so it stops covering whatever sits under that row in other apps.
    */
   reposition(): void {
+    this.#followMainWindow();
     for (const [displayId, window] of this.#windows) {
       if (window.isDestroyed()) continue;
       const display = this.#options.getDisplays().find((candidate) => candidate.id === displayId);
