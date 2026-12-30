@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { isValidSemver } from "@openbot/contracts/release-version";
 import { Effect, Schema } from "effect";
+import { databasePathFor, legacyDatabasePathFor } from "../backend/database/database-path";
 import { RELEASED_SCHEMA_VERSIONS } from "./released-schema-versions";
 import type { StartAttemptsSummary } from "./start-attempts";
 
@@ -11,7 +11,10 @@ class DatabaseSchemaReadFailure extends Schema.TaggedError<DatabaseSchemaReadFai
 }) {}
 
 export function readDatabaseSchemaVersion(userDataPath: string): number | null {
-  const path = join(userDataPath, "openbot.db");
+  // Before the first launch after the rename the store is still under the legacy name, and the recovery check has to
+  // read the file that actually holds the data rather than an empty new one.
+  const current = databasePathFor(userDataPath);
+  const path = existsSync(current) ? current : legacyDatabasePathFor(userDataPath);
   return Effect.runSync(
     Effect.try({
       try: () => {
