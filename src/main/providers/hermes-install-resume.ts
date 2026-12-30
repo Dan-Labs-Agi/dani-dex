@@ -28,6 +28,11 @@ const EMPTY: HermesInstallRecord = { commit: "", completed: [] };
 
 const STAGE_NAMES = new Set<string>(HERMES_INSTALL_STAGES.map(([stage]) => stage));
 
+/** A parsed record before any of its fields are trusted: an object, or nothing worth reading. */
+function isStoredRecord(value: unknown): value is { commit?: unknown; completed?: unknown } {
+  return typeof value === "object" && value !== null;
+}
+
 function isInstallStage(value: unknown): value is HermesInstallStage {
   return typeof value === "string" && STAGE_NAMES.has(value);
 }
@@ -39,10 +44,10 @@ function isInstallStage(value: unknown): value is HermesInstallStage {
 export function readInstallRecord(text: string | null, commit: string): HermesInstallRecord {
   if (text === null) return { ...EMPTY, commit };
   try {
-    const parsed: unknown = JSON.parse(text);
-    if (typeof parsed !== "object" || parsed === null) return { ...EMPTY, commit };
-    const completed = Reflect.get(parsed, "completed");
-    if (Reflect.get(parsed, "commit") !== commit || !Array.isArray(completed)) return { ...EMPTY, commit };
+    const parsed = JSON.parse(text);
+    if (!isStoredRecord(parsed)) return { ...EMPTY, commit };
+    const { commit: storedCommit, completed } = parsed;
+    if (storedCommit !== commit || !Array.isArray(completed)) return { ...EMPTY, commit };
     return { commit, completed: completed.filter(isInstallStage) };
   } catch {
     return { ...EMPTY, commit };
@@ -91,4 +96,19 @@ export function stageAttempts(stage: HermesInstallStage): { attempts: number; de
     default:
       return { attempts: 3, delaysMs: [2_000, 10_000] };
   }
+}
+
+/** How a stage reads inside a sentence a person sees, rather than in the installer's own vocabulary. */
+const STAGE_LABELS: Readonly<Record<HermesInstallStage, string>> = {
+  prerequisites: "checking what your machine already has",
+  repository: "downloading the Dani source",
+  venv: "creating its Python environment",
+  "python-deps": "installing its Python dependencies",
+  config: "writing its settings",
+  products: "building its screens",
+  complete: "finishing",
+};
+
+export function stageLabel(stage: HermesInstallStage): string {
+  return STAGE_LABELS[stage];
 }
