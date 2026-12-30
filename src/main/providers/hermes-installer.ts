@@ -9,7 +9,7 @@ import type { AgentProviderStatus, ProviderRuntimeStatus } from "@openbot/contra
 import { isBoolean, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, redactText, toLogValue } from "@openbot/logging";
-import { Deferred, Effect, Exit, Fiber, Scope } from "effect";
+import { Deferred, Effect, Exit, Fiber, Result, Scope } from "effect";
 import { configuredCliPath, resolveHermesCli } from "../../backend/process/cli";
 import {
   HERMES_SHARED_ROOT_ENV,
@@ -17,6 +17,13 @@ import {
   hermesHome,
   hermesSharedRoot,
 } from "../../backend/process/process-confinement";
+import {
+  HERMES_INSTALL_STAGES,
+  readInstallRecord,
+  resumePlan,
+  stageAttempts,
+  withStageCompleted,
+} from "./hermes-install-resume";
 import { ProviderRuntimeFailure, runtimeIO, runtimeSync } from "./provider-runtime-effects";
 import { readLimitedBody } from "./provider-runtime-releases";
 
@@ -29,16 +36,11 @@ export const HERMES_INSTALLER = {
   sha256: "abf338605dae6dd28d101673ac6aed7995c955745db46d47676bc591a7957209",
 } as const;
 
-const STAGES = [
-  ["prerequisites", 2],
-  ["repository", 15],
-  ["venv", 8],
-  ["python-deps", 40],
-  ["config", 2],
-  ["products", 30],
-  ["complete", 3],
-] as const;
+const STAGES = HERMES_INSTALL_STAGES;
 type Stage = (typeof STAGES)[number][0];
+
+/** Where a part-finished install records the stages it already completed. */
+const INSTALL_RECORD = "install-record.json";
 
 const DOWNLOAD_TIMEOUT_MS = 60_000;
 const STAGE_TIMEOUT_MS = 20 * 60_000;
@@ -288,13 +290,26 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
       // record fresh behind it, or every later provider reload would defer against an install that is gone.
       yield* Effect.gen({ self: this }, function* (): Effect.fn.Return<void, ProviderRuntimeFailure> {
         const script = yield* this.#saveInstaller();
-        let progress = 0;
-        for (const [stage, share] of STAGES) {
+        const recordPath = join(hermesHomeDirectory(), INSTALL_RECORD);
+        const stored = yield* Effect.promise(() => readFile(recordPath, "utf8").catch(() => null));
+        let record = readInstallRecord(stored, HERMES_INSTALLER.commit);
+        const plan = resumePlan(record);
+        let progress = plan.progress;
+        if (plan.done.length > 0) {
+          logger.info("A Dani install resumes where the last one stopped.", { done: plan.done, progress });
+          this.#set({ phase: "downloading", progress, message: null, version: null });
+        }
+        for (const { stage, share } of plan.todo) {
           if (stage === "products") yield* this.#seedPrebuiltProducts();
-          yield* runStage(script, stage).pipe(Effect.catch(() => runStage(script, stage)));
+          yield* runStageWithRetry(script, stage);
+          record = withStageCompleted(record, stage);
+          yield* Effect.promise(() =>
+            writeFile(recordPath, JSON.stringify(record), { mode: 0o600 }).catch(() => undefined),
+          );
           progress += share;
           this.#set({ phase: "downloading", progress, message: null, version: null });
         }
+        yield* Effect.promise(() => rm(recordPath, { force: true }).catch(() => undefined));
       }).pipe(
         // The exit cause is logged, not just the release: a failed stage, a killed child and an interrupted
         // fiber all leave the same trace otherwise, which is how an install that was cancelled read as a hang.
@@ -469,6 +484,27 @@ const commitDependencyEnvironment = Effect.fn("HermesInstaller.commitDependencyE
         });
       }),
   );
+});
+
+/**
+ * Runs one stage, and tries again with a growing wait when the failure is the kind a second attempt can fix.
+ * A stage that reports a missing prerequisite or a config error is not retried: it would fail the same way.
+ */
+const runStageWithRetry = Effect.fn("HermesInstaller.runStageWithRetry")(function* (script: string, stage: Stage) {
+  const { attempts, delaysMs } = stageAttempts(stage);
+  for (let attempt = 1; ; attempt += 1) {
+    const outcome = yield* Effect.result(runStage(script, stage));
+    if (Result.isSuccess(outcome)) return;
+    if (attempt >= attempts) return yield* outcome.failure;
+    const delayMs = delaysMs[attempt - 1] ?? delaysMs.at(-1) ?? 0;
+    logger.warn("A Dani install stage failed and is tried again.", {
+      stage,
+      attempt,
+      attempts,
+      delayMs,
+    });
+    yield* Effect.sleep(delayMs);
+  }
 });
 
 const runStage = Effect.fn("HermesInstaller.runStage")(function* (script: string, stage: Stage) {
