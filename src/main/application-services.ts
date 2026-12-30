@@ -384,7 +384,7 @@ import { CUSTOM_AGENTS_FILE, CustomAgentStore } from "./providers/custom-agent-s
 import { startDaniHostedProxy } from "./providers/dani-hosted-proxy";
 import { hermesRoot } from "./providers/hermes-import-reader";
 import { HermesImportService } from "./providers/hermes-import-service";
-import { HermesInstaller } from "./providers/hermes-installer";
+import { HermesInstaller, stopGatewayOnStaleRoute } from "./providers/hermes-installer";
 import { ProviderAccountsHost } from "./providers/provider-accounts-host";
 import { ProviderCredentialStore } from "./providers/provider-credential-store";
 import { createProviderDetection, type ProviderDetection } from "./providers/provider-detection";
@@ -1003,6 +1003,12 @@ export async function createApplicationServices({
       if (bound !== declared) {
         logger.error("The Dani model route bound a port the app does not declare.", { bound, declared });
       }
+      // A Hermes gateway started by an earlier launch keeps the model route it was spawned with, so a
+      // relaunch on another port leaves its turns calling an endpoint nothing answers.
+      process.env.OPENBOT_DANI_PROXY_URL = proxy.baseUrl;
+      void stopGatewayOnStaleRoute(proxy.baseUrl, join(app.getPath("userData"), "provider-state")).catch(
+        (error: unknown) => logger.warn("The Hermes gateway of an earlier launch was not stopped.", toLogValue(error)),
+      );
       teardown.push(TEARDOWN_ORDER.centralAuth, "the Dani model route", () => proxy.close());
     })
     .catch((error: unknown) => logger.error("The Dani model route did not start.", toLogValue(error)));

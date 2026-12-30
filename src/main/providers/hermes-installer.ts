@@ -1,10 +1,11 @@
-import { type ChildProcess, spawn } from "node:child_process";
+import { type ChildProcess, execFile, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { createWriteStream } from "node:fs";
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir, totalmem } from "node:os";
 import { join } from "node:path";
+import { promisify } from "node:util";
 import type { AgentProviderStatus, ProviderRuntimeStatus } from "@openbot/contracts/ipc";
 import { isBoolean, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
@@ -17,6 +18,7 @@ import {
   hermesHome,
   hermesSharedRoot,
 } from "../../backend/process/process-confinement";
+import { hermesIsolationPaths } from "../../backend/providers/hermes/hermes-settings";
 import {
   HERMES_INSTALL_STAGES,
   readInstallRecord,
@@ -437,6 +439,176 @@ function forLog(text: string): string {
 
 function keepTail(text: string): string {
   return text.length > OUTPUT_LIMIT ? text.slice(-OUTPUT_LIMIT) : text;
+}
+
+const GATEWAY_STOP_TIMEOUT_MS = 45_000;
+const GATEWAY_EXIT_CHECKS = 40;
+const GATEWAY_EXIT_CHECK_MS = 500;
+const GATEWAY_TERM_CHECKS = 20;
+const GATEWAY_TERM_CHECK_MS = 250;
+const GATEWAY_KILL_CHECKS = 8;
+const GATEWAY_COMMAND_TIMEOUT_MS = 60_000;
+const GATEWAY_START_SKEW_MS = 5_000;
+
+const execFileAsync = promisify(execFile);
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function runCommand(
+  argv: string[],
+  options: { cwd: string; env?: NodeJS.ProcessEnv; timeout?: number },
+): Promise<{ code: number; output: string }> {
+  const [command, ...args] = argv;
+  if (!command) return Promise.resolve({ code: 1, output: "" });
+  return new Promise((resolve) => {
+    execFile(
+      command,
+      args,
+      { timeout: GATEWAY_COMMAND_TIMEOUT_MS, maxBuffer: 1024 * 1024, ...options },
+      (error, stdout, stderr) => {
+        const code = error === null ? 0 : typeof error.code === "number" ? error.code : 1;
+        resolve({ code, output: `${stdout ?? ""}${stderr ?? ""}` });
+      },
+    );
+  });
+}
+
+function hermesLauncher(checkout: string): string {
+  return join(checkout, ".hermes", "bin", "hermes");
+}
+
+function errorCode(error: unknown): string | null {
+  if (typeof error !== "object" || error === null || !("code" in error)) return null;
+  return typeof error.code === "string" ? error.code : null;
+}
+
+/** True while the pid is a live process this user can signal. */
+function processRuns(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return errorCode(error) === "EPERM";
+  }
+}
+
+/**
+ * A gateway record's start time is hundredths of a second since the epoch; seconds and milliseconds are
+ * accepted too, so the reading survives a format change. Null when the record cannot be judged.
+ */
+function startTimeMs(value: unknown): number | null {
+  const raw = Number(value);
+  if (!Number.isFinite(raw) || raw <= 0) return null;
+  const ms = raw > 1e12 ? raw : raw > 1e11 ? raw * 10 : raw * 1000;
+  return ms > Date.now() + 60_000 ? null : ms;
+}
+
+function processStartMs(): number {
+  return Date.now() - process.uptime() * 1000;
+}
+
+async function gatewayRecord(home: string): Promise<{ pid: number; startedMs: number | null } | null> {
+  try {
+    const record = JSON.parse(await readFile(join(home, "gateway.pid"), "utf8"));
+    const named = isDynamicRecord(record);
+    const pid = Number(named ? record.pid : record);
+    if (!Number.isInteger(pid) || pid <= 1) return null;
+    return { pid, startedMs: startTimeMs(named ? record.start_time : null) };
+  } catch {
+    return null;
+  }
+}
+
+/** The model route a running gateway was spawned with, or null when its environment cannot be read. */
+async function gatewayRouteUrl(pid: number): Promise<string | null> {
+  try {
+    const { stdout } = await execFileAsync("/bin/ps", ["eww", "-p", String(pid)], {
+      timeout: 10_000,
+      maxBuffer: 1024 * 1024,
+    });
+    return /OPENBOT_DANI_PROXY_URL=(\S+)/u.exec(stdout)?.[1]?.trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The launcher stops only a gateway its own profile bookkeeping recognises, so a daemon spawned by an
+ * earlier launch can survive it. Signal the pid the pid file names instead: SIGTERM, a short grace, then
+ * SIGKILL. Same user, no privileges beyond the process's own.
+ */
+async function signalGateway(pid: number): Promise<"terminated" | "killed" | "survived"> {
+  if (!processRuns(pid)) return "terminated";
+  try {
+    process.kill(pid, "SIGTERM");
+  } catch {
+    return processRuns(pid) ? "survived" : "terminated";
+  }
+  for (let check = 0; check < GATEWAY_TERM_CHECKS && processRuns(pid); check += 1) await sleep(GATEWAY_TERM_CHECK_MS);
+  if (!processRuns(pid)) return "terminated";
+  try {
+    process.kill(pid, "SIGKILL");
+  } catch {
+    return processRuns(pid) ? "survived" : "killed";
+  }
+  for (let check = 0; check < GATEWAY_KILL_CHECKS && processRuns(pid); check += 1) await sleep(GATEWAY_TERM_CHECK_MS);
+  return processRuns(pid) ? "survived" : "killed";
+}
+
+/**
+ * A Hermes gateway daemon outlives the app and reads its model route once, when it is spawned. After a
+ * relaunch whose route answers on another port, its turns call the old endpoint, every model call fails
+ * with "Connection error" before a request is sent, and the turn sits in the provider auto-recovery
+ * ladder until the stall watchdog ends it. Stop such a daemon so the next turn starts one that can reach
+ * this launch's proxy.
+ *
+ * Its environment says which route it holds, but macOS no longer prints a process environment to ps, so
+ * when that reading is unavailable the record's own start time decides: a gateway that started before
+ * this launch was spawned by an earlier one and cannot know this launch's port. With neither reading the
+ * daemon is left alone rather than guessed at.
+ */
+export async function stopGatewayOnStaleRoute(
+  routeUrl: string,
+  providerStateDirectory: string | undefined,
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<boolean> {
+  const paths = hermesIsolationPaths(env, providerStateDirectory);
+  if (!paths) return false;
+  const record = await gatewayRecord(paths.HERMES_HOME);
+  if (record === null || !processRuns(record.pid)) return false;
+  const pid = record.pid;
+  const held = await gatewayRouteUrl(pid);
+  const stale =
+    held !== null
+      ? held !== routeUrl
+      : record.startedMs !== null && record.startedMs < processStartMs() - GATEWAY_START_SKEW_MS;
+  if (!stale) return false;
+  const launcher = hermesLauncher(join(paths[HERMES_SHARED_ROOT_ENV], "hermes-agent"));
+  const stop = await runCommand([launcher, "gateway", "stop"], {
+    cwd: paths.HERMES_HOME,
+    env: { ...stageEnvironment(), ...paths },
+    timeout: GATEWAY_STOP_TIMEOUT_MS,
+  });
+  const checks = stop.code === 0 ? GATEWAY_EXIT_CHECKS : 0;
+  for (let check = 0; check < checks && processRuns(pid); check += 1) await sleep(GATEWAY_EXIT_CHECK_MS);
+  let via = "launcher";
+  if (processRuns(pid)) {
+    const signal = await signalGateway(pid);
+    via = `signal:${signal}`;
+  }
+  const stopped = !processRuns(pid);
+  logger.info("Stopped a Hermes gateway that held another model route.", {
+    routeUrl,
+    held,
+    pid,
+    stopped,
+    via,
+    launcherExit: stop.code,
+    launcherOutput: forLog(stop.output),
+  });
+  return stopped;
 }
 
 /** The installer's own caps size themselves from a cgroup limit, which a plain desktop machine does not have. */
