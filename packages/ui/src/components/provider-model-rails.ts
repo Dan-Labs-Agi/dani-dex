@@ -81,6 +81,27 @@ function isRetiredProxyEndpoint(id: string | null | undefined): boolean {
   return id !== null && id !== undefined && !isProxyEndpoint(id) && /^dani-free[-_]/iu.test(id);
 }
 
+/**
+ * The custom rail's entries: the app's own two models first, then every endpoint the person saved.
+ *
+ * The app's own models are listed whether or not the store has a record for them. A missing record means the seed
+ * failed, and an app whose own model is absent from its own picker is worse than one that shows the model and says
+ * why it cannot be used yet: the person sees Model 1 and Model 2, which is the only thing the picker is for. A record
+ * under an older id is still hidden, because two rows for one model is worse than one row that is missing.
+ */
+export function customRailKeys(stored: readonly CustomProviderSummary[]): RailKey[] {
+  const saved = stored
+    .filter((endpoint) => !isRetiredProxyEndpoint(endpoint.id))
+    .map((endpoint): RailKey => `${ENDPOINT_KEY}${endpoint.id}`);
+  const missing = PROXY_ENDPOINTS.map((id): RailKey => `${ENDPOINT_KEY}${id}`).filter((key) => !saved.includes(key));
+  return [...missing, ...saved];
+}
+
+/** Whether the store actually holds a record for this entry. A listed entry without one cannot be dialled. */
+export function hasStoredEndpoint(stored: readonly CustomProviderSummary[], id: string | null): boolean {
+  return id !== null && stored.some((endpoint) => endpoint.id === id);
+}
+
 export function displaySafe(text: string, fallback: string): string {
   return /:\/\//u.test(text) || /:\d{2,5}(?:$|[\s/?#])/u.test(text) ? fallback : text;
 }
@@ -118,7 +139,9 @@ function isHarnessRail(rail: RailId): boolean {
 export function railName(rail: RailId, t: AppTranslate): string {
   if (rail === CUSTOM_RAIL) return t("provider.picker.custom");
   if (rail === "codex") return t("provider.picker.railCodex");
-  return isHarnessRail(rail) ? t("provider.picker.freeProxy") : agentProviderName(rail);
+  // The harness row is never named after the provider: the picker shows "Dani Model", and its rows are Model 1 and
+  // Model 2. A provider-style name here is the one place the old naming could still surface.
+  return isHarnessRail(rail) ? t("provider.picker.groupModel") : agentProviderName(rail);
 }
 
 export function railDefaultModel(rail: RailId): AgentModelId | null {
@@ -204,9 +227,7 @@ export function createProviderModelRails(props: ProviderModelRailsOptions, text:
   const railKeysUnordered = createMemo<RailKey[]>(() =>
     visibleProviders().flatMap((rail): RailKey[] => {
       if (rail === CUSTOM_RAIL) {
-        const endpoints = (props.customProviders ?? [])
-          .filter((endpoint) => !isRetiredProxyEndpoint(endpoint.id))
-          .map((endpoint): RailKey => `${ENDPOINT_KEY}${endpoint.id}`);
+        const endpoints = customRailKeys(props.customProviders ?? []);
         return agentCount() > 0 || endpoints.length === 0 ? [...endpoints, rail] : endpoints;
       }
       return railEntryKeys(rail);
@@ -398,6 +419,9 @@ export function createProviderModelRails(props: ProviderModelRailsOptions, text:
   const panelName = (key: RailKey): string => (inProxyGroup(key) ? t("provider.picker.groupModel") : entryName(key));
   const entryUsable = (key: RailKey): boolean => {
     if (key === activeKey()) return true;
+    // A listed entry with no record behind it cannot be dialled: it shows, and it shows as unavailable.
+    const endpoint = endpointOfKey(key);
+    if (isProxyEndpoint(endpoint) && !hasStoredEndpoint(props.customProviders ?? [], endpoint)) return false;
     if (
       railOf(key) === CUSTOM_RAIL &&
       !props.customProviders?.length &&
