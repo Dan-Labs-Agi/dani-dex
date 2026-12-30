@@ -155,6 +155,7 @@ import {
   isSessionNotFound,
   isUnloadableSession,
 } from "./acp-request-failures";
+import { promptWithPreamble } from "./session-preamble";
 
 const logger = createOpenBotLogger("acp-client");
 
@@ -380,6 +381,8 @@ interface AcpThread {
   leftOutMcpServers: Map<McpServer, string>;
   throwaway: boolean;
   keepsHistory: boolean;
+  /** Earlier conversation to put in front of this session's first prompt. Cleared once it is sent. */
+  preamble: string | null;
 }
 
 type ReleasedAcpThread = Pick<
@@ -1957,6 +1960,8 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
     const dynamicTools = this.#flavor.catalogAsMcpTools ? withCatalogTools(given, this.provider) : given;
     const computerUse = computerUseParam(params);
     const agentId = mcpAgentParam(params);
+    const givenPreamble = getString(params, "sessionPreamble");
+    let carriedPreamble: string | null = null;
     let threadRef: AcpThread | null = null;
     let transport: AcpConnection | null = null;
     let closeRelays: Effect.Effect<void> | null = null;
@@ -2072,6 +2077,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
                 ),
               );
               id = response.sessionId;
+              carriedPreamble = givenPreamble;
               configOptions = response.configOptions ?? [];
               currentModelId = currentModelFromSessionSetup(response);
               listsModels = modelsFromSessionSetup(response).length > 0;
@@ -2146,6 +2152,7 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
               leftOutMcpServers: new Map(),
               throwaway: isRecord(params) && params.ephemeral === true,
               keepsHistory: !isRecord(params) || params.persistSession !== false,
+              preamble: carriedPreamble,
             };
             threadRef = thread;
             providerResult(
@@ -3215,11 +3222,14 @@ export class AcpAgentClient extends EventEmitter<ClientEvents> {
     turn: AcpTurn,
     prompt: ContentBlock[],
   ): Effect.Effect<Result.Result<PromptResponse, ProviderClientOperationError>> {
+    // A session that opened empty gets the thread's earlier conversation in front of its first prompt, once.
+    const blocks = [...promptWithPreamble(thread.preamble, prompt)];
+    thread.preamble = null;
     return Effect.suspend(() => {
       const answered = Deferred.makeUnsafe<void>();
       turn.lastPrompt = answered;
       return providerCall(() =>
-        this.#trackedPrompt(thread, this.#sessionConnection(thread).prompt({ sessionId: thread.id, prompt })),
+        this.#trackedPrompt(thread, this.#sessionConnection(thread).prompt({ sessionId: thread.id, prompt: blocks })),
       ).pipe(Effect.result, Effect.ensuring(Deferred.succeed(answered, undefined)));
     });
   }

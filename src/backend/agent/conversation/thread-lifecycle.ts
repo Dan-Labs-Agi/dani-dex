@@ -26,6 +26,7 @@ import type { ProviderSession } from "../../database/provider-sessions";
 import { causeHelpers } from "../../effect-boundary";
 import { TimeoutError, withTimeout } from "../../lib/with-timeout";
 import type { McpOperationError } from "../../mcp/mcp-effects";
+import { preambleHistory, SESSION_PREAMBLE_BUDGET_CHARS, SESSION_PREAMBLE_LIMIT, sessionPreambleOrNothing } from "../../providers/acp/session-preamble";
 import {
   agentMcpServers,
   type CodexDisabledMcpServer,
@@ -659,6 +660,7 @@ export class ThreadLifecycle {
     const proxy = client.provider === "codex" ? yield* this.#proxyFingerprint(mcpServers) : null;
     const instructionsFile = yield* this.#instructionsFile(agent, client);
     const config = yield* this.codexConfigEffect(agent, client, mcpServers, own, toolRuntimes, environment);
+    const carried = this.#sessionPreamble(agent, publicThreadId);
     const params: DynamicRecord = {
       ...config,
       model: agent.model,
@@ -686,9 +688,40 @@ export class ThreadLifecycle {
       ),
       serviceName: "openbot",
       dynamicTools: visibleDynamicTools(client.provider),
+      ...(carried === null ? {} : { sessionPreamble: carried }),
     };
     return { agent, mcpServers, toolRuntimes, own, environment, proxy, instructionsFile, params };
   });
+
+  /**
+   * The tail of a thread's conversation, for the case where the provider session about to open starts empty.
+   *
+   * Fail open on purpose: a thread whose history cannot be read, cannot be built into a block, or comes back empty
+   * opens exactly the session it opened before this existed, and the reason is logged once here rather than thrown
+   * at a turn that is otherwise fine.
+   */
+  #sessionPreamble(agent: AgentSummary, publicThreadId: string): string | null {
+    try {
+      const snapshot = this.#conversation.ensureSnapshot(agent.id, publicThreadId);
+      return sessionPreambleOrNothing(
+        preambleHistory(snapshot.messages),
+        { limit: SESSION_PREAMBLE_LIMIT, budgetChars: SESSION_PREAMBLE_BUDGET_CHARS },
+        (message, cause) =>
+          logger.warn(message, {
+            agentId: agent.id,
+            provider: agent.provider,
+            cause: cause instanceof Error ? cause.message : undefined,
+          }),
+      );
+    } catch (error) {
+      logger.warn("A thread's earlier conversation could not be read for a new session.", {
+        agentId: agent.id,
+        provider: agent.provider,
+        cause: error instanceof Error ? error.message : String(error),
+      });
+      return null;
+    }
+  }
 
   readonly #startProviderThread = Effect.fn("ThreadLifecycle.prepareProviderThread")(function* (
     this: ThreadLifecycle,
