@@ -388,6 +388,7 @@ export class DynamicIslandWindowController {
   readonly #reconcileWindows = Effect.fn("DynamicIsland.reconcileWindows")(function* (
     this: DynamicIslandWindowController,
   ) {
+    this.#followMainWindow();
     if (this.#destroyed || this.#options.windowKind === null || !this.#preference.enabled) {
       this.destroyWindows();
       return;
