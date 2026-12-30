@@ -10,6 +10,7 @@ import {
   openBotDatabaseNeedsMigration,
 } from "../openbot-database-schema";
 import { databaseRow, errorCode, requiredNumberColumn, requiredStringColumn } from "./database-rows";
+import { adoptLegacyDatabase, databasePathFor } from "./database-path";
 import { withTransaction } from "./sqlite-transaction";
 import { cachedStatement, forgetStatements } from "./statement-cache";
 import { storedIO, storedSync } from "./stored-state-effects";
@@ -39,19 +40,30 @@ export interface DatabaseCoreOptions {
 }
 
 export class DatabaseCore {
-  readonly path: string;
+  #path: string;
+  readonly #userDataPath: string;
   readonly #legacyBackupRoot: string;
   readonly #checkIntegrity: DatabaseCoreOptions["checkIntegrity"];
   #db: DatabaseSync | null = null;
 
+  /** The store this app opens: `dani-dex.db`, after any legacy `openbot.db` has been adopted on this launch. */
+  get path(): string {
+    return this.#path;
+  }
+
   constructor(options: DatabaseCoreOptions) {
-    this.path = join(options.userDataPath, "openbot.db");
+    this.#userDataPath = options.userDataPath;
+    this.#path = databasePathFor(options.userDataPath);
     this.#legacyBackupRoot = join(options.userDataPath, "legacy-backup-v1");
     this.#checkIntegrity = options.checkIntegrity;
   }
 
   initialize = Effect.fn("DatabaseCore.initialize")(function* (this: DatabaseCore) {
     if (this.#db) return;
+    // An upgraded profile still holds its store under the old name. Adopting it here, before the file is opened, is
+    // the difference between a migration and a person starting on an empty store with their history orphaned.
+    yield* storedIO(() => adoptLegacyDatabase(this.#userDataPath));
+    this.#path = databasePathFor(this.#userDataPath);
     yield* storedIO(() => mkdir(dirname(this.path), { recursive: true, mode: 0o700 }));
     const closedCleanly = yield* storedSync(() => !existsSync(`${this.path}-wal`));
     const db = yield* storedSync(() => new DatabaseSync(this.path));
