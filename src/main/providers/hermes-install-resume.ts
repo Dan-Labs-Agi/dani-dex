@@ -97,18 +97,3 @@ export function stageAttempts(stage: HermesInstallStage): { attempts: number; de
       return { attempts: 3, delaysMs: [2_000, 10_000] };
   }
 }
-
-/** How a stage reads inside a sentence a person sees, rather than in the installer's own vocabulary. */
-const STAGE_LABELS: Readonly<Record<HermesInstallStage, string>> = {
-  prerequisites: "checking what your machine already has",
-  repository: "downloading the Dani source",
-  venv: "creating its Python environment",
-  "python-deps": "installing its Python dependencies",
-  config: "writing its settings",
-  products: "building its screens",
-  complete: "finishing",
-};
-
-export function stageLabel(stage: HermesInstallStage): string {
-  return STAGE_LABELS[stage];
-}
