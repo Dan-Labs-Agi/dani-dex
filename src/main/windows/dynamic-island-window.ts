@@ -24,6 +24,7 @@ import type { WindowsTopmostKeeper } from "../windows-topmost-keeper";
 import type { CriticalAction } from "./dynamic-island-actions";
 import { dynamicIslandFocusedBounds, islandTucksAway } from "./dynamic-island-placement";
 import { readDynamicIslandPreference, writeDynamicIslandPreference } from "./dynamic-island-preference-store";
+import { followMainWindow } from "./main-window-follow";
 
 const logger = createOpenBotLogger("dynamic-island-window");
 
@@ -260,15 +261,8 @@ export class DynamicIslandWindowController {
    */
   #followMainWindow(): void {
     const main = this.#options.getMainWindow();
-    if (!main || main.isDestroyed() || this.#followedMainWindows.has(main)) return;
-    this.#followedMainWindows.add(main);
-    const follow = () => this.reposition();
-    main.on("moved", follow);
-    main.on("resized", follow);
-    main.on("maximize", follow);
-    main.on("unmaximize", follow);
-    main.on("enter-full-screen", follow);
-    main.on("leave-full-screen", follow);
+    if (!main || main.isDestroyed()) return;
+    followMainWindow(main, this.#followedMainWindows, () => this.reposition());
   }
 
   /**
