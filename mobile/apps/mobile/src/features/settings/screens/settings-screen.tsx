@@ -1,6 +1,7 @@
 import { Image } from "expo-image";
 import { router, useFocusEffect } from "expo-router";
 import { Typography } from "heroui-native";
+import AudioLines from "lucide-react-native/icons/audio-lines";
 import Bell from "lucide-react-native/icons/bell";
 import Bot from "lucide-react-native/icons/bot";
 import CreditCard from "lucide-react-native/icons/credit-card";
@@ -147,6 +148,11 @@ export function SettingsScreen() {
             <Typography.Paragraph>{t("mobile.settings.agents.title")}</Typography.Paragraph>
           </SettingsRow>
         ) : null}
+      </SettingsSection>
+      <SettingsSection>
+        <SettingsRow leading={<RowIcon icon={AudioLines} />} onPress={() => router.push("/settings/dash")}>
+          <Typography.Paragraph>{t("mobile.settings.dash.title")}</Typography.Paragraph>
+        </SettingsRow>
       </SettingsSection>
       {glassesSupported ? (
         <SettingsSection>
