@@ -28,7 +28,7 @@ const EMPTY: HermesInstallRecord = { commit: "", completed: [] };
 
 const STAGE_NAMES = new Set<string>(HERMES_INSTALL_STAGES.map(([stage]) => stage));
 
-export function isInstallStage(value: unknown): value is HermesInstallStage {
+function isInstallStage(value: unknown): value is HermesInstallStage {
   return typeof value === "string" && STAGE_NAMES.has(value);
 }
 
