@@ -8,6 +8,9 @@ import {
   deferredArtifact,
 } from "./deferred-artifacts-descriptors";
 
+/** The fetch shape this module needs: a request in, a response out. Narrower than the platform fetch. */
+export type DeferredArtifactFetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
+
 /** What a caller has to know about an artifact before it can be fetched: where it is and what it must be. */
 export interface DeferredArtifactSource {
   readonly url: string;
@@ -47,7 +50,7 @@ export interface DeferredArtifactManagerOptions {
   /** The directory every artifact installs under. One directory per artifact beneath it. */
   readonly root: string;
   readonly descriptors?: readonly DeferredArtifactDescriptor[];
-  readonly fetchImpl?: typeof fetch;
+  readonly fetchImpl?: DeferredArtifactFetch;
   /** Unpacks an archive into the destination directory. Required when a source is an archive. */
   readonly extract?: (input: {
     readonly id: DeferredArtifactId;
@@ -87,7 +90,7 @@ function describeFailure(error: unknown): string {
 export class DeferredArtifactManager {
   readonly #root: string;
   readonly #descriptors: readonly DeferredArtifactDescriptor[];
-  readonly #fetch: typeof fetch;
+  readonly #fetch: DeferredArtifactFetch;
   readonly #extract?: DeferredArtifactManagerOptions["extract"];
   readonly #onState?: (state: DeferredArtifactState) => void;
   readonly #states = new Map<DeferredArtifactId, DeferredArtifactState>();

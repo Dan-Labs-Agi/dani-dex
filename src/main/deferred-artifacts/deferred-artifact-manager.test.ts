@@ -3,13 +3,13 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DEFERRED_ARTIFACTS_ENV, deferredArtifactsEnabled } from "./deferred-artifacts-flag";
 import {
   DeferredArtifactFailure,
   DeferredArtifactManager,
   type DeferredArtifactSource,
   type DeferredArtifactState,
 } from "./deferred-artifact-manager";
+import { DEFERRED_ARTIFACTS_ENV, deferredArtifactsEnabled } from "./deferred-artifacts-flag";
 
 const payload = Buffer.from("cua-driver-binary-payload");
 const digest = createHash("sha256").update(payload).digest("hex");
