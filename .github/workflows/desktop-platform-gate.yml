@@ -126,6 +126,9 @@ jobs:
       - name: Package the application
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
+          # The runtime installer asks the GitHub release API for the build it downloads, and an
+          # unauthenticated lookup is refused with HTTP 403 on a runner.
+          GITHUB_TOKEN: ${{ github.token }}
         run: bun run ${{ matrix.package }}
 
       - name: Verify the packaged application and launch it
@@ -136,16 +139,14 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: bun run ${{ matrix.verify }}
 
-      - name: Permit the Electron sandbox for the verification build
+      - name: Give the packaged app a working sandbox
         if: matrix.os == 'ubuntu-24.04'
         shell: bash
         run: |
-          sudo tee /etc/apparmor.d/openbot-verify >/dev/null <<PROFILE
-          profile openbot-verify "$GITHUB_WORKSPACE/dist/linux-unpacked/dani-dex" flags=(unconfined) {
-            userns,
-          }
-          PROFILE
-          sudo apparmor_parser -r /etc/apparmor.d/openbot-verify
+          # The unpacked build keeps chrome-sandbox unprivileged, and Electron stops at launch
+          # with "setuid sandbox" when it is. The SUID bit is what release.yml relies on too.
+          sudo chown root:root dist/linux-unpacked/chrome-sandbox
+          sudo chmod 4755 dist/linux-unpacked/chrome-sandbox
 
       - name: Install a virtual display
         if: matrix.os == 'ubuntu-24.04'
