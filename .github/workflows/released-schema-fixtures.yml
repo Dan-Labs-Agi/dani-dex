@@ -1,0 +1,37 @@
+name: Regenerate released schema fixtures
+
+# Writes src/backend/released-schemas/releases.json from the tags in this repository. The check in CI
+# refuses a release tag that has no fixtures entry, and the generator needs Bun and a full checkout,
+# so this runs it on a runner and keeps the file as an artifact to commit.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fixtures:
+    name: Regenerate releases.json
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository with tags
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Set up Bun
+        uses: ./.github/actions/setup-bun
+
+      - name: Regenerate the fixtures
+        run: bun scripts/e2e/releases/released-schema-fixtures.ts
+
+      - name: Show what changed
+        run: git --no-pager diff --stat -- src/backend/released-schemas/releases.json
+
+      - name: Keep the regenerated file
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: releases-json
+          path: src/backend/released-schemas/releases.json
