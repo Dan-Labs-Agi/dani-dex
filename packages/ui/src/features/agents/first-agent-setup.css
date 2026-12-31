@@ -388,3 +388,19 @@
   justify-content: center;
   gap: 8px;
 }
+
+.first-agent-more-options {
+  border-top: 1px solid var(--openbot-border);
+  padding-top: var(--openbot-space-sm);
+}
+
+.first-agent-more-options > summary {
+  cursor: pointer;
+  font-size: var(--openbot-text-sm);
+  color: var(--openbot-text-muted);
+  padding: var(--openbot-space-xs) 0;
+}
+
+.first-agent-more-options[open] > summary {
+  margin-bottom: var(--openbot-space-sm);
+}
