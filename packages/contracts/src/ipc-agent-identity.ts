@@ -65,9 +65,16 @@ export function nearestAvatarHue(color: AvatarColor): AvatarHue | null {
   return nearest;
 }
 
+/**
+ * A model id as a provider gives it. `~` is admitted after the first character because the free
+ * route's proxy lists OpenRouter and Kilo Code alias ids in that form
+ * (`openrouter/~google/gemini-helium-latest`), and those are the ids it serves. A leading `~` stays
+ * refused, so the OpenRouter provider keeps dropping the alias rows that sit beside the model they
+ * point at.
+ */
 export function isAgentModel(value: unknown): value is AgentModelId {
   return (
-    isString(value) && value.length > 0 && value.length <= 160 && /^[A-Za-z0-9][A-Za-z0-9._:/[\],=-]*$/.test(value)
+    isString(value) && value.length > 0 && value.length <= 160 && /^[A-Za-z0-9][A-Za-z0-9._:/[\],=~-]*$/.test(value)
   );
 }
 
