@@ -1,5 +1,48 @@
 # Changelog
 
+## [Unreleased]
+
+## [0.85.0] - 2026-12-30
+
+### Added
+
+- Each finished agent turn is saved on this computer, with secrets masked, so failures can be studied
+  and fixed. The newest 500 turns are kept. Set `DANI_HARNESS_CAPTURE=0` to turn this off.
+
+### Changed
+
+- Ask before an agent saves a skill that it learned. Before, new installations saved it without a
+  question. Your own choice in Server settings > Skill learning stays.
+- In Automatic, ask before saving a skill from a chat that contains text from a web page, an app,
+  another agent, or more than one person.
+- Delete the saved record of a turn together with its message, thread, chat or agent.
+
+### Fixed
+
+- Ask before a delete command that uses a full path, such as `/bin/rm`, and before Windows commands
+  that delete files or stop programs.
+- Put only the messages of the paired person in the Telegram inbox. Before, other people in the same
+  group could reach the agent.
+- The last places that showed the old name now show Dani Dex, including the article pictures.
+
+### Windows
+
+The Windows installer stays on 0.84.2 for now. On Windows, 17 tests in 10 files fail, all of them in
+Windows-only code paths, so the 0.85.0 installer is built and held rather than published. These are
+the failing files:
+
+- `apps/dani-account/src/signal-hibernation.test.ts`
+- `apps/dani-account/src/slack.test.ts`
+- `src/backend/agent/skills/skill-router.test.ts` (7 tests)
+- `src/backend/dani-dex-database.test.ts`
+- `src/backend/providers/hermes/hermes-auth-sync.test.ts`
+- `src/backend/providers/hermes/hermes-models.test.ts`
+- `src/backend/providers/hermes/hermes-settings.test.ts`
+- `src/main/computer-use/input-tap-service.test.ts`
+- `src/main/providers/hermes-harness-patch.test.ts` (3 tests)
+- `src/main/providers/provider-runtime-failure-log.test.ts`
+
+
 ## [0.84.2] - 2026-12-27
 
 ### Changed
