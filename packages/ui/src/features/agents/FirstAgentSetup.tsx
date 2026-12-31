@@ -434,111 +434,6 @@ export function FirstAgentSetup(props: FirstAgentSetupProps) {
             />
           </div>
 
-          <Show when={props.mode === "additional"}>
-            <div class="first-agent-avatar-upload">
-              <Input
-                ref={(element: HTMLInputElement) => (avatarFileInput = element)}
-                class="sr-only"
-                type="file"
-                aria-label={t("agentSettings.avatar.attachFiles")}
-                accept="image/png,image/jpeg,image/gif,image/webp"
-                onChange={(event: Event & { currentTarget: HTMLInputElement }) =>
-                  void chooseAvatarImage(event.currentTarget.files?.[0])
-                }
-              />
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                class="no-drag"
-                disabled={props.submitting}
-                onClick={() => avatarFileInput?.click()}
-              >
-                {t("agentSettings.avatar.uploadImage")}
-              </Button>
-              <Show when={props.value.avatarImage}>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  class="no-drag"
-                  disabled={props.submitting}
-                  onClick={() => updateDraft({ avatarImage: null })}
-                >
-                  {t("common.remove")}
-                </Button>
-              </Show>
-            </div>
-
-            <fieldset class="first-agent-avatar-fieldset first-agent-color-fieldset" disabled={props.submitting}>
-              <legend class="sr-only">{t("agent.setup.color")}</legend>
-              <div class="first-agent-color-options">
-                <Button
-                  variant="ghost"
-                  type="button"
-                  size="sm"
-                  class="first-agent-color-choice"
-                  aria-label={t("agent.setup.colorAutomatic")}
-                  aria-pressed={automaticColor() ? "true" : "false"}
-                  data-cuelume-tap="select"
-                  onClick={() => updateDraft({ avatarHue: null, avatarColor: null })}
-                >
-                  <span
-                    class="first-agent-color-swatch"
-                    style={{ background: avatarHeadColor(props.value.avatarSeed, null) }}
-                  />
-                </Button>
-                <For each={AVATAR_COLOR_CHOICES}>
-                  {(option) => (
-                    <Button
-                      variant="ghost"
-                      type="button"
-                      size="sm"
-                      class="first-agent-color-choice"
-                      aria-label={t("agent.setup.colorOption", { color: t(avatarColorChoiceLabel(option)) })}
-                      aria-pressed={
-                        isAvatarColorChoice(option, props.value.avatarHue, props.value.avatarColor) ? "true" : "false"
-                      }
-                      data-cuelume-tap="select"
-                      onClick={() => updateDraft({ avatarHue: option.hue, avatarColor: option.color })}
-                    >
-                      <span class="first-agent-color-swatch" style={{ background: option.swatch }} />
-                    </Button>
-                  )}
-                </For>
-              </div>
-            </fieldset>
-
-            <fieldset class="first-agent-avatar-fieldset first-agent-face-fieldset" disabled={props.submitting}>
-              <legend class="sr-only">{t("agent.setup.face")}</legend>
-              <div class="first-agent-face-options">
-                <For each={OPTIONAL_CHARACTER_SEEDS}>
-                  {(seed, index) => (
-                    <Button
-                      variant="ghost"
-                      type="button"
-                      size="sm"
-                      class="first-agent-face-choice"
-                      aria-label={t("agent.setup.faceOption", { number: index() + 1 })}
-                      aria-pressed={props.value.avatarSeed === seed ? "true" : "false"}
-                      data-cuelume-tap="select"
-                      onClick={() => updateDraft({ avatarSeed: seed })}
-                    >
-                      <AgentAvatar
-                        seed={seed}
-                        hue={props.value.avatarHue}
-                        color={props.value.avatarColor ?? null}
-                        motion="idle"
-                        animationOffset={index() * 0.16}
-                        eyeScale={FACE_CHOICE_EYE_SCALE}
-                      />
-                    </Button>
-                  )}
-                </For>
-              </div>
-            </fieldset>
-          </Show>
-
           <div class="first-agent-fields">
             <Field label={t("agent.setup.name")} required>
               <Input
@@ -549,49 +444,159 @@ export function FirstAgentSetup(props: FirstAgentSetupProps) {
                 onValueChange={(name) => updateDraft({ name })}
               />
             </Field>
-            <Field label={t("agent.setup.purpose")}>
-              <Textarea
-                value={props.value.purpose}
-                rows={2}
-                invalid={instructionsTooLong(props.value.purpose)}
-                placeholder={t("agent.setup.purposePlaceholder")}
-                disabled={props.submitting}
-                onValueChange={(purpose) => updateDraft({ purpose })}
-              />
-              <InstructionsLimit text={props.value.purpose} />
-            </Field>
-            <Show when={props.modelOptions}>
-              {(options) => (
-                <Show when={props.agentStatus}>
-                  {(status) => (
-                    <ProviderModelPicker
-                      variant="field"
-                      ariaLabel={t("agent.setup.model")}
-                      provider={props.value.provider}
-                      value={props.value.model}
-                      modelOptions={options()}
-                      agentStatus={status()}
-                      accountChoice={props.accountChoice === true}
-                      providerAccountId={props.value.providerAccountId}
-                      accountUsage={props.accountUsage}
-                      runtimeStatuses={props.runtimeStatuses}
-                      customProviders={props.customProviders}
-                      customAgents={props.customAgents}
-                      onDownloadProvider={props.onDownloadProvider}
-                      onCancelProviderDownload={props.onCancelProviderDownload}
-                      onConnectProvider={props.onConnectProvider}
-                      onAddCustomProvider={props.onAddCustomProvider}
-                      onManageProviders={props.onManageProviders}
-                      disabled={props.submitting}
-                      reasoningEffort={reasoningEffort()}
-                      onReasoningEffortChange={(effort) => updateDraft({ reasoningEffort: effort })}
-                      onChange={selectModel}
-                    />
-                  )}
-                </Show>
-              )}
-            </Show>
           </div>
+
+          <details class="first-agent-more-options">
+            <summary>{t("agent.setup.moreOptions")}</summary>
+            <div class="first-agent-fields">
+              <Field label={t("agent.setup.purpose")}>
+                <Textarea
+                  value={props.value.purpose}
+                  rows={2}
+                  invalid={instructionsTooLong(props.value.purpose)}
+                  placeholder={t("agent.setup.purposePlaceholder")}
+                  disabled={props.submitting}
+                  onValueChange={(purpose) => updateDraft({ purpose })}
+                />
+                <InstructionsLimit text={props.value.purpose} />
+              </Field>
+              <Show when={props.modelOptions}>
+                {(options) => (
+                  <Show when={props.agentStatus}>
+                    {(status) => (
+                      <ProviderModelPicker
+                        variant="field"
+                        ariaLabel={t("agent.setup.model")}
+                        provider={props.value.provider}
+                        value={props.value.model}
+                        modelOptions={options()}
+                        agentStatus={status()}
+                        accountChoice={props.accountChoice === true}
+                        providerAccountId={props.value.providerAccountId}
+                        accountUsage={props.accountUsage}
+                        runtimeStatuses={props.runtimeStatuses}
+                        customProviders={props.customProviders}
+                        customAgents={props.customAgents}
+                        onDownloadProvider={props.onDownloadProvider}
+                        onCancelProviderDownload={props.onCancelProviderDownload}
+                        onConnectProvider={props.onConnectProvider}
+                        onAddCustomProvider={props.onAddCustomProvider}
+                        onManageProviders={props.onManageProviders}
+                        disabled={props.submitting}
+                        reasoningEffort={reasoningEffort()}
+                        onReasoningEffortChange={(effort) => updateDraft({ reasoningEffort: effort })}
+                        onChange={selectModel}
+                      />
+                    )}
+                  </Show>
+                )}
+              </Show>
+            </div>
+            <Show when={props.mode === "additional"}>
+              <div class="first-agent-avatar-upload">
+                <Input
+                  ref={(element: HTMLInputElement) => (avatarFileInput = element)}
+                  class="sr-only"
+                  type="file"
+                  aria-label={t("agentSettings.avatar.attachFiles")}
+                  accept="image/png,image/jpeg,image/gif,image/webp"
+                  onChange={(event: Event & { currentTarget: HTMLInputElement }) =>
+                    void chooseAvatarImage(event.currentTarget.files?.[0])
+                  }
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  class="no-drag"
+                  disabled={props.submitting}
+                  onClick={() => avatarFileInput?.click()}
+                >
+                  {t("agentSettings.avatar.uploadImage")}
+                </Button>
+                <Show when={props.value.avatarImage}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    class="no-drag"
+                    disabled={props.submitting}
+                    onClick={() => updateDraft({ avatarImage: null })}
+                  >
+                    {t("common.remove")}
+                  </Button>
+                </Show>
+              </div>
+
+              <fieldset class="first-agent-avatar-fieldset first-agent-color-fieldset" disabled={props.submitting}>
+                <legend class="sr-only">{t("agent.setup.color")}</legend>
+                <div class="first-agent-color-options">
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    size="sm"
+                    class="first-agent-color-choice"
+                    aria-label={t("agent.setup.colorAutomatic")}
+                    aria-pressed={automaticColor() ? "true" : "false"}
+                    data-cuelume-tap="select"
+                    onClick={() => updateDraft({ avatarHue: null, avatarColor: null })}
+                  >
+                    <span
+                      class="first-agent-color-swatch"
+                      style={{ background: avatarHeadColor(props.value.avatarSeed, null) }}
+                    />
+                  </Button>
+                  <For each={AVATAR_COLOR_CHOICES}>
+                    {(option) => (
+                      <Button
+                        variant="ghost"
+                        type="button"
+                        size="sm"
+                        class="first-agent-color-choice"
+                        aria-label={t("agent.setup.colorOption", { color: t(avatarColorChoiceLabel(option)) })}
+                        aria-pressed={
+                          isAvatarColorChoice(option, props.value.avatarHue, props.value.avatarColor) ? "true" : "false"
+                        }
+                        data-cuelume-tap="select"
+                        onClick={() => updateDraft({ avatarHue: option.hue, avatarColor: option.color })}
+                      >
+                        <span class="first-agent-color-swatch" style={{ background: option.swatch }} />
+                      </Button>
+                    )}
+                  </For>
+                </div>
+              </fieldset>
+
+              <fieldset class="first-agent-avatar-fieldset first-agent-face-fieldset" disabled={props.submitting}>
+                <legend class="sr-only">{t("agent.setup.face")}</legend>
+                <div class="first-agent-face-options">
+                  <For each={OPTIONAL_CHARACTER_SEEDS}>
+                    {(seed, index) => (
+                      <Button
+                        variant="ghost"
+                        type="button"
+                        size="sm"
+                        class="first-agent-face-choice"
+                        aria-label={t("agent.setup.faceOption", { number: index() + 1 })}
+                        aria-pressed={props.value.avatarSeed === seed ? "true" : "false"}
+                        data-cuelume-tap="select"
+                        onClick={() => updateDraft({ avatarSeed: seed })}
+                      >
+                        <AgentAvatar
+                          seed={seed}
+                          hue={props.value.avatarHue}
+                          color={props.value.avatarColor ?? null}
+                          motion="idle"
+                          animationOffset={index() * 0.16}
+                          eyeScale={FACE_CHOICE_EYE_SCALE}
+                        />
+                      </Button>
+                    )}
+                  </For>
+                </div>
+              </fieldset>
+            </Show>
+          </details>
 
           <Show when={props.error}>
             {(error) => (
