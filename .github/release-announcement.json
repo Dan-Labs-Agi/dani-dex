@@ -1,10 +1,10 @@
 {
-  "version": "0.81.2",
+  "version": "0.85.0",
   "highlights": [
-    "Stay connected to your servers while an dani-dex Signal server restarts.",
-    "Keep up to 100 accounts for one provider.",
-    "Get an answer from a Codex agent to a message that you send while it works.",
-    "On a joined server, an MCP server that a member adds runs only in that member's agents, and its secret values stay hidden from other members.",
-    "Let agents click and type in a shared Chrome tab that is not in front."
+    "Each finished agent turn is now saved on your computer with secrets masked, so failures can be found and fixed.",
+    "The agent asks before it saves a skill that it learned.",
+    "The agent asks before a delete command that uses a full path, and before Windows commands that delete files or stop programs.",
+    "The Telegram inbox takes only the messages of the person you paired with it.",
+    "One thing under the hood: the app has stopped calling itself by its old name. If you saw the old name in an error dialog or a log, it now says Dani."
   ]
 }

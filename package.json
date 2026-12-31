@@ -2,7 +2,7 @@
   "name": "dani-dex",
   "productName": "dani-dex",
   "desktopName": "dani-dex.desktop",
-  "version": "0.84.2",
+  "version": "0.85.0",
   "description": "A local-first multi-agent desktop workspace for Codex, Claude, and Grok.",
   "author": {
     "name": "Dan Lab",
@@ -593,8 +593,6 @@
     "verify:preload": "bun scripts/checks/verify-preload-bundle.ts",
     "package": "bun run voice:prepare-runtime && bun run prepare:remote-desktop-runtime && bun run verify:remote-desktop-runtime && bun run prepare:cua-driver && bun run build:operator-broker && bun run build && electron-builder --dir --mac --config.mac.identity=null --config.mac.notarize=false",
     "verify:package": "bun scripts/checks/verify-macos-package.ts",
-    "verify:first-paint": "node scripts/checks/verify-first-paint.mjs",
-    "verify:first-paint:self-test": "node scripts/checks/verify-first-paint-self-test.mjs",
     "package:verify": "bun run package && bun run verify:package",
     "package:win": "bun run voice:prepare-runtime && bun scripts/build/prepare-remote-desktop-runtime.ts win32 x64 && bun run verify:remote-desktop-runtime --windows && bun scripts/build/install-cua-driver.ts win32 x64 && bun run build:operator-broker && bun run build && electron-builder --dir --win --x64 --publish never",
     "verify:package:win": "bun scripts/checks/verify-windows-package.ts",
