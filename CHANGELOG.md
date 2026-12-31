@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.85.1] - 2026-12-31
+
+### Fixed
+
+- Dani Free offers its models again. The free proxy lists them with a `~` in the id
+  (`openrouter/~google/gemini-helium-latest`), and the app refused every one as an invalid model id,
+  so the free route had nothing to pick and the model it selected never answered. A model id may now
+  carry a `~` after its first character.
+- A first launch prepares the harness dependency environment as its own run, with no provider-start
+  timeout in front of it. It reports progress in the composer, shows a real error if it fails, points
+  the build at Homebrew's openssl, and clears an abandoned install lock.
+
 ## [0.85.0] - 2026-12-30
 
 ### Added
