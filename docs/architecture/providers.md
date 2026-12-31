@@ -682,6 +682,11 @@ streamed messages, permissions, tool bridging, and cancellation. `grok-client.ts
 login and billing hooks. The OpenCode driver starts `opencode acp` on the runtime dani-dex pins and
 downloads, or on a CLI the user installed. Profile clients deny tool permissions.
 
+A model id the local free proxy lists is kept as the proxy gives it, so the id the picker stores is
+the id the proxy is asked to serve. OpenRouter and Kilo Code alias ids carry a `~` after their route
+(`openrouter/~google/gemini-helium-latest`, `kilo/~openai/gpt-sol-latest`), so `isAgentModel` admits
+`~` after the first character. Refusing those ids left the free route with no model to pick.
+
 OpenCode 2.x keeps the MCP servers of a session for its directory after `session/close`, so the
 stdio servers that each chat and subagent started stayed until OpenCode stopped (#9254). dani-dex
 starts each stdio server itself (`mcp-stdio-relay.ts`) and gives OpenCode a Streamable HTTP URL on
@@ -2000,7 +2005,7 @@ that header to the dani-dex key too (checked in Pi 1.4.0 with a local server). P
 the model list and sends no turn content. Model ids keep
 OpenRouter's `<lab>/<model>` form, such as `anthropic/claude-opus-5.5`, and the client passes them to
 Pi unchanged. The catalog drops the aliases that start with `~`, such as
-`~anthropic/claude-sonnet-latest`, because `isAgentModel` refuses that character, and the default is
+`~anthropic/claude-sonnet-latest`, because `isAgentModel` refuses a leading `~`, and the default is
 `anthropic/claude-sonnet-5.5`. The model picker groups the models by lab (`openRouterLab` in
 `provider-model-options.ts`) and marks the `:free` models as free. A 402 means the account has no
 credits. Peers see OpenRouter from v8, as Inception.

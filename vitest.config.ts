@@ -30,6 +30,7 @@ export default defineConfig({
             "src/renderer/**/*.test.ts",
             "scripts/**/*.test.ts",
             "packages/brand/**/*.test.ts",
+            "packages/contracts/**/*.test.ts",
             "packages/logging/**/*.test.ts",
             "packages/team-client/**/*.test.ts",
             "apps/dani-account/**/*.test.ts",
