@@ -1,7 +1,7 @@
 import { type ChildProcess, execFile, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
-import { createWriteStream, existsSync, mkdirSync } from "node:fs";
+import { createWriteStream, existsSync, mkdirSync, readdirSync } from "node:fs";
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir, totalmem } from "node:os";
 import { join } from "node:path";
@@ -11,7 +11,7 @@ import type { AgentProviderStatus, ProviderRuntimeStatus } from "@dani-dex/contr
 import { isBoolean, isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
 import { sourceText } from "@dani-dex/i18n/source";
 import { createDaniDexLogger, redactText, toLogValue } from "@dani-dex/logging";
-import { Deferred, Effect, Exit, Fiber, Schedule, Scope } from "effect";
+import { Deferred, Effect, Exit, Fiber, Result, Schedule, Scope } from "effect";
 import { configuredCliPath, resolveHermesCli } from "../../backend/process/cli";
 import { heartbeatInstallerStage } from "../../backend/process/process-confinement";
 import { hermesIsolationPaths } from "../../backend/providers/hermes/hermes-settings";
@@ -189,6 +189,30 @@ export function shouldAutoInstallAgent(input: {
   return !input.running;
 }
 
+/**
+ * Whether the private home has a committed dependency environment for the checkout the app runs. A home
+ * without one is what a first launch looks like, and the harness builds it the first time anything starts
+ * it - a build that takes minutes on an Intel Mac. The app's provider start gives up long before that, so
+ * the build is killed, nothing is committed, and the next attempt starts it again. Preparing it here, as
+ * its own run with no start timeout in front of it, is what breaks that loop.
+ */
+export function privateEnvironmentCommitted(home: string): boolean {
+  try {
+    for (const install of readdirSync(join(home, "installs"), { withFileTypes: true })) {
+      if (!install.isDirectory()) continue;
+      const environments = join(home, "installs", install.name, "environments");
+      for (const environment of readdirSync(environments, { withFileTypes: true })) {
+        if (environment.isDirectory() && existsSync(join(environments, environment.name, "venv", "bin", "python"))) {
+          return true;
+        }
+      }
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
 export class HermesInstaller extends EventEmitter<{ status: [] }> {
   readonly #downloadRoot: string;
   readonly #providerStateDirectory: string | undefined;
@@ -267,13 +291,23 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
    * One attempt per app run: an install that keeps failing must not become a download loop. A
    * person can still retry explicitly from the provider screen.
    */
+  /** A checkout the app already installed, whose dependency environment was never committed. */
+  #needsEnvironment(): boolean {
+    const home = hermesIsolationPaths(process.env, this.#providerStateDirectory)?.HERMES_HOME ?? hermesHomeDirectory();
+    return (
+      this.#provider?.id === "dani" &&
+      existsSync(join(home, "hermes-agent", ".git")) &&
+      !privateEnvironmentCommitted(home)
+    );
+  }
+
   #autoInstallIfMissing(): void {
     const go = shouldAutoInstallAgent({
       supported: this.#supported(),
       stopping: this.#stopping,
       cliOverride: Boolean(configuredCliPath("hermes")),
       providerState: this.#provider?.state,
-      needsRepair: this.#needsRepair(),
+      needsRepair: this.#needsRepair() || this.#needsEnvironment(),
       attempted: this.#autoInstallAttempted,
       running: Boolean(this.#task) || this.#run?.phase === "downloading",
     });
@@ -301,8 +335,10 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
       platform: this.#platform,
       providerState: this.#provider?.state ?? null,
     });
+    const preparation = this.#needsEnvironment();
+    if (preparation) logger.info("Preparing the Dani dependency environment before any start.", {});
     Effect.runFork(
-      this.install().pipe(
+      (preparation ? this.#prepareEnvironment() : this.install()).pipe(
         Effect.catchCause((cause) =>
           Effect.sync(() => {
             logger.warn("The automatic Dani install did not finish.", {
@@ -312,6 +348,33 @@ export class HermesInstaller extends EventEmitter<{ status: [] }> {
         ),
       ),
     );
+  }
+
+  /**
+   * Commit the private home's dependency environment without the provider start's clock in front of it,
+   * reporting through the same run status the composer already draws as "Dani is getting ready: N%".
+   */
+  #prepareEnvironment(): Effect.Effect<void, ProviderRuntimeFailure> {
+    return Effect.gen({ self: this }, function* () {
+      this.#set({ phase: "downloading", progress: null, message: null, version: null });
+      const prepared = yield* Effect.result(commitDependencyEnvironment(this.#providerStateDirectory));
+      if (Result.isFailure(prepared)) {
+        logger.warn("The Dani dependency environment was not prepared.", {
+          cause: String(prepared.failure).slice(0, 400),
+        });
+        yield* Effect.sync(() => this.#set(failedStatus(sourceText("error.provider.hermesInstallFailed"))));
+        return;
+      }
+      yield* Effect.sync(() => this.#set({ phase: "finishing", progress: null, message: null, version: null }));
+      yield* this.#refreshProvider().pipe(
+        Effect.catch((error) =>
+          Effect.sync(() =>
+            logger.warn("Hermes was not checked after its environment was prepared.", toLogValue(error)),
+          ),
+        ),
+      );
+      yield* Effect.sync(() => this.#set(null));
+    });
   }
 
   install(): Effect.Effect<void, ProviderRuntimeFailure> {
@@ -625,7 +688,7 @@ function keepTail(text: string): string {
 
 /** The installer's own caps size themselves from a cgroup limit, which a plain desktop machine does not have. */
 function stageEnvironment(): NodeJS.ProcessEnv {
-  const env: NodeJS.ProcessEnv = { ...process.env, NO_COLOR: "1" };
+  const env: NodeJS.ProcessEnv = withOpenSslEnvironment({ ...process.env, NO_COLOR: "1" });
   if (totalmem() < LIGHT_BUILD_BELOW_BYTES) env.HERMES_WEB_BUILD_LIGHT = "1";
   return env;
 }
@@ -672,6 +735,87 @@ function processRuns(pid: number | null): boolean {
 
 // Hermes keys dependency generations by home as well as checkout. Prepare the same home that
 // ACP will use, with the installed checkout's launcher (not an unrelated Hermes on the shell PATH).
+/**
+ * Homebrew's openssl is not on the default search path. A Python dependency that links OpenSSL and has no
+ * wheel for this interpreter - cryptography on an Intel Mac - is built from source, and that build fails
+ * with "openssl-sys: could not find OpenSSL" unless it is pointed at the copy Homebrew installed. The
+ * harness's own `pm repair` then never commits the dependency environment, and every later start of it
+ * fails with "no dependency environment is committed for this install".
+ */
+const OPENSSL_ROOTS = ["/opt/homebrew/opt/openssl@3", "/usr/local/opt/openssl@3"] as const;
+
+export function withOpenSslEnvironment(
+  env: NodeJS.ProcessEnv,
+  roots: readonly string[] = OPENSSL_ROOTS,
+): NodeJS.ProcessEnv {
+  if (env.OPENSSL_DIR) return env;
+  const root = roots.find((dir) => existsSync(dir));
+  if (!root) return env;
+  const pkgConfig = join(root, "lib", "pkgconfig");
+  return {
+    ...env,
+    OPENSSL_DIR: root,
+    PKG_CONFIG_PATH: env.PKG_CONFIG_PATH ? `${pkgConfig}:${env.PKG_CONFIG_PATH}` : pkgConfig,
+  };
+}
+
+/** The lock files a harness install leaves at its root and inside its package manager runtime. */
+export function staleLockPaths(home: string): string[] {
+  const paths = [join(home, ".hermes-update-in-progress.lock")];
+  try {
+    for (const entry of readdirSync(join(home, "installs"), { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const root = join(home, "installs", entry.name);
+      paths.push(join(root, ".install.lock"), join(root, "pm-runtime", ".prepare.lock"));
+    }
+  } catch {
+    // No installs directory yet: the root lock is all there can be.
+  }
+  return paths;
+}
+
+const LOCK_PROBE = [
+  "import fcntl, os, sys",
+  "path = sys.argv[1]",
+  "fd = os.open(path, os.O_RDWR)",
+  "try:",
+  "    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)",
+  "except OSError:",
+  "    sys.exit(3)",
+  "finally:",
+  "    os.close(fd)",
+  "sys.exit(0)",
+].join("\n");
+
+function exitCodeOf(error: unknown): number {
+  if (typeof error !== "object" || error === null || !("code" in error)) return -1;
+  return typeof error.code === "number" ? error.code : -1;
+}
+
+/**
+ * A harness install that died mid-update leaves .install.lock or pm-runtime/.prepare.lock behind, and its
+ * own repair then refuses to run against that home forever. Clear a lock only when nothing holds it: the
+ * probe takes an exclusive flock on the file, so a lock a live process still owns is left in place and
+ * reported instead of being deleted out from under it. No flock tool means no deletion either.
+ */
+export async function clearStaleLock(path: string): Promise<"absent" | "cleared" | "held" | "unknown"> {
+  if (!existsSync(path)) return "absent";
+  let code = 0;
+  try {
+    await execFileAsync("/usr/bin/python3", ["-c", LOCK_PROBE, path], { timeout: 10_000 });
+  } catch (error) {
+    code = exitCodeOf(error);
+  }
+  if (code === 3) return "held";
+  if (code !== 0) return "unknown";
+  try {
+    await rm(path, { force: true });
+    return "cleared";
+  } catch {
+    return "unknown";
+  }
+}
+
 const commitDependencyEnvironment = Effect.fn("HermesInstaller.commitDependencyEnvironment")(function* (
   providerStateDirectory: string | undefined,
 ) {
@@ -679,6 +823,11 @@ const commitDependencyEnvironment = Effect.fn("HermesInstaller.commitDependencyE
   if (!paths) return;
   const launcher = hermesLauncher(join(paths.DANI_HERMES_ROOT, "hermes-agent"));
   yield* runtimeIO(async (signal) => {
+    for (const lock of staleLockPaths(paths.HERMES_HOME)) {
+      const outcome = await clearStaleLock(lock);
+      if (outcome === "cleared") logger.warn("Cleared a harness install lock nothing was holding.", { lock });
+      if (outcome === "held") logger.warn("A harness install lock is held by a live process; left in place.", { lock });
+    }
     await mkdir(paths.HERMES_HOME, { recursive: true, mode: 0o700 });
     await execFileAsync(launcher, ["pm", "repair"], {
       cwd: paths.HERMES_HOME,
