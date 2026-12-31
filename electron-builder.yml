@@ -141,6 +141,8 @@ mac:
     CFBundleDisplayName: Dani Dex
     ElectronTeamID: ZTRDTUL87R
     NSMicrophoneUsageDescription: Dani Dex uses the microphone to transcribe voice prompts locally on this Mac.
+    NSLocationUsageDescription: Dani Dex shares the location of this Mac with a page in the Dani Dex browser only when you allow it.
+    NSLocationWhenInUseUsageDescription: Dani Dex shares the location of this Mac with a page in the Dani Dex browser only when you allow it.
     NSScreenCaptureUsageDescription: Dani Dex captures the screen so an agent can see the app windows you ask it to control.
     NSAppleEventsUsageDescription: Dani Dex sends Automation events so an agent can control the apps you ask it to control.
     NSCalendarsFullAccessUsageDescription: Dani Dex lets the commands that an agent runs read and change your calendar events.

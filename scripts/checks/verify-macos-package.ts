@@ -140,7 +140,7 @@ expectEqual(
 for (const key of ["NSLocationUsageDescription", "NSLocationWhenInUseUsageDescription"] as const) {
   expectEqual(
     plist[key],
-    "dani-dex shares the location of this Mac with a page in the dani-dex browser only when you allow it.",
+    "Dani Dex shares the location of this Mac with a page in the Dani Dex browser only when you allow it.",
     "location usage description",
   );
 }
