@@ -270,10 +270,46 @@ async function readAsarFile(archive: string, name: string): Promise<string> {
   return buffer.toString("utf8", start, start + entry.size);
 }
 
+async function restoreSandboxHelper(copiedAppPath: string): Promise<void> {
+  // `cp` drops the setuid bit and root ownership that Chromium's sandbox helper needs, and the
+  // launch aborts with SIGTRAP without them. Put both back so the smoke launches the packaged
+  // build with its real sandbox instead of disabling the sandbox for the check.
+  const helper = join(copiedAppPath, "chrome-sandbox");
+  if (!existsSync(helper)) {
+    return;
+  }
+  for (const args of [
+    ["chown", "root:root", helper],
+    ["chmod", "4755", helper],
+  ]) {
+    await new Promise<void>((finish, fail) => {
+      const child = spawn("sudo", args, { stdio: ["ignore", "ignore", "pipe"] });
+      let stderr = "";
+      child.stderr.setEncoding("utf8");
+      child.stderr.on("data", (chunk: string) => {
+        stderr = `${stderr}${chunk}`.slice(-2_000);
+      });
+      child.once("error", fail);
+      child.once("exit", (code) => {
+        if (code === 0) {
+          finish();
+          return;
+        }
+        fail(
+          new Error(
+            `sudo ${String(args[0])} on the packaged sandbox helper failed (exit ${String(code)}): ${stderr.trim()}`,
+          ),
+        );
+      });
+    });
+  }
+}
+
 async function verifyLaunchOutsideRepository(): Promise<void> {
   const copiedAppPath = await mkdtemp(join(tmpdir(), "dani-dex-package-copy-"));
   try {
     await cp(appPath, copiedAppPath, { recursive: true, verbatimSymlinks: true });
+    await restoreSandboxHelper(copiedAppPath);
     await verifyLaunch(resolve(copiedAppPath, "dani-dex"));
   } finally {
     await rm(copiedAppPath, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
