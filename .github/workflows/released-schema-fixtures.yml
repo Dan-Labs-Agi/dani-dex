@@ -5,6 +5,11 @@ name: Regenerate released schema fixtures
 # so this runs it on a runner and keeps the file as an artifact to commit.
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to add to the fixtures, such as v0.85.1
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -24,8 +29,8 @@ jobs:
       - name: Set up Bun
         uses: ./.github/actions/setup-bun
 
-      - name: Regenerate the fixtures
-        run: bun scripts/e2e/releases/released-schema-fixtures.ts
+      - name: Append the tag to the fixtures
+        run: bun scripts/e2e/releases/released-schema-fixtures.ts --append=${{ inputs.tag }}
 
       - name: Show what changed
         run: git --no-pager diff --stat -- src/backend/released-schemas/releases.json
