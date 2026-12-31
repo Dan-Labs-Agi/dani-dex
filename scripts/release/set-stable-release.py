@@ -50,7 +50,13 @@ def main():
     changes = {}
     for suffix in SUFFIXES:
         name = f"latest{suffix}.yml"
-        changes[name] = stable_manifest(read(name), read(f"beta{suffix}.yml"), args.version, args.percentage)
+        try:
+            changes[name] = stable_manifest(read(name), read(f"beta{suffix}.yml"), args.version, args.percentage)
+        except ValueError as error:
+            # A platform held back for this release has no manifest at this version. Leave it where
+            # it is and name it, instead of failing the promotion of the platforms that are ready.
+            print(f"Leaving {name} where it is: {error}")
+            continue
         for url in re.findall(r"^\s*-\s+url:\s*['\"]?([^'\"\s]+)", changes[name], re.M):
             s3.head_object(Bucket=BUCKET, Key=f"desktop/{url}")
     for name, text in changes.items():
