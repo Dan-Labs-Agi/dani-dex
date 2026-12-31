@@ -35,6 +35,7 @@ jobs:
       R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
       VERSION: ${{ inputs.version }}
+      RELEASE_HOLD_WINDOWS: ${{ vars.RELEASE_HOLD_WINDOWS }}
       PERCENTAGE: ${{ inputs.percentage }}
       DRY_RUN: ${{ inputs.dry-run }}
     steps:
@@ -69,6 +70,10 @@ jobs:
           }
           publish mac-arm64 "dani-dex-$VERSION-arm64.dmg" Dani-Dex-mac-arm64.dmg
           publish mac-x64 "dani-dex-$VERSION-x64.dmg" Dani-Dex-mac-x64.dmg
-          publish windows "dani-dex-$VERSION-x64.exe" Dani-Dex-win-x64.exe
+          # Windows is held while its desktop suite fails: there is no installer to point at, and
+          # the button keeps the previous one. Clear RELEASE_HOLD_WINDOWS to publish it again.
+          if [[ "${RELEASE_HOLD_WINDOWS}" != "true" ]]; then
+            publish windows "dani-dex-$VERSION-x64.exe" Dani-Dex-win-x64.exe
+          fi
           publish linux "dani-dex-$VERSION-x86_64.AppImage" Dani-Dex.AppImage
           publish linux-arm64 "dani-dex-$VERSION-arm64.AppImage" Dani-Dex-arm64.AppImage
