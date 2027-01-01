@@ -332,6 +332,10 @@ export function createProviderRuntimeStore(
           );
         failed.add(provider);
         if (update.install) throw error;
+        // A failed install has to leave a mark: the installer records the reason on its own status, so
+        // fetch it back and publish it. Without this a click that fails looks exactly like a click that
+        // did nothing, which is the state a user cannot tell apart from a dead button.
+        refreshProviderRuntimes();
         return;
       }
       throw error;
