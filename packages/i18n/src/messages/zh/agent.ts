@@ -17,6 +17,7 @@ export const messages = {
   "agent.description.tooLong": "请把描述缩短到 {limit} 个字符以内。过长的描述不会保存。",
   "agent.instructions.length": "{length} / {limit}",
   "agent.instructions.tooLong": "请把指令缩短到 {limit} 个字符以内。过长的指令不会保存。",
+  "agent.setup.moreOptions": "更多选项",
   "agent.setup.model": "助手模型",
   "agent.setup.creating": "正在创建助手…",
   "agent.setup.create": "创建助手",

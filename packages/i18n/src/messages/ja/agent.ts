@@ -17,6 +17,7 @@ export const messages = {
   "agent.description.tooLong": "説明を{limit}文字以内に短くしてください。これより長い説明は保存されません。",
   "agent.instructions.length": "{length} / {limit}",
   "agent.instructions.tooLong": "指示を{limit}文字以内に短くしてください。これより長い指示は保存されません。",
+  "agent.setup.moreOptions": "その他のオプション",
   "agent.setup.model": "エージェントのモデル",
   "agent.setup.creating": "エージェントを作成中…",
   "agent.setup.create": "エージェントを作成",

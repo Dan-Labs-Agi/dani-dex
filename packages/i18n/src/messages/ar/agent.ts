@@ -17,6 +17,7 @@ export const messages = {
   "agent.description.tooLong": "اختصر الوصف إلى {limit} حرف. لا يُحفَظ الوصف الأطول.",
   "agent.instructions.length": "{length} / {limit}",
   "agent.instructions.tooLong": "اختصر التعليمات إلى {limit} حرف. لا تُحفَظ التعليمات الأطول.",
+  "agent.setup.moreOptions": "خيارات أخرى",
   "agent.setup.model": "نموذج الوكيل",
   "agent.setup.creating": "جارٍ إنشاء الوكيل…",
   "agent.setup.create": "إنشاء وكيل",

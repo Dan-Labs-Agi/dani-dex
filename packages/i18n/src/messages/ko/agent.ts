@@ -17,6 +17,7 @@ export const messages = {
   "agent.description.tooLong": "설명을 {limit}자 이내로 줄여 주세요. 더 긴 설명은 저장되지 않아요.",
   "agent.instructions.length": "{length} / {limit}",
   "agent.instructions.tooLong": "지침을 {limit}자 이내로 줄여 주세요. 더 긴 지침은 저장되지 않아요.",
+  "agent.setup.moreOptions": "추가 옵션",
   "agent.setup.model": "에이전트 모델",
   "agent.setup.creating": "에이전트 만드는 중…",
   "agent.setup.create": "에이전트 만들기",

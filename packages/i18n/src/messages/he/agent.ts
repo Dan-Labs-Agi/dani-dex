@@ -17,6 +17,7 @@ export const messages = {
   "agent.description.tooLong": "יש לקצר את התיאור ל-{limit} תווים. תיאור ארוך יותר לא נשמר.",
   "agent.instructions.length": "{length} / {limit}",
   "agent.instructions.tooLong": "יש לקצר את ההוראות ל-{limit} תווים. הוראות ארוכות יותר לא נשמרות.",
+  "agent.setup.moreOptions": "אפשרויות נוספות",
   "agent.setup.model": "מודל הסוכן",
   "agent.setup.creating": "יוצר סוכן…",
   "agent.setup.create": "יצירת סוכן",

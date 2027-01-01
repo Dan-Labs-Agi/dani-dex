@@ -92,7 +92,7 @@ export class DeferredArtifactManager {
   readonly #descriptors: readonly DeferredArtifactDescriptor[];
   readonly #fetch: DeferredArtifactFetch;
   readonly #extract?: DeferredArtifactManagerOptions["extract"];
-  readonly #onState?: (state: DeferredArtifactState) => void;
+  readonly #onState: ((state: DeferredArtifactState) => void) | undefined;
   readonly #states = new Map<DeferredArtifactId, DeferredArtifactState>();
   readonly #listeners = new Set<(state: DeferredArtifactState) => void>();
   readonly #inflight = new Map<DeferredArtifactId, Promise<string>>();

@@ -17,6 +17,7 @@ export const messages = {
   "agent.description.tooLong": "Açıklamayı {limit} karaktere kısaltın. Daha uzun bir açıklama kaydedilmez.",
   "agent.instructions.length": "{length} / {limit}",
   "agent.instructions.tooLong": "Talimatları {limit} karaktere kısaltın. Daha uzun talimatlar kaydedilmez.",
+  "agent.setup.moreOptions": "Diğer seçenekler",
   "agent.setup.model": "Ajan modeli",
   "agent.setup.creating": "Ajan oluşturuluyor…",
   "agent.setup.create": "Ajan oluştur",
