@@ -58,7 +58,6 @@ describe("clearStaleLock", () => {
     expect(existsSync(lock)).toBe(false);
   });
 
-
   it("leaves a lock a live process holds", async () => {
     const home = await tempRoot();
     const lock = join(home, ".install.lock");

@@ -83,9 +83,9 @@ describe("hermesIsolationEnvironment", () => {
     expect(result.HERMES_HOME).toBe(join(directory, "hermes-home"));
     expect(result.DANI_HERMES_ROOT).toBeTruthy();
     expect(result.DANI_HERMES_ROOT).not.toBe(result.HERMES_HOME);
-    expect(
-      readFileSync(join(directory, "hermes-home", "config.yaml"), "utf8").replaceAll("\\", "/"),
-    ).toContain(".agents/skills");
+    expect(readFileSync(join(directory, "hermes-home", "config.yaml"), "utf8").replaceAll("\\", "/")).toContain(
+      ".agents/skills",
+    );
   });
 
   it("never touches the user's own Hermes config", () => {
