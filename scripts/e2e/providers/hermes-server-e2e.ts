@@ -37,6 +37,7 @@ async function install(): Promise<void> {
   const driver = requireProviderDriver("hermes");
   const installer: InstanceType<typeof HermesInstaller> = new HermesInstaller({
     downloadRoot: join(tmpdir(), "hermes-downloads"),
+    providerStateDirectory: join(tmpdir(), "hermes-state"),
     refreshProvider: () =>
       driver.resolveCli().pipe(
         Effect.match({

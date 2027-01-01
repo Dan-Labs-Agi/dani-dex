@@ -150,7 +150,13 @@ type Fetch = (input: string | URL | Request, init?: RequestInit) => Promise<Resp
 
 export interface HermesInstallerOptions {
   downloadRoot: string;
-  providerStateDirectory?: string;
+  /**
+   * Where this profile keeps its own Hermes. Required, because the alternative is a shared ~/.hermes: two
+   * profiles on one machine, or two people on one machine, would then share one Hermes and its state, and
+   * the runtime manager already looks for the install under provider-runtimes/hermes/<target>.
+   * Setting it turns hermesIsolationPaths on, which points HERMES_HOME at <directory>/hermes-home.
+   */
+  providerStateDirectory: string;
   resourcesPath?: string;
   refreshProvider: () => Effect.Effect<unknown, unknown>;
   platform?: NodeJS.Platform;

@@ -53,6 +53,9 @@ const targetDirectory = `${process.platform === "linux" ? "linux" : process.plat
 
 const hermesInstaller = new HermesInstaller({
   downloadRoot: downloads,
+  // The manager expects a Hermes runtime under provider-runtimes/hermes/<target>, and a per-profile state
+  // directory is what puts it there instead of in a shared ~/.hermes.
+  providerStateDirectory: join(runtimesRoot, "hermes", targetDirectory),
   refreshProvider: () => Effect.succeed(null),
 });
 const manager = new ProviderRuntimeManager({
