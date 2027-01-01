@@ -1,8 +1,7 @@
 {
-  "version": "0.85.1",
+  "version": "0.85.2",
   "highlights": [
-    "Dani Free offers its models again. It could list them but not use them, so the model it picked never answered.",
-    "A model id may now carry the ~ that the free route's own ids use.",
-    "A first launch now sets up what it needs as its own run, so a slow machine finishes setup instead of retrying for ever."
+    "A smaller download: 244.7 MB against 282.4 MB, with the same idle memory and the same cold start.",
+    "The installer now keeps each profile's runtime to itself."
   ]
 }
