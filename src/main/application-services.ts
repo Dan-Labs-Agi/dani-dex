@@ -238,6 +238,9 @@ import { createCrmPreferenceStore, crmSettingsStore } from "./crm-preference-sto
 import { type CustomProviderChanges, createCustomProviderChanges } from "./custom-provider-changes";
 import { CustomProviderStore } from "./custom-provider-store";
 import { MCP_OAUTH_REDIRECT_URL } from "./deep-link-router";
+import { deferredArtifactsEnabled } from "./deferred-artifacts/deferred-artifacts-flag";
+import { createDeferredArtifactManager, ensureCuaDriver } from "./deferred-artifacts/deferred-artifacts-runtime";
+import { readLeanBuildFlag } from "./deferred-artifacts/lean-build";
 import { desktopShowsAgentEvent } from "./desktop-notifications";
 import { shouldAutoStartHost } from "./development/development-profile";
 import {
@@ -1802,22 +1805,52 @@ export async function createApplicationServices({
         ),
     }),
   });
+  // Off by default: with the flag off no manager exists, so this resolver is the one the app has always had.
+  const leanBuild = (() => {
+    try {
+      return readLeanBuildFlag(readFileSync(join(app.getAppPath(), "package.json"), "utf8"));
+    } catch {
+      return false;
+    }
+  })();
+  const deferredArtifacts =
+    deferredArtifactsEnabled() || leanBuild
+      ? createDeferredArtifactManager({ userDataPath: app.getPath("userData") })
+      : null;
   const resolveCuaDriverExecutable = () => {
     const installDirectory = process.env.CUA_DRIVER_RS_INSTALL_DIR ?? process.env.CUA_DRIVER_BIN_DIR;
     const localAppDataDirectory = process.env.LOCALAPPDATA;
-    return resolveCuaDriver({
-      isPackaged: app.isPackaged,
-      resourcesPath: process.resourcesPath,
-      sourceRoot: resolve(__dirname, "../.."),
-      platform: process.platform,
-      architecture: process.arch,
-      homeDirectory: homedir(),
-      pathVariable: process.env.PATH ?? null,
-      overrides: [process.env.DANI_DEX_CUA_DRIVER_PATH, process.env.CUA_DRIVER_PATH],
-      ...(installDirectory === undefined ? {} : { installDirectory }),
-      ...(localAppDataDirectory === undefined ? {} : { localAppDataDirectory }),
-      applicationsDirectory: "/Applications",
-    });
+    const resolveInstalled = (deferredDirectory?: string) =>
+      resolveCuaDriver({
+        isPackaged: app.isPackaged,
+        resourcesPath: process.resourcesPath,
+        sourceRoot: resolve(__dirname, "../.."),
+        platform: process.platform,
+        architecture: process.arch,
+        homeDirectory: homedir(),
+        pathVariable: process.env.PATH ?? null,
+        overrides: [process.env.DANI_DEX_CUA_DRIVER_PATH, process.env.CUA_DRIVER_PATH],
+        ...(installDirectory === undefined ? {} : { installDirectory }),
+        ...(deferredDirectory === undefined ? {} : { installDirectory: deferredDirectory }),
+        ...(localAppDataDirectory === undefined ? {} : { localAppDataDirectory }),
+        applicationsDirectory: "/Applications",
+      });
+    if (!deferredArtifacts) return resolveInstalled();
+    // The first computer-use action waits for the download rather than failing: the state it reports is the
+    // manager's, and a failure carries the sentence that says what broke.
+    return Effect.flatMap(
+      Effect.promise(() =>
+        ensureCuaDriver({
+          manager: deferredArtifacts,
+          lockPath: app.isPackaged
+            ? join(process.resourcesPath, "native-runtime.lock.json")
+            : resolve("native-runtime.lock.json"),
+          platform: process.platform,
+          architecture: process.arch,
+        }),
+      ),
+      (deferredDirectory) => resolveInstalled(deferredDirectory),
+    );
   };
   const computerUseForegroundInput =
     process.platform === "linux" &&
