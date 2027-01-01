@@ -1,0 +1,33 @@
+{
+  "startedAt": "2026-12-31T21:01:25.869Z",
+  "harness": "/nonexistent/hermes",
+  "model": null,
+  "results": [
+    {
+      "id": "write-and-check",
+      "outcome": "not-run",
+      "failure": "not-run",
+      "reason": "no harness at /nonexistent/hermes",
+      "restartUsed": false,
+      "elapsedMs": 0
+    },
+    {
+      "id": "file-five",
+      "outcome": "not-run",
+      "failure": "not-run",
+      "reason": "no harness at /nonexistent/hermes",
+      "restartUsed": false,
+      "elapsedMs": 0
+    },
+    {
+      "id": "survive-restart",
+      "outcome": "not-run",
+      "failure": "not-run",
+      "reason": "no harness at /nonexistent/hermes",
+      "restartUsed": false,
+      "elapsedMs": 0
+    }
+  ],
+  "ran": 0,
+  "passed": 0
+}

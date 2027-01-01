@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.85.2] - 2027-01-01
+
+### Changed
+
+- The build ships lean: 244.7 MB compressed against 282.4 MB, with idle memory and cold launch
+  unchanged. The package says it is lean, so the app can turn first use on.
+
+### Fixed
+
+- The installer keeps its files under the home the process was given, and requires a per-profile state
+  directory, so a second profile cannot adopt the first one's runtime.
+
 ## [0.85.1] - 2026-12-31
 
 ### Fixed
