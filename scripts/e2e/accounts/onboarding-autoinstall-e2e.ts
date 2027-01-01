@@ -14,6 +14,7 @@ import { join, resolve } from "node:path";
 import { savedCustomModelId } from "@dani-dex/contracts/ipc";
 import { Effect } from "effect";
 import { runCauseEffect } from "../../../src/backend/effect-boundary";
+import { requireProviderDriver } from "../../../src/backend/providers/provider-drivers";
 import { freeRouteEndpoint } from "../../../src/main/free-route-endpoint";
 import { HermesInstaller } from "../../../src/main/providers/hermes-installer";
 import { ProviderRuntimeManager } from "../../../src/main/providers/provider-runtime-manager";
@@ -51,12 +52,24 @@ const downloads = join(runtimesRoot, ".downloads");
 /** The same directory name the manager uses: <platform>-<arch>, such as linux-x64. */
 const targetDirectory = `${process.platform === "linux" ? "linux" : process.platform}-${process.arch}`;
 
-const hermesInstaller = new HermesInstaller({
+const daniDriver = requireProviderDriver("dani");
+const hermesInstaller: InstanceType<typeof HermesInstaller> = new HermesInstaller({
   downloadRoot: downloads,
   // The manager expects a Hermes runtime under provider-runtimes/hermes/<target>, and a per-profile state
   // directory is what puts it there instead of in a shared ~/.hermes.
   providerStateDirectory: join(runtimesRoot, "hermes", targetDirectory),
-  refreshProvider: () => Effect.succeed(null),
+  // The app's own refresh: ask the driver what it can resolve and record the answer, which is what lets the
+  // installer report a phase at all. A stub that resolves null leaves status() undefined, so "reports ready"
+  // could never pass no matter what the install did.
+  refreshProvider: () =>
+    daniDriver.resolveCli().pipe(
+      Effect.match({
+        onFailure: () =>
+          hermesInstaller.setProvider({ id: "dani", state: "not-installed", version: null, message: null }),
+        onSuccess: (cli) =>
+          hermesInstaller.setProvider({ id: "dani", state: "available", version: cli.version, message: null }),
+      }),
+    ),
   // The install applies the shipped harness patch right after the clone, and that patch lives in the app's
   // resources. Without this the run stops at "the harness patch cannot be applied without the app's
   // resources", which is a fact about this script rather than about the install it checks.
