@@ -1116,6 +1116,13 @@
         "migrations": [[0, 64]],
         "objects": [[0, 205]]
       }
+    },
+    {
+      "tag": "v0.85.4",
+      "newInstall": {
+        "migrations": [[0, 64]],
+        "objects": [[0, 205]]
+      }
     }
   ],
   "statements": {
