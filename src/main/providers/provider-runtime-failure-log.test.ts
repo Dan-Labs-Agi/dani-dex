@@ -5,7 +5,7 @@ import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ProviderRuntimeSnapshot } from "@dani-dex/contracts/ipc";
 import { teeLogLines } from "@dani-dex/logging";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, assert, describe, expect, it } from "vitest";
 import { runCauseEffect } from "../../backend/effect-boundary";
 import { ProviderRuntimeManager } from "./provider-runtime-manager";
 
@@ -44,7 +44,7 @@ describe("provider runtime failure log", () => {
     await failed;
 
     const line = lines.find((entry) => entry.includes("Provider runtime update failed."));
-    expect(line).toBeDefined();
+    assert(line !== undefined);
     expect(line).toContain('"runtime":"antigravity"');
     expect(line).toContain('"stage":"download"');
     expect(line).toMatch(/"version":"[^"]+"/u);
