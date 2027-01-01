@@ -66,8 +66,17 @@ const GATEWAY_EXIT_CHECK_MS = 500;
  */
 const STAGE_RECORD = "install-stage.pid";
 
+/**
+ * The home this process runs as. HOME is what a caller can set - a test gives itself a fresh one, and a
+ * process started with a different home should keep its files there. homedir() answers with the account's
+ * home whatever HOME says, so it is only the fallback.
+ */
+function homeDirectory(): string {
+  return process.env.HOME?.trim() || homedir();
+}
+
 function hermesHomeDirectory(): string {
-  return process.env.HERMES_HOME?.trim() || join(homedir(), ".hermes");
+  return process.env.HERMES_HOME?.trim() || join(homeDirectory(), ".hermes");
 }
 
 function stageRecordPath(): string {
@@ -679,7 +688,7 @@ function stageFrame(stdout: string, stage: Stage): { ok: boolean; reason: string
 }
 
 function forLog(text: string): string {
-  return redactText(text.replaceAll(homedir(), "~")).slice(-LOGGED_OUTPUT);
+  return redactText(text.replaceAll(homeDirectory(), "~")).slice(-LOGGED_OUTPUT);
 }
 
 function keepTail(text: string): string {
@@ -871,7 +880,7 @@ const runStage = Effect.fn("HermesInstaller.runStage")(function* (
           "--skip-computer-use",
         ],
         {
-          cwd: homedir(),
+          cwd: homeDirectory(),
           env: stageEnvironment(),
           stdio: ["ignore", "pipe", "pipe"],
           detached: true,
@@ -981,9 +990,7 @@ const runStage = Effect.fn("HermesInstaller.runStage")(function* (
   // failure: the traceback is in the captured output above, which is why LOGGED_OUTPUT is large. The read
   // stays as a bonus for a script that starts writing it, and nothing may rely on it.
   const installLog = yield* Effect.promise(() =>
-    readFile(join(process.env.HERMES_HOME?.trim() || join(homedir(), ".hermes"), "logs", "install.log"), "utf8").catch(
-      () => "",
-    ),
+    readFile(join(hermesHomeDirectory(), "logs", "install.log"), "utf8").catch(() => ""),
   );
   logger.warn("A Hermes installer stage failed.", {
     stage,
