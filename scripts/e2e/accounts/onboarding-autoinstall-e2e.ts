@@ -54,6 +54,10 @@ const targetDirectory = `${process.platform === "linux" ? "linux" : process.plat
 const hermesInstaller = new HermesInstaller({
   downloadRoot: downloads,
   refreshProvider: () => Effect.succeed(null),
+  // The install applies the shipped harness patch right after the clone, and that patch lives in the app's
+  // resources. Without this the run stops at "the harness patch cannot be applied without the app's
+  // resources", which is a fact about this script rather than about the install it checks.
+  resourcesPath: resolve(import.meta.dirname, "../../../resources"),
 });
 const manager = new ProviderRuntimeManager({
   isProviderOn: () => true,
