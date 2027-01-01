@@ -179,7 +179,10 @@ describe("patchInstalledHarness", () => {
         patch,
         idle,
         run: async (argv, options) => {
-          if (argv[1] === "apply" && !argv.includes("--check")) written.push(argv.slice(2));
+          // The apply now carries `-c key=value` pairs before the subcommand, so find it instead of
+          // assuming its position.
+          const apply = argv.indexOf("apply");
+          if (apply > 0 && !argv.includes("--check")) written.push(argv.slice(apply + 1));
           return run(firstArgument(argv), argv.slice(1), { cwd: options.cwd }).then(
             (r) => ({ code: 0, output: String(r.stdout) }),
             (error: { code?: number; stderr?: string }) => ({ code: error.code ?? 1, output: error.stderr ?? "" }),
