@@ -2,7 +2,7 @@ import { type ChildProcess, execFile, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { createWriteStream, existsSync, mkdirSync, readdirSync } from "node:fs";
-import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { homedir, totalmem } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -800,6 +800,7 @@ function exitCodeOf(error: unknown): number {
  */
 export async function clearStaleLock(path: string): Promise<"absent" | "cleared" | "held" | "unknown"> {
   if (!existsSync(path)) return "absent";
+  if (process.platform === "win32") return clearWindowsLock(path);
   let code = 0;
   try {
     await execFileAsync("/usr/bin/python3", ["-c", LOCK_PROBE, path], { timeout: 10_000 });
@@ -808,6 +809,29 @@ export async function clearStaleLock(path: string): Promise<"absent" | "cleared"
   }
   if (code === 3) return "held";
   if (code !== 0) return "unknown";
+  try {
+    await rm(path, { force: true });
+    return "cleared";
+  } catch {
+    return "unknown";
+  }
+}
+
+/**
+ * Windows has neither flock nor /usr/bin/python3, and it cannot tell a live holder from a dead one by
+ * opening or deleting the file, because Windows shares files by default. Age is the one signal that
+ * is both available there and safe to act on: a lock nothing has touched for half an hour is treated
+ * as left behind, and a younger one is left alone and reported as held.
+ */
+const WINDOWS_STALE_LOCK_MS = 30 * 60_000;
+
+async function clearWindowsLock(path: string): Promise<"cleared" | "held" | "unknown"> {
+  try {
+    const info = await stat(path);
+    if (Date.now() - info.mtimeMs < WINDOWS_STALE_LOCK_MS) return "held";
+  } catch {
+    return "unknown";
+  }
   try {
     await rm(path, { force: true });
     return "cleared";
