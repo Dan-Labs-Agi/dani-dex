@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { type AppLogoColor, type AppVariant, DEFAULT_APP_LOGO_COLOR } from "@dani-dex/contracts/ipc";
 
@@ -44,9 +45,13 @@ export function resolveLogoColorIconPath(options: {
   const { color, ...location } = options;
   if (color === DEFAULT_APP_LOGO_COLOR) return resolveAppIconPath({ ...location, variant: "production" });
   const fileName = options.platform === "darwin" ? `icon-${color}-macos-safe-area.png` : `icon-${color}.png`;
-  return options.isPackaged
+  const path = options.isPackaged
     ? join(options.resourcesPath, "icons", "logo-colors", fileName)
     : join(options.sourceRoot, "build", "logo-colors", fileName);
+  // A lean package ships no colour variants: the chosen colour falls back to the app icon instead of an
+  // icon that is not there. Every other build has the file and takes the same path it always did.
+  if (options.isPackaged && !existsSync(path)) return resolveAppIconPath({ ...location, variant: "production" });
+  return path;
 }
 
 function isAppVariant(value: string | undefined): value is AppVariant {
