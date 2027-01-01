@@ -46,7 +46,12 @@ for (let index = 0; index < lines.length; index += 1) {
   index -= 1;
 }
 
-await writeFile(resolve(OUTPUT), `${kept.join("\n")}\n`);
+// A packaged app has no environment to set, so the marker travels in the package's own metadata and the
+// app reads it at startup. An ordinary build has no such field.
+const marker = kept.join("\n").includes("\nextraMetadata:")
+  ? kept.join("\n")
+  : `${kept.join("\n")}\nextraMetadata:\n  daniDexLean: true`;
+await writeFile(resolve(OUTPUT), `${marker}\n`);
 process.stdout.write(`Wrote ${OUTPUT}.\n`);
 for (const entry of removed) process.stdout.write(`  left out: ${entry}\n`);
 if (removed.length === 0) process.stdout.write("  nothing to leave out: this config already ships lean.\n");

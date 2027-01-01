@@ -240,6 +240,7 @@ import { CustomProviderStore } from "./custom-provider-store";
 import { MCP_OAUTH_REDIRECT_URL } from "./deep-link-router";
 import { deferredArtifactsEnabled } from "./deferred-artifacts/deferred-artifacts-flag";
 import { createDeferredArtifactManager, ensureCuaDriver } from "./deferred-artifacts/deferred-artifacts-runtime";
+import { readLeanBuildFlag } from "./deferred-artifacts/lean-build";
 import { desktopShowsAgentEvent } from "./desktop-notifications";
 import { shouldAutoStartHost } from "./development/development-profile";
 import {
@@ -1805,9 +1806,17 @@ export async function createApplicationServices({
     }),
   });
   // Off by default: with the flag off no manager exists, so this resolver is the one the app has always had.
-  const deferredArtifacts = deferredArtifactsEnabled()
-    ? createDeferredArtifactManager({ userDataPath: app.getPath("userData") })
-    : null;
+  const leanBuild = (() => {
+    try {
+      return readLeanBuildFlag(readFileSync(join(app.getAppPath(), "package.json"), "utf8"));
+    } catch {
+      return false;
+    }
+  })();
+  const deferredArtifacts =
+    deferredArtifactsEnabled() || leanBuild
+      ? createDeferredArtifactManager({ userDataPath: app.getPath("userData") })
+      : null;
   const resolveCuaDriverExecutable = () => {
     const installDirectory = process.env.CUA_DRIVER_RS_INSTALL_DIR ?? process.env.CUA_DRIVER_BIN_DIR;
     const localAppDataDirectory = process.env.LOCALAPPDATA;
