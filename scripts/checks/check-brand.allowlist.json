@@ -16,6 +16,10 @@
       "allowed": 2,
       "reason": "The status page is still served from the retired domain; repointing it is an infrastructure change pending a decision."
     },
+    "CHANGELOG.md": {
+      "allowed": 1,
+      "reason": "Historical release record; released notes are not rewritten, the same rule docs/CHANGELOG.md already follows. The one hit is the workflow file format identifier openbot.workflow, which the code still writes."
+    },
     "apps/auth-api/README.md": {
       "allowed": 9,
       "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
@@ -50,6 +54,26 @@
     },
     "docs/ANALYTICS.md": {
       "allowed": 9,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/CHANGELOG.md": {
+      "allowed": 34,
+      "reason": "Historical release record; released notes are not rewritten."
+    },
+    "docs/DEVELOPMENT.md": {
+      "allowed": 2,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/PRIVACY.md": {
+      "allowed": 11,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/RELEASING.md": {
+      "allowed": 11,
+      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
+    },
+    "docs/TROUBLESHOOTING.md": {
+      "allowed": 6,
       "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
     },
     "docs/architecture/agents.md": {
@@ -104,14 +128,6 @@
       "allowed": 7,
       "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
     },
-    "docs/CHANGELOG.md": {
-      "allowed": 34,
-      "reason": "Historical release record; released notes are not rewritten."
-    },
-    "docs/DEVELOPMENT.md": {
-      "allowed": 2,
-      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
-    },
     "docs/docker.md": {
       "allowed": 20,
       "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
@@ -152,14 +168,6 @@
       "allowed": 13,
       "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
     },
-    "docs/PRIVACY.md": {
-      "allowed": 11,
-      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
-    },
-    "docs/RELEASING.md": {
-      "allowed": 11,
-      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
-    },
     "docs/remote-session-deployment.md": {
       "allowed": 46,
       "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
@@ -174,10 +182,6 @@
     },
     "docs/status-webhooks.md": {
       "allowed": 3,
-      "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
-    },
-    "docs/TROUBLESHOOTING.md": {
-      "allowed": 6,
       "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
     },
     "docs/umbrel.md": {
