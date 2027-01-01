@@ -20,9 +20,20 @@ export interface IdleRestartOptions {
   relaunch: () => void;
   log: (message: string) => void;
   pollMs?: number;
+  /** Test-only override for the bound; production uses the default. */
+  maxWaitMs?: number;
 }
 
 const DEFAULT_POLL_MS = 5_000;
+/**
+ * How long an automatic idle restart may wait for a quiet moment before it restarts anyway.
+ *
+ * Without a bound the wait is a trap: a queued message waiting on a usage-limit reset, or a run that
+ * never finishes, keeps the app from ever installing an update, which silently blocks every later fix
+ * from reaching the machine. Ten minutes is long enough to miss no ordinary turn and short enough that
+ * a stuck state cannot pin the app for a day.
+ */
+const DEFAULT_MAX_WAIT_MS = 10 * 60_000;
 
 export class IdleRestart {
   readonly #updater: IdleRestartUpdater;
@@ -33,6 +44,7 @@ export class IdleRestart {
   readonly #relaunch: () => void;
   readonly #log: (message: string) => void;
   readonly #pollMs: number;
+  readonly #maxWaitMs: number;
   #status: IdleRestartStatus | null = null;
   #heldSince: Date | null = null;
   #timer: ReturnType<typeof setTimeout> | null = null;
@@ -48,6 +60,7 @@ export class IdleRestart {
     this.#relaunch = options.relaunch;
     this.#log = options.log;
     this.#pollMs = options.pollMs ?? DEFAULT_POLL_MS;
+    this.#maxWaitMs = options.maxWaitMs ?? DEFAULT_MAX_WAIT_MS;
   }
 
   request(target: IdleRestartTarget): UpdateStatus {
@@ -109,6 +122,17 @@ export class IdleRestart {
     const { safeToRestart, reasons } = this.#describeReadiness();
     if (!safeToRestart) {
       const waitingFor = [...new Set(reasons)];
+      const waited = this.#heldSince ? Date.now() - this.#heldSince.getTime() : 0;
+      if (waited >= this.#maxWaitMs) {
+        // The bound is the difference between a gate and a trap: it restarts anyway and says what it
+        // interrupted, so a state that never clears cannot keep every later fix off the machine.
+        this.#log(
+          `No idle moment within ${Math.round(this.#maxWaitMs / 60_000)} minutes; restarting anyway. Interrupted: ${waitingFor.join(", ") || "nothing"}.`,
+        );
+        this.#startRestart({ ...status, waitingFor });
+        yield* this.#restart({ ...status, waitingFor });
+        return;
+      }
       if (waitingFor.join() !== status.waitingFor.join()) this.#publish({ ...status, waitingFor });
       this.#schedule(this.#pollMs);
       return;
