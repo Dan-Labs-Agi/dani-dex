@@ -134,8 +134,8 @@ describe("hermesModelEnvironment", () => {
     expect(content).toContain("default: dani-auto");
     expect(content).toContain("coding_context: focus");
     expect(content).toContain("external_dirs:");
-    expect(content).toContain(".agents/skills");
-    expect(statSync(path).mode & 0o777).toBe(0o600);
+    expect(content.replaceAll("\\", "/")).toContain(".agents/skills");
+    if (process.platform !== "win32") expect(statSync(path).mode & 0o777).toBe(0o600);
   });
 
   it("yields to an externally managed Hermes", () => {

@@ -5,17 +5,11 @@ import type { DeferredArtifactSource } from "./deferred-artifact-manager";
  * The targets cua-driver is published for. The names match native-runtime.lock.json, which is the pin the
  * build already uses, so the download at runtime and the download at build time cannot drift apart.
  */
-export const CUA_DRIVER_ARTIFACT_TARGETS = [
-  "darwin-arm64",
-  "darwin-x64",
-  "linux-x64",
-  "linux-arm64",
-  "win32-x64",
-] as const;
+const CUA_DRIVER_ARTIFACT_TARGETS = ["darwin-arm64", "darwin-x64", "linux-x64", "linux-arm64", "win32-x64"] as const;
 
 export type CuaDriverArtifactTarget = (typeof CUA_DRIVER_ARTIFACT_TARGETS)[number];
 
-export interface CuaDriverLockedArtifact {
+interface CuaDriverLockedArtifact {
   readonly asset: string;
   readonly assetSha256: string;
   readonly downloadBytes: number;

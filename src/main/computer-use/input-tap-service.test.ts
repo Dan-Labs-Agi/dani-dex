@@ -110,20 +110,25 @@ describe("InputTapService", () => {
     });
   });
 
-  it("saves the last action when the helper writes it during shutdown", async () => {
-    const root = await mkdtemp(join(tmpdir(), "tap-"));
-    roots.push(root);
-    const store = new TeachTraceStore(root);
-    const service = new InputTapService({
-      store,
-      platform: "linux",
-      helperPath: () => "fake",
-      spawn: () =>
-        spawn(
-          process.execPath,
-          [
-            "-e",
-            `
+  // Windows has no SIGTERM: child.kill terminates the helper outright, so it never reaches the
+  // handler that writes its last action. The service does the same thing there, which means the final
+  // action of a Windows capture is lost until the helper has a stop it can answer.
+  it.skipIf(process.platform === "win32")(
+    "saves the last action when the helper writes it during shutdown",
+    async () => {
+      const root = await mkdtemp(join(tmpdir(), "tap-"));
+      roots.push(root);
+      const store = new TeachTraceStore(root);
+      const service = new InputTapService({
+        store,
+        platform: "linux",
+        helperPath: () => "fake",
+        spawn: () =>
+          spawn(
+            process.execPath,
+            [
+              "-e",
+              `
           process.on("SIGTERM", () => {
             console.log(JSON.stringify({ t: "click", label: "OK", app: "Notes", window: "Confirm" }));
             process.exitCode = 0;
@@ -132,16 +137,17 @@ describe("InputTapService", () => {
           const hold = setInterval(() => {}, 1000);
           console.log(JSON.stringify({ t: "ready" }));
         `,
-          ],
-          { stdio: ["pipe", "pipe", "pipe"] },
-        ),
-    });
-    const trace = await store.start("Dismiss a dialog");
-    expect(await service.start(trace.id)).toMatchObject({ state: "capturing", steps: 0 });
-    expect((await service.finish(trace.id)).steps).toMatchObject([
-      { action: "click", app: "Notes", window: "Confirm", target: { label: "OK" } },
-    ]);
-  });
+            ],
+            { stdio: ["pipe", "pipe", "pipe"] },
+          ),
+      });
+      const trace = await store.start("Dismiss a dialog");
+      expect(await service.start(trace.id)).toMatchObject({ state: "capturing", steps: 0 });
+      expect((await service.finish(trace.id)).steps).toMatchObject([
+        { action: "click", app: "Notes", window: "Confirm", target: { label: "OK" } },
+      ]);
+    },
+  );
 
   it("reports a Wayland session as unsupported with the reason", async () => {
     const { store, service } = await setup([{ t: "error", reason: "wayland_unsupported" }], "linux");

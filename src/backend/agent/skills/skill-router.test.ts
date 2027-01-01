@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { describe, expect, it } from "vitest";
 import { parse as parseYaml } from "yaml";
@@ -21,7 +21,7 @@ function catalogSkills(): RouterSkill[] {
     const frontmatter = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/u.exec(readFileSync(file, "utf8"))?.[1];
     const meta = frontmatter ? parseYaml(frontmatter) : null;
     if (!isDynamicRecord(meta) || typeof meta.description !== "string") return [];
-    const slug = file.split("/").at(-2) ?? "";
+    const slug = basename(dirname(file));
     return [
       {
         id: file,

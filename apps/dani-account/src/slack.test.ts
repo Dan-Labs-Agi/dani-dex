@@ -1,6 +1,7 @@
 import { createHash, createHmac, webcrypto } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { decodeSignalServerMessage } from "@dani-dex/contracts/signal-protocol/decode";
 import { createSlackWorkspaceKeyPair, openSlackWorkspaceGrant } from "@dani-dex/contracts/slack-workspace-grant";
@@ -23,7 +24,7 @@ const sha256 = (value: string) => createHash("sha256").update(value).digest("bas
 
 beforeAll(async () => {
   const output = await build({
-    entryPoints: [new URL("index.ts", import.meta.url).pathname],
+    entryPoints: [fileURLToPath(new URL("index.ts", import.meta.url))],
     bundle: true,
     format: "esm",
     write: false,

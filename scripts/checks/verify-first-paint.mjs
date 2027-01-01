@@ -148,7 +148,14 @@ child.once("exit", (code, signal) => {
 
 const cleanup = () => {
   if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
-  rmSync(userDataDir, { recursive: true, force: true });
+  try {
+    // Windows keeps a killed app's file handles for a moment, so the directory refuses to go on the
+    // first try. Retrying is enough there, and a leftover temporary directory is never a reason to
+    // fail a launch check.
+    rmSync(userDataDir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
+  } catch {
+    // Leave it for the runner to sweep.
+  }
 };
 process.once("exit", cleanup);
 

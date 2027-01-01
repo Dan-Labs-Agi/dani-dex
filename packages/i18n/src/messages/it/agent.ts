@@ -19,6 +19,7 @@ export const messages = {
   "agent.instructions.length": "{length} / {limit}",
   "agent.instructions.tooLong":
     "Accorcia le istruzioni a {limit} caratteri. Le istruzioni più lunghe non vengono salvate.",
+  "agent.setup.moreOptions": "Altre opzioni",
   "agent.setup.model": "Modello dell'agente",
   "agent.setup.creating": "Creazione dell'agente…",
   "agent.setup.create": "Crea agente",

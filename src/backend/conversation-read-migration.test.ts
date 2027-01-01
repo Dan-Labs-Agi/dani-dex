@@ -5,12 +5,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { ConversationSnapshot } from "@dani-dex/contracts/ipc";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { DaniDexDatabase } from "./dani-dex-database";
 import { migrateDaniDexDatabase } from "./dani-dex-database-schema";
 import { runCauseEffect } from "./effect-boundary";
 import { ConversationReadStore } from "./stores/conversation-read-store";
 import { directThreadId, TeamChatStore } from "./stores/team-chat-store";
+
+// These build a database twice on a slow filesystem; Windows needs more than the default.
+vi.setConfig({ testTimeout: 60_000 });
 
 const roots: string[] = [];
 

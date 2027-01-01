@@ -17,6 +17,7 @@ export const messages = {
   "agent.description.tooLong": "Сократите описание до {limit} символов. Более длинное описание не сохраняется.",
   "agent.instructions.length": "{length} / {limit}",
   "agent.instructions.tooLong": "Сократите инструкции до {limit} символов. Более длинные инструкции не сохраняются.",
+  "agent.setup.moreOptions": "Другие параметры",
   "agent.setup.model": "Модель агента",
   "agent.setup.creating": "Создание агента…",
   "agent.setup.create": "Создать агента",

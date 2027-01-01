@@ -37,7 +37,10 @@
     },
     {
       "tag": "v0.1.15",
-      "newInstall": { "migrations": [4], "objects": [[0, 3], "159d4a89abfa70ae", [3, 27]] },
+      "newInstall": {
+        "migrations": [4],
+        "objects": [[0, 3], "159d4a89abfa70ae", [3, 27]]
+      },
       "upgraded": {
         "migrations": [3, 4],
         "objects": [
@@ -58,8 +61,14 @@
     },
     {
       "tag": "v0.1.18",
-      "newInstall": { "migrations": [4], "objects": [[0, 12], "d6a0e5605f097a81", [12, 28]] },
-      "upgraded": { "migrations": [[0, 2]], "objects": [[0, 28], "d6a0e5605f097a81"] }
+      "newInstall": {
+        "migrations": [4],
+        "objects": [[0, 12], "d6a0e5605f097a81", [12, 28]]
+      },
+      "upgraded": {
+        "migrations": [[0, 2]],
+        "objects": [[0, 28], "d6a0e5605f097a81"]
+      }
     },
     {
       "tag": "v0.2.1",
@@ -118,13 +127,25 @@
     },
     {
       "tag": "v0.4.0",
-      "newInstall": { "migrations": [[0, 3], 11], "objects": [[0, 38]] },
-      "upgraded": { "migrations": [[0, 6], 11], "objects": [[0, 38]] }
+      "newInstall": {
+        "migrations": [[0, 3], 11],
+        "objects": [[0, 38]]
+      },
+      "upgraded": {
+        "migrations": [[0, 6], 11],
+        "objects": [[0, 38]]
+      }
     },
     {
       "tag": "v0.5.0",
-      "newInstall": { "migrations": [[0, 4], 12, 13, 14], "objects": [[0, 28], "aeb25f3c9cf6436f", [29, 38]] },
-      "upgraded": { "migrations": [[0, 7], 12, 13, 14], "objects": [[0, 24], "efb653208a101a01", [25, 38]] }
+      "newInstall": {
+        "migrations": [[0, 4], 12, 13, 14],
+        "objects": [[0, 28], "aeb25f3c9cf6436f", [29, 38]]
+      },
+      "upgraded": {
+        "migrations": [[0, 7], 12, 13, 14],
+        "objects": [[0, 24], "efb653208a101a01", [25, 38]]
+      }
     },
     {
       "tag": "v0.6.0",
@@ -157,7 +178,10 @@
     },
     {
       "tag": "v0.7.0",
-      "newInstall": { "migrations": [[0, 9], 17], "objects": [[0, 16], "5b9db6570e4c4363", [17, 45]] },
+      "newInstall": {
+        "migrations": [[0, 9], 17],
+        "objects": [[0, 16], "5b9db6570e4c4363", [17, 45]]
+      },
       "upgraded": {
         "migrations": [[0, 12], 17],
         "objects": [[0, 23], [24, 37], [38, 45], "dc12b29d0abc6e8f", "92a94c6acdc3419f"]
@@ -229,12 +253,21 @@
     },
     {
       "tag": "v0.17.0",
-      "newInstall": { "migrations": [[0, 13], 21], "objects": [[0, 67]] },
-      "upgraded": { "migrations": [[0, 16], 21], "objects": [[0, 67]] }
+      "newInstall": {
+        "migrations": [[0, 13], 21],
+        "objects": [[0, 67]]
+      },
+      "upgraded": {
+        "migrations": [[0, 16], 21],
+        "objects": [[0, 67]]
+      }
     },
     {
       "tag": "v0.22.0",
-      "newInstall": { "migrations": [[0, 14], 22], "objects": [[0, 16], "3755520b73b2b665", [17, 67]] },
+      "newInstall": {
+        "migrations": [[0, 14], 22],
+        "objects": [[0, 16], "3755520b73b2b665", [17, 67]]
+      },
       "upgraded": {
         "migrations": [[0, 17], 22],
         "objects": [[0, 43], [45, 67], "60872b4dfbff7174", "92a94c6acdc3419f"]
@@ -242,13 +275,25 @@
     },
     {
       "tag": "v0.24.0",
-      "newInstall": { "migrations": [[0, 15], 23], "objects": [[0, 16], "d6308da7f0f233b4", [17, 67]] },
-      "upgraded": { "migrations": [[0, 18], 23], "objects": [[0, 65], "dc167eab0f1845bd", "92a94c6acdc3419f"] }
+      "newInstall": {
+        "migrations": [[0, 15], 23],
+        "objects": [[0, 16], "d6308da7f0f233b4", [17, 67]]
+      },
+      "upgraded": {
+        "migrations": [[0, 18], 23],
+        "objects": [[0, 65], "dc167eab0f1845bd", "92a94c6acdc3419f"]
+      }
     },
     {
       "tag": "v0.27.0",
-      "newInstall": { "migrations": [[0, 16], 24], "objects": [[0, 16], "1d76a4156dbb86d9", [17, 67]] },
-      "upgraded": { "migrations": [[0, 19], 24], "objects": [[0, 65], "b5f403404a29c59f", "92a94c6acdc3419f"] }
+      "newInstall": {
+        "migrations": [[0, 16], 24],
+        "objects": [[0, 16], "1d76a4156dbb86d9", [17, 67]]
+      },
+      "upgraded": {
+        "migrations": [[0, 19], 24],
+        "objects": [[0, 65], "b5f403404a29c59f", "92a94c6acdc3419f"]
+      }
     },
     {
       "tag": "v0.28.0",
@@ -281,8 +326,14 @@
     },
     {
       "tag": "v0.31.0",
-      "newInstall": { "migrations": [[0, 20], 28], "objects": [[0, 16], "7748a4765cd78c28", [17, 70]] },
-      "upgraded": { "migrations": [[0, 23], 28], "objects": [[0, 68], "3fc5890632b6b809", "92a94c6acdc3419f"] }
+      "newInstall": {
+        "migrations": [[0, 20], 28],
+        "objects": [[0, 16], "7748a4765cd78c28", [17, 70]]
+      },
+      "upgraded": {
+        "migrations": [[0, 23], 28],
+        "objects": [[0, 68], "3fc5890632b6b809", "92a94c6acdc3419f"]
+      }
     },
     {
       "tag": "v0.32.0",
@@ -566,13 +617,25 @@
     },
     {
       "tag": "v0.45.0",
-      "newInstall": { "migrations": [[0, 36], 44], "objects": [[0, 112], "114b8e8e5fd8266f"] },
-      "upgraded": { "migrations": [[0, 39], 44], "objects": [[0, 112], "114b8e8e5fd8266f"] }
+      "newInstall": {
+        "migrations": [[0, 36], 44],
+        "objects": [[0, 112], "114b8e8e5fd8266f"]
+      },
+      "upgraded": {
+        "migrations": [[0, 39], 44],
+        "objects": [[0, 112], "114b8e8e5fd8266f"]
+      }
     },
     {
       "tag": "v0.49.0",
-      "newInstall": { "migrations": [[0, 37], 45], "objects": [[0, 113], "d0695bbc0d4e7d50"] },
-      "upgraded": { "migrations": [[0, 40], 45], "objects": [[0, 113], "d0695bbc0d4e7d50"] }
+      "newInstall": {
+        "migrations": [[0, 37], 45],
+        "objects": [[0, 113], "d0695bbc0d4e7d50"]
+      },
+      "upgraded": {
+        "migrations": [[0, 40], 45],
+        "objects": [[0, 113], "d0695bbc0d4e7d50"]
+      }
     },
     {
       "tag": "v0.50.0",
@@ -648,8 +711,14 @@
     },
     {
       "tag": "v0.57.0",
-      "newInstall": { "migrations": [[0, 40], 48], "objects": [[0, 135], "20eaa6c46b6427c8", [136, 138]] },
-      "upgraded": { "migrations": [[0, 43], 48], "objects": [[0, 135], "e697136198710b2e", [136, 138]] }
+      "newInstall": {
+        "migrations": [[0, 40], 48],
+        "objects": [[0, 135], "20eaa6c46b6427c8", [136, 138]]
+      },
+      "upgraded": {
+        "migrations": [[0, 43], 48],
+        "objects": [[0, 135], "e697136198710b2e", [136, 138]]
+      }
     },
     {
       "tag": "v0.58.0",
@@ -691,8 +760,14 @@
     },
     {
       "tag": "v0.59.0",
-      "newInstall": { "migrations": [[0, 42], 50], "objects": [[0, 125], "622bba9256e0a02a", [126, 147]] },
-      "upgraded": { "migrations": [[0, 45], 50], "objects": [[0, 135], [138, 147], "778c8dcf3944cbd4", [136, 138]] }
+      "newInstall": {
+        "migrations": [[0, 42], 50],
+        "objects": [[0, 125], "622bba9256e0a02a", [126, 147]]
+      },
+      "upgraded": {
+        "migrations": [[0, 45], 50],
+        "objects": [[0, 135], [138, 147], "778c8dcf3944cbd4", [136, 138]]
+      }
     },
     {
       "tag": "v0.60.0",
@@ -756,8 +831,14 @@
     },
     {
       "tag": "v0.66.0",
-      "newInstall": { "migrations": [[0, 51], 59], "objects": [[0, 157], "39400c5f0d1416ac"] },
-      "upgraded": { "migrations": [[0, 54], 59], "objects": [[0, 157], "39400c5f0d1416ac"] }
+      "newInstall": {
+        "migrations": [[0, 51], 59],
+        "objects": [[0, 157], "39400c5f0d1416ac"]
+      },
+      "upgraded": {
+        "migrations": [[0, 54], 59],
+        "objects": [[0, 157], "39400c5f0d1416ac"]
+      }
     },
     {
       "tag": "v0.67.0",
@@ -772,8 +853,14 @@
     },
     {
       "tag": "v0.69.0",
-      "newInstall": { "migrations": [[0, 53], 61], "objects": [[0, 159], "087697f3ede0f213"] },
-      "upgraded": { "migrations": [[0, 56], 61], "objects": [[0, 159], "087697f3ede0f213"] }
+      "newInstall": {
+        "migrations": [[0, 53], 61],
+        "objects": [[0, 159], "087697f3ede0f213"]
+      },
+      "upgraded": {
+        "migrations": [[0, 56], 61],
+        "objects": [[0, 159], "087697f3ede0f213"]
+      }
     },
     {
       "tag": "v0.72.0",
@@ -890,17 +977,32 @@
           "3245c20ac0b2fc8b"
         ]
       },
-      "upgraded": { "migrations": [[0, 59], 64, 65], "objects": [[0, 192], "3245c20ac0b2fc8b"] }
+      "upgraded": {
+        "migrations": [[0, 59], 64, 65],
+        "objects": [[0, 192], "3245c20ac0b2fc8b"]
+      }
     },
     {
       "tag": "v0.75.0",
-      "newInstall": { "migrations": [[0, 58], 66], "objects": [[0, 125], "81ee12c73702e2a7", [126, 193]] },
-      "upgraded": { "migrations": [[0, 61], 66], "objects": [[0, 125], "81ee12c73702e2a7", [126, 193]] }
+      "newInstall": {
+        "migrations": [[0, 58], 66],
+        "objects": [[0, 125], "81ee12c73702e2a7", [126, 193]]
+      },
+      "upgraded": {
+        "migrations": [[0, 61], 66],
+        "objects": [[0, 125], "81ee12c73702e2a7", [126, 193]]
+      }
     },
     {
       "tag": "v0.76.0",
-      "newInstall": { "migrations": [[0, 59], 67], "objects": [[0, 193], "b2f29215dfd3bef2"] },
-      "upgraded": { "migrations": [[0, 62], 67], "objects": [[0, 193], "b2f29215dfd3bef2"] }
+      "newInstall": {
+        "migrations": [[0, 59], 67],
+        "objects": [[0, 193], "b2f29215dfd3bef2"]
+      },
+      "upgraded": {
+        "migrations": [[0, 62], 67],
+        "objects": [[0, 193], "b2f29215dfd3bef2"]
+      }
     },
     {
       "tag": "v0.77.0",
@@ -915,8 +1017,14 @@
     },
     {
       "tag": "v0.80.0",
-      "newInstall": { "migrations": [[0, 62], 70], "objects": [[0, 194], "5ae73c998c857b07"] },
-      "upgraded": { "migrations": [[0, 65], 70], "objects": [[0, 194], "5ae73c998c857b07"] }
+      "newInstall": {
+        "migrations": [[0, 62], 70],
+        "objects": [[0, 194], "5ae73c998c857b07"]
+      },
+      "upgraded": {
+        "migrations": [[0, 65], 70],
+        "objects": [[0, 194], "5ae73c998c857b07"]
+      }
     },
     {
       "tag": "v0.81.0",
@@ -953,12 +1061,55 @@
         ]
       }
     },
-    { "tag": "v0.81.2", "newInstall": { "migrations": [[0, 64]], "objects": [[0, 205]] } },
-    { "tag": "v0.81.5", "newInstall": { "migrations": [[0, 64]], "objects": [[0, 205]] } },
-    { "tag": "v0.81.6", "newInstall": { "migrations": [[0, 64]], "objects": [[0, 205]] } },
-    { "tag": "v0.81.7", "newInstall": { "migrations": [[0, 64]], "objects": [[0, 205]] } },
-    { "tag": "v0.81.8", "newInstall": { "migrations": [[0, 64]], "objects": [[0, 205]] } },
-    { "tag": "v0.81.10", "newInstall": { "migrations": [[0, 64]], "objects": [[0, 205]] } }
+    {
+      "tag": "v0.81.2",
+      "newInstall": {
+        "migrations": [[0, 64]],
+        "objects": [[0, 205]]
+      }
+    },
+    {
+      "tag": "v0.81.5",
+      "newInstall": {
+        "migrations": [[0, 64]],
+        "objects": [[0, 205]]
+      }
+    },
+    {
+      "tag": "v0.81.6",
+      "newInstall": {
+        "migrations": [[0, 64]],
+        "objects": [[0, 205]]
+      }
+    },
+    {
+      "tag": "v0.81.7",
+      "newInstall": {
+        "migrations": [[0, 64]],
+        "objects": [[0, 205]]
+      }
+    },
+    {
+      "tag": "v0.81.8",
+      "newInstall": {
+        "migrations": [[0, 64]],
+        "objects": [[0, 205]]
+      }
+    },
+    {
+      "tag": "v0.81.10",
+      "newInstall": {
+        "migrations": [[0, 64]],
+        "objects": [[0, 205]]
+      }
+    },
+    {
+      "tag": "v0.85.0",
+      "newInstall": {
+        "migrations": [[0, 64]],
+        "objects": [[0, 205]]
+      }
+    }
   ],
   "statements": {
     "0053b6f2c79657de": "CREATE INDEX routine_result_deliveries_routine\n    ON routine_result_deliveries(routine_id, created_at DESC)",

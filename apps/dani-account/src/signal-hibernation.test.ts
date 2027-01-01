@@ -1,4 +1,5 @@
 import { webcrypto } from "node:crypto";
+import { fileURLToPath } from "node:url";
 import { type DynamicRecord, isDynamicRecord } from "@dani-dex/contracts/runtime-values";
 import { build } from "esbuild";
 import { convertV4MiniflareOptions, Miniflare } from "miniflare";
@@ -75,7 +76,7 @@ async function open(query: string): Promise<{ socket: WebSocket; seen: unknown[]
 
 beforeAll(async () => {
   const output = await build({
-    entryPoints: [new URL("index.ts", import.meta.url).pathname],
+    entryPoints: [fileURLToPath(new URL("index.ts", import.meta.url))],
     bundle: true,
     format: "esm",
     write: false,

@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -48,6 +48,11 @@ describe("clearStaleLock", () => {
     const home = await tempRoot();
     const lock = join(home, ".install.lock");
     await writeFile(lock, "");
+    if (process.platform === "win32") {
+      // Windows decides by age, so an abandoned lock is one nothing has touched for half an hour.
+      const old = new Date(Date.now() - 60 * 60_000);
+      await utimes(lock, old, old);
+    }
 
     await expect(clearStaleLock(lock)).resolves.toBe("cleared");
     expect(existsSync(lock)).toBe(false);
@@ -57,6 +62,12 @@ describe("clearStaleLock", () => {
     const home = await tempRoot();
     const lock = join(home, ".install.lock");
     await writeFile(lock, "");
+    if (process.platform === "win32") {
+      // Windows has no flock and no /usr/bin/python3; a lock nothing has touched is reported held.
+      await expect(clearStaleLock(lock)).resolves.toBe("held");
+      expect(existsSync(lock)).toBe(true);
+      return;
+    }
     const holder = spawn("/usr/bin/python3", [
       "-c",
       "import fcntl, os, sys, time\nfd = os.open(sys.argv[1], os.O_RDWR)\nfcntl.flock(fd, fcntl.LOCK_EX)\nprint('held', flush=True)\ntime.sleep(30)",

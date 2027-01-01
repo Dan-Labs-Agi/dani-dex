@@ -40,6 +40,8 @@ async function fixture() {
   await git(checkout, ["init", "-q"]);
   await git(checkout, ["config", "user.email", "t@example.com"]);
   await git(checkout, ["config", "user.name", "t"]);
+  // A runner whose global config converts line endings would make the patch and the checkout disagree.
+  await git(checkout, ["config", "core.autocrlf", "false"]);
   await writeFile(join(checkout, "agent.txt"), "old\n");
   await git(checkout, ["add", "."]);
   await git(checkout, ["commit", "-qm", "base"]);
@@ -179,7 +181,10 @@ describe("patchInstalledHarness", () => {
         patch,
         idle,
         run: async (argv, options) => {
-          if (argv[1] === "apply" && !argv.includes("--check")) written.push(argv.slice(2));
+          // The apply now carries `-c key=value` pairs before the subcommand, so find it instead of
+          // assuming its position.
+          const apply = argv.indexOf("apply");
+          if (apply > 0 && !argv.includes("--check")) written.push(argv.slice(apply + 1));
           return run(firstArgument(argv), argv.slice(1), { cwd: options.cwd }).then(
             (r) => ({ code: 0, output: String(r.stdout) }),
             (error: { code?: number; stderr?: string }) => ({ code: error.code ?? 1, output: error.stderr ?? "" }),
