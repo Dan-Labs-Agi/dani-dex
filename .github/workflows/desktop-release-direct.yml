@@ -229,6 +229,13 @@ jobs:
           echo "https://dl.dani.danlab.dev/desktop/beta.yml -> $code"
           test "$code" = 200
 
+      # The gate proves the packaged app launches. A user runs an installer, so this proves the
+      # installer installs and the copy it installs launches. It reads the beta feed and downloads the
+      # file a user would get, so a publish that uploaded the wrong bytes fails here too.
+      - name: Install the published installer and launch what it installed
+        shell: bash
+        run: node scripts/checks/verify-windows-install.mjs --manifest https://dl.dani.danlab.dev/desktop/beta.yml
+
   linux-build:
     name: Linux ${{ matrix.arch }} build
     needs: check-version
