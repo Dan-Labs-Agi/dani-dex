@@ -48,7 +48,9 @@ describe("provider runtime failure log", () => {
     expect(line).toContain('"runtime":"antigravity"');
     expect(line).toContain('"stage":"download"');
     expect(line).toMatch(/"version":"[^"]+"/u);
-    expect(line.replaceAll("\\", "/")).toContain("~/proxy.conf");
+    // The line redacts the home directory to ~. Windows writes a backslash after it, and the redaction
+    // leaves a doubled separator there, so compare on the path with separators collapsed.
+    expect(line.replaceAll("\\", "/").replaceAll("//", "/")).toContain("~/proxy.conf");
     expect(line).not.toContain(homedir());
     expect(line).not.toContain(secret);
     expect(line).not.toContain('"stack"');
