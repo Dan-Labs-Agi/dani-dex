@@ -4,10 +4,13 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { migrateDaniDexDatabase } from "./dani-dex-database-schema";
 import recordedSchemaHistory from "./dani-dex-database-schema-history.json";
 import { readAppliedVersions, readNormalizedDeclarations } from "./migration-harness";
+
+// These build a database twice on a slow filesystem; Windows needs more than the default.
+vi.setConfig({ testTimeout: 60_000 });
 
 const appliedAt = "2026-09-03T10:00:00.000Z";
 

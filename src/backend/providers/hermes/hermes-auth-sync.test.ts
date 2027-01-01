@@ -19,7 +19,7 @@ describe("syncSharedHermesAuth", () => {
     writeFileSync(join(shared, "auth.json"), '{"token":"a"}');
     expect(syncSharedHermesAuth(shared, home)).toBe(true);
     expect(readFileSync(join(home, "auth.json"), "utf8")).toBe('{"token":"a"}');
-    expect(statSync(join(home, "auth.json")).mode & 0o077).toBe(0);
+    if (process.platform !== "win32") expect(statSync(join(home, "auth.json")).mode & 0o077).toBe(0);
   });
   it("replaces an older private copy, but never a newer one", () => {
     const { shared, home } = roots();

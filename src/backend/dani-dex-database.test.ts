@@ -125,7 +125,8 @@ describe("DaniDexDatabase", () => {
     expect(database.connection.prepare("PRAGMA journal_mode").get()).toMatchObject({
       journal_mode: "wal",
     });
-    expect((await stat(database.path)).mode & 0o777).toBe(0o600);
+    // Windows has no POSIX mode bits; the file is protected by the account's own permissions there.
+    if (process.platform !== "win32") expect((await stat(database.path)).mode & 0o777).toBe(0o600);
     expect(database.connection.prepare("SELECT version FROM schema_migrations ORDER BY version").all()).toEqual([
       { version: 8 },
       { version: 9 },
