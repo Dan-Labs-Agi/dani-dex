@@ -53,6 +53,9 @@ const targetDirectory = `${process.platform === "linux" ? "linux" : process.plat
 
 const hermesInstaller = new HermesInstaller({
   downloadRoot: downloads,
+  // The manager expects a Hermes runtime under provider-runtimes/hermes/<target>, and a per-profile state
+  // directory is what puts it there instead of in a shared ~/.hermes.
+  providerStateDirectory: join(runtimesRoot, "hermes", targetDirectory),
   refreshProvider: () => Effect.succeed(null),
   // The install applies the shipped harness patch right after the clone, and that patch lives in the app's
   // resources. Without this the run stops at "the harness patch cannot be applied without the app's
