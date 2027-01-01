@@ -1,4 +1,7 @@
 node_modules/
+# The bare name too: a symlink to node_modules is not a directory, and a tracked one
+# breaks bun install on every platform.
+node_modules
 *.tsbuildinfo
 out/
 out-*/
