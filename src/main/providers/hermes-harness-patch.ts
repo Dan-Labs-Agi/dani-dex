@@ -93,11 +93,10 @@ type HarnessCheckout = Pick<HarnessPatchOptions, "checkout" | "patchDirectory" |
 type CheckoutState = { applied: boolean; shipped: string; earlier: string | null };
 
 function git(options: HarnessCheckout, ...args: string[]): Promise<{ code: number; output: string }> {
-  // Line-ending conversion off: a checkout that converts CRLF would rewrite every line of the
-  // harness file the patch touches, and the file would no longer be the one the patch describes.
-  return options.run(["git", "-c", "core.autocrlf=false", "-c", "core.eol=lf", ...args], {
-    cwd: options.checkout,
-  });
+  // Only the apply needs this: on a checkout that converts line endings, applying a patch rewrites
+  // every line of the file it touches. Reading a commit does not care, so it keeps the plain call.
+  const config = args[0] === "apply" ? ["-c", "core.autocrlf=false"] : [];
+  return options.run(["git", ...config, ...args], { cwd: options.checkout });
 }
 
 async function reviewedPatch(directory: string, patch: HarnessPatchFile): Promise<string> {
