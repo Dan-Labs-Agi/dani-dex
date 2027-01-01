@@ -797,7 +797,7 @@ export function ConversationComposer() {
                 body={
                   daniInstalling()
                     ? t("composer.daniSetup.progress", { percent: Math.round(runtime().progress ?? 100) })
-                    : t("composer.daniSetup.missing")
+                    : (runtime().message ?? t("composer.daniSetup.missing"))
                 }
                 action={
                   <Show when={!daniInstalling() && props.onDownloadProvider}>
