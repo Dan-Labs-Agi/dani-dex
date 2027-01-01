@@ -70,3 +70,6 @@ keys
 /resources/input-tap/dani-input-tap
 __pycache__/
 *.pyc
+
+# Benchmark output, written by hand-run benchmarks and never read by the build.
+/bench-results/
