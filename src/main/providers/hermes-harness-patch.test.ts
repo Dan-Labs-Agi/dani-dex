@@ -40,6 +40,8 @@ async function fixture() {
   await git(checkout, ["init", "-q"]);
   await git(checkout, ["config", "user.email", "t@example.com"]);
   await git(checkout, ["config", "user.name", "t"]);
+  // A runner whose global config converts line endings would make the patch and the checkout disagree.
+  await git(checkout, ["config", "core.autocrlf", "false"]);
   await writeFile(join(checkout, "agent.txt"), "old\n");
   await git(checkout, ["add", "."]);
   await git(checkout, ["commit", "-qm", "base"]);

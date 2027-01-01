@@ -48,7 +48,7 @@ describe("provider runtime failure log", () => {
     expect(line).toContain('"runtime":"antigravity"');
     expect(line).toContain('"stage":"download"');
     expect(line).toMatch(/"version":"[^"]+"/u);
-    expect(line).toContain("~/proxy.conf");
+    expect(line.replaceAll("\\", "/")).toContain("~/proxy.conf");
     expect(line).not.toContain(homedir());
     expect(line).not.toContain(secret);
     expect(line).not.toContain('"stack"');
