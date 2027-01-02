@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Opens a simulator build of the app in an iPhone simulator, twice, and fails when it stops, shows an
+# error or does not get to the sign-in screen. Needs macOS with Xcode, and no Apple account.
+#
+# Usage: test.sh <path to DaniDex.app> <folder for the pictures and logs>
+set -euo pipefail
+
+readonly APP="$1" OUTPUT="$2" ID=run.openbot.mobile
+readonly TEXT="Your agents, anywhere" BUTTON="Scan QR code"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+readonly HERE
+mkdir -p "$OUTPUT"
+
+fail() {
+  echo "::error::$1" >&2
+  exit 1
+}
+
+# The newest iOS of this Xcode, and its first iPhone.
+device="$(xcrun simctl list devices available -j | python3 -c '
+import json, re, sys
+found = []
+for runtime, devices in json.load(sys.stdin)["devices"].items():
+    version = re.search(r"iOS-(\d+)-(\d+)", runtime)
+    phones = [d["udid"] for d in devices if d["name"].startswith("iPhone 1")]
+    if version and phones: found.append((tuple(map(int, version.groups())), phones[0]))
+print(max(found)[1])')"
+echo "Simulator: $(xcrun simctl list devices | grep "$device")"
+started="$(date '+%Y-%m-%d %H:%M:%S')"
+
+finish() {
+  xcrun simctl spawn "$device" log show --start "$started" --style compact \
+    --predicate 'process == "DaniDex"' >"$OUTPUT/app.log" 2>/dev/null || true
+  find "$HOME/Library/Logs/DiagnosticReports" -name 'DaniDex*' -newer "$OUTPUT/.started" \
+    -exec cp {} "$OUTPUT/" \; 2>/dev/null || true
+  xcrun simctl shutdown "$device" || true
+}
+touch "$OUTPUT/.started"
+trap finish EXIT
+
+xcrun simctl boot "$device" 2>/dev/null || true
+xcrun simctl bootstatus "$device" -b
+swiftc -O "$HERE/read-text.swift" -o "$OUTPUT/.read-text"
+
+framework="$APP/Frameworks/PhoneControl.framework"
+if [[ -d "$framework" ]]; then
+  echo "--- Phone control"
+  xcrun -sdk iphonesimulator swiftc -target "$(uname -m)-apple-ios27.0-simulator" \
+    "$HERE/../../apps/mobile/modules/dash/ios/PhoneControlling.swift" "$HERE/phone-control/main.swift" \
+    -o "$OUTPUT/.phone-control"
+  xcrun simctl spawn "$device" "$OUTPUT/.phone-control" "$(cd "$framework" && pwd)"
+fi
+
+running() { xcrun simctl spawn "$device" launchctl list | grep -q "UIKitApplication:$ID"; }
+
+xcrun simctl install "$device" "$APP"
+for start in first second; do
+  echo "--- The $start start"
+  xcrun simctl launch "$device" "$ID"
+  shown=false
+  for _ in $(seq 1 40); do
+    sleep 3
+    running || fail "The app stopped after its $start start."
+    xcrun simctl io "$device" screenshot "$OUTPUT/$start-start.png" >/dev/null 2>&1
+    "$OUTPUT/.read-text" "$OUTPUT/$start-start.png" >"$OUTPUT/$start-start.txt"
+    if grep -qi "$TEXT" "$OUTPUT/$start-start.txt" && grep -qi "$BUTTON" "$OUTPUT/$start-start.txt"; then
+      shown=true
+      break
+    fi
+  done
+  echo "On the screen:"
+  cat "$OUTPUT/$start-start.txt"
+  $shown || fail "The sign-in screen did not come up after the $start start."
+  # Code that runs a moment later can still stop the app.
+  sleep 10
+  running || fail "The app stopped while it showed the sign-in screen."
+  xcrun simctl terminate "$device" "$ID"
+done
+echo "The app opens."

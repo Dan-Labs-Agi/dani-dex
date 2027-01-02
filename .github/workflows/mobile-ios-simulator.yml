@@ -1,0 +1,117 @@
+name: iPhone simulator
+
+# Builds the phone app and opens it in an iPhone simulator. A simulator build needs no Apple account, no
+# certificate and no secret, so this also runs for a pull request from a fork.
+on:
+  pull_request:
+    paths:
+      - "mobile/**"
+      - "!mobile/**/*.md"
+      - ".github/workflows/mobile-ios-simulator.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-ios-simulator-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    name: Open the app (${{ matrix.build }})
+    if: github.repository == 'Dan-Labs-Agi/dani-dex'
+    runs-on: xcode-27
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - build: normal
+            control: "0"
+          - build: with phone control
+            control: "1"
+    env:
+      DANI_IOS_PHONE_CONTROL: ${{ matrix.control }}
+      EXPO_PUBLIC_APP_ENV: preview
+      EXPO_NO_TELEMETRY: "1"
+    defaults:
+      run:
+        shell: bash
+        working-directory: mobile/apps/mobile
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: ./.github/actions/setup-bun
+        with:
+          install: none
+
+      - name: Install the mobile dependencies
+        working-directory: mobile
+        run: bun install --frozen-lockfile
+
+      - name: Build the phone control framework
+        if: matrix.control == '1'
+        run: bash phone-control/build.sh
+
+      - name: Test its Rust code
+        if: matrix.control == '1'
+        working-directory: mobile/apps/mobile/phone-control/.build/skydive-ios/.build/glide-pairing/Rust
+        run: |
+          set -euo pipefail
+          cargo +1.95.0 test --locked phone_info 2>&1 | tee "$RUNNER_TEMP/rust.txt"
+          cargo +1.95.0 test --locked quick_launch 2>&1 | tee -a "$RUNNER_TEMP/rust.txt"
+          # A filter that finds nothing also passes.
+          [[ "$(grep -cE '^test .*(phone_info|quick_launch).* ok$' "$RUNNER_TEMP/rust.txt")" -ge 2 ]]
+
+      - name: Remove the sources of the framework
+        # Metro looks at every file below the app.
+        if: matrix.control == '1'
+        run: rm -rf phone-control/.build phone-control/PhoneControl.xcodeproj
+
+      - name: Make the Xcode project
+        run: |
+          set -euo pipefail
+          bunx expo prebuild --platform ios --no-install
+          cd ios
+          pod install
+
+      - name: Build for the simulator
+        run: |
+          set -euo pipefail
+          # The signature is the local one that the simulator takes. It carries the entitlements.
+          xcodebuild build -workspace ios/DaniDex.xcworkspace -scheme DaniDex -configuration Release \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/build" \
+            ARCHS=arm64 CODE_SIGN_IDENTITY=- COMPILER_INDEX_STORE_ENABLE=NO >"$RUNNER_TEMP/xcodebuild.log" || {
+            grep -nE 'error:|BUILD FAILED|The following build commands failed' -A3 "$RUNNER_TEMP/xcodebuild.log" | tail -80
+            exit 1
+          }
+
+      - name: Check what is in the app
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/build/Build/Products/Release-iphonesimulator/DaniDex.app"
+          # Phone control must never get into a build for the App Store.
+          for part in Frameworks/PhoneControl.framework PlugIns/DaniDexPhoneTunnel.appex; do
+            if [[ "$DANI_IOS_PHONE_CONTROL" == 1 ]]; then test -d "$app/$part"; else test ! -e "$app/$part"; fi
+          done
+
+      - name: Open the app
+        run: >-
+          bash ../../scripts/ios-simulator/test.sh
+          "$RUNNER_TEMP/build/Build/Products/Release-iphonesimulator/DaniDex.app" "$RUNNER_TEMP/simulator"
+
+      - name: Keep the pictures and logs
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: iphone-simulator-${{ matrix.control == '1' && 'phone-control' || 'normal' }}
+          path: |
+            ${{ runner.temp }}/simulator/
+            ${{ runner.temp }}/xcodebuild.log
+          if-no-files-found: ignore
+          retention-days: 7
