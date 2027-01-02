@@ -52,6 +52,10 @@
       "allowed": 9,
       "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
     },
+    "docs/analysis/openbot-rebrand-classification.md": {
+      "allowed": 3,
+      "reason": "An analysis of the retired brand name: the document has to name the strings it classifies. Nothing user-visible changes."
+    },
     "docs/architecture/agents.md": {
       "allowed": 22,
       "reason": "Existing hits when the gate was added; a cleanup shrinks this count."
