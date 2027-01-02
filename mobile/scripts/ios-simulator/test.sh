@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Opens a simulator build of the app in an iPhone simulator, twice, and fails when it stops, shows an
-# error or does not get to the sign-in screen. Needs macOS with Xcode, and no Apple account.
+# error or does not get to the sign-in screen. Needs macOS with Xcode and Tesseract, and no Apple account.
 #
 # Usage: test.sh <path to DaniDex.app> <folder for the pictures and logs>
 set -euo pipefail
@@ -10,6 +10,7 @@ readonly TEXT="Your agents, anywhere" BUTTON="Scan QR code"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 readonly HERE
 mkdir -p "$OUTPUT"
+command -v tesseract >/dev/null || brew install tesseract
 
 fail() {
   echo "::error::$1" >&2
@@ -40,7 +41,6 @@ trap finish EXIT
 
 xcrun simctl boot "$device" 2>/dev/null || true
 xcrun simctl bootstatus "$device" -b
-swiftc -O "$HERE/read-text.swift" -o "$OUTPUT/.read-text"
 
 framework="$APP/Frameworks/PhoneControl.framework"
 if [[ -d "$framework" ]]; then
@@ -62,7 +62,9 @@ for start in first second; do
     sleep 3
     running || fail "The app stopped after its $start start."
     xcrun simctl io "$device" screenshot "$OUTPUT/$start-start.png" >/dev/null 2>&1
-    "$OUTPUT/.read-text" "$OUTPUT/$start-start.png" >"$OUTPUT/$start-start.txt"
+    # Not Vision: it fails on the virtual Macs of GitHub. Mode 11 finds text anywhere in the picture.
+    tesseract "$OUTPUT/$start-start.png" - --psm 11 2>/dev/null | grep -v '^[[:space:]]*$' \
+      >"$OUTPUT/$start-start.txt" || true
     if grep -qi "$TEXT" "$OUTPUT/$start-start.txt" && grep -qi "$BUTTON" "$OUTPUT/$start-start.txt"; then
       shown=true
       break
