@@ -3,6 +3,12 @@ import { Adpcm, FRAME_SAMPLES, HEADER_BYTES } from "./audio";
 const SIZE = 16_384;
 const MASK = SIZE - 1;
 const PROBES = FRAME_SAMPLES / 8;
+/** A search of at most this much history is cheap enough to run on every frame. */
+const SHORT_HISTORY = SIZE / 4;
+/** After a full search finds no echo, this many frames go by before the next one. */
+const SEARCH_REST = 3;
+/** How far the echo may drift from where the frame before says it is. */
+const DRIFT = 2;
 
 interface Flush {
   number: number;
@@ -30,6 +36,10 @@ export class PlaybackReference {
   private lastSent = 0;
   private establishedGain = 0;
   private gainStart = -1;
+  // Microphone and speaker share the glasses' clock, so an echo moves on with every frame. Once
+  // found, it is looked for there first, and the search over the whole second is left for a miss.
+  private expected = -1;
+  private rest = 0;
   // CTRL notifications are ordered but may trail several successful GATT writes.
   private flushes: Flush[] = [];
   private submitted = 0;
@@ -43,6 +53,8 @@ export class PlaybackReference {
     this.length = 0;
     this.samples = 0;
     this.gainStart = -1;
+    this.expected = -1;
+    this.rest = 0;
     this.flushes = [];
     this.submitted = 0;
     this.confirmed = 0;
@@ -202,6 +214,8 @@ export class PlaybackReference {
    * before subtracting: a loud but unrelated near-end voice must pass through.
    */
   clean(input: Int16Array, count: number, now: number): Int16Array {
+    const expected = this.expected;
+    if (expected >= 0) this.expected += count;
     if (count !== FRAME_SAMPLES || this.length < count || now - this.lastSent > 800) return input;
     let energy = 0;
     for (let i = 0; i < PROBES; i++) {
@@ -211,32 +225,48 @@ export class PlaybackReference {
     }
     const minimumEnergy = PROBES * 100 * 100;
     if (energy < minimumEnergy) return input;
-    const found = this.search(count, minimumEnergy);
-    if (found.best < energy * 0.28) return input;
-    const { history } = this;
-    const end = this.end;
+    const probed = energy;
     energy = 0;
     for (let i = 0; i < count; i++) energy += (input[i] as number) * (input[i] as number);
+    const { history } = this;
+    const end = this.end;
     let best = energy * 0.32;
     let gain = 0;
     let match = 0;
-    const last = Math.min(end - count, found.candidate + 1);
-    for (let offset = Math.max(end - this.length, found.candidate - 1); offset <= last; offset++) {
-      let power = 0;
-      let corr = 0;
-      for (let i = 0; i < count; i++) {
-        const s = history[(offset + i) & MASK] as number;
-        corr += (input[i] as number) * s;
-        power += s * s;
+    const confirm = (from: number, to: number) => {
+      const last = Math.min(end - count, to);
+      for (let offset = Math.max(end - this.length, from); offset <= last; offset++) {
+        let power = 0;
+        let corr = 0;
+        const at = offset & MASK;
+        for (let i = 0; i < count; i++) {
+          const s = history[at + i] as number;
+          corr += (input[i] as number) * s;
+          power += s * s;
+        }
+        if (power > 0 && corr * corr > best * power) {
+          best = (corr * corr) / power;
+          match = offset;
+          gain = Math.min(1.5, Math.max(-1.5, corr / power));
+        }
       }
-      if (power > 0 && corr * corr > best * power) {
-        best = (corr * corr) / power;
-        match = offset;
-        gain = Math.min(1.5, Math.max(-1.5, corr / power));
+    };
+    if (expected >= 0) {
+      const offset = end - (this.samples - expected);
+      confirm(offset - DRIFT, offset + DRIFT);
+    }
+    if (gain === 0) {
+      if (this.rest > 0 && this.length > SHORT_HISTORY) {
+        this.rest--;
+        return input;
       }
+      const found = this.search(count, minimumEnergy);
+      if (found.best >= probed * 0.28) confirm(found.candidate - 1, found.candidate + 1);
+      this.rest = gain === 0 ? SEARCH_REST : 0;
     }
     if (gain === 0) return input;
     const matchStart = this.samples - (end - match);
+    this.expected = matchStart + count;
     // A short, correlated voice can bias the whole-frame fit. Keep the measured
     // path only if an audible half still matches it; a uniform gain step must pass.
     if (

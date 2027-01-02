@@ -123,4 +123,51 @@ describe("speaker echo removal", () => {
     reference.clear();
     expect(clean(reference, both, 1410)).toEqual(both);
   });
+
+  it("follows an echo at an odd delay through speech, a pause and its return", () => {
+    const reference = new PlaybackReference();
+    const near = random(91);
+    const voice = random(17);
+    const encoder = new Adpcm();
+    // Like speech, neighbouring samples are close. The search visits every second delay.
+    let level = 0;
+    const played: Int16Array[] = [];
+    const delay = 37;
+    let before = 0;
+    let after = 0;
+    for (let seq = 0; seq < 120; seq++) {
+      const now = seq * 20;
+      const packet = new Uint8Array(FRAME_BYTES);
+      encodePacket(
+        encoder,
+        packet,
+        seq,
+        samples(FRAME_SAMPLES, () => {
+          level = Math.trunc(level * 0.7) + voice(-5000, 5000);
+          return level;
+        }),
+      );
+      reference.remember(packet, now);
+      const spoken = new Int16Array(FRAME_SAMPLES);
+      new Adpcm().decodePacket(packet, spoken);
+      played.push(spoken);
+      if (seq < 60) continue;
+      const source = played[seq - 30] as Int16Array;
+      const earlier = played[seq - 31] as Int16Array;
+      const audible = seq < 80 || seq >= 95;
+      const nearby = samples(FRAME_SAMPLES, () => near(-900, 900));
+      const mic = samples(FRAME_SAMPLES, (i) => {
+        const echo = i >= delay ? source[i - delay] : earlier[FRAME_SAMPLES - delay + i];
+        return (nearby[i] as number) + (audible ? Math.trunc((echo as number) / 2) : 0);
+      });
+      const result = clean(reference, mic, now);
+      if (!audible) expect(result).toEqual(nearby);
+      // The first frames after the echo returns may pass before the next full search.
+      else if (seq < 80 || seq >= 100) {
+        before += squaredError(mic, nearby);
+        after += squaredError(result, nearby);
+      }
+    }
+    expect(after).toBeLessThan(before * 0.05);
+  });
 });
