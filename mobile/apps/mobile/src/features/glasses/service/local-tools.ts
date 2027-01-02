@@ -13,7 +13,7 @@ export interface LocalToolsOptions {
   /** Wall clock, epoch milliseconds. */
   now: () => number;
   timeZone: () => string;
-  setAlarmClock: (hour: number, minute: number, label: string) => Promise<void>;
+  setAlarmClock: ((hour: number, minute: number, label: string) => Promise<void>) | null;
   log: (text: string) => void;
 }
 
@@ -199,9 +199,11 @@ export class LocalTools {
     const parsed = parseTime(time.trim());
     if (!parsed) throw new Error(`Text '${time.trim()}' could not be parsed as a time.`);
     const shown = `${String(parsed.hour).padStart(2, "0")}:${String(parsed.minute).padStart(2, "0")}`;
-    void this.options
-      .setAlarmClock(parsed.hour, parsed.minute, label.trim() ? label : "Dani alarm")
-      .catch((error: unknown) => this.options.log(`Alarm: ${error instanceof Error ? error.message : String(error)}`));
+    const { setAlarmClock } = this.options;
+    if (!setAlarmClock) throw new Error("This phone does not let Dani set Clock alarms. Offer a reminder instead.");
+    void setAlarmClock(parsed.hour, parsed.minute, label.trim() ? label : "Dani alarm").catch((error: unknown) =>
+      this.options.log(`Alarm: ${error instanceof Error ? error.message : String(error)}`),
+    );
     this.options.log(`Alarm set in the Clock app for ${shown}`);
     return { ok: true, time: shown, note: "Set in the phone's Clock app." };
   }

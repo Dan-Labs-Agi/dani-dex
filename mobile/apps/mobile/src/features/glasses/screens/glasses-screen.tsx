@@ -11,15 +11,15 @@ import { GlassesLogSection } from "../components/glasses-log-section";
 import { GlassesScanSection } from "../components/glasses-scan-section";
 import { GlassesTestSection } from "../components/glasses-test-section";
 import { GlassesVoiceSection } from "../components/glasses-voice-section";
-import { glassesSupported } from "../glasses-native";
+import { glassesHasBatterySetting, glassesSupported } from "../glasses-native";
 import { useGlasses } from "../model/use-glasses";
 
 const CHIEF = require("../../../../assets/chief/dani-chief.webp");
 
 /**
  * Connects the phone to the Dani glasses. The glasses are a Bluetooth microphone and speaker: the
- * glasses service in `../service` does the work, kept running by the `DaniDexGlasses` native module's
- * foreground service, and this screen is the remote that shows its state.
+ * glasses service in `../service` does the work, kept running by Android's foreground service or iOS's
+ * Bluetooth background mode, and this screen is the remote that shows its state.
  */
 export function GlassesScreen() {
   const { t } = useText();
@@ -42,7 +42,7 @@ export function GlassesScreen() {
       <GlassesVoiceSection glasses={glasses} />
       <GlassesKeysSection glasses={glasses} />
       <GlassesCloudSection glasses={glasses} />
-      <GlassesBackgroundSection glasses={glasses} />
+      {glassesHasBatterySetting ? <GlassesBackgroundSection glasses={glasses} /> : null}
       <GlassesTestSection glasses={glasses} />
       <GlassesLogSection log={glasses.log} />
     </SettingsContent>

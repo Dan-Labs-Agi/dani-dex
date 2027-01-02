@@ -1,6 +1,6 @@
 /**
- * Everything the glasses logic needs from the phone. Android provides it in
- * `model/glasses-device.ts`; another platform provides its own, and tests provide fakes.
+ * Everything the glasses logic needs from the phone. `model/glasses-device.ts` provides it on
+ * Android, `model/glasses-device-ios.ts` on iOS, and tests provide fakes.
  */
 import type { AlertStore } from "./alerts";
 import type { BleApi } from "./ble";
@@ -97,7 +97,8 @@ export interface GlassesDevice {
 
   wake: WakeDecoder;
   openUrl(url: string): Promise<void>;
-  setAlarmClock(hour: number, minute: number, label: string): Promise<void>;
+  /** Null where apps cannot set an alarm in the Clock app, as on iOS. */
+  setAlarmClock: ((hour: number, minute: number, label: string) => Promise<void>) | null;
   fetch: Fetch;
   openSocket: OpenSocket;
 }

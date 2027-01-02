@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { type Permission, PermissionsAndroid } from "react-native";
 import {
   useMobileWorkspaceActions,
   useMobileWorkspaceSelector,
@@ -7,14 +6,9 @@ import {
 import { showsOnline } from "@/features/workspace/model/server-status";
 import { type GlassesSettingsInput, type GlassesState, type GlassesStats, glassesNative } from "../glasses-native";
 import { type GlassesPhoneReport, glassesPhoneRunner } from "./glasses-phone-runner";
+import { requestGlassesPermissions } from "./glasses-runtime";
 
 const LOG_LINES = 150;
-
-const PERMISSIONS: Permission[] = [
-  PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN,
-  PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,
-  PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
-];
 
 export interface GlassesController {
   state: GlassesState | null;
@@ -26,7 +20,7 @@ export interface GlassesController {
   stats: GlassesStats | null;
   /** True after the user refused the permissions that the last request asked for. */
   permissionsRefused: boolean;
-  /** Asks for Nearby devices and Microphone when the app does not have them yet. */
+  /** Asks for Bluetooth and the microphone when the app does not have them yet. */
   ensurePermissions: () => Promise<boolean>;
   /** Connects, or disconnects when Dani is already running. */
   toggleConnect: () => Promise<void>;
@@ -114,12 +108,7 @@ export function useGlasses(): GlassesController {
     const native = glassesNative;
     if (!native) return false;
     if ((await native.getState()).permissionsGranted) return true;
-    // Notifications are not required: they only show the notice while Dani runs in the background.
-    const result = await PermissionsAndroid.requestMultiple([
-      ...PERMISSIONS,
-      PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
-    ]);
-    const granted = PERMISSIONS.every((permission) => result[permission] === PermissionsAndroid.RESULTS.GRANTED);
+    const granted = await requestGlassesPermissions();
     setPermissionsRefused(!granted);
     setState(await native.getState());
     return granted;

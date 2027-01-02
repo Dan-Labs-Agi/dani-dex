@@ -423,7 +423,7 @@ export class GlassesLink {
       return;
     }
     if (error.errorCode === 101) {
-      this.log("Bluetooth scan blocked - allow the 'Nearby devices' permission");
+      this.log("Bluetooth scan blocked - allow Bluetooth for Dani Dex in the phone's settings");
       return;
     }
     if (code === 6) {

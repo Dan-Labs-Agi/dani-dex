@@ -201,7 +201,7 @@ export class GlassesService implements LinkListener {
       notes: device.notes,
       now: () => device.wallClock(),
       timeZone: () => device.timeZone(),
-      setAlarmClock: (hour, minute, label) => device.setAlarmClock(hour, minute, label),
+      setAlarmClock: device.setAlarmClock,
       log: (text) => this.log(text),
     });
     this.phoneTasks = new PhoneTasks({

@@ -727,7 +727,7 @@ export const messages = defineMessages("mobile.settings", {
   "mobile.settings.dash.failure.microphone": "Allow Microphone for Dani Dex, then try again.",
   "mobile.settings.dash.failure.failed": "The session ended with an error. Try again.",
   "mobile.settings.glasses.title": "Connect to Dan glasses",
-  "mobile.settings.glasses.unsupported": "Glasses need an Android phone with Android 12 or later.",
+  "mobile.settings.glasses.unsupported": "Glasses need an iPhone, or an Android phone with Android 12 or later.",
   "mobile.settings.glasses.connect": "Connect to Dan glasses",
   "mobile.settings.glasses.disconnect": "Disconnect glasses",
   "mobile.settings.glasses.stopLooking": "Stop looking for glasses",
@@ -745,6 +745,7 @@ export const messages = defineMessages("mobile.settings", {
   "mobile.settings.glasses.scan.none": "No Dan glasses found. Turn them on, keep them close and scan again.",
   "mobile.settings.glasses.scan.bluetoothOff": "Bluetooth is off. Turn it on and scan again.",
   "mobile.settings.glasses.scan.denied": "Allow Nearby devices so Dani Dex can scan for glasses.",
+  "mobile.settings.glasses.scan.deniedIos": "Allow Bluetooth so Dani Dex can scan for glasses.",
   "mobile.settings.glasses.scan.failed": "The scan failed. Try again.",
   "mobile.settings.glasses.scan.kind.dani": "Dan glasses",
   "mobile.settings.glasses.scan.kind.dan": "Dan glasses (newer firmware, not tested on hardware yet)",
@@ -752,6 +753,8 @@ export const messages = defineMessages("mobile.settings", {
   "mobile.settings.glasses.scan.unnamed": "Unnamed device",
   "mobile.settings.glasses.permissions":
     "Allow Nearby devices and Microphone so Dani Dex can find the glasses and hear you. Open the Android settings of Dani Dex if you refused them.",
+  "mobile.settings.glasses.permissionsIos":
+    "Allow Bluetooth and Microphone so Dani Dex can find the glasses and hear you. Open the settings of Dani Dex if you refused them.",
   "mobile.settings.glasses.gemini.title": "Talk to Dani",
   "mobile.settings.glasses.gemini.key": "Gemini API key",
   "mobile.settings.glasses.gemini.keyPlaceholder": "Paste your Gemini API key (aistudio.google.com)",
@@ -805,6 +808,8 @@ export const messages = defineMessages("mobile.settings", {
   "mobile.settings.glasses.voice.handsFree": "Hands-free “Hey Dani”",
   "mobile.settings.glasses.voice.footer":
     "While the glasses are connected, this phone checks their microphone for “Hey Dani” without sending audio anywhere. Only a conversation sends audio to Gemini or OpenAI. After 30 seconds of silence it ends and listening starts again.",
+  "mobile.settings.glasses.voice.footerIos":
+    "Press the glasses’ button to talk. Only a conversation sends audio to Gemini or OpenAI, on your own API key. “Hey Dani” is not available on iPhone.",
   "mobile.settings.glasses.voice.confirmTitle": "Enable paid voice for glasses?",
   "mobile.settings.glasses.voice.confirmBody":
     "“Hey Dani” starts conversations that send glasses audio from this phone to Gemini or OpenAI, on your own API key. The provider bills your account.",

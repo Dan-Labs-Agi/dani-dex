@@ -3,6 +3,7 @@ import { Button, Typography } from "heroui-native";
 import { View } from "react-native";
 import { SettingsNote, SettingsSection } from "@/features/settings/components/settings-content";
 import { haptics } from "@/shared/lib/haptics";
+import { isIOS } from "@/shared/lib/platform";
 import { useText } from "@/shared/lib/text";
 import type { GlassesState } from "../glasses-native";
 import type { GlassesController } from "../model/use-glasses";
@@ -50,7 +51,11 @@ export function GlassesConnectionSection({ glasses }: { glasses: GlassesControll
           <Button.Label>{buttonText(t, state)}</Button.Label>
         </Button>
       </View>
-      {permissionsRefused ? <SettingsNote>{t("mobile.settings.glasses.permissions")}</SettingsNote> : null}
+      {permissionsRefused ? (
+        <SettingsNote>
+          {t(isIOS ? "mobile.settings.glasses.permissionsIos" : "mobile.settings.glasses.permissions")}
+        </SettingsNote>
+      ) : null}
     </SettingsSection>
   );
 }

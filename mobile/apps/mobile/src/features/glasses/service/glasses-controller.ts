@@ -15,7 +15,8 @@ type Events = {
 };
 
 const SECRETS: SecretName[] = ["apiKey", "backendToken", "openaiKey", "fishKey"];
-const BLUETOOTH_ADDRESS = /^([0-9A-F]{2}:){5}[0-9A-F]{2}$/;
+// Android names a device by its MAC address, iOS by an identifier it makes up for this phone.
+const BLUETOOTH_ADDRESS = /^(([0-9A-F]{2}:){5}[0-9A-F]{2}|[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12})$/i;
 
 const coded = (code: string, message: string) => Object.assign(new Error(message), { code });
 
