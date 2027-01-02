@@ -142,11 +142,21 @@ public class DashModule: Module {
     AsyncFunction("type") { (text: String, window: Int?) async -> Bool in
       await self.phone().type(text, window)
     }
+    AsyncFunction("paste") { (text: String, window: Int?) async -> Bool in
+      await self.phone().paste(text, window)
+    }
     AsyncFunction("key") { (name: String, window: Int?) async -> Bool in
       await self.phone().key(name, window)
     }
     AsyncFunction("open") { (bundle: String) async -> Bool in
       await self.phone().open(bundle)
+    }
+
+    AsyncFunction("apps") { () async -> String? in
+      await self.phone().apps()
+    }
+    AsyncFunction("front") { () async -> String? in
+      await self.phone().front
     }
 
     // MARK: the owner

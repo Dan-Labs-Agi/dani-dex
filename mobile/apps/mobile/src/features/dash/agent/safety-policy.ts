@@ -4,7 +4,6 @@ import { mentionsPlaceholder, wholePlaceholder } from "./placeholders";
 import { classifyRisk } from "./risk-classifier";
 import type { Place, ScreenInfo } from "./screen-info";
 import { containsSecret } from "./secrets";
-import { typeable } from "./typeable";
 
 export type Verdict =
   | { kind: "allow" }
@@ -63,8 +62,6 @@ export function checkAction(
     if (mentionsPlaceholder(action.text)) return deny("A vault placeholder must be typed on its own");
     if (containsSecret(action.text)) return deny("Won't type something that looks like a secret; use the vault");
     if (screen.focusedSecret) return deny("Won't type into a password or PIN field");
-    if (screen.textOnly && typeable(action.text) === null)
-      return deny("This phone can only type English letters, digits and symbols, on one line");
     return ALLOW;
   }
   const tap = action.type === "click" || action.type === "doubleTap" || action.type === "longPress";

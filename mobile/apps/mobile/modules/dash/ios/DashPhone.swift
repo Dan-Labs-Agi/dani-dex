@@ -299,8 +299,19 @@ import UIKit
     }
   }
 
+  /** Text that has no keys goes through the clipboard. Never a secret: other apps can read it there. */
+  func paste(_ text: String, _ window: Int?) async -> Bool {
+    guard !text.isEmpty, let control = admit(window) else { return false }
+    let done = await finished { control.paste(text, completion: $0) }
+    inputAt = uptime
+    return done
+  }
+
+  /** The buttons of the phone do not act on what the screen shows. */
+  private static let buttons: Set<String> = ["home", "lock", "volumeUp", "volumeDown"]
+
   func key(_ name: String, _ window: Int?) async -> Bool {
-    guard let control = name == "home" ? leaving() : admit(window) else { return false }
+    guard let control = Self.buttons.contains(name) ? leaving() : admit(window) else { return false }
     let done = await finished { control.key(name, completion: $0) }
     inputAt = uptime
     return done
@@ -312,6 +323,14 @@ import UIKit
     inputAt = uptime
     return done
   }
+
+  /** JSON, as in the contract. Nil when iOS does not tell. */
+  func apps() async -> String? {
+    guard screen.now.ready, let control else { return nil }
+    return await withCheckedContinuation { done in control.apps { done.resume(returning: $0) } }
+  }
+
+  var front: String? { control?.frontApp }
 
   // MARK: The owner
 
@@ -338,7 +357,7 @@ import UIKit
   }
 
   /**
-   * Types a saved secret after the owner allowed this one fill. iOS does not tell which app is in
+   * Types a saved secret after the owner allowed this one fill. It is not always known which app is in
    * front, so the owner's yes stands in for the list of apps that Android checks.
    */
   func fill(_ blob: String, _ wording: OwnerConfirm.Wording) async -> Bool {

@@ -8,10 +8,41 @@ export const PAYMENT_PACKAGES: ReadonlySet<string> = new Set([
   "net.one97.paytm",
   "in.org.npci.upiapp",
   "com.google.android.apps.walletnfcrel",
+  // iOS
+  "com.apple.Passbook",
+  "com.google.paisa",
+  "com.phonepe.PhonePeApp",
+  "com.one97.paytm",
+  "in.org.npci.ios.upiapp",
+  "com.dreamplug.cred",
+  "com.mobikwik",
+  "com.gonavi.app",
+  "com.sbi.lotusintouch",
+  "com.sbi.sbfreedomplus.ios",
+  "com.icicibank.imobile",
+  "com.hdfcbank.ios.now",
+  "com.hdfcbank.payzapp",
+  "com.axisbank.axismobile",
+  "com.kotak.bank.mobile",
+  "com.kotak.kmb",
+  "com.kotak811mobilebankingapp.instantsavingsupiscanandpayrecharge",
+  "com.yourcompany.PPClient",
+  "net.kortina.labs.Venmo",
+  "com.squareup.cash",
+  "com.transferwise.Transferwise",
+  "com.revolut.revolut",
+  "com.chase",
+  "com.bankofamerica.BofA",
+  "com.wf.mobilebanking",
+  "com.capitalone.enterprisemobilebanking",
+  "com.vilcsak.bitcoin2",
+  "org.toshi.distribution",
+  "io.b2a.BankProd",
+  "com.klarna.app",
 ]);
 /**
- * Stand-ins for `PAYMENT_PACKAGES` on iOS, which does not say which app is in front: names that open
- * a payment app, and what its screens say.
+ * For iOS, which does not always say which app is in front: names that open a payment app, and what
+ * its screens say.
  */
 export const PAYMENT_APP_NAMES: ReadonlySet<string> = new Set([
   "google pay",

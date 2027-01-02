@@ -20,6 +20,8 @@ import PhoneLaunch
   private static let lastDeviceKey = "phone-control.last-device"
   /** The longest text that cell-use sends as one action. */
   private static let textLimit = 32
+  /** The time that an app gets to take the text, before the clipboard gets its old content back. */
+  private static let pasteTime = Duration.milliseconds(500)
 
   private(set) var state = "idle"
   private(set) var detail: String?
@@ -174,11 +176,64 @@ import PhoneLaunch
     }
   }
 
+  /** For text that has no keys, such as other scripts, emoji and new lines. */
+  func paste(_ text: String, _ completion: @escaping (Bool) -> Void) {
+    perform(completion) { valid in
+      guard valid(), !text.isEmpty, !text.utf8.contains(0), let connection = self.connection else { throw NotDone() }
+      do {
+        _ = try await self.call(ddx_clipboard_begin(text))
+        // The screen may have changed while the text went to the clipboard.
+        guard valid() else { throw NotDone() }
+        try await connection.send(.keyTap(.character("v"), modifiers: .command))
+        try await Task.sleep(for: Self.pasteTime)
+      } catch {
+        _ = try? await self.call(ddx_clipboard_restore_begin())
+        throw error
+      }
+      // The text is in the field, also when the old content does not come back.
+      _ = try? await self.call(ddx_clipboard_restore_begin())
+    }
+  }
+
+  func apps(_ completion: @escaping (String?) -> Void) {
+    let previous = lastAction
+    lastAction = Task {
+      await previous?.value
+      completion(try? await self.call(ddx_apps_begin()))
+    }
+  }
+
+  var frontApp: String? { Self.taken(ddx_front_app()) }
+
+  /** Waits for a call to the services of the phone and gives its answer. */
+  private func call(_ number: UInt64) async throws -> String? {
+    guard number != 0 else { throw NotDone() }
+    let deadline = ContinuousClock.now.advanced(by: .seconds(6))
+    var status: Int32 = 0
+    while status == 0, ContinuousClock.now < deadline {
+      try? await Task.sleep(for: .milliseconds(20))
+      status = ddx_call_poll(number)
+    }
+    let answer = Self.taken(ddx_call_end(number))
+    guard status == 1 else { throw NotDone() }
+    return answer
+  }
+
+  private static func taken(_ text: UnsafeMutablePointer<CChar>?) -> String? {
+    guard let text else { return nil }
+    defer { ddx_text_free(text) }
+    return String(cString: text)
+  }
+
   func key(_ name: String, _ completion: @escaping (Bool) -> Void) {
     perform(completion) { valid in
       let command: DeviceCommand
       switch name {
       case "home": command = .buttonTap(.home)
+      case "lock": command = .buttonTap(.lock)
+      case "volumeUp": command = .buttonTap(.volumeUp)
+      case "volumeDown": command = .buttonTap(.volumeDown)
+      case "selectAll": command = .keyTap(.character("a"), modifiers: .command)
       case "enter": command = .keyTap(.return, modifiers: [])
       case "backspace": command = .keyTap(.delete, modifiers: [])
       case "tab": command = .keyTap(.tab, modifiers: [])

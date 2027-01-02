@@ -67,7 +67,7 @@ export const LOCAL_DECLARATIONS: FunctionDeclaration[] = [
   ),
   fn(
     "set_alarm",
-    "Set a wake-up alarm in the phone's Clock app (it rings on the phone even if this app is closed).",
+    "Set a wake-up alarm on the phone (it rings on the phone even if this app is closed).",
     { time: prop("STRING", "24-hour local time, e.g. 07:00."), label: prop("STRING", "Optional label.") },
     ["time"],
   ),
@@ -200,12 +200,10 @@ export class LocalTools {
     if (!parsed) throw new Error(`Text '${time.trim()}' could not be parsed as a time.`);
     const shown = `${String(parsed.hour).padStart(2, "0")}:${String(parsed.minute).padStart(2, "0")}`;
     const { setAlarmClock } = this.options;
-    if (!setAlarmClock) throw new Error("This phone does not let Dani set Clock alarms. Offer a reminder instead.");
-    void setAlarmClock(parsed.hour, parsed.minute, label.trim() ? label : "Dani alarm").catch((error: unknown) =>
-      this.options.log(`Alarm: ${error instanceof Error ? error.message : String(error)}`),
-    );
-    this.options.log(`Alarm set in the Clock app for ${shown}`);
-    return { ok: true, time: shown, note: "Set in the phone's Clock app." };
+    if (!setAlarmClock) throw new Error("This phone does not let Dani set alarms. Offer a reminder instead.");
+    await setAlarmClock(parsed.hour, parsed.minute, label.trim() ? label : "Dani alarm");
+    this.options.log(`Alarm set for ${shown}`);
+    return { ok: true, time: shown, note: "It rings on the phone." };
   }
 
   private saveNote(note: string): ToolResult {

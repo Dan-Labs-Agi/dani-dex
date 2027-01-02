@@ -726,8 +726,8 @@ export class GlassesService implements LinkListener {
       "Your answers are spoken aloud through a small speaker, so keep them short and natural: " +
       "usually one to three sentences. No lists or markdown. If you don't know something, say so. " +
       `It is now ${now} (time zone ${this.device.timeZone()}). ` +
-      "You can set timers and reminders (they chime and speak on the glasses), set wake-up alarms in the " +
-      "phone's Clock app, and save and read back notes. " +
+      "You can set timers and reminders (they chime and speak on the glasses), set wake-up alarms on the " +
+      "phone, and save and read back notes. " +
       (withSearch
         ? "You can search the web for current information like weather, news and scores. "
         : "You can't look things up on the web right now, so for live information like today's weather " +

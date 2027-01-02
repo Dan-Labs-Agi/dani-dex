@@ -16,6 +16,9 @@ export declare class GlassesIos extends NativeModule<Events> {
   alertsAdd(kind: string, label: string, at: number): string;
   alertsRemove(ids: number[]): void;
   alertsRearm(): void;
+  /** From iOS 26. */
+  alarmsAvailable(): boolean;
+  setAlarm(hour: number, minute: number, label: string): Promise<void>;
   micGranted(): boolean;
   requestMic(): Promise<boolean>;
   startMic(): boolean;
@@ -77,7 +80,7 @@ export function iosGlassesDevice(native: GlassesIos): GlassesDevice {
       shutdown: () => native.ttsShutdown(),
     },
     wake: iosWakeDecoder(native),
-    setAlarmClock: null,
+    setAlarmClock: native.alarmsAvailable() ? (hour, minute, label) => native.setAlarm(hour, minute, label) : null,
   };
 }
 

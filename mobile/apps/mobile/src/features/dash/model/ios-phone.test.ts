@@ -51,7 +51,10 @@ function setup(lines = SETTINGS) {
     swipe: act("swipe"),
     touch: act("touch"),
     type: act("type"),
+    paste: act("paste"),
     key: act("key"),
+    apps: vi.fn(async (): Promise<string | null> => null),
+    front: vi.fn(async (): Promise<string | null> => null),
     release: vi.fn(async () => undefined),
     open: vi.fn(async () => true),
     confirm: vi.fn(async () => true),
@@ -160,12 +163,102 @@ describe("input on iOS", () => {
     expect(input).not.toHaveBeenCalled();
   });
 
-  it("can't read a screen without text, and says what iOS does not allow", async () => {
-    const { phone, run } = setup([]);
+  it("can't read a screen without text, or open an app that is not in the list", async () => {
+    const { phone } = setup([]);
     expect((await phone.look(false)).info).toMatchObject({ readable: false, pkg: null });
-    expect(await run({ type: "system", command: "lock" })).toBe(false);
-    expect(await run({ type: "system", command: "volumeUp" })).toBe(false);
     expect(await phone.open("com.example.unlisted")).toBe(false);
+  });
+
+  it("presses the buttons of the phone, but not while the owner is asked", async () => {
+    const { native, phone, run, input } = setup();
+    await phone.look(false);
+    const buttons = ["volumeUp", "volumeDown", "lock"];
+    for (const command of buttons) expect(await run({ type: "system", command })).toBe(true);
+    expect(input.mock.calls).toEqual(buttons.map((name) => ["key", name, null]));
+    native.confirm.mockReturnValueOnce(new Promise(() => {}));
+    void phone.confirm("Send it?");
+    for (const command of buttons) expect(await run({ type: "system", command })).toBe(false);
+    expect(input).toHaveBeenCalledTimes(3);
+  });
+
+  it("types ASCII with keys and everything else through the clipboard", async () => {
+    const { phone, run, input, screen } = setup();
+    await phone.look(false);
+    expect(await run({ type: "inputText", text: "it’s ok" })).toBe(true);
+    expect(input).toHaveBeenLastCalledWith("type", "it's ok", 3);
+    for (const text of ["नमस्ते 👋", "one\ntwo"]) {
+      expect(await run({ type: "inputText", text })).toBe(true);
+      expect(input).toHaveBeenLastCalledWith("paste", text, 3);
+    }
+    input.mockClear();
+    screen.lines = [line("Password", 100, 300)];
+    await phone.look(false);
+    expect(await run({ type: "inputText", text: "pässwort" })).toBe(false);
+    expect(input).not.toHaveBeenCalled();
+  });
+});
+
+describe("apps on iOS", () => {
+  const apps = [
+    {
+      name: "Notes",
+      bundle: "com.apple.mobilenotes",
+      path: "/private/var/containers/Bundle/Application/1/MobileNotes.app",
+    },
+    { name: "Town Bank", bundle: "org.town.mobile", path: "/private/var/containers/Bundle/Application/2/Town.app" },
+    {
+      name: "PayPal",
+      bundle: "com.yourcompany.PPClient",
+      path: "/private/var/containers/Bundle/Application/3/PayPal.app",
+    },
+  ];
+  const front = (executable: string, name = "") => JSON.stringify({ executable, name });
+
+  it("opens the apps of the phone, but none for payments", async () => {
+    const { native, phone } = setup();
+    native.apps.mockResolvedValue(JSON.stringify(apps));
+    expect(await phone.apps()).toEqual([["Notes", "com.apple.mobilenotes"]]);
+    expect(await phone.open("com.apple.mobilenotes")).toBe(true);
+    for (const { bundle } of apps.slice(1)) expect(await phone.open(bundle)).toBe(false);
+    expect(native.apps).toHaveBeenCalledOnce();
+  });
+
+  it("knows the app in front by its path, its identifier or its executable", async () => {
+    const { native, phone } = setup();
+    native.apps.mockResolvedValue(JSON.stringify(apps));
+    for (const told of [
+      front("/var/containers/Bundle/Application/1/MobileNotes.app/MobileNotes"),
+      front("", "com.apple.mobilenotes"),
+      front("MobileNotes"),
+    ]) {
+      native.front.mockResolvedValue(told);
+      expect((await phone.state()).app).toBe("com.apple.mobilenotes");
+    }
+    native.front.mockResolvedValue(front("Other", "Other"));
+    expect((await phone.look(false)).info.pkg).toBe("ios.unknown");
+  });
+
+  it("does nothing in a bank or payment app but leave, whatever its screen says", async () => {
+    const { native, phone, run, input } = setup();
+    native.apps.mockResolvedValue(JSON.stringify(apps));
+    await phone.look(false);
+    for (const name of ["Town", "PayPal"]) {
+      native.front.mockResolvedValue(front(name));
+      for (const action of [click, { type: "inputText", text: "5" }, { type: "enter" }])
+        expect(await run(action), action.type).toBe(false);
+      expect(await phone.press("a", 1)).toBe(false);
+      expect(await phone.screenshot()).toBeNull();
+      const driver = new PhoneDriver(phone, { send: vi.fn(), finish: vi.fn() });
+      const seen = await phone.look(false);
+      expect(await driver.act({ type: "click", x: 150, y: 210 }, "Open", "Wi-Fi", seen)).toContain("payment");
+    }
+    expect(input).not.toHaveBeenCalled();
+    expect(await run({ type: "home" })).toBe(true);
+    // After that, iOS tells nothing until the next app, and the bank must not stay in the way.
+    native.front.mockResolvedValue(null);
+    await phone.look(false);
+    expect((await phone.state()).app).toBeNull();
+    expect(await run(click)).toBe(true);
   });
 });
 

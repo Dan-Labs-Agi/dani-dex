@@ -12,7 +12,14 @@ vi.mock("./glasses-device-common", () => ({
 }));
 vi.mock("./glasses-storage", () => ({ glassesStorage: () => ({}) }));
 
-const native = (mic: boolean) => ({ micGranted: () => mic, requestMic: async () => mic }) as unknown as GlassesIos;
+const setAlarm = vi.fn(async () => undefined);
+const native = (mic: boolean, alarms = false) =>
+  ({
+    micGranted: () => mic,
+    requestMic: async () => mic,
+    alarmsAvailable: () => alarms,
+    setAlarm,
+  }) as unknown as GlassesIos;
 
 describe("the iOS glasses device", () => {
   it("needs Bluetooth, and the microphone only when asked for it", async () => {
@@ -23,7 +30,9 @@ describe("the iOS glasses device", () => {
     await expect(requestIosPermissions(native(true))).resolves.toBe(false);
   });
 
-  it("offers no Clock alarm", () => {
+  it("sets alarms from iOS 26, and offers none before", async () => {
     expect(iosGlassesDevice(native(true)).setAlarmClock).toBeNull();
+    await iosGlassesDevice(native(true, true)).setAlarmClock?.(7, 30, "Gym");
+    expect(setAlarm).toHaveBeenCalledWith(7, 30, "Gym");
   });
 });

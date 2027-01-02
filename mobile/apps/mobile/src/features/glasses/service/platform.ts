@@ -97,7 +97,7 @@ export interface GlassesDevice {
 
   wake: WakeDecoder;
   openUrl(url: string): Promise<void>;
-  /** Null where apps cannot set an alarm in the Clock app, as on iOS. */
+  /** Null where apps cannot set an alarm, as before iOS 26. */
   setAlarmClock: ((hour: number, minute: number, label: string) => Promise<void>) | null;
   fetch: Fetch;
   openSocket: OpenSocket;

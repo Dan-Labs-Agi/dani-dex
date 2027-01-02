@@ -55,5 +55,7 @@ Pod::Spec.new do |s|
   s.source_files = '*.swift'
   s.resource_bundles = { 'DaniDexWake' => ['vendor/wake/*'] }
   s.frameworks = 'AVFoundation', 'UserNotifications'
+  # iOS 26. The app also starts on older versions, which do not have it.
+  s.weak_frameworks = 'AlarmKit'
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES' }
 end

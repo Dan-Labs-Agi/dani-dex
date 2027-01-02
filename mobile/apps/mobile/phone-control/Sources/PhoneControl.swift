@@ -43,6 +43,10 @@ import Foundation
     MainActor.assumeIsolated { session.typeText(text, completion) }
   }
 
+  public func paste(_ text: String, completion: @escaping (Bool) -> Void) {
+    MainActor.assumeIsolated { session.paste(text, completion) }
+  }
+
   public func key(_ name: String, completion: @escaping (Bool) -> Void) {
     MainActor.assumeIsolated { session.key(name, completion) }
   }
@@ -50,6 +54,12 @@ import Foundation
   public func openApp(_ bundleIdentifier: String, completion: @escaping (Bool) -> Void) {
     MainActor.assumeIsolated { session.openApp(bundleIdentifier, completion) }
   }
+
+  public func apps(_ completion: @escaping (String?) -> Void) {
+    MainActor.assumeIsolated { session.apps(completion) }
+  }
+
+  public var frontApp: String? { MainActor.assumeIsolated { session.frontApp } }
 
   public func releaseAll(_ completion: @escaping () -> Void) {
     MainActor.assumeIsolated { session.releaseAll(completion) }

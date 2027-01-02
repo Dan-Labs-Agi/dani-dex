@@ -39,6 +39,13 @@ public class GlassesModule: Module {
     Function("alertsRemove") { (ids: [Int]) in Alerts.shared.remove(ids) }
     Function("alertsRearm") { Alerts.shared.rearm() }
 
+    // MARK: alarms
+
+    Function("alarmsAvailable") { () -> Bool in AlarmClock.available }
+    AsyncFunction("setAlarm") { (hour: Int, minute: Int, label: String) async throws in
+      try await AlarmClock.set(hour: hour, minute: minute, label: label)
+    }
+
     // MARK: the phone's microphone and speaker
 
     Function("micGranted") { () -> Bool in

@@ -30,8 +30,14 @@ import Foundation
   func touch(x: Double, y: Double, phase: Int, completion: @escaping (Bool) -> Void)
   /** Printable US-ASCII, typed key by key. */
   func type(_ text: String, completion: @escaping (Bool) -> Void)
-  /** home, enter, backspace, tab or escape. */
+  /** Any text, through the clipboard. What was on it comes back. */
+  func paste(_ text: String, completion: @escaping (Bool) -> Void)
+  /** home, lock, volumeUp, volumeDown, enter, backspace, tab, escape or selectAll. */
   func key(_ name: String, completion: @escaping (Bool) -> Void)
   func openApp(_ bundleIdentifier: String, completion: @escaping (Bool) -> Void)
+  /** The installed apps as JSON with `name`, `bundle` and `path`, or null when iOS does not tell. */
+  func apps(_ completion: @escaping (String?) -> Void)
+  /** The app in front as JSON with `executable` and `name`, or null when it is not known. */
+  var frontApp: String? { get }
   func releaseAll(_ completion: @escaping () -> Void)
 }

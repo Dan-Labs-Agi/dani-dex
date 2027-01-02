@@ -70,9 +70,9 @@ describe("checks on a screen that is only text", () => {
     expect(checkAction(tap, screen(false, ["Double Click to Pay"]), "Cancel", "").kind).toBe("deny");
   });
 
-  it("says that it can't type other scripts or several lines", () => {
+  it("types other scripts and several lines too", () => {
     expect(checkAction({ type: "inputText", text: "It’s fine" }, screen(), null, "").kind).toBe("allow");
-    expect(checkAction({ type: "inputText", text: "नमस्ते" }, screen(), null, "").kind).toBe("deny");
-    expect(checkAction({ type: "inputText", text: "a\nb" }, screen(), null, "").kind).toBe("deny");
+    expect(checkAction({ type: "inputText", text: "नमस्ते" }, screen(), null, "").kind).toBe("allow");
+    expect(checkAction({ type: "inputText", text: "a\nb" }, screen(), null, "").kind).toBe("allow");
   });
 });

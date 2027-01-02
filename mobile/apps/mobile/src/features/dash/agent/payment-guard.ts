@@ -16,5 +16,11 @@ export function paymentReason(screen: ScreenInfo): string | null {
   return hasCardNumber(text) ? "a card number is on screen" : null;
 }
 
+const BANK_WORDS = new Set(["bank", "banking", "wallet", "upi"]);
+
+/** On iOS, whether an app is for payments or a bank, as far as its identifier and its name tell. */
+export const isPaymentApp = (bundle: string, name: string): boolean =>
+  PAYMENT_PACKAGES.has(bundle) || opensPayments(name) || tokens(name).some((word) => BANK_WORDS.has(word));
+
 /** On iOS, whether a tap on `label` opens a payment app. */
 export const opensPayments = (label: string): boolean => PAYMENT_APP_NAMES.has(tokens(label).join(" "));

@@ -42,7 +42,7 @@ describe("guards", () => {
     expect(containsSecret("turn on wifi and open settings")).toBe(false);
   });
 
-  it("keeps every payment app", () => expect(PAYMENT_PACKAGES.size).toBe(5));
+  it("keeps every payment app", () => expect(PAYMENT_PACKAGES.size).toBe(35));
 
   it("reads sensitivity from local screen data", () => {
     expect(sensitivity(plain)).toBe("notSensitive");

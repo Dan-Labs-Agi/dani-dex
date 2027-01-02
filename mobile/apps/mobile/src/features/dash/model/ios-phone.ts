@@ -1,11 +1,11 @@
 import { sensitivity, VAULT_HOLD_MS } from "../agent/cloud-gate";
 import { centerX, centerY, type Element, element } from "../agent/elements";
-import { opensPayments } from "../agent/payment-guard";
+import { isPaymentApp, opensPayments } from "../agent/payment-guard";
 import { classifyRisk } from "../agent/risk-classifier";
 import { type ScreenInfo, screenInfo } from "../agent/screen-info";
 import { keyboardOn, showsSecretField, type TextLine, textAt } from "../agent/screen-text";
 import { typeable } from "../agent/typeable";
-import { IOS_APPS } from "./ios-apps";
+import { type FrontApp, findFront, IOS_APPS, type IosApp, installedApps } from "./ios-apps";
 import type { ChatEvent, NativeDash, PhoneScreen } from "./native-module";
 
 /** The connection to the phone, with the names of `modules/dash/ios/PhoneControlling.swift`. */
@@ -58,7 +58,12 @@ export interface NativeDashIos {
   touch(id: number, x: number, y: number, phase: number, window: number | null): Promise<boolean>;
   release(id: number): Promise<void>;
   type(text: string, window: number | null): Promise<boolean>;
+  /** Any text, through the clipboard. */
+  paste(text: string, window: number | null): Promise<boolean>;
   key(name: string, window: number | null): Promise<boolean>;
+  /** JSON of the installed apps and of the app in front. Null when iOS does not tell. */
+  apps(): Promise<string | null>;
+  front(): Promise<string | null>;
   open(bundle: string): Promise<boolean>;
   confirm(message: string, allow: string, deny: string): Promise<boolean>;
   vaultUnlocked(): boolean;
@@ -92,8 +97,11 @@ export interface IosSurroundings {
   words(): { allow: string; deny: string; session: string; fill(label: string): string };
 }
 
-/** iOS does not tell which app is in front. Never null, which would mean that nothing can be checked. */
+/** When it is not known which app is in front. Never null, which would mean that nothing can be checked. */
 export const UNKNOWN_APP = "ios.unknown";
+
+/** Stands for every payment app and bank. It is in `PAYMENT_PACKAGES`. */
+const PAYMENT_APP = "com.apple.Passbook";
 
 const FULL = 1000;
 /** After a tap, a field may have the cursor without a keyboard on the screen. */
@@ -116,6 +124,7 @@ const SYSTEM: Record<string, [number[], number, number]> = {
 };
 
 const KEYS: Record<string, string> = { enter: "enter", return: "enter", backspace: "backspace", tab: "tab" };
+const SELECT_ALL = ["ctrl+a", "cmd+a", "command+a", "meta+a"];
 const PHASES = ["down", "move", "up"];
 
 type Params = Record<string, unknown>;
@@ -156,7 +165,11 @@ export function createIosDash(module: NativeDashIos, around: IosSurroundings): N
   let asking = false;
   let reading: Reading | null = null;
   let elements: Element[] = [];
+  /** The app in front, or else the one that Dash opened last. */
   let app: string | null = null;
+  let installed: Promise<IosApp[] | null> | null = null;
+  /** `app` comes from iOS, so it ends when iOS stops telling. */
+  let told = false;
   let tappedAt: number | null = null;
   let filledAt: number | null = null;
   /** The size of the video picture, which ChatGPT's coordinates use. */
@@ -173,11 +186,32 @@ export function createIosDash(module: NativeDashIos, around: IosSurroundings): N
     reading = null;
     elements = [];
     app = null;
+    installed = null;
+    told = false;
     tappedAt = null;
     picture = null;
   }
 
+  function installedOnce(): Promise<IosApp[] | null> {
+    installed ??= module.apps().then(installedApps, () => null);
+    return installed;
+  }
+
+  /** Whether an app for payments is in front. Dash does nothing there but leave. */
+  async function paying(): Promise<boolean> {
+    const front: FrontApp | null = findFront(await module.front().catch(() => null), await installedOnce());
+    if (!front && told) app = null;
+    told = front !== null;
+    if (!front) return false;
+    app = front.bundle ?? UNKNOWN_APP;
+    if (!isPaymentApp(app, front.name)) return false;
+    // The shared checks stop on this one, also for a bank that they do not list.
+    app = PAYMENT_APP;
+    return true;
+  }
+
   async function read(): Promise<Reading> {
+    await paying();
     const next = await module.read(true);
     reading = asking ? { ...next, window: -1 } : next;
     elements = textElements(reading.lines);
@@ -185,14 +219,15 @@ export function createIosDash(module: NativeDashIos, around: IosSurroundings): N
   }
 
   /** The screen that an input answers, or null when it is not up any more. */
-  function target(window: number | null): number | null {
+  async function target(window: number | null): Promise<number | null> {
+    if (await paying()) return null;
     const now = current();
     const wanted = window ?? reading?.window ?? -1;
     return now >= 0 && wanted === now ? now : null;
   }
 
   async function tap(at: Point, window: number | null): Promise<boolean> {
-    const screen = target(window);
+    const screen = await target(window);
     if (screen === null) return false;
     const done = await module.tap(at[0], at[1], screen);
     tappedAt = performance.now();
@@ -240,7 +275,7 @@ export function createIosDash(module: NativeDashIos, around: IosSurroundings): N
       from[1] * FULL > EDGE_BOTTOM ||
       from[0] * FULL < EDGE_SIDE ||
       from[0] * FULL > FULL - EDGE_SIDE;
-    if (method === "skydive_cursor") return target(window) !== null;
+    if (method === "skydive_cursor") return (await target(window)) !== null;
     if (method === "click") {
       if (onKeyboard(from)) return false;
       if (window !== null) {
@@ -248,11 +283,11 @@ export function createIosDash(module: NativeDashIos, around: IosSurroundings): N
         if (label !== null && (opensPayments(label) || classifyRisk(label, "").level === "payment")) return false;
       }
       if (params.mouse_button !== "right") return tap(from, window);
-      const screen = target(window);
+      const screen = await target(window);
       return screen !== null && module.swipe([...from, ...from], LONG_PRESS_MS, 0, screen);
     }
     if (method !== "drag") return false;
-    const screen = target(window);
+    const screen = await target(window);
     if (params.phase !== undefined) {
       const phase = PHASES.indexOf(String(params.phase));
       const id = number(params.gesture_id);
@@ -272,18 +307,21 @@ export function createIosDash(module: NativeDashIos, around: IosSurroundings): N
     const params = JSON.parse(json) as Params;
     // iOS does not tell what is selected in a field.
     if (params.require_selection === true) return false;
-    const screen = target(window);
+    const screen = await target(window);
     if (screen === null) return false;
     const key = String(params.key ?? "").toLowerCase();
+    // Without a field, this would select all photos or messages.
+    if (text === null && SELECT_ALL.includes(key)) return hasField() && module.key("selectAll", screen);
     const typed = text ?? (key === "space" ? " " : /^[a-z0-9]$/.test(key) ? String(params.key) : null);
     if (typed === null) return key in KEYS && module.key(KEYS[key] as string, screen);
+    if (!typed || showsSecretField(reading?.lines ?? [])) return false;
     const plain = typeable(typed);
-    if (!plain || showsSecretField(reading?.lines ?? [])) return false;
-    return module.type(plain, screen);
+    return plain === null ? module.paste(typed, screen) : module.type(plain, screen);
   }
 
   async function global(name: string, check: boolean, window: number | null): Promise<boolean> {
-    if (asking || (check && current() < 0) || (window !== null && target(window) === null)) return false;
+    if (asking || (check && current() < 0) || (window !== null && (await target(window)) === null)) return false;
+    if (name === "lock") return module.key("lock", null);
     if (name === "home" || name === "allApps") {
       app = null;
       tappedAt = null;
@@ -345,6 +383,7 @@ export function createIosDash(module: NativeDashIos, around: IosSurroundings): N
     async start() {
       reset();
       await module.start(around.words().session);
+      void installedOnce();
     },
     async stop() {
       reset();
@@ -380,13 +419,16 @@ export function createIosDash(module: NativeDashIos, around: IosSurroundings): N
       return asking ? -1 : window;
     },
     screenSize: () => around.screen(),
-    state: async () => ({ window: current(), locked: module.locked(), field: hasField(), app }),
+    async state() {
+      await paying();
+      return { window: current(), locked: module.locked(), field: hasField(), app };
+    },
     async look(): Promise<PhoneScreen> {
       const seen = await read();
       return { window: seen.window, field: hasField(), elements, info: textScreen(seen, app) };
     },
     touchedAt,
-    screenshot: async () => (asking ? null : module.screenshot()),
+    screenshot: async () => (asking || (await paying()) ? null : module.screenshot()),
     async ready(window) {
       if (window === null) return current() >= 0;
       return picture !== null && current() === window && (await safe(window)) && current() === window;
@@ -398,7 +440,7 @@ export function createIosDash(module: NativeDashIos, around: IosSurroundings): N
       return keyboardOn((await read()).lines)?.enter ?? null;
     },
     global,
-    volume: async () => false,
+    volume: async (up) => !asking && module.key(up ? "volumeUp" : "volumeDown", null),
     draw: async () => false,
     dismissGreeting: async () => undefined,
     announce: (text) => module.show(text),
@@ -408,9 +450,9 @@ export function createIosDash(module: NativeDashIos, around: IosSurroundings): N
       return wanted ? tap([centerX(wanted) / FULL, centerY(wanted) / FULL], null) : false;
     },
     leaveCursors: async () => undefined,
-    apps: async () => IOS_APPS.map(([label, bundle]): [string, string] => [label, bundle]),
+    apps: openable,
     async open(bundle) {
-      if (asking || !IOS_APPS.some(([, known]) => known === bundle)) return false;
+      if (asking || !(await openable()).some(([, known]) => known === bundle)) return false;
       const opened = await module.open(bundle);
       app = opened ? bundle : null;
       tappedAt = null;
@@ -428,7 +470,7 @@ export function createIosDash(module: NativeDashIos, around: IosSurroundings): N
       askMicrophone: () => module.askMicrophone(),
       vaultUnlock: (reason) => module.vaultUnlock(reason),
       async vaultFill(label, blob) {
-        if (target(null) === null || !module.vaultUnlocked()) return false;
+        if ((await target(null)) === null || !module.vaultUnlocked()) return false;
         const { allow, deny, fill } = around.words();
         const filled = await ask(() => module.vaultFill(blob, fill(label), allow, deny));
         if (filled) filledAt = performance.now();
@@ -437,6 +479,13 @@ export function createIosDash(module: NativeDashIos, around: IosSurroundings): N
       },
     },
   };
+
+  /** Apps for payments are for the owner to open. */
+  async function openable(): Promise<Array<[string, string]>> {
+    const found = await installedOnce();
+    if (!found) return IOS_APPS.map(([name, bundle]) => [name, bundle]);
+    return found.filter(({ name, bundle }) => !isPaymentApp(bundle, name)).map(({ name, bundle }) => [name, bundle]);
+  }
 
   function hasField(): boolean {
     if (keyboardOn(reading?.lines ?? [])) return true;

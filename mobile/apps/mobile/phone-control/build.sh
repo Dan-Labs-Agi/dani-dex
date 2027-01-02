@@ -60,7 +60,8 @@ for file in CellUsePacketTunnelProvider LocalPacketRoute TunnelConfiguration; do
 done
 
 echo "--- Rust"
-cp overlay/app-launch.rs "$REFERENCE/Patches/quick-launch.rs"
+cat overlay/app-launch.rs overlay/phone-info.rs >"$REFERENCE/Patches/quick-launch.rs"
+cat overlay/patch-device-hub.py >>"$REFERENCE/Scripts/enable-quick-launch.py"
 cat overlay/CellUseConnection+Commands.swift >>"$REFERENCE/Runtime/Sources/CellUseRuntime/CellUseConnection.swift"
 # These scripts check the pinned revision and the hashes of Device Hub, idevice and each patch.
 python3 "$REFERENCE/Scripts/bootstrap.py"

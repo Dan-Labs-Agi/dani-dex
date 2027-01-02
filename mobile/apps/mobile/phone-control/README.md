@@ -12,8 +12,9 @@ and then the generated project has no part of it.
   it, because the app supports iOS versions before 27.
 - `tunnel/` has the sources of the packet tunnel extension. Three files are unchanged copies from
   cell-use, and `build.sh` compares them with the pinned revision.
-- `overlay/` has the two changes to the cell-use sources: single commands on the connection, and the
-  start of an app by its bundle identifier.
+- `overlay/` has the changes to the cell-use sources: single commands on the connection, the start of an
+  app by its bundle identifier, the lock and volume buttons, and `phone-info.rs`, which lists the apps,
+  follows the app in front and uses the clipboard.
 - `build.sh` gets the pinned sources, checks their hashes, builds the Rust library and writes
   `build/PhoneControl.xcframework`. It needs macOS and Xcode 27.
 - `plugins/with-phone-control.js` puts the framework and the extension into the Xcode project.
@@ -26,6 +27,9 @@ the packet tunnel has the Network Extensions capability. `ios-control-simulator`
 framework builds and loads: a simulator has no tunnel and no developer services.
 
 `eas-build-pre-install` in `package.json` runs `build.sh` for these two profiles.
+
+The workflow `mobile-ios-simulator.yml` builds the app without an Apple account, with and without the
+framework. It runs the Rust tests, loads the framework and opens the app in an iPhone simulator.
 
 ## On the phone
 

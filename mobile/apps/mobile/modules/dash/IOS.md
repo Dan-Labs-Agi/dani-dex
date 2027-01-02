@@ -21,8 +21,12 @@ depends on it.
 Android reads the elements of the screen. iOS only gives pictures, and the module reads their text with
 Vision. Each doubt stops Dash or asks the owner:
 
-- **App in front:** not known. Payment apps are recognised by their names and the words on their
-  screens, and are not in the list of apps that Dash can open (`ios-apps.ts`).
+- **App in front:** the developer services report each app that comes to the front. In a payment app or a
+  bank, Dash only leaves. They are recognised by their identifiers (`safety-lists.ts`) and by words in
+  their names. Until the first report, and when the service is missing, the app is not known, and only the
+  words on the screen tell. Those are checked in every case.
+- **Apps to open:** the apps on the phone, without those for payments. When iOS gives no list, a fixed one
+  (`ios-apps.ts`).
 - **Icons without text:** a tap on one asks the owner, and so does Enter, unless the keyboard says that
   it searches.
 - **Password fields:** found by their name or the dots in them. Dash does not type there, and no picture
@@ -45,8 +49,17 @@ code opens the value.
 
 ## Not possible on iOS
 
-Locking the phone, the volume, drawings and cursors of the model on the screen, keyboard shortcuts such as
-Ctrl+A, and text with other characters than US-ASCII.
+Drawings and cursors of the model on the screen: no app can draw over another one. Unlocking the phone,
+and phone control before iOS 27, which has no service for it.
+
+## Text, buttons and clipboard
+
+Printable ASCII on one line is typed with keys. Other scripts, emoji and several lines go through the
+clipboard and Command+V. What was on the clipboard comes back after half a second. When that is something
+other than text or a picture, such as a file, Dash does not type. A secret of the vault is only typed with
+keys, so it is never on the clipboard, and it must be ASCII.
+
+Home, lock and the volume are the buttons of the phone. Command+A only goes out when a field has the cursor.
 
 ## Glasses
 
@@ -55,6 +68,9 @@ engine: Vosk has no official build for iOS, so `WakeDecoder.swift` uses the keyw
 sherpa-onnx, which `DaniDexSpeech` already puts into the app. The podspec downloads its model (5.4 MB,
 Apache-2.0) and checks its hash. The phrases, the decoy names and the limits are in
 `src/features/glasses/model/wake-decoder-ios.ts`.
+
+Alarms use AlarmKit from iOS 26. They ring like those of Clock, but iOS does not show them there. The app
+must be open for the first one, because iOS asks the owner then. Before iOS 26, Dani offers a reminder.
 
 Still to do: a test on a real iPhone with glasses, for pairing, audio quality, background, timers and
 "Hey Dani". The limits for it were only tuned with synthetic voices.
