@@ -65,7 +65,6 @@ import {
   DiscordApiError,
   type HistoryFilter,
   type InboundAction,
-  type InboundFile,
   type InboundMessage,
   type IngressAnswer,
   type IngressDelivery,
