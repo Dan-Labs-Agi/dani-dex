@@ -22,6 +22,7 @@ const HELD_MAX_AGE_MS = 20 * 60_000;
 const MESSAGE_MAX_AGE_MS = 24 * 60 * 60_000;
 const APPROVE_TEXT = /^(1|approve|yes)$/iu;
 const DECLINE_TEXT = /^(2|deny|no)$/iu;
+const OWNER_COMMAND = /^\/dani\s+(\S[\s\S]*)$/iu;
 const CONTACT_LIMIT = 20;
 const CONTACT_PHONE_LIMIT = 5;
 const CONTACT_FIELD_LIMIT = 128;
@@ -104,6 +105,11 @@ export async function whatsAppInbound(
       : contactNumber
         ? userJid(contactNumber)
         : rawChatJid;
+  const text = textOf(content);
+  const ownerCommand = isGroup && key.fromMe ? OWNER_COMMAND.exec(text)?.[1] : undefined;
+  const contextInfo = contextOf(content);
+  const quotedId = contextInfo?.stanzaId ?? null;
+  const repliesToPost = quotedId !== null && context.isOwnPost(quotedId);
   const decision: SenderDecision = senderDecision(context.rules, {
     isGroup,
     chatJid,
@@ -111,6 +117,7 @@ export async function whatsAppInbound(
     contactNumber,
     isSelfChat,
     fromMe: Boolean(key.fromMe),
+    ownerRequest: ownerCommand !== undefined || (isGroup && repliesToPost),
   });
   if (decision.type === "ignore") return null;
   const historyOnly = decision.type === "save" || context.historyOnly === true;
@@ -126,16 +133,12 @@ export async function whatsAppInbound(
     return authorNumber && !historyOnly ? { type: "pairing", chatJid, senderId: authorNumber, name } : null;
 
   context.chats.rememberName(authorId, key.fromMe ? null : message.pushName);
-  const contextInfo = contextOf(content);
-  const quotedId = contextInfo?.stanzaId ?? null;
   const mentioned = (contextInfo?.mentionedJid ?? []).map((jid) => jidNormalizedUser(jid));
   const namesMe = mentioned.some((jid) => isMe(jid, context.me));
-  const repliesToPost = quotedId !== null && context.isOwnPost(quotedId);
   const repliesToMe =
     quotedId !== null &&
     (repliesToPost ||
       (contextInfo?.participant ? isMe(jidNormalizedUser(contextInfo.participant), context.me) : false));
-  const text = textOf(content);
   if (isSelfChat && isOtherDaniDexPost(text)) return historyOnly ? null : { type: "otherDaniDex", chatJid };
   const files = filesOf(content, chatJid, id);
   context.chats.rememberKey(id, { fromMe: Boolean(key.fromMe), participant: key.participant ?? null, text });
@@ -168,7 +171,7 @@ export async function whatsAppInbound(
       };
   }
 
-  const addressed = !isGroup || namesMe;
+  const addressed = !isGroup || namesMe || ownerCommand !== undefined;
   const remembered = {
     id,
     chatJid,
@@ -194,9 +197,9 @@ export async function whatsAppInbound(
     target,
     platformMessageId: id,
     isDirect: !isGroup,
-    requiresLink: isGroup && !namesMe && !repliesToPost,
+    requiresLink: isGroup && !addressed && !repliesToPost,
     authorId,
-    text: withMentions(text, mentioned, context.me),
+    text: withMentions(ownerCommand ?? text, mentioned, context.me),
     mentionedUserIds: mentioned.filter((jid) => !isMe(jid, context.me)).flatMap((jid) => userOf(jid) ?? []),
     files,
     ...(replyTo ? { replyTo } : {}),
@@ -350,6 +353,7 @@ function filesOf(content: proto.IMessage, chatJid: string, messageId: string): I
         mimeType: content.audioMessage.mimetype ?? "audio/ogg",
         size: size(content.audioMessage.fileLength),
         url: id,
+        ...(content.audioMessage.ptt && !content.audioMessage.contextInfo?.isForwarded ? { voiceNote: true } : {}),
       },
     ];
   if (content.documentMessage)

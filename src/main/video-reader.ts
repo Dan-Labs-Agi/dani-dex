@@ -391,6 +391,16 @@ export class VideoReader implements VideoReaderHost {
     );
   });
 
+  readonly transcribeSound = Effect.fn("VideoReader.transcribeSound")(function* (
+    this: VideoReader,
+    path: string,
+  ): Effect.fn.Return<string, VideoReadFailed> {
+    const { transcript, transcriptNote } = yield* this.#decode({ video: null, audio: path }, 0, null);
+    const heard = transcript.map((part) => part.text).join(" ");
+    if (!heard) return yield* failure(transcriptNote ?? "No speech was heard.");
+    return transcriptNote ? `${heard}\n(${transcriptNote})` : heard;
+  });
+
   readonly #readInto = Effect.fn("VideoReader.readInto")(function* (
     this: VideoReader,
     directory: string,

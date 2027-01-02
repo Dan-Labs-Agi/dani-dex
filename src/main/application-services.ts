@@ -2118,6 +2118,33 @@ export async function createApplicationServices({
     },
   });
   teardown.push(TEARDOWN_ORDER.operator, "the operator", () => operator.stop());
+  const videoReader = new VideoReader({
+    runtimeDirectory: join(app.getPath("userData"), "runtimes", "yt-dlp"),
+    target: runtimeTarget(process.platform, process.arch),
+    transcribe: (audio) => {
+      if (voiceServer.dictates()) return voiceServer.transcribe(audio, voice.getSettings().language);
+      return voice.getModelStatus().pipe(
+        Effect.flatMap((status) =>
+          status.phase === "ready" &&
+          (isLocalVoiceModelId(status.modelId) ||
+            isGroqVoiceModelId(status.modelId) ||
+            isRestVoiceModelId(status.modelId))
+            ? voice.transcribe(audio)
+            : Effect.fail(
+                new VoiceOperationError({
+                  cause: new Error(
+                    sourceText(
+                      hostedServer || serverModeEnvironment || localServerChild
+                        ? "error.voice.videoModelMissingServer"
+                        : "error.voice.videoModelMissing",
+                    ),
+                  ),
+                }),
+              ),
+        ),
+      );
+    },
+  });
   const service: AgentService = new AgentService({
     store,
     mailbox,
@@ -2139,33 +2166,7 @@ export async function createApplicationServices({
       return nativeImage.createFromBitmap(pixels, size).toPNG();
     },
     fitImage: fitImageForAgent,
-    videoReader: new VideoReader({
-      runtimeDirectory: join(app.getPath("userData"), "runtimes", "yt-dlp"),
-      target: runtimeTarget(process.platform, process.arch),
-      transcribe: (audio) => {
-        if (voiceServer.dictates()) return voiceServer.transcribe(audio, voice.getSettings().language);
-        return voice.getModelStatus().pipe(
-          Effect.flatMap((status) =>
-            status.phase === "ready" &&
-            (isLocalVoiceModelId(status.modelId) ||
-              isGroqVoiceModelId(status.modelId) ||
-              isRestVoiceModelId(status.modelId))
-              ? voice.transcribe(audio)
-              : Effect.fail(
-                  new VoiceOperationError({
-                    cause: new Error(
-                      sourceText(
-                        hostedServer || serverModeEnvironment || localServerChild
-                          ? "error.voice.videoModelMissingServer"
-                          : "error.voice.videoModelMissing",
-                      ),
-                    ),
-                  }),
-                ),
-          ),
-        );
-      },
-    }),
+    videoReader,
     feedbackFacts: feedbackFacts(
       hostedServer ? "Hosted server" : serverModeEnvironment || localServerChild ? "Server" : "Desktop app",
     ),
@@ -2685,6 +2686,7 @@ export async function createApplicationServices({
     readHostId: () => ingressHostId(),
     issueGitHubRoute: (hostId) => githubRelay.issueRoute(hostId),
     openLink,
+    transcribeVoiceNote: (path) => videoReader.transcribeSound(path),
   });
   githubConnector.onAgentAccessChanged(() => {
     void runCauseEffect(service.notifyGitHubConnectorChanged()).catch((error) =>

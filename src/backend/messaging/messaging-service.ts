@@ -143,7 +143,10 @@ export interface MessagingServiceOptions {
   whatsapp?: WhatsAppRuntime;
   sidebar?: Pick<SidebarLayoutStore, "getSnapshot" | "mutate" | "removeAgent">;
   statusPath?: string;
+  transcribeVoiceNote?: VoiceNoteTranscriber;
 }
+
+export type VoiceNoteTranscriber = (path: string) => Effect.Effect<string, { readonly reason: string }>;
 
 interface LiveConnection {
   record: MessagingConnectionRecord;
@@ -170,6 +173,7 @@ interface PendingApproval {
 
 const FATAL_STATES = new Set<MessagingConnectionState>(["invalid_token", "removed"]);
 const APPROVAL_TEXT_LIMIT = 2_500;
+const VOICE_NOTE_TEXT_LIMIT = 8_000;
 const PROGRESS_TEXT_LIMIT = 1_000;
 const LIVE_STATES = new Set<MessagingConnectionState>(["connecting", "connected", "reconnecting", "rate_limited"]);
 const STARTING_STATES = new Set<MessagingConnectionState>(["connecting", "reconnecting", "rate_limited"]);
@@ -191,6 +195,7 @@ export class MessagingService {
   readonly #credentials: MessagingCredentials;
   readonly #drivers: ReadonlyMap<MessagingPlatform, MessagingDriver>;
   readonly #downloadsRoot: string;
+  readonly #transcribeVoiceNote: VoiceNoteTranscriber | null;
   readonly #live = new Map<string, LiveConnection>();
   readonly #transportWaiters = new Map<string, Set<() => void>>();
   readonly #transportDeadlines = new Map<string, number>();
@@ -223,6 +228,7 @@ export class MessagingService {
     this.#credentials = options.credentials;
     this.#drivers = new Map(options.drivers.map((driver) => [driver.platform, driver]));
     this.#downloadsRoot = options.downloadsRoot;
+    this.#transcribeVoiceNote = options.transcribeVoiceNote ?? null;
     this.#ingress = options.ingress ?? null;
     this.#connect = options.ingress && options.slackApp ? new SlackConnect(options.slackApp) : null;
     this.#discordConnect = options.ingress && options.discordApp ? new DiscordConnect(options.discordApp) : null;
@@ -1163,8 +1169,8 @@ export class MessagingService {
       },
       message: (message) => {
         const receive = this.#receive(live, message);
-        if (record.platform !== "slack") return this.#dispatch(receive);
-        const key = `slack-inbound:${JSON.stringify([record.connectionId, message.platformChannelId, message.threadKey])}`;
+        if (record.platform !== "slack" && record.platform !== "whatsapp") return this.#dispatch(receive);
+        const key = `${record.platform}-inbound:${JSON.stringify([record.connectionId, message.platformChannelId, message.threadKey])}`;
         this.#dispatch(this.#serial(key, receive));
       },
       action: (action) => this.#dispatch(this.#action(live, action)),
@@ -1446,11 +1452,12 @@ export class MessagingService {
                 (entry.files ?? []).map((file) => ({ file, label: `${entry.authorName}: ${file.name}` })),
               ),
           ];
-          const { paths, skipped } = yield* this.#download(
+          const { paths, saved, skipped } = yield* this.#download(
             adapter,
             [...message.files, ...earlierFiles.map((item) => item.file)],
             staging,
           );
+          const spoken = yield* this.#voiceNoteTexts(message.files, saved);
           const given = earlierFiles.filter((item) => !skipped.has(item.file)).map((item) => item.label);
           const notGiven = earlierFiles.filter((item) => skipped.has(item.file)).map((item) => item.label);
           const missing = message.files.flatMap((file) => {
@@ -1462,7 +1469,7 @@ export class MessagingService {
             notGiven.length ? `(Files of earlier messages that were not given: ${notGiven.join(", ")})` : "",
             missing.length ? `(Files that did not arrive: ${missing.join(", ")})` : "",
           ].filter(Boolean);
-          const text = notes.length ? `${named}\n\n${notes.join("\n")}` : named;
+          const text = [named, ...spoken, notes.join("\n")].filter(Boolean).join("\n\n");
           const result = yield* this.#threads
             .receive({
               connectionId: live.record.connectionId,
@@ -1470,7 +1477,7 @@ export class MessagingService {
               platformChannelId: message.platformChannelId,
               threadKey: message.threadKey,
               isDirect: message.isDirect,
-              title: message.isDirect ? authorName : `${place} · ${named.slice(0, 80) || authorName}`,
+              title: message.isDirect ? authorName : `${place} · ${(named || spoken[0] || authorName).slice(0, 80)}`,
               text,
               sourcePaths: paths,
               origin: {
@@ -1551,6 +1558,7 @@ export class MessagingService {
     staging: string,
   ) {
     const paths: string[] = [];
+    const saved = new Map<InboundFile, string>();
     const skipped = new Map<InboundFile, string>();
     let total = 0;
     for (const [index, file] of files.entries()) {
@@ -1579,9 +1587,37 @@ export class MessagingService {
       } else {
         total += file.size;
         paths.push(downloaded.success);
+        saved.set(file, downloaded.success);
       }
     }
-    return { paths, skipped };
+    return { paths, saved, skipped };
+  });
+
+  readonly #voiceNoteTexts = Effect.fn("MessagingService.voiceNoteTexts")(function* (
+    this: MessagingService,
+    files: readonly InboundFile[],
+    saved: ReadonlyMap<InboundFile, string>,
+  ) {
+    const transcribe = this.#transcribeVoiceNote;
+    const texts: string[] = [];
+    for (const file of files) {
+      const path = file.voiceNote ? saved.get(file) : undefined;
+      if (!transcribe || !path) continue;
+      texts.push(
+        yield* transcribe(path).pipe(
+          Effect.map((transcript) =>
+            transcript.length > VOICE_NOTE_TEXT_LIMIT
+              ? `${transcript.slice(0, VOICE_NOTE_TEXT_LIMIT)}\n(The transcript is cut here. Listen to the attached file ${file.name}.)`
+              : transcript,
+          ),
+          Effect.catch((error) => {
+            this.#warn(error, "A voice note was not transcribed.");
+            return Effect.succeed(`(dani-dex could not transcribe the voice note ${file.name}.)`);
+          }),
+        ),
+      );
+    }
+    return texts;
   });
 
   readonly #promptContext = Effect.fn("MessagingService.promptContext")(function* (
