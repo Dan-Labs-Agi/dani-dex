@@ -7,7 +7,7 @@
     android:usesPermissionFlags="neverForLocation"
     tools:targetApi="s" />
   <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-  <!-- Gemini Live and the cloud apps -->
+  <!-- The cloud voices and apps -->
   <uses-permission android:name="android.permission.INTERNET" />
   <!-- The phone's microphone and speaker take over when the glasses are not connected. -->
   <uses-permission android:name="android.permission.RECORD_AUDIO" />

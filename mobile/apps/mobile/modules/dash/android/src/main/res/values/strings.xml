@@ -9,4 +9,11 @@
     <string name="dash_confirm_title">Allow this step?</string>
     <string name="dash_confirm_allow">Allow</string>
     <string name="dash_confirm_stop">Stop</string>
+    <string name="dash_widget_name">Start Dash</string>
+    <string name="dash_widget_description">Start a Dash session.</string>
+    <string name="dash_tile_active">Active</string>
+    <string name="dash_tile_inactive">Inactive</string>
+    <string name="dash_tile_name" translatable="false">Dash</string>
+    <string name="dash_sign_in_channel">Sign-in</string>
+    <string name="dash_signing_in">Signing in to ChatGPT…</string>
 </resources>

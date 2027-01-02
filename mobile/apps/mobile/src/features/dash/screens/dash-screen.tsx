@@ -1,40 +1,139 @@
+import { router } from "expo-router";
 import { Button, Typography } from "heroui-native";
+import { useThemeColor } from "heroui-native/hooks";
+import { Check } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { Linking, View } from "react-native";
+import { AppState, Linking, View } from "react-native";
 import { SettingsContent, SettingsRow, SettingsSection } from "@/features/settings/components/settings-content";
 import { SheetFormField } from "@/shared/components/sheet-form-field";
 import { haptics } from "@/shared/lib/haptics";
 import { useText } from "@/shared/lib/text";
-import { loadDashKey, removeDashKey, saveDashKey } from "../model/dash-key";
-import { dashSupported, useDashSession } from "../model/use-dash-session";
+import { chatSignedIn, chatSignIn, chatSignOut } from "../chatgpt/account";
+import { CloudBrainSection } from "../components/cloud-brain-section";
+import { SetupSection } from "../components/setup-section";
+import {
+  type DashProvider,
+  loadDashChoice,
+  loadDashKey,
+  pickProvider,
+  removeDashKey,
+  saveDashChoice,
+  saveDashKey,
+} from "../model/dash-key";
+import { dashNative, phoneControlSupported } from "../model/dash-native";
+import { dashSupported, offeredProviders, startDash, stopDash, useDashSession } from "../model/dash-session";
 
-const KEYS_PAGE = "https://aistudio.google.com/apikey";
+const PROVIDERS = {
+  chatgpt: {
+    name: "mobile.settings.dash.provider.chatgpt",
+    keys: "",
+    privacy: "mobile.settings.dash.privacyChatGpt",
+  },
+  gemini: {
+    name: "mobile.settings.dash.provider.gemini",
+    keys: "https://aistudio.google.com/apikey",
+    privacy: "mobile.settings.dash.privacy",
+  },
+  openrouter: {
+    name: "mobile.settings.dash.provider.openrouter",
+    keys: "https://openrouter.ai/settings/keys",
+    privacy: "mobile.settings.dash.privacyOpenRouter",
+  },
+} as const;
 
 const FAILURES = {
   key: "mobile.settings.dash.failure.key",
+  credit: "mobile.settings.dash.failure.credit",
+  busy: "mobile.settings.dash.failure.busy",
+  timeLimit: "mobile.settings.dash.failure.timeLimit",
   limit: "mobile.settings.dash.failure.limit",
   model: "mobile.settings.dash.failure.model",
   microphone: "mobile.settings.dash.failure.microphone",
+  denied: "mobile.settings.dash.failure.denied",
+  sharing: "mobile.settings.dash.failure.sharing",
   failed: "mobile.settings.dash.failure.failed",
 } as const;
+
+const RECONNECT_MS = 5_000;
 
 export function DashScreen() {
   const { t } = useText();
   const session = useDashSession();
-  const [stored, setStored] = useState<string | null>(null);
+  const [control, setControl] = useState(() => phoneControlSupported && dashNative?.isEnabled() === true);
+  const [provider, setProvider] = useState<DashProvider>("gemini");
+  const [keys, setKeys] = useState<Partial<Record<DashProvider, string | null>>>({});
+  const [loaded, setLoaded] = useState(false);
+  const [signedIn, setSignedIn] = useState(chatSignedIn);
+  const [signInProblem, setSignInProblem] = useState<string | null>(null);
+  // ChatGPT has an account instead of a key.
+  const stored = provider === "chatgpt" ? (signedIn && control ? "account" : null) : (keys[provider] ?? null);
   const [draft, setDraft] = useState("");
   const [storageFailed, setStorageFailed] = useState(false);
+  const [tileByHand, setTileByHand] = useState(false);
+  const [accent] = useThemeColor(["accent"]);
   const trimmed = draft.trim();
   const active = session.phase !== "idle";
 
   useEffect(() => {
-    loadDashKey().then(setStored, () => setStorageFailed(true));
+    const load = async () => {
+      const [gemini, openrouter, saved] = await Promise.all([
+        loadDashKey("gemini"),
+        loadDashKey("openrouter"),
+        loadDashChoice(),
+      ]);
+      const found = { gemini, openrouter };
+      setKeys(found);
+      setProvider(pickProvider(saved, offeredProviders, (candidate) => found[candidate] !== null));
+      setLoaded(true);
+    };
+    load().catch(() => setStorageFailed(true));
+  }, []);
+
+  // The widget and the Quick Settings tile ask for a session; it starts here once the key is read.
+  useEffect(() => {
+    if (!loaded) return;
+    const start = () => {
+      if (dashNative?.takeStartRequest() && stored) void startDash(provider, stored, control);
+    };
+    start();
+    const subscription = AppState.addEventListener("change", (next) => next === "active" && start());
+    return () => subscription.remove();
+  }, [loaded, provider, stored, control]);
+
+  // Voice alone ends with the screen. With phone control the session goes on behind other apps.
+  useEffect(
+    () => () => {
+      if (!useDashSession.getState().control) stopDash();
+    },
+    [],
+  );
+
+  // The owner turns Dash Controls on in Android's settings and comes back.
+  useEffect(() => {
+    if (!phoneControlSupported) return;
+    const subscription = AppState.addEventListener("change", (next) => {
+      if (next !== "active") return;
+      // Android connects the service a moment after the switch is turned on.
+      const until = Date.now() + RECONNECT_MS;
+      const check = () => {
+        const enabled = dashNative?.isEnabled() === true;
+        setControl(enabled);
+        if (!enabled && Date.now() < until) timer = setTimeout(check, 500);
+      };
+      clearTimeout(timer);
+      check();
+    });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    return () => {
+      clearTimeout(timer);
+      subscription.remove();
+    };
   }, []);
 
   const change = async (write: Promise<void>, next: string | null) => {
     try {
       await write;
-      setStored(next);
+      setKeys((current) => ({ ...current, [provider]: next }));
       setDraft("");
       setStorageFailed(false);
       void haptics.notification("success");
@@ -59,7 +158,7 @@ export function DashScreen() {
         <Button
           variant={active ? "secondary" : "primary"}
           isDisabled={!active && !stored}
-          onPress={() => (active ? session.stop() : stored && void session.start(stored))}
+          onPress={() => (active ? stopDash() : stored && void startDash(provider, stored, control))}
         >
           <Button.Label>{t(active ? "mobile.settings.dash.stop" : "mobile.settings.dash.start")}</Button.Label>
         </Button>
@@ -72,12 +171,86 @@ export function DashScreen() {
           </Typography.Paragraph>
         ) : null}
       </View>
-      {stored ? (
-        <SettingsSection footer={t("mobile.settings.dash.privacy")}>
+      {phoneControlSupported && control ? (
+        <SettingsSection footer={t("mobile.settings.dash.controlHint")}>
+          <SettingsRow>
+            <Typography.Paragraph>{t("mobile.settings.dash.controlOn")}</Typography.Paragraph>
+          </SettingsRow>
+        </SettingsSection>
+      ) : phoneControlSupported ? (
+        <SetupSection />
+      ) : null}
+      {offeredProviders.length > 1 ? (
+        <SettingsSection title={t("mobile.settings.dash.model")}>
+          {offeredProviders.map((candidate) => (
+            <SettingsRow
+              key={candidate}
+              disabled={active}
+              disclosure={false}
+              checked={candidate === provider}
+              trailing={candidate === provider ? <Check size={18} color={accent} /> : null}
+              onPress={() => {
+                setProvider(candidate);
+                setDraft("");
+                void saveDashChoice(candidate).catch(() => setStorageFailed(true));
+              }}
+            >
+              <Typography.Paragraph>{t(PROVIDERS[candidate].name)}</Typography.Paragraph>
+            </SettingsRow>
+          ))}
+        </SettingsSection>
+      ) : null}
+      {phoneControlSupported ? (
+        <SettingsSection footer={t("mobile.settings.dash.vaultHint")}>
+          <SettingsRow onPress={() => router.push("/settings/dash-vault")}>
+            <Typography.Paragraph>{t("mobile.settings.dash.vault")}</Typography.Paragraph>
+          </SettingsRow>
+          <SettingsRow onPress={() => dashNative?.addWidget()}>
+            <Typography.Paragraph>{t("mobile.settings.dash.addWidget")}</Typography.Paragraph>
+          </SettingsRow>
+          <SettingsRow onPress={() => void dashNative?.addTile().then((added) => setTileByHand(!added))}>
+            <Typography.Paragraph>
+              {t(tileByHand ? "mobile.settings.dash.addTileByHand" : "mobile.settings.dash.addTile")}
+            </Typography.Paragraph>
+          </SettingsRow>
+        </SettingsSection>
+      ) : null}
+      {provider === "chatgpt" ? (
+        <View className="gap-3">
+          {signInProblem ? (
+            <Typography.Paragraph accessibilityRole="alert" type="body-xs" className="px-4 text-danger-text">
+              {signInProblem}
+            </Typography.Paragraph>
+          ) : null}
+          <SettingsSection footer={t("mobile.settings.dash.privacyChatGpt")}>
+            <SettingsRow
+              disclosure={false}
+              onPress={() => {
+                setSignInProblem(null);
+                if (signedIn) {
+                  stopDash();
+                  chatSignOut();
+                  setSignedIn(false);
+                  return;
+                }
+                void chatSignIn().then((problem) => {
+                  setSignInProblem(problem);
+                  setSignedIn(chatSignedIn());
+                });
+              }}
+            >
+              <Typography.Paragraph className={signedIn ? "text-danger-text" : undefined}>
+                {t(signedIn ? "mobile.settings.dash.signOut" : "mobile.settings.dash.signIn")}
+              </Typography.Paragraph>
+            </SettingsRow>
+          </SettingsSection>
+        </View>
+      ) : stored ? (
+        <SettingsSection footer={t(PROVIDERS[provider].privacy)}>
           <SettingsRow
             onPress={() => {
-              session.stop();
-              void change(removeDashKey(), null);
+              stopDash();
+              void change(removeDashKey(provider), null);
             }}
           >
             <Typography.Paragraph className="text-danger-text">
@@ -95,17 +268,18 @@ export function DashScreen() {
             autoCorrect={false}
             secureTextEntry
             maxLength={512}
-            hint={t("mobile.settings.dash.privacy")}
+            hint={t(PROVIDERS[provider].privacy)}
             onChangeText={setDraft}
           />
-          <Button isDisabled={!trimmed} onPress={() => void change(saveDashKey(trimmed), trimmed)}>
+          <Button isDisabled={!trimmed} onPress={() => void change(saveDashKey(provider, trimmed), trimmed)}>
             <Button.Label>{t("mobile.settings.dash.saveKey")}</Button.Label>
           </Button>
-          <Button variant="ghost" onPress={() => void Linking.openURL(KEYS_PAGE).catch(() => undefined)}>
+          <Button variant="ghost" onPress={() => void Linking.openURL(PROVIDERS[provider].keys).catch(() => undefined)}>
             <Button.Label>{t("mobile.settings.dash.getKey")}</Button.Label>
           </Button>
         </View>
       )}
+      {phoneControlSupported ? <CloudBrainSection control={control} /> : null}
     </SettingsContent>
   );
 }

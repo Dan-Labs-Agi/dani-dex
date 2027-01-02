@@ -13,3 +13,13 @@ android {
     versionName '1.0.0'
   }
 }
+
+dependencies {
+  // The headless task that keeps JavaScript running behind other apps is a React Native API.
+  implementation 'com.facebook.react:react-android'
+}
+
+dependencies {
+  // ChatGPT streams the screen as video. The same WebRTC build react-native-webrtc brings.
+  implementation 'org.jitsi:webrtc:155.+'
+}

@@ -15,7 +15,7 @@ export const mentionsPlaceholder = (text: string): boolean => /\{\{\s*vault/i.te
 export function placeholderHint(entries: ReadonlyArray<readonly [id: string, label: string]>): string {
   if (!entries.length) return "";
   return (
-    "\n\nSaved secrets. Never type a password, PIN or code yourself. To fill one, use input_text " +
+    "\n\nSaved secrets. Never type a password, PIN or code yourself. To fill one, use type_text " +
     "with exactly its placeholder and nothing else:\n" +
     entries.map(([id, label]) => `- ${placeholderOf(id)}: ${label}`).join("\n")
   );

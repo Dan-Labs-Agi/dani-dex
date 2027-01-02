@@ -2,6 +2,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SHORT_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <queries>
         <intent>
@@ -27,7 +30,11 @@
         <service
             android:name="com.dash.control.DashSessionService"
             android:exported="false"
-            android:foregroundServiceType="microphone" />
+            android:foregroundServiceType="microphone|mediaProjection|specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Carries out a task the owner asked for by operating the phone" />
+        </service>
         <activity
             android:name="com.dash.agent.ConfirmActivity"
             android:excludeFromRecents="true"
@@ -35,5 +42,34 @@
             android:launchMode="singleInstance"
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <!-- Not exported: only the widget and tile may start a session, never another app or a link. -->
+        <activity
+            android:name="com.dash.StartDashActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <receiver
+            android:name="com.dash.StartWidget"
+            android:exported="false"
+            android:label="@string/dash_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/dash_start_widget" />
+        </receiver>
+        <service
+            android:name="com.dash.StartTile"
+            android:exported="true"
+            android:icon="@drawable/dash_notification_cursor"
+            android:label="@string/dash_tile_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true" />
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name="com.dash.chat.SignInService"
+            android:exported="false"
+            android:foregroundServiceType="shortService" />
     </application>
 </manifest>

@@ -37,7 +37,7 @@ function failureStatus(error: unknown): ScanStatus {
   return "failed";
 }
 
-/** Scans for glasses and lists what Bluetooth really heard. Dani glasses connect from here. */
+/** Scans for glasses and lists what Bluetooth really heard. The user connects to one of them here. */
 export function GlassesScanSection({ glasses }: { glasses: GlassesController }) {
   const { t } = useText();
   const [status, setStatus] = useState<ScanStatus>("idle");
@@ -78,8 +78,8 @@ export function GlassesScanSection({ glasses }: { glasses: GlassesController }) 
               {" · "}
               {t("mobile.settings.glasses.scan.signal", { rssi: device.rssi })}
             </Typography.Paragraph>
-            {device.kind === "dani" && !connected ? (
-              <Button size="sm" onPress={() => void glasses.toggleConnect()}>
+            {!connected ? (
+              <Button size="sm" onPress={() => void glasses.connectTo(device.address)}>
                 <Button.Label>{t("mobile.settings.glasses.connect")}</Button.Label>
               </Button>
             ) : null}

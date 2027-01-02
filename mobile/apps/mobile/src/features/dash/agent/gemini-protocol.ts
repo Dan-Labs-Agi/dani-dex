@@ -147,10 +147,10 @@ export function tools(voice: boolean) {
   ];
 }
 
-export const createSession = (voice: boolean) => ({
+export const createSession = (voice: boolean, extra = "") => ({
   model: SESSION_MODEL,
   store: false,
-  system_instruction: instructions(voice),
+  system_instruction: instructions(voice) + extra,
   tools: tools(voice),
   generation_config: { thinking_level: "low", speech_config: [{ voice: "Fola", language: "en-US" }] },
 });

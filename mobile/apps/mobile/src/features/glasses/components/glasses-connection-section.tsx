@@ -14,7 +14,7 @@ function statusText(t: MobileTranslate, state: GlassesState | null): string {
       ? t("mobile.settings.glasses.status.speaking")
       : t("mobile.settings.glasses.status.listening");
   }
-  if (state.liveState === "connecting") return t("mobile.settings.glasses.status.connectingGemini");
+  if (state.liveState === "connecting") return t("mobile.settings.glasses.status.connectingVoice");
   if (state.glassesConnected) {
     return state.glassesName
       ? t("mobile.settings.glasses.status.connected", {

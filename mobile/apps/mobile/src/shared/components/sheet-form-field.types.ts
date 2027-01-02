@@ -3,6 +3,8 @@ import type { TextInputProps } from "react-native";
 
 export interface SheetFormFieldProps {
   autoCapitalize?: TextInputProps["autoCapitalize"];
+  autoComplete?: TextInputProps["autoComplete"];
+  importantForAutofill?: TextInputProps["importantForAutofill"];
   autoCorrect?: boolean;
   autoFocus?: boolean;
   editable?: boolean;

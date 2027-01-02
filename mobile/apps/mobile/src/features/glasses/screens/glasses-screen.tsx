@@ -6,9 +6,11 @@ import { GlassesBackgroundSection } from "../components/glasses-background-secti
 import { GlassesCloudSection } from "../components/glasses-cloud-section";
 import { GlassesConnectionSection } from "../components/glasses-connection-section";
 import { GlassesGeminiSection } from "../components/glasses-gemini-section";
+import { GlassesKeysSection } from "../components/glasses-keys-section";
 import { GlassesLogSection } from "../components/glasses-log-section";
 import { GlassesScanSection } from "../components/glasses-scan-section";
 import { GlassesTestSection } from "../components/glasses-test-section";
+import { GlassesVoiceSection } from "../components/glasses-voice-section";
 import { glassesSupported } from "../glasses-native";
 import { useGlasses } from "../model/use-glasses";
 
@@ -16,8 +18,8 @@ const CHIEF = require("../../../../assets/chief/dani-chief.webp");
 
 /**
  * Connects the phone to the Dani glasses. The glasses are a Bluetooth microphone and speaker: the
- * `DaniDexGlasses` native module and its foreground service do the work, and this screen is the
- * remote that shows its state.
+ * glasses service in `../service` does the work, kept running by the `DaniDexGlasses` native module's
+ * foreground service, and this screen is the remote that shows its state.
  */
 export function GlassesScreen() {
   const { t } = useText();
@@ -37,6 +39,8 @@ export function GlassesScreen() {
       <GlassesConnectionSection glasses={glasses} />
       <GlassesScanSection glasses={glasses} />
       <GlassesGeminiSection glasses={glasses} />
+      <GlassesVoiceSection glasses={glasses} />
+      <GlassesKeysSection glasses={glasses} />
       <GlassesCloudSection glasses={glasses} />
       <GlassesBackgroundSection glasses={glasses} />
       <GlassesTestSection glasses={glasses} />
