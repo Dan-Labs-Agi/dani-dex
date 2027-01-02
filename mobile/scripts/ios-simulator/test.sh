@@ -51,26 +51,30 @@ if [[ -d "$framework" ]]; then
   xcrun simctl spawn "$device" "$OUTPUT/.phone-control" "$(cd "$framework" && pwd)"
 fi
 
-running() { xcrun simctl spawn "$device" launchctl list | grep -q "UIKitApplication:$ID"; }
+# Read all of the list first: grep -q closes the pipe early, and that looks like an app that stopped.
+running() { grep -q "UIKitApplication:$ID" <<<"$(xcrun simctl spawn "$device" launchctl list)"; }
 
 xcrun simctl install "$device" "$APP"
 for start in first second; do
   echo "--- The $start start"
   xcrun simctl launch "$device" "$ID"
   shown=false
-  for _ in $(seq 1 40); do
+  since=$SECONDS
+  # A virtual Mac is slow, above all for the first start.
+  while ((SECONDS - since < 240)); do
     sleep 3
     running || fail "The app stopped after its $start start."
     xcrun simctl io "$device" screenshot "$OUTPUT/$start-start.png" >/dev/null 2>&1
     # Not Vision: it fails on the virtual Macs of GitHub. Mode 11 finds text anywhere in the picture.
     tesseract "$OUTPUT/$start-start.png" - --psm 11 2>/dev/null | grep -v '^[[:space:]]*$' \
       >"$OUTPUT/$start-start.txt" || true
+    echo "$((SECONDS - since)) s: $(paste -sd '|' "$OUTPUT/$start-start.txt")"
     if grep -qi "$TEXT" "$OUTPUT/$start-start.txt" && grep -qi "$BUTTON" "$OUTPUT/$start-start.txt"; then
       shown=true
       break
     fi
   done
-  echo "On the screen:"
+  echo "On the screen after $((SECONDS - since)) seconds:"
   cat "$OUTPUT/$start-start.txt"
   $shown || fail "The sign-in screen did not come up after the $start start."
   # Code that runs a moment later can still stop the app.
