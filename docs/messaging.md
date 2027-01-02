@@ -195,7 +195,11 @@ the WhatsApp Orchestrator is deleted with its conversations, as for Slack.
 ## What happens in WhatsApp
 
 - A direct chat is one conversation. In a group, a mention of the number starts a conversation, and
-  a reply to a message of it continues it without a mention. Other messages of the group start nothing.
+  a reply to a message of it continues it without a mention. On your personal number, you can also
+  write `/dani <request>` in a group you allowed to write. This starts a group conversation and the
+  answer is visible to everyone in the group. Reply to its post to continue, approve (`1`), deny (`2`) or
+  `stop`. Read-only groups and other ordinary messages do not
+  start a conversation.
 - 👀 on your message means it arrived. "Working on it…" is replaced by the answer within 15 minutes;
   later, the answer is a new message. ✅ (done), ❌ (failed) or 🫡 (stopped) on your message shows the end.
 - An answer or a post that mentions a person as `@<user ID>` (the phone number) pings that person. An
@@ -203,7 +207,10 @@ the WhatsApp Orchestrator is deleted with its conversations, as for Slack.
 - Personal WhatsApp has no buttons. An approval ends with "Reply 1 to approve or 2 to deny." Only the
   person who wrote the request can answer it. `stop` stops the request.
 - Short messages that one person sends within 1.5 seconds become one request.
-- Files up to 64 MB go both ways. A voice message arrives as an audio file.
+- Files up to 64 MB go both ways. A voice message arrives as an audio file, and dani-dex adds its
+  words to the request. It uses the voice model that is selected for dictation. If no model is ready,
+  the agent gets the audio file and a note that there is no transcript. A voice message cannot approve,
+  deny or stop a request. dani-dex does not transcribe a forwarded voice message.
 - A message that arrives while dani-dex is off waits on WhatsApp's servers and arrives when the number
   connects again. dani-dex answers messages up to one day old.
 

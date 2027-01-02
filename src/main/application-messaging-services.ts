@@ -11,6 +11,7 @@ import { runCauseEffect } from "../backend/effect-boundary";
 import { dataFilePath } from "../backend/files/data-file-path";
 import { DiscordConnectFailed, toDiscordConnectFailed } from "../backend/messaging/discord/discord-connect";
 import { discordDriver } from "../backend/messaging/discord/discord-driver";
+import type { VoiceNoteTranscriber } from "../backend/messaging/messaging-inbound-files";
 import { MessagingOperationFailed, MessagingService } from "../backend/messaging/messaging-service";
 import { SlackConnectFailed, toSlackConnectFailed } from "../backend/messaging/slack/slack-connect";
 import { slackDriver } from "../backend/messaging/slack/slack-driver";
@@ -42,6 +43,7 @@ interface MessagingServicesContext {
   readHostId: () => string | null;
   issueGitHubRoute: (hostId: string) => Effect.Effect<string, RemoteWorkflowError>;
   openLink: (url: string) => Promise<void>;
+  transcribeVoiceNote: VoiceNoteTranscriber;
 }
 
 export async function createMessagingServices({
@@ -55,6 +57,7 @@ export async function createMessagingServices({
   readHostId,
   issueGitHubRoute,
   openLink,
+  transcribeVoiceNote,
 }: MessagingServicesContext): Promise<{ messaging: MessagingService; signalIngress: SignalIngress }> {
   const messagingCredentials = new MessagingCredentialStore(
     dataFilePath(app.getPath("userData"), MESSAGING_CREDENTIAL_FILE),
@@ -131,6 +134,7 @@ export async function createMessagingServices({
     ingress: signalIngress,
     whatsapp,
     sidebar: sidebarLayout,
+    transcribeVoiceNote,
     slackApp: {
       authorize: (input) =>
         Effect.suspend(() => {

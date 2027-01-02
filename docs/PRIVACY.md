@@ -1835,11 +1835,14 @@ restrict or block a number that it sees as automated.
   senders.
 - **Read from WhatsApp.** WhatsApp gives a linked device every message of the account. dani-dex reads
   only the owner's own "Message yourself" chat, direct messages of the contacts the owner allowed, and
-  the groups the owner allowed, where a request starts only from a mention of the number or a reply in
-  a conversation that an agent answers. Every other chat is dropped when it arrives and is not stored.
+  the groups the owner allowed, where a request starts only from a mention of the number, a reply in
+  a conversation that an agent answers, or the owner's `/dani <request>` message. Every other chat is dropped when it arrives and is not stored.
   When a device links, WhatsApp sends it a first part of the account's history; dani-dex keeps from it
   only contact names and the phone forms of contacts, in memory, and drops the messages. It does not
   ask WhatsApp for the full or recent history.
+- **Voice messages.** dani-dex turns a voice message of an allowed sender into text with the voice
+  model that is selected for dictation. A local model keeps the audio on the host. A cloud model sends
+  the audio to its provider with your own API key. The agent gets the text and the audio file.
 - **Given to the WhatsApp Orchestrator.** Every new WhatsApp request goes first to the orchestrator
   agent, which runs on its provider like any other agent and passes the work to a teammate with the
   facts it needs.

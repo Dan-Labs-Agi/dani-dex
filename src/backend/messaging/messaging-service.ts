@@ -1,8 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { mkdir, rm } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { rm } from "node:fs/promises";
+import { join } from "node:path";
 import { DISCORD_ORCHESTRATOR_AVATAR } from "@dani-dex/contracts/discord-app";
-import { ATTACHMENT_LIMITS, INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import type {
   AddMessagingOrchestratorInput,
   AddTelegramOrchestratorInput,
@@ -44,6 +43,7 @@ import type { SidebarLayoutStore } from "../stores/sidebar-layout-store";
 import { type DiscordAppPort, DiscordConnect, type DiscordConnectFailed } from "./discord/discord-connect";
 import { discordOrchestratorMemories, discordOrchestratorProfile } from "./discord/discord-orchestrator";
 import { matchesHistoryFilter } from "./messaging-history-store";
+import { downloadInboundFiles, type VoiceNoteTranscriber, voiceNoteTexts } from "./messaging-inbound-files";
 import { mentionNames, withMentionNames } from "./messaging-mentions";
 import { QUIET_ANSWER } from "./messaging-prompt";
 import { MessagingStatusPosts, type PendingFinal, type StatusPost, type StopButton } from "./messaging-status-posts";
@@ -65,7 +65,6 @@ import {
   DiscordApiError,
   type HistoryFilter,
   type InboundAction,
-  type InboundFile,
   type InboundMessage,
   type IngressAnswer,
   type IngressDelivery,
@@ -143,6 +142,7 @@ export interface MessagingServiceOptions {
   whatsapp?: WhatsAppRuntime;
   sidebar?: Pick<SidebarLayoutStore, "getSnapshot" | "mutate" | "removeAgent">;
   statusPath?: string;
+  transcribeVoiceNote?: VoiceNoteTranscriber;
 }
 
 interface LiveConnection {
@@ -191,6 +191,7 @@ export class MessagingService {
   readonly #credentials: MessagingCredentials;
   readonly #drivers: ReadonlyMap<MessagingPlatform, MessagingDriver>;
   readonly #downloadsRoot: string;
+  readonly #transcribeVoiceNote: VoiceNoteTranscriber | null;
   readonly #live = new Map<string, LiveConnection>();
   readonly #transportWaiters = new Map<string, Set<() => void>>();
   readonly #transportDeadlines = new Map<string, number>();
@@ -223,6 +224,7 @@ export class MessagingService {
     this.#credentials = options.credentials;
     this.#drivers = new Map(options.drivers.map((driver) => [driver.platform, driver]));
     this.#downloadsRoot = options.downloadsRoot;
+    this.#transcribeVoiceNote = options.transcribeVoiceNote ?? null;
     this.#ingress = options.ingress ?? null;
     this.#connect = options.ingress && options.slackApp ? new SlackConnect(options.slackApp) : null;
     this.#discordConnect = options.ingress && options.discordApp ? new DiscordConnect(options.discordApp) : null;
@@ -1163,8 +1165,8 @@ export class MessagingService {
       },
       message: (message) => {
         const receive = this.#receive(live, message);
-        if (record.platform !== "slack") return this.#dispatch(receive);
-        const key = `slack-inbound:${JSON.stringify([record.connectionId, message.platformChannelId, message.threadKey])}`;
+        if (record.platform !== "slack" && record.platform !== "whatsapp") return this.#dispatch(receive);
+        const key = `${record.platform}-inbound:${JSON.stringify([record.connectionId, message.platformChannelId, message.threadKey])}`;
         this.#dispatch(this.#serial(key, receive));
       },
       action: (action) => this.#dispatch(this.#action(live, action)),
@@ -1446,11 +1448,10 @@ export class MessagingService {
                 (entry.files ?? []).map((file) => ({ file, label: `${entry.authorName}: ${file.name}` })),
               ),
           ];
-          const { paths, skipped } = yield* this.#download(
-            adapter,
-            [...message.files, ...earlierFiles.map((item) => item.file)],
-            staging,
-          );
+          const warn = this.#warn.bind(this);
+          const wanted = [...message.files, ...earlierFiles.map((item) => item.file)];
+          const { paths, saved, skipped } = yield* downloadInboundFiles(adapter, wanted, staging, warn);
+          const spoken = yield* voiceNoteTexts(this.#transcribeVoiceNote, message.files, saved, warn);
           const given = earlierFiles.filter((item) => !skipped.has(item.file)).map((item) => item.label);
           const notGiven = earlierFiles.filter((item) => skipped.has(item.file)).map((item) => item.label);
           const missing = message.files.flatMap((file) => {
@@ -1462,7 +1463,7 @@ export class MessagingService {
             notGiven.length ? `(Files of earlier messages that were not given: ${notGiven.join(", ")})` : "",
             missing.length ? `(Files that did not arrive: ${missing.join(", ")})` : "",
           ].filter(Boolean);
-          const text = notes.length ? `${named}\n\n${notes.join("\n")}` : named;
+          const text = [named, ...spoken, notes.join("\n")].filter(Boolean).join("\n\n");
           const result = yield* this.#threads
             .receive({
               connectionId: live.record.connectionId,
@@ -1470,7 +1471,7 @@ export class MessagingService {
               platformChannelId: message.platformChannelId,
               threadKey: message.threadKey,
               isDirect: message.isDirect,
-              title: message.isDirect ? authorName : `${place} · ${named.slice(0, 80) || authorName}`,
+              title: message.isDirect ? authorName : `${place} · ${(named || spoken[0] || authorName).slice(0, 80)}`,
               text,
               sourcePaths: paths,
               origin: {
@@ -1543,46 +1544,6 @@ export class MessagingService {
     const id = this.#threads.store.connection(record.connectionId)?.orchestratorAgentId ?? null;
     return id && this.#agents.listAgents().some((agent) => agent.id === id) ? id : null;
   }
-
-  readonly #download = Effect.fn("MessagingService.download")(function* (
-    this: MessagingService,
-    adapter: MessagingAdapter,
-    files: readonly InboundFile[],
-    staging: string,
-  ) {
-    const paths: string[] = [];
-    const skipped = new Map<InboundFile, string>();
-    let total = 0;
-    for (const [index, file] of files.entries()) {
-      if (paths.length >= INPUT_LIMITS.attachments) {
-        skipped.set(file, `more than ${INPUT_LIMITS.attachments} files`);
-        continue;
-      }
-      if (file.size > ATTACHMENT_LIMITS.fileBytes || total + file.size > ATTACHMENT_LIMITS.totalBytes) {
-        skipped.set(file, "too large");
-        continue;
-      }
-      const downloaded = yield* Effect.result(
-        Effect.gen(function* () {
-          yield* messagingIo(() => mkdir(join(staging, String(index)), { recursive: true, mode: 0o700 }));
-          const destination = join(staging, String(index), basename(file.name) || "file");
-          yield* adapter
-            .download(file, destination, Math.min(ATTACHMENT_LIMITS.fileBytes, ATTACHMENT_LIMITS.totalBytes - total))
-            .pipe(toMessagingOperationFailed);
-          return destination;
-        }),
-      );
-      if (Result.isFailure(downloaded)) {
-        const cause = downloaded.failure.cause;
-        skipped.set(file, tooLarge(cause) ? "too large" : "the download failed; the sender can send it again");
-        this.#warn(cause, "A messaging file did not download.");
-      } else {
-        total += file.size;
-        paths.push(downloaded.success);
-      }
-    }
-    return { paths, skipped };
-  });
 
   readonly #promptContext = Effect.fn("MessagingService.promptContext")(function* (
     this: MessagingService,
@@ -2394,15 +2355,6 @@ export class MessagingService {
       ...(code ? { code } : {}),
     });
   }
-}
-
-function tooLarge(cause: unknown): boolean {
-  if (!(cause instanceof Error)) return false;
-  return (
-    (isDynamicRecord(cause) && cause.code === "too_large") ||
-    cause.message === "file_too_large" ||
-    cause.message.endsWith("file is too big")
-  );
 }
 
 function integrationsSection(layout: SidebarLayoutSnapshot): SidebarSection | undefined {
