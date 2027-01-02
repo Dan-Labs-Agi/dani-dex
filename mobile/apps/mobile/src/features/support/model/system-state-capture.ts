@@ -9,6 +9,7 @@ const MEMORY_WARNING_GAP_MS = 60_000;
 const GB = 1024 ** 3;
 
 let installed = false;
+let started = false;
 let last = "";
 let lastMemoryWarning = 0;
 
@@ -53,12 +54,21 @@ async function logState(): Promise<void> {
   supportLog.add(notifications === "denied" ? "warn" : "info", "app", text);
 }
 
+/**
+ * Call this when the loading screen is gone. On iOS the permission checks block the queue that also
+ * reads the saved session and settings, so an earlier check can hold the app on that screen.
+ */
+export function startSystemState(): void {
+  if (started) return;
+  started = true;
+  requestIdleCallback(() => void logState().catch(() => undefined));
+}
+
 export function installSystemState(): void {
   if (installed) return;
   installed = true;
-  requestIdleCallback(() => void logState().catch(() => undefined));
   AppState.addEventListener("change", (state) => {
-    if (state === "active") void logState().catch(() => undefined);
+    if (started && state === "active") void logState().catch(() => undefined);
   });
   AppState.addEventListener("memoryWarning", () => {
     const now = Date.now();
