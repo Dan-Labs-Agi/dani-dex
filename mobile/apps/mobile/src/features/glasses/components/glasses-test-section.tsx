@@ -10,7 +10,7 @@ import { useText } from "@/shared/lib/text";
 import { glassesNative } from "../glasses-native";
 import type { GlassesController } from "../model/use-glasses";
 
-const VOLUMES = [25, 50, 75, 100];
+const VOLUMES = [0, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 100];
 const SAY_MAX_LENGTH = 500;
 
 /** Checks of the link: the microphone level, a beep, speech through the speaker and the volume. */
@@ -36,7 +36,32 @@ export function GlassesTestSection({ glasses }: { glasses: GlassesController }) 
         <View className="h-2 overflow-hidden rounded-full bg-grouped-border">
           <View className="h-2 rounded-full bg-accent" style={{ width: `${connected ? glasses.level : 0}%` }} />
         </View>
+        {connected && glasses.stats ? (
+          <Typography type="body-xs" className="text-grouped-secondary">
+            {t("mobile.settings.glasses.tests.stats", {
+              received: glasses.stats.micPackets,
+              lost: glasses.stats.micLost,
+              dropped: glasses.stats.speakerDropped,
+              mtu: glasses.stats.mtu,
+            })}
+          </Typography>
+        ) : null}
+        {glasses.state?.lastEvent ? (
+          <Typography type="body-xs" className="text-grouped-secondary">
+            {glasses.state.lastEvent}
+          </Typography>
+        ) : null}
       </View>
+      <SettingsRow
+        disabled={!connected}
+        disclosure={false}
+        onPress={() => {
+          void haptics.selection();
+          void glassesNative?.ping();
+        }}
+      >
+        <Typography.Paragraph>{t("mobile.settings.glasses.tests.ping")}</Typography.Paragraph>
+      </SettingsRow>
       <SettingsRow
         disabled={!connected}
         disclosure={false}

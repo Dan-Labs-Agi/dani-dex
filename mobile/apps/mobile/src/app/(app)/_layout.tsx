@@ -16,6 +16,7 @@ import { MermaidRendererHost } from "@/features/chat/components/mermaid-renderer
 import { OutboxProvider } from "@/features/chat/context/outbox-context";
 import { QueuedMessagesProvider } from "@/features/chat/context/queued-messages-context";
 import { requestComposerText } from "@/features/chat/model/composer-requests";
+import { useDashStartRequest } from "@/features/dash/model/use-dash-start-request";
 import { setLiveActivityNavigator } from "@/features/live-activity/model/live-activity-link";
 import { HomeOnboardingProvider, useHomeOnboarding } from "@/features/onboarding/context/home-onboarding-context";
 import type { NotificationTarget } from "@/features/push-notifications/push-notifications-native.types";
@@ -276,6 +277,7 @@ function AuthenticatedStack() {
     [targetSources],
   );
   useNotificationTaps(openTarget, onScreen);
+  useDashStartRequest();
 
   return (
     <Stack

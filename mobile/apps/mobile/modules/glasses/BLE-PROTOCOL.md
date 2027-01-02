@@ -44,7 +44,7 @@ notifications on CTRL first, then MIC** (write `0x0001` to each one's 0x2902 des
 - Samples in a packet = 2 × (packet length − 5). From the glasses this is 320 samples (20 ms) per packet.
 - Because every packet carries the codec state, each one decodes on its own. A lost packet costs 20 ms of audio, not the rest of the stream.
 - To send audio, encode with a running encoder state and put the state *before* each chunk in the header. Recommended: 320 samples (165 bytes) per packet.
-- The ADPCM tables and bit order are the standard IMA/DVI ones, the same as Python's `audioop.lin2adpcm`. A Kotlin implementation is in `android/src/main/java/run/openbot/glasses/Audio.kt`, and C in `firmware/main/main.cpp`.
+- The ADPCM tables and bit order are the standard IMA/DVI ones, the same as Python's `audioop.lin2adpcm`. A TypeScript implementation is in `apps/mobile/src/features/glasses/service/audio.ts`, and C in `firmware/main/main.cpp`.
 
 **Gaps (`seq` jumping)** mean lost packets: fill the missing audio with silence.
 

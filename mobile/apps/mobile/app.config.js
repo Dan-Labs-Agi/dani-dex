@@ -20,6 +20,13 @@ const hasClientForPackage = (file, packageName) => {
   }
 };
 
+// Control of other apps on iOS 27, for builds that go directly to a phone (`ios-control` in
+// eas.json). Without the variable, the config has no trace of it.
+const PHONE_CONTROL_PLUGIN = [
+  "./plugins/with-phone-control",
+  { targetName: "DaniDexPhoneTunnel", bundleIdentifier: "run.openbot.mobile.PhoneTunnel" },
+];
+
 /** @param {{ config: import('expo/config').ExpoConfig }} context */
 module.exports = ({ config }) => {
   // Personal builds (scripts/build-android-apk.ps1): drop the owner and project id that app.json
@@ -35,6 +42,9 @@ module.exports = ({ config }) => {
       ...withoutOwner,
       extra: { ...config.extra, eas: projectId ? { ...eas, projectId } : eas },
     };
+  }
+  if (process.env.DANI_IOS_PHONE_CONTROL === "1") {
+    config = { ...config, plugins: [...(config.plugins ?? []), PHONE_CONTROL_PLUGIN] };
   }
   const path = join(__dirname, GOOGLE_SERVICES_FILE);
   if (existsSync(path) && hasClientForPackage(path, config.android?.package)) {

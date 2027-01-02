@@ -1,0 +1,25 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'run.openbot'
+version = '1.0.0'
+
+android {
+  namespace "com.dash"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+dependencies {
+  // The headless task that keeps JavaScript running behind other apps is a React Native API.
+  implementation 'com.facebook.react:react-android'
+}
+
+dependencies {
+  // ChatGPT streams the screen as video. The same WebRTC build react-native-webrtc brings.
+  implementation 'org.jitsi:webrtc:155.+'
+}

@@ -18,13 +18,16 @@
           "NSAllowsLocalNetworking": true
         },
         "ITSAppUsesNonExemptEncryption": false,
-        "UIBackgroundModes": ["fetch"],
-        "BGTaskSchedulerPermittedIdentifiers": ["run.openbot.mobile.refresh"]
+        "UIBackgroundModes": ["fetch", "processing", "bluetooth-central", "audio"],
+        "NSAlarmKitUsageDescription": "Allow Dani to set alarms that you ask for.",
+        "NSBluetoothAlwaysUsageDescription": "Allow Dani Dex to use Bluetooth to connect to your Dani glasses.",
+        "BGTaskSchedulerPermittedIdentifiers": ["run.openbot.mobile.refresh", "run.openbot.mobile.dash.*"]
       },
       "icon": "./assets/icons/app-icon.icon"
     },
     "android": {
       "package": "dev.danlab.dani",
+      "scheme": "run.openbot.signin",
       "icon": "./assets/icons/app-icon.png",
       "adaptiveIcon": {
         "foregroundImage": "./assets/icons/android-adaptive-eyes.png",
@@ -235,6 +238,7 @@
           "microphonePermission": "Allow Dani Dex to use the microphone to dictate messages."
         }
       ],
+      ["./plugins/with-dash-widget", { "targetName": "ExpoWidgetsTarget" }],
       [
         "expo-widgets",
         {

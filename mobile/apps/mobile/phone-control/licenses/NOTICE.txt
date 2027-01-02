@@ -1,0 +1,24 @@
+Phone control for Dani Dex
+
+PhoneControl.framework and the DaniDexPhoneTunnel extension contain software from these projects:
+
+- cell-use, in the revision of skydive-ios that build.sh pins. Copyright 2026 Raynan Wuyep and
+  cell-use contributors. Apache License 2.0: cell-use-LICENSE.txt, cell-use-NOTICE.txt and
+  cell-use-THIRD_PARTY_NOTICES.md. https://github.com/JuanQuenga/skydive-ios
+- Device Hub iOS, copyright its contributors. MIT License: DeviceHub-MIT.txt and
+  DeviceHub-THIRD_PARTY_NOTICES.md. https://github.com/JaviSoto/device-hub-ios
+- idevice, copyright Jackson Coxson and contributors. MIT License: idevice-MIT.txt.
+  https://github.com/jkcoxson/idevice
+- The Swift packages in DeviceHub-Swift-packages.md.
+- The Rust crates in Rust-crates.txt. The build writes that file into the framework.
+
+Changes made for Dani Dex to the cell-use sources:
+
+- CellUseConnection.swift has one extension added at its end, which sends single commands
+  (overlay/CellUseConnection+Commands.swift).
+- quick-launch.rs is replaced by overlay/app-launch.rs. It opens the app with the bundle identifier
+  that the caller gives, not one of three fixed apps.
+- The three files in tunnel/ other than PacketTunnelProvider.swift are unchanged copies.
+
+No artwork, name or trademark of Skydive or OpenAI is used. There is no affiliation with these
+projects or with Apple.

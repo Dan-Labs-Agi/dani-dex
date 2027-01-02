@@ -18,6 +18,8 @@ const config: KnipConfig = {
     "src/main/dani-account.ts": ["exports"],
     "apps/dani-account/src/remote.ts": ["exports"],
     "package.json": ["catalog"],
+    // The phone app has its own package.json and lockfile, which knip does not read.
+    "mobile/apps/mobile/plugins/*.test.ts": ["unlisted"],
     // The media routes of the first credit design stay for the media gateway work.
     "apps/auth-api/src/server/media-upstream*.ts": ["files", "exports", "types"],
   },

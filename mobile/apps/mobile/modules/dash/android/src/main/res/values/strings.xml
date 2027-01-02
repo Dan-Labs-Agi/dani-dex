@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dash_name" translatable="false">Dash Controls</string>
+    <string name="dash_access">During a session, Dash reads the focused window, takes pictures of the screen, taps, swipes and edits text on your behalf. Return to Dani Dex and tap Stop to end control.</string>
+    <string name="dash_connecting" tools:ignore="TypographyEllipsis" xmlns:tools="http://schemas.android.com/tools">Connecting...</string>
+    <string name="dash_voice_greeting">"Let's go!"</string>
+    <string name="dash_session_active">Dash is active</string>
+    <string name="dash_session_stop">Tap to stop control</string>
+    <string name="dash_confirm_title">Allow this step?</string>
+    <string name="dash_confirm_allow">Allow</string>
+    <string name="dash_confirm_stop">Stop</string>
+    <string name="dash_widget_name">Start Dash</string>
+    <string name="dash_widget_description">Start a Dash session.</string>
+    <string name="dash_tile_active">Active</string>
+    <string name="dash_tile_inactive">Inactive</string>
+    <string name="dash_tile_name" translatable="false">Dash</string>
+    <string name="dash_sign_in_channel">Sign-in</string>
+    <string name="dash_signing_in">Signing in to ChatGPT…</string>
+</resources>

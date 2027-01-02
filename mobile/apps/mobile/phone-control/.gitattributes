@@ -1,0 +1,2 @@
+# build.sh and its sources run on a Mac, also when EAS gets them from a Windows checkout.
+* text=auto eol=lf

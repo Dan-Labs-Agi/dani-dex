@@ -12,7 +12,7 @@ import type { GlassesController } from "../model/use-glasses";
 
 const FIELD_MAX_LENGTH = 512;
 
-/** The Gemini key, model and voice, and the button that starts a Gemini Live session. */
+/** The Gemini key, model and voice, and the button that starts a conversation. */
 export function GlassesGeminiSection({ glasses }: { glasses: GlassesController }) {
   const { t } = useText();
   const { theme } = useUniwind();
@@ -25,7 +25,9 @@ export function GlassesGeminiSection({ glasses }: { glasses: GlassesController }
   const shownModel = model ?? state?.model ?? "";
   const shownVoice = voice ?? state?.voice ?? "";
   const dirty = key.trim() !== "" || model !== null || voice !== null;
-  const hasKey = state?.hasApiKey === true || key.trim() !== "";
+  const hasKey = state?.hasApiKey === true || state?.hasOpenAiKey === true || key.trim() !== "";
+  // A Gemini key wins. The OpenAI key, saved below, is used without one.
+  const openAi = state?.hasOpenAiKey === true && state.hasApiKey === false && key.trim() === "";
   const liveState = state?.liveState ?? "off";
 
   const saveForm = async () => {
@@ -171,10 +173,12 @@ export function GlassesGeminiSection({ glasses }: { glasses: GlassesController }
         >
           <Button.Label>
             {liveState === "ready"
-              ? t("mobile.settings.glasses.gemini.stop")
+              ? t("mobile.settings.glasses.voice.end")
               : liveState === "connecting"
                 ? t("mobile.settings.glasses.gemini.connecting")
-                : t("mobile.settings.glasses.gemini.start")}
+                : openAi
+                  ? t("mobile.settings.glasses.gemini.startOpenAi")
+                  : t("mobile.settings.glasses.gemini.start")}
           </Button.Label>
         </Button>
         {error ? (

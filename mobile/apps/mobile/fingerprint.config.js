@@ -7,7 +7,7 @@
 // `@dani-dex/team-client` reaches the extension with the next build.
 //
 // A config plugin copies the Notification Service Extension source (`plugins/notification-service`),
-// the App Intents of the shortcuts (`plugins/shortcuts`)
+// the App Intents of the shortcuts (`plugins/shortcuts`), the Dash button (`plugins/dash-widget`)
 // and the notification sounds (`assets/sounds`) into the native project, and the build puts the update
 // signing certificate (`certs`) into the binary. The fingerprint hashes the plugin files and the app
 // config, but not the files that they name, so these folders are listed here. Without them, a change
@@ -19,18 +19,35 @@
 //
 // `pod install` downloads sherpa-onnx into `modules/speech/ios/vendor/`, after EAS has already hashed the
 // project, so the build would hash a different tree. The podspec pins the archive's SHA-256 and is hashed.
+// The same holds for the wake-word model in `modules/glasses/ios/vendor/`.
+//
+// A build with phone control has `PhoneControl.framework`, which EAS builds from `phone-control` after
+// it has hashed the project. Other builds do not read that folder.
+const PHONE_CONTROL_SOURCES =
+  process.env.DANI_IOS_PHONE_CONTROL === "1"
+    ? [{ type: "dir", filePath: "phone-control", reasons: ["phoneControl"] }]
+    : [];
+
 /** @type {import('@expo/fingerprint').Config} */
 module.exports = {
   preset: "strict",
-  ignorePaths: ["modules/speech/ios/vendor/**/*"],
+  ignorePaths: [
+    "modules/speech/ios/vendor/**/*",
+    "modules/glasses/ios/vendor/**/*",
+    "phone-control/.build/**/*",
+    "phone-control/build/**/*",
+    "phone-control/PhoneControl.xcodeproj/**/*",
+  ],
   extraSources: [
     { type: "dir", filePath: "plugins/share-extension", reasons: ["shareExtension"] },
     { type: "dir", filePath: "plugins/notification-service", reasons: ["notificationService"] },
     { type: "dir", filePath: "plugins/shortcuts", reasons: ["shortcuts"] },
+    { type: "dir", filePath: "plugins/dash-widget", reasons: ["dashWidget"] },
     { type: "dir", filePath: "assets/sounds", reasons: ["notificationSounds"] },
     { type: "dir", filePath: "certs", reasons: ["updateSigningCertificate"] },
     { type: "file", filePath: "../../packages/contracts/src/app-logo-color.ts", reasons: ["appIcons"] },
     { type: "file", filePath: "src/features/share/extension/share-sender.ts", reasons: ["shareExtension"] },
     { type: "file", filePath: "../../scripts/mobile-share-sender.ts", reasons: ["shareExtension"] },
+    ...PHONE_CONTROL_SOURCES,
   ],
 };

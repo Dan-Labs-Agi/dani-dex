@@ -4,6 +4,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { SettingsNote, SettingsSection } from "@/features/settings/components/settings-content";
 import { haptics } from "@/shared/lib/haptics";
+import { isIOS } from "@/shared/lib/platform";
 import { useText } from "@/shared/lib/text";
 import { glassesNative, type NearbyGlasses } from "../glasses-native";
 import type { GlassesController } from "../model/use-glasses";
@@ -19,7 +20,8 @@ function errorCode(error: unknown): string {
 function statusMessage(t: MobileTranslate, status: ScanStatus, count: number): string | null {
   if (status === "scanning") return t("mobile.settings.glasses.scan.scanning");
   if (status === "bluetoothOff") return t("mobile.settings.glasses.scan.bluetoothOff");
-  if (status === "denied") return t("mobile.settings.glasses.scan.denied");
+  if (status === "denied")
+    return t(isIOS ? "mobile.settings.glasses.scan.deniedIos" : "mobile.settings.glasses.scan.denied");
   if (status === "failed") return t("mobile.settings.glasses.scan.failed");
   if (status === "done" && count === 0) return t("mobile.settings.glasses.scan.none");
   return null;
@@ -37,7 +39,7 @@ function failureStatus(error: unknown): ScanStatus {
   return "failed";
 }
 
-/** Scans for glasses and lists what Bluetooth really heard. Dani glasses connect from here. */
+/** Scans for glasses and lists what Bluetooth really heard. The user connects to one of them here. */
 export function GlassesScanSection({ glasses }: { glasses: GlassesController }) {
   const { t } = useText();
   const [status, setStatus] = useState<ScanStatus>("idle");
@@ -78,8 +80,8 @@ export function GlassesScanSection({ glasses }: { glasses: GlassesController }) 
               {" · "}
               {t("mobile.settings.glasses.scan.signal", { rssi: device.rssi })}
             </Typography.Paragraph>
-            {device.kind === "dani" && !connected ? (
-              <Button size="sm" onPress={() => void glasses.toggleConnect()}>
+            {!connected ? (
+              <Button size="sm" onPress={() => void glasses.connectTo(device.address)}>
                 <Button.Label>{t("mobile.settings.glasses.connect")}</Button.Label>
               </Button>
             ) : null}

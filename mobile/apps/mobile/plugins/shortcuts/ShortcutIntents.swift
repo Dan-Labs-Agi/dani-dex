@@ -5,7 +5,8 @@ import Foundation
   internal import DaniDexShortcuts
 #endif
 
-// The shortcuts of dani-dex: List Agents, Send Message and Open Agent.
+// The shortcuts of dani-dex: List Agents, Send Message and Open Agent. Start Dash is in
+// `StartDash.swift`, which the widget extension shares.
 //
 // They run without the JavaScript of the app. iOS runs a shortcut in the background, also when the
 // app is not in memory, and there the app has no window and React Native does not run. List Agents
@@ -228,6 +229,12 @@ struct DaniDexAppShortcuts: AppShortcutsProvider {
       phrases: ["Open my agent in \(.applicationName)", "Open \(.applicationName) agent"],
       shortTitle: "Open Agent",
       systemImageName: "bubble.left.and.bubble.right"
+    )
+    AppShortcut(
+      intent: StartDashIntent(),
+      phrases: ["Start Dash in \(.applicationName)", "Talk to \(.applicationName)"],
+      shortTitle: "Start Dash",
+      systemImageName: "waveform"
     )
   }
 }

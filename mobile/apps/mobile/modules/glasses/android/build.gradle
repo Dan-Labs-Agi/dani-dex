@@ -3,20 +3,72 @@ plugins {
   id 'expo-module-gradle-plugin'
 }
 
+import java.security.MessageDigest
+
 group = 'run.openbot'
 version = '1.0.0'
 
+// The offline "Hey Dani" model is kept out of Git and put into every APK. The download is pinned by hash.
+def wakeModel = 'vosk-model-small-en-us-0.15'
+def wakeHash = '30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498'
+def wakeZip = new File(gradle.gradleUserHomeDir, "dani-voice/${wakeModel}.zip")
+def wakeAssets = layout.buildDirectory.dir('generated/wakeAssets')
+
+def fetchWakeModel = tasks.register('fetchWakeModel') {
+  inputs.property('sha256', wakeHash)
+  outputs.file(wakeZip)
+  def offline = gradle.startParameter.offline
+  doLast {
+    def verified = { File file ->
+      def sha = MessageDigest.getInstance('SHA-256')
+      file.eachByte(65536) { bytes, size -> sha.update(bytes, 0, size) }
+      sha.digest().encodeHex().toString() == wakeHash
+    }
+    if (wakeZip.isFile() && verified(wakeZip)) return
+    if (offline) throw new GradleException("Missing or corrupt $wakeZip. Build once without --offline.")
+    wakeZip.parentFile.mkdirs()
+    def download = File.createTempFile('download-', '.zip', wakeZip.parentFile)
+    try {
+      def source = new URL("https://alphacephei.com/vosk/models/${wakeModel}.zip").openConnection()
+      source.connectTimeout = 15000
+      source.readTimeout = 60000
+      source.inputStream.withStream { input -> download.withOutputStream { it << input } }
+      if (!verified(download)) throw new GradleException("${wakeZip.name} checksum mismatch. Download not cached.")
+      wakeZip.delete()
+      if (!download.renameTo(wakeZip)) throw new GradleException("Could not save $wakeZip")
+    } finally {
+      download.delete()
+    }
+  }
+}
+
+def prepareWakeAssets = tasks.register('prepareWakeAssets', Sync) {
+  dependsOn fetchWakeModel
+  from(zipTree(wakeZip)) {
+    include "${wakeModel}/**"
+    eachFile { path = 'wake-en-us-0.15/' + path.substring(wakeModel.length() + 1) }
+    includeEmptyDirs = false
+  }
+  into wakeAssets
+  // Vosk copies the model out of the APK again when this file changes. The download has none.
+  def uuid = wakeAssets.map { it.file('wake-en-us-0.15/uuid').asFile }
+  doLast { uuid.get().text = wakeHash }
+}
+tasks.named('preBuild') { dependsOn prepareWakeAssets }
+
 android {
+  sourceSets.main.assets.srcDirs += wakeAssets.get().asFile
   namespace "run.openbot.glasses"
   defaultConfig {
     versionCode 1
     versionName '1.0.0'
+    consumerProguardFiles 'proguard-rules.pro'
   }
 }
 
 dependencies {
-  // The WebSocket client of the Gemini Live session. React Native already brings OkHttp to the app,
-  // and Gradle uses the newest version in the graph.
-  implementation 'com.squareup.okhttp3:okhttp:4.12.0'
-  testImplementation 'junit:junit:4.13.2'
+  // The headless task that keeps JavaScript running behind other apps is a React Native API.
+  implementation 'com.facebook.react:react-android'
+  // Recognises "Hey Dani" on the phone, offline.
+  implementation 'com.alphacephei:vosk-android:0.3.75'
 }

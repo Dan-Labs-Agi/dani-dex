@@ -8,7 +8,17 @@ const HANDSHAKE_MS = 15_000;
 export const GEMINI_CHANNEL = "events";
 export const GEMINI_GOODBYE = JSON.stringify({ event_type: "interaction.complete" });
 
-export type DashFailure = "key" | "limit" | "model" | "microphone" | "failed";
+export type DashFailure =
+  | "key"
+  | "credit"
+  | "limit"
+  | "model"
+  | "busy"
+  | "timeLimit"
+  | "microphone"
+  | "denied"
+  | "sharing"
+  | "failed";
 
 export class DashError extends Error {
   constructor(readonly failure: DashFailure) {
@@ -16,13 +26,15 @@ export class DashError extends Error {
   }
 }
 
+export const VOICE_ONLY_INSTRUCTIONS =
+  "You are Dash, a voice assistant on the owner's phone. You can't see the screen or control the phone. " +
+  "Speak briefly.";
+
 export function geminiSession() {
   return {
     model: MODEL,
     store: false,
-    system_instruction:
-      "You are Dash, a voice assistant on the owner's phone. You can't see the screen or control the phone. " +
-      "Speak briefly.",
+    system_instruction: VOICE_ONLY_INSTRUCTIONS,
     generation_config: {
       thinking_level: "low",
       speech_config: [{ voice: "Fola", language: "en-US" }],
@@ -81,8 +93,8 @@ async function post(url: string, key: string, body: object): Promise<Record<stri
 }
 
 /** Trades a WebRTC offer for Gemini's answer. */
-export async function connectGemini(key: string, offer: string): Promise<string> {
-  const { id } = await post(API, key, geminiSession());
+export async function connectGemini(key: string, offer: string, session: object = geminiSession()): Promise<string> {
+  const { id } = await post(API, key, session);
   if (!isString(id) || !id) throw new DashError("failed");
   const { answer_sdp: answer } = await post(`${API}/${encodeURIComponent(id)}:webrtc`, key, { offer_sdp: offer });
   if (!isString(answer) || !answer.startsWith("v=0")) throw new DashError("failed");
