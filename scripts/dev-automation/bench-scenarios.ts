@@ -814,6 +814,46 @@ function streamAgents(count: number): Scenario {
   });
 }
 
+const SOAK_ROUNDS = 20;
+
+function soakAgents(count: number): Scenario {
+  const agents = Array.from({ length: count }, (_, index) => scaleAgent(index + 1));
+  let logPath = "";
+  return {
+    id: `s17-soak-${count}`,
+
+    description: `${count} agents take ${SOAK_ROUNDS} turns each of ${STREAM_DELTAS} deltas at 40 deltas/s on a fake Codex, about 10 min, first chat open`,
+    seed: scaled(`agents:${count},messages:20`),
+    prepare: async (scenarioDirectory) => {
+      const codex = await writeFakeCodex(join(scenarioDirectory, "fake-codex"), {
+        deltaMs: STREAM_DELTA_MS,
+        deltas: STREAM_DELTAS,
+      });
+      logPath = codex.logPath;
+      return codex.environment;
+    },
+    act: async (context) => {
+      await useProvider(context, agents, "codex", PREFERRED_MODELS.codex);
+      await openAgent(context, agents[0] ?? "chief");
+      const started = Date.now();
+      for (let round = 1; round <= SOAK_ROUNDS; round += 1) {
+        for (const agentId of agents) {
+          await context.evaluate(
+            `window.daniDex.agent.sendMessage(${json({ agentId, text: SHORT_REPLY_PROMPT })}).then(() => null)`,
+          );
+        }
+        await poll(
+          `round ${round} of ${count} fake streams to end`,
+          STREAM_DELTA_MS * STREAM_DELTAS * 3 + 2 * MINUTE,
+          SECOND,
+          async () => (await endedTurns(logPath)) >= agents.length * round,
+        );
+      }
+      context.record({ "soak.turns": await endedTurns(logPath), "soak.ms": Date.now() - started });
+    },
+  };
+}
+
 const CHAT_WINDOW_URL = "window=chat";
 
 async function chatWindowPage(context: ScenarioContext, agentId: string): Promise<Page> {
@@ -1008,6 +1048,7 @@ export const SCENARIOS: Scenario[] = [
   streamAgents(1),
   streamAgents(5),
   streamAgents(20),
+  soakAgents(5),
   fakeStream({
     id: "s15-stream-long-md",
     description: `One agent streams ${LONG_STREAM_DELTAS} Markdown deltas (headings, a table, 8 code blocks), chat open`,
