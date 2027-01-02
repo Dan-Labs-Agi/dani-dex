@@ -13,8 +13,7 @@ export type {
 
 /** Android 12 and later, and iOS. Expo Go has no module. */
 export const glassesSupported = glassesRunsHere;
-/** "Hey Dani" and the battery setting exist on Android only. */
-export const glassesHasWakeWord = isAndroid;
+/** The battery setting exists on Android only. */
 export const glassesHasBatterySetting = isAndroid;
 
 export const glassesNative: GlassesController | null = glassesController;

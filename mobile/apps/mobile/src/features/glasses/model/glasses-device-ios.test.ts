@@ -23,9 +23,7 @@ describe("the iOS glasses device", () => {
     await expect(requestIosPermissions(native(true))).resolves.toBe(false);
   });
 
-  it("offers no wake word and no Clock alarm", async () => {
-    const device = iosGlassesDevice(native(true));
-    await expect(device.wake.open("[]")).rejects.toThrow();
-    expect(device.setAlarmClock).toBeNull();
+  it("offers no Clock alarm", () => {
+    expect(iosGlassesDevice(native(true)).setAlarmClock).toBeNull();
   });
 });

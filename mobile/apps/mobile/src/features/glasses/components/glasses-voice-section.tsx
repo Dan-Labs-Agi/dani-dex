@@ -5,7 +5,7 @@ import { SettingsRow, SettingsSection } from "@/features/settings/components/set
 import { SettingsSwitch } from "@/features/settings/components/settings-controls";
 import { haptics } from "@/shared/lib/haptics";
 import { useText } from "@/shared/lib/text";
-import { glassesHasWakeWord, glassesNative } from "../glasses-native";
+import { glassesNative } from "../glasses-native";
 import type { GlassesController } from "../model/use-glasses";
 
 /** "Hey Dani", what the glasses microphone is doing, and a phone task that waits for review. */
@@ -33,21 +33,17 @@ export function GlassesVoiceSection({ glasses }: { glasses: GlassesController })
   return (
     <SettingsSection
       title={t("mobile.settings.glasses.voice.title")}
-      footer={t(
-        glassesHasWakeWord ? "mobile.settings.glasses.voice.footer" : "mobile.settings.glasses.voice.footerIos",
-      )}
+      footer={t("mobile.settings.glasses.voice.footer")}
     >
-      {glassesHasWakeWord ? (
-        <SettingsRow>
-          <SettingsSwitch
-            value={handsFree}
-            disabled={!handsFree && !(connected && hasKey)}
-            label={t("mobile.settings.glasses.voice.handsFree")}
-            dark={theme === "dark"}
-            onValueChange={change}
-          />
-        </SettingsRow>
-      ) : null}
+      <SettingsRow>
+        <SettingsSwitch
+          value={handsFree}
+          disabled={!handsFree && !(connected && hasKey)}
+          label={t("mobile.settings.glasses.voice.handsFree")}
+          dark={theme === "dark"}
+          onValueChange={change}
+        />
+      </SettingsRow>
       {state?.voiceStatus ? (
         <View className="px-4 py-3">
           <Typography.Paragraph type="body-sm" accessibilityLiveRegion="polite">

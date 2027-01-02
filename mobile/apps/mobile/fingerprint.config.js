@@ -19,6 +19,7 @@
 //
 // `pod install` downloads sherpa-onnx into `modules/speech/ios/vendor/`, after EAS has already hashed the
 // project, so the build would hash a different tree. The podspec pins the archive's SHA-256 and is hashed.
+// The same holds for the wake-word model in `modules/glasses/ios/vendor/`.
 //
 // A build with phone control has `PhoneControl.framework`, which EAS builds from `phone-control` after
 // it has hashed the project. Other builds do not read that folder.
@@ -32,6 +33,7 @@ module.exports = {
   preset: "strict",
   ignorePaths: [
     "modules/speech/ios/vendor/**/*",
+    "modules/glasses/ios/vendor/**/*",
     "phone-control/.build/**/*",
     "phone-control/build/**/*",
     "phone-control/PhoneControl.xcodeproj/**/*",

@@ -3,6 +3,7 @@ import { fromBase64 } from "../service/bytes";
 import type { GlassesDevice } from "../service/platform";
 import { alertStore, ble, common, networkName, phoneAudio } from "./glasses-device-common";
 import { glassesStorage } from "./glasses-storage";
+import { iosWakeDecoder, type WakePhrase } from "./wake-decoder-ios";
 
 type Events = {
   onAlert: (event: { id: number; kind: string; label: string }) => void;
@@ -24,6 +25,10 @@ export declare class GlassesIos extends NativeModule<Events> {
   ttsSpeak(text: string): void;
   ttsSynthesize(text: string): Promise<string | null>;
   ttsShutdown(): void;
+  wakeOpen(keywords: string, trailingBlanks: number): Promise<void>;
+  wakeReset(): Promise<void>;
+  wakeAccept(data: string, gain: number): Promise<WakePhrase | null>;
+  wakeClose(): Promise<void>;
 }
 
 /** "Unknown" is the library before it has heard from the system, which is not a refusal. */
@@ -71,13 +76,7 @@ export function iosGlassesDevice(native: GlassesIos): GlassesDevice {
       },
       shutdown: () => native.ttsShutdown(),
     },
-    // "Hey Dani" needs the Vosk engine, which only the Android module carries.
-    wake: {
-      open: () => Promise.reject(new Error("No wake-word engine on iOS")),
-      reset: async () => {},
-      accept: async () => null,
-      close: async () => {},
-    },
+    wake: iosWakeDecoder(native),
     setAlarmClock: null,
   };
 }

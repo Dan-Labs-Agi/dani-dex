@@ -47,3 +47,14 @@ code opens the value.
 
 Locking the phone, the volume, drawings and cursors of the model on the screen, keyboard shortcuts such as
 Ctrl+A, and text with other characters than US-ASCII.
+
+## Glasses
+
+The iPhone side is in `modules/glasses/ios`. "Hey Dani" runs on the phone, as on Android, but with another
+engine: Vosk has no official build for iOS, so `WakeDecoder.swift` uses the keyword spotter of
+sherpa-onnx, which `DaniDexSpeech` already puts into the app. The podspec downloads its model (5.4 MB,
+Apache-2.0) and checks its hash. The phrases, the decoy names and the limits are in
+`src/features/glasses/model/wake-decoder-ios.ts`.
+
+Still to do: a test on a real iPhone with glasses, for pairing, audio quality, background, timers and
+"Hey Dani". The limits for it were only tuned with synthetic voices.

@@ -866,8 +866,6 @@ export const messages = defineMessages("mobile.settings", {
   "mobile.settings.glasses.voice.handsFree": "Hands-free “Hey Dani”",
   "mobile.settings.glasses.voice.footer":
     "While the glasses are connected, this phone checks their microphone for “Hey Dani” without sending audio anywhere. Only a conversation sends audio to Gemini or OpenAI. After 30 seconds of silence it ends and listening starts again.",
-  "mobile.settings.glasses.voice.footerIos":
-    "Press the glasses’ button to talk. Only a conversation sends audio to Gemini or OpenAI, on your own API key. “Hey Dani” is not available on iPhone.",
   "mobile.settings.glasses.voice.confirmTitle": "Enable paid voice for glasses?",
   "mobile.settings.glasses.voice.confirmBody":
     "“Hey Dani” starts conversations that send glasses audio from this phone to Gemini or OpenAI, on your own API key. The provider bills your account.",
