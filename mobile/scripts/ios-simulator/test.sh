@@ -6,7 +6,8 @@
 set -euo pipefail
 
 readonly APP="$1" OUTPUT="$2" ID=run.openbot.mobile
-readonly TEXT="Your agents, anywhere" BUTTON="Scan QR code"
+# Not "Scan QR code": Tesseract does not read the dark text on that white button.
+readonly TEXT="Your agents, anywhere" BUTTON="Continue with email"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 readonly HERE
 mkdir -p "$OUTPUT"
