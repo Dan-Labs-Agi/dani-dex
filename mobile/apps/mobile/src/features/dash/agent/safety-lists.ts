@@ -9,6 +9,42 @@ export const PAYMENT_PACKAGES: ReadonlySet<string> = new Set([
   "in.org.npci.upiapp",
   "com.google.android.apps.walletnfcrel",
 ]);
+/**
+ * Stand-ins for `PAYMENT_PACKAGES` on iOS, which does not say which app is in front: names that open
+ * a payment app, and what its screens say.
+ */
+export const PAYMENT_APP_NAMES: ReadonlySet<string> = new Set([
+  "google pay",
+  "gpay",
+  "phonepe",
+  "paytm",
+  "bhim",
+  "bhim upi",
+  "wallet",
+  "paypal",
+  "venmo",
+  "cash app",
+  "zelle",
+  "wise",
+  "revolut",
+]);
+export const PAYMENT_APP_PHRASES: readonly string[] = [
+  "upi id",
+  "upi lite",
+  "upi ref",
+  "pay now",
+  "proceed to pay",
+  "pay with apple pay",
+  "double click to pay",
+  "confirm with side button",
+  "send money",
+  "add money",
+  "transfer money",
+  "bank transfer",
+  "to mobile number",
+  "pay phone number",
+  "pay contacts",
+];
 export const PAYMENT_SCREEN_PHRASES: readonly string[] = [
   "upi pin",
   "enter pin",

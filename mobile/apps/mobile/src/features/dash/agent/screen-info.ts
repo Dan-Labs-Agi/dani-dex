@@ -19,6 +19,12 @@ export interface ScreenInfo {
   locked: boolean;
   /** False when the tree could not be read at all (fail closed). */
   readable: boolean;
+  /**
+   * iOS: the screen is only known from the text in its picture. An icon without text has no name, and
+   * the app in front is not known, so more needs the owner's OK. `searches`: the keyboard's Enter key
+   * says that it searches.
+   */
+  textOnly?: { searches: boolean };
 }
 
 export function screenInfo(

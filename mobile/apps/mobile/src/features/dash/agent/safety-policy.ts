@@ -1,9 +1,10 @@
 import { type Action, isTerminal } from "./actions";
-import { paymentReason } from "./payment-guard";
+import { opensPayments, paymentReason } from "./payment-guard";
 import { mentionsPlaceholder, wholePlaceholder } from "./placeholders";
 import { classifyRisk } from "./risk-classifier";
 import type { Place, ScreenInfo } from "./screen-info";
 import { containsSecret } from "./secrets";
+import { typeable } from "./typeable";
 
 export type Verdict =
   | { kind: "allow" }
@@ -25,6 +26,12 @@ function describe(action: Action, label: string | null, word: string): string {
   const what = action.type === "enter" ? "press Enter" : "tap";
   const target = label?.trim().slice(0, 60);
   return target ? `Dash wants to ${what} "${target}".` : `Dash wants to ${what} something that looks like "${word}".`;
+}
+
+function unnamed(action: Action, summary: string): string {
+  const what = action.type === "enter" ? "press Enter" : "tap an icon without a name";
+  const why = summary.trim().slice(0, 80);
+  return why ? `Dash wants to ${what}: "${why}".` : `Dash wants to ${what}.`;
 }
 
 /**
@@ -56,12 +63,19 @@ export function checkAction(
     if (mentionsPlaceholder(action.text)) return deny("A vault placeholder must be typed on its own");
     if (containsSecret(action.text)) return deny("Won't type something that looks like a secret; use the vault");
     if (screen.focusedSecret) return deny("Won't type into a password or PIN field");
+    if (screen.textOnly && typeable(action.text) === null)
+      return deny("This phone can only type English letters, digits and symbols, on one line");
     return ALLOW;
   }
   const tap = action.type === "click" || action.type === "doubleTap" || action.type === "longPress";
   if (!tap && action.type !== "enter") return ALLOW; // drag, scroll
+  if (screen.textOnly && label !== null && opensPayments(label))
+    return deny("Payment apps are for the owner to use", true);
   const risk = classifyRisk(label, summary, place);
   if (risk.level === "payment") return deny(`Payments are yours to finish ("${risk.word}")`, true);
   if (risk.level === "confirm") return { kind: "confirm", reason: describe(action, label, risk.word) };
+  // Android knows the name of an icon and what Enter does. Here an unnamed icon can be Send.
+  if (screen.textOnly && !label?.trim() && !(action.type === "enter" && screen.textOnly.searches))
+    return { kind: "confirm", reason: unnamed(action, summary) };
   return ALLOW;
 }

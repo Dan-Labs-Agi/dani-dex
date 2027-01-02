@@ -2,8 +2,10 @@ import { isDynamicRecord, isString } from "@dani-dex/contracts/runtime-values";
 import { fetch } from "expo/fetch";
 import * as Crypto from "expo-crypto";
 import * as SecureStore from "expo-secure-store";
+import { dismissBrowser, openBrowserAsync } from "expo-web-browser";
 import { AppState, Linking } from "react-native";
 import TcpSocket from "react-native-tcp-socket";
+import { isIOS } from "@/shared/lib/platform";
 import { currentText } from "@/shared/lib/text";
 import { native } from "../model/native-module";
 import { boundedText } from "./bounded-text";
@@ -145,7 +147,7 @@ function receiveCode(url: string, state: string): Promise<string> {
         };
         // A browser that has gone away must not lose the code.
         const giveUp = setTimeout(finish, REQUEST_LINE_MS);
-        socket.write(callbackResponse(body, SIGN_IN_RETURN), "utf8", () => {
+        socket.write(callbackResponse(body, isIOS ? null : SIGN_IN_RETURN), "utf8", () => {
           clearTimeout(giveUp);
           finish();
         });
@@ -161,7 +163,10 @@ function receiveCode(url: string, state: string): Promise<string> {
     const timer = setTimeout(() => fail(new Error("Sign-in expired")), CALLBACK_MS);
     server.on("error", fail);
     server.listen({ port: 1455, host: "127.0.0.1", reuseAddress: true }, () => {
-      Linking.openURL(url).catch(fail);
+      // iOS stops an app behind the browser, and then nothing receives the redirect. This browser opens
+      // inside the app and has the cookies of Safari's own pages. Closing it ends the sign-in.
+      if (isIOS) openBrowserAsync(url).then(() => fail(new Denied()), fail);
+      else Linking.openURL(url).catch(fail);
     });
   });
 }
@@ -203,7 +208,9 @@ async function login(): Promise<void> {
     .map(([name, value]) => `${name}=${encodeURIComponent(value)}`)
     .join("&");
   // The listener is closed by now, and the one-time code is only held in memory.
-  const code = await receiveCode(`${ISSUER}/oauth/authorize?${query}`, state);
+  const code = await receiveCode(`${ISSUER}/oauth/authorize?${query}`, state).finally(() => {
+    if (isIOS) void dismissBrowser().catch(() => undefined);
+  });
   await appInFront();
   await exchange({ grant_type: "authorization_code", code, redirect_uri: CALLBACK, code_verifier: verifier });
 }

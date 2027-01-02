@@ -34,6 +34,7 @@ function problemText(error: unknown): string {
   if (problem === "payment") return t("mobile.settings.dash.secrets.payment", { word: (error as VaultError).word });
   if (problem === "empty") return t("mobile.settings.dash.secrets.noValue");
   if (problem === "apps") return t("mobile.settings.dash.secrets.noApps");
+  if (problem === "characters") return t("mobile.settings.dash.secrets.characters");
   if (problem === "locked") return t("mobile.settings.dash.secrets.locked");
   // Most often: no secure screen lock, which the Keystore key requires.
   return t("mobile.settings.dash.secrets.needsLock");
@@ -65,8 +66,11 @@ export function VaultScreen() {
     try {
       // A refused name needs no unlock prompt.
       if (bannedWord(label) === null && !native?.vaultUnlocked()) {
-        const unlock = await checkDeviceUnlock(t("mobile.settings.dash.secrets.unlock"), t("common.cancel"));
-        if (unlock !== "success") throw new VaultError("locked");
+        const reason = t("mobile.settings.dash.secrets.unlock");
+        const unlocked = native?.ios
+          ? await native.ios.vaultUnlock(reason)
+          : (await checkDeviceUnlock(reason, t("common.cancel"))) === "success";
+        if (!unlocked) throw new VaultError("locked");
       }
       saveSecret(
         label,
@@ -111,7 +115,7 @@ export function VaultScreen() {
         onSave={() => void save()}
       />
       <Typography.Paragraph type="body-xs" className="px-4 text-grouped-secondary">
-        {t("mobile.settings.dash.secrets.explain")}
+        {t(native?.ios ? "mobile.settings.dash.ios.secretsExplain" : "mobile.settings.dash.secrets.explain")}
       </Typography.Paragraph>
       <View className="gap-3">
         <SheetFormField
@@ -146,7 +150,9 @@ export function VaultScreen() {
         />
         <SheetFormField
           label={t("mobile.settings.dash.secrets.apps")}
-          placeholder={t("mobile.settings.dash.secrets.appsExample")}
+          placeholder={t(
+            native?.ios ? "mobile.settings.dash.ios.secretsApps" : "mobile.settings.dash.secrets.appsExample",
+          )}
           value={apps}
           autoCapitalize="none"
           autoCorrect={false}

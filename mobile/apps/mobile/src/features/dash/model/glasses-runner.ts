@@ -1,7 +1,7 @@
 import { setGlassesPhoneRunner } from "@/features/glasses/model/glasses-phone-runner";
 import { chatSignedIn } from "../chatgpt/account";
 import { loadDashChoice, loadDashKey, pickProvider } from "./dash-key";
-import { dashNative } from "./dash-native";
+import { dashNative, phoneControlSupported } from "./dash-native";
 import { offeredProviders, startDash, stopDash } from "./dash-session";
 
 /** The name of the app in front, for the glasses to say. */
@@ -12,11 +12,14 @@ async function appInFront(): Promise<string | null> {
 }
 
 // The glasses hand a spoken task to Dash, which runs it as a typed one.
-if (dashNative)
+if (dashNative && (!dashNative.ios || phoneControlSupported))
   setGlassesPhoneRunner({
     run(text, report) {
       const start = async () => {
-        if (!dashNative?.isEnabled()) return report.ended("Turn on Dash Controls first");
+        if (!dashNative?.isEnabled())
+          return report.ended(
+            dashNative?.ios ? "Connect phone control on the Dash screen first" : "Turn on Dash Controls first",
+          );
         const [gemini, openrouter, saved] = await Promise.all([
           loadDashKey("gemini"),
           loadDashKey("openrouter"),

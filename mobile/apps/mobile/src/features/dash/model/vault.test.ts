@@ -7,6 +7,7 @@ const native = vi.hoisted(() => ({
   forgetLegacyVault: vi.fn(),
   vaultSeal: vi.fn((value: string): string | null => `sealed(${value.length})`),
   vaultFill: vi.fn(async () => true),
+  ios: undefined as undefined | { vaultFill: ReturnType<typeof vi.fn> },
 }));
 
 vi.mock("expo-secure-store", () => ({
@@ -29,6 +30,8 @@ const problem = (run: () => unknown) => {
 beforeEach(() => {
   store.clear();
   native.legacyVault.mockReturnValue(null);
+  native.vaultFill.mockClear();
+  native.ios = undefined;
 });
 
 describe("vault", () => {
@@ -57,5 +60,21 @@ describe("vault", () => {
     native.vaultSeal.mockReturnValueOnce(null);
     expect(problem(() => saveSecret("Mail", "LOGIN", ["a"], "1"))).toBe("locked");
     expect(vaultEntries()).toEqual([]);
+  });
+
+  it("names the secret in the question that iOS asks for each fill", async () => {
+    native.ios = { vaultFill: vi.fn(async () => false) };
+    const { id } = saveSecret("Home Wi-Fi", "WIFI", ["Settings"], "hunter22");
+    expect(await fillSecret(id)).toBe(false);
+    expect(native.ios.vaultFill).toHaveBeenCalledWith("Home Wi-Fi", "sealed(8)");
+    expect(native.vaultFill).not.toHaveBeenCalled();
+  });
+
+  it("refuses a secret that the iPhone's keyboard control can't type", () => {
+    native.ios = { vaultFill: vi.fn() };
+    for (const value of ["pässword", "a’b", "two\nlines"])
+      expect(problem(() => saveSecret("Mail", "LOGIN", ["Mail"], value))).toBe("characters");
+    native.ios = undefined;
+    expect(problem(() => saveSecret("Mail", "LOGIN", ["Mail"], "pässword"))).toBeNull();
   });
 });

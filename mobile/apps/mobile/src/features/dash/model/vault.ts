@@ -1,5 +1,6 @@
 import * as SecureStore from "expo-secure-store";
 import { placeholderId } from "../agent/placeholders";
+import { typeable } from "../agent/typeable";
 import { native } from "./native-module";
 
 /**
@@ -23,7 +24,7 @@ export interface VaultEntry {
   apps: string[];
 }
 
-export type VaultProblem = "payment" | "empty" | "apps" | "locked" | "unavailable";
+export type VaultProblem = "payment" | "empty" | "apps" | "characters" | "locked" | "unavailable";
 
 export class VaultError extends Error {
   constructor(
@@ -76,6 +77,8 @@ export function saveSecret(label: string, kind: VaultKind, apps: string[], value
   if (!value) throw new VaultError("empty");
   if (!apps.length) throw new VaultError("apps");
   if (!native) throw new VaultError("unavailable");
+  // The iPhone's keyboard control could not type it, and a changed secret is no use.
+  if (native.ios && typeable(value) !== value) throw new VaultError("characters");
   const blob = native.vaultSeal(value);
   if (blob === null) throw new VaultError("locked");
   const entries = vaultEntries();
@@ -95,5 +98,7 @@ export async function fillSecret(id: string): Promise<boolean> {
   const entry = vaultEntries().find((candidate) => candidate.id === id);
   const blob = entry ? SecureStore.getItem(valueKey(id), OPTIONS) : null;
   if (!native || !entry || blob === null) return false;
+  // iOS does not tell which app is in front, so the owner says yes to each fill instead.
+  if (native.ios) return native.ios.vaultFill(entry.label, blob);
   return native.vaultFill(entry.id, blob, entry.apps);
 }

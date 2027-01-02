@@ -28,10 +28,13 @@ export function callbackCode(line: string, state: string): { code: string | null
   return { code: code?.trim() && !values.has("error") ? code : null };
 }
 
-/** The redirect only brings the app back to the front. It never carries the callback's parameters. */
-export function callbackResponse(body: string, returnTo: string): string {
+/**
+ * The redirect only brings the app back to the front. It never carries the callback's parameters. With
+ * null there is none: the iOS app is in front already, around the browser.
+ */
+export function callbackResponse(body: string, returnTo: string | null): string {
   return (
-    `HTTP/1.1 302 Found\r\nLocation: ${returnTo}\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\n` +
+    `HTTP/1.1 ${returnTo === null ? "200 OK" : `302 Found\r\nLocation: ${returnTo}`}\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\n` +
     "Content-Type: text/plain; charset=utf-8\r\nConnection: close\r\n" +
     `Content-Length: ${new TextEncoder().encode(body).length}\r\n\r\n${body}`
   );

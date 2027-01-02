@@ -18,9 +18,9 @@ export interface ChatMessage {
 /**
  * Runs ChatGPT's command protocol on the phone. The network and the screen stay native: only frame
  * metadata, the data channel's text and validated commands come through here. Without a `task`, the
- * owner's speech is the task.
+ * owner's speech is the task. `ink`: the phone can show the drawings of the model.
  */
-export function createChatHost(phone: ChatPhone, task: string | null = null) {
+export function createChatHost(phone: ChatPhone, task: string | null = null, ink = true) {
   let stream: Awaited<ReturnType<typeof openDash>> | undefined;
   let session: ReturnType<typeof typedSession> | undefined;
   let picture: object | undefined;
@@ -43,7 +43,7 @@ export function createChatHost(phone: ChatPhone, task: string | null = null) {
         cursor: true,
         foreground: true,
         live_voice: task === null,
-        ink: true,
+        ink,
       };
     return phone.dispatch(method, params);
   };

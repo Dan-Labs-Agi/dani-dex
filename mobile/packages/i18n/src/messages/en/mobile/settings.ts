@@ -705,6 +705,64 @@ export const messages = defineMessages("mobile.settings", {
   "mobile.settings.dash.addWidget": "Add widget to Home screen",
   "mobile.settings.dash.addTile": "Add to Quick Settings",
   "mobile.settings.dash.addTileByHand": "Open Quick Settings, tap Edit, and add Dash",
+  "mobile.settings.dash.ask.allow": "Allow",
+  "mobile.settings.dash.ask.deny": "Deny",
+  "mobile.settings.dash.ask.session": "Dash is using your phone",
+  "mobile.settings.dash.ask.fill":
+    "Type the saved secret “{name}” into the app that is open now? Dash can't check which app that is.",
+  "mobile.settings.dash.ios.connect": "Connect phone control",
+  "mobile.settings.dash.ios.retry": "Try again",
+  "mobile.settings.dash.ios.pair": "Pair this iPhone",
+  "mobile.settings.dash.ios.disconnect": "Disconnect phone control",
+  "mobile.settings.dash.ios.setupSteps":
+    "First prepare this iPhone with Xcode on a Mac and turn on Developer Mode. Then connect with Wi-Fi on, other VPNs off and the rotation locked in portrait. Allow the VPN and local network when iOS asks.",
+  "mobile.settings.dash.ios.pairingSteps":
+    "Tap Pair this iPhone. In Settings, open Privacy & Security, then Developer Mode, choose Dani Dex and enter the code shown here.",
+  "mobile.settings.dash.ios.hint":
+    "Dash sends pictures of your screen to the model you chose, and taps and types for you. It asks you in a notification before it sends, deletes or fills a secret. Keep the phone unlocked and in portrait.",
+  "mobile.settings.dash.ios.state.idle": "Phone control is off",
+  "mobile.settings.dash.ios.state.startingTunnel": "Starting the local VPN…",
+  "mobile.settings.dash.ios.state.pairingRequired": "This iPhone is not paired yet",
+  "mobile.settings.dash.ios.state.chooseDevice": "Several pairings were found. Pair this iPhone again.",
+  "mobile.settings.dash.ios.state.connecting": "Connecting…",
+  "mobile.settings.dash.ios.state.checkingReadiness": "Checking the screen and the input…",
+  "mobile.settings.dash.ios.state.stopping": "Disconnecting…",
+  "mobile.settings.dash.ios.issue.tunnel":
+    "The local VPN could not start. Allow it for Dani Dex in Settings, under VPN, and turn off other VPNs.",
+  "mobile.settings.dash.ios.issue.pairing": "The pairing is missing or no longer valid. Pair this iPhone again.",
+  "mobile.settings.dash.ios.issue.developerMode":
+    "Turn on Developer Mode in Settings, under Privacy & Security, and restart the iPhone.",
+  "mobile.settings.dash.ios.issue.unlockPhone": "Unlock the iPhone, then try again.",
+  "mobile.settings.dash.ios.issue.prepareServices":
+    "Apple's developer services are missing. Connect the iPhone to Xcode on a Mac once. A restart or an iOS update can remove them.",
+  "mobile.settings.dash.ios.issue.localNetwork":
+    "Allow Local Network for Dani Dex in Settings, under Privacy & Security, and turn on Wi-Fi.",
+  "mobile.settings.dash.ios.issue.unreachable":
+    "The iPhone did not answer. Turn on Wi-Fi, turn off other VPNs and try again.",
+  "mobile.settings.dash.ios.issue.anotherSession":
+    "Another tool, such as Xcode, controls this iPhone. Close it and try again.",
+  "mobile.settings.dash.ios.issue.incompatibleRuntime": "This build of the app does not fit this iOS version.",
+  "mobile.settings.dash.ios.issue.screenUnavailable": "The screen could not be read. Unlock the iPhone and try again.",
+  "mobile.settings.dash.ios.issue.inputUnavailable": "Touches could not be sent. Try again.",
+  "mobile.settings.dash.ios.issue.portraitRequired": "Turn the iPhone to portrait and lock the rotation.",
+  "mobile.settings.dash.ios.issue.connectionLost": "The connection was lost. Try again.",
+  "mobile.settings.dash.ios.issue.failed": "Phone control could not start. Try again.",
+  "mobile.settings.dash.ios.start": "Start Dash quickly",
+  "mobile.settings.dash.ios.startHint": "With the app lock on, Dash starts after you unlock the app.",
+  "mobile.settings.dash.ios.widget": "Widget: hold the Home Screen, tap Edit, then Add Widget, and choose Dani Dex.",
+  "mobile.settings.dash.ios.widgetOpens":
+    "Widget: hold the Home Screen, tap +, and choose Dani Dex. It opens this screen.",
+  "mobile.settings.dash.ios.controlCenter": "Control Center: open it, hold an empty place, and add Start Dash.",
+  "mobile.settings.dash.ios.siri": "Siri: say “Start Dash in Dani Dex”. The Action Button can run Start Dash too.",
+  "mobile.settings.dash.ios.shortcuts":
+    "Shortcuts: add the action Start Dash of Dani Dex. Siri and the Action Button can run that shortcut.",
+  "mobile.settings.dash.ios.privacyChatGpt":
+    "ChatGPT needs phone control and an account with Skydive access. While Dash is on, your voice and a video of your screen go to OpenAI.",
+  "mobile.settings.dash.ios.secretsExplain":
+    "Saved secrets are encrypted on this iPhone and open with Face ID or your passcode. The assistant only sees their names. iOS can't tell Dash which app is open, so Dash asks you each time before it types one. Payment PINs, CVVs and OTPs can't be stored: you always enter those yourself.",
+  "mobile.settings.dash.ios.secretsApps": "Apps it is for, e.g. Settings",
+  "mobile.settings.dash.secrets.characters":
+    "On an iPhone, Dash can only type secrets with English letters, digits and symbols.",
   "mobile.settings.dash.enableControl": "Turn on Dash Controls",
   "mobile.settings.dash.controlOn": "Phone control is on",
   "mobile.settings.dash.controlHint":

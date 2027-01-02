@@ -1,39 +1,49 @@
-# Dash and the glasses on iOS
+# Dash on iOS
 
-Reference: [JuanQuenga/skydive-ios](https://github.com/JuanQuenga/skydive-ios) (Apache-2.0, seen at
-commit `1045601`, 2026-12-18), which builds on [cell-use](https://github.com/Raynan00/cell-use).
-Nothing from it is in this app yet, and it has not been built or tried here.
+`ios/` has the calls that JavaScript cannot make. `src/features/dash/model/ios-phone.ts` turns them into
+the calls of the Android module, so that the rest of Dash and all its safety checks are shared.
 
-## Dash controlling the phone: To do integration
+## What works where
 
-The reference controls other apps on the iPhone itself. It takes screenshots and sends taps, swipes
-and typing through Apple's developer services, reached over a local VPN tunnel.
+| Feature | Needs |
+| --- | --- |
+| Gemini voice, OpenRouter voice, starting from Siri and Shortcuts | iOS 16.4, every build |
+| Widget that starts Dash | iOS 17. Before that it only opens the Dash screen |
+| Control Center button | iOS 18 |
+| "Start Dash in dani-dex" without adding a shortcut first | iOS 26 |
+| Phone control, vault, ChatGPT, typed tasks, glasses tasks | iOS 27 and the `ios-control` build, see [phone-control](../../phone-control/README.md) |
 
-What it needs, which limits who can use it:
+`PhoneControl.framework` is loaded at run time. Without it `isSupported` is false and the app hides what
+depends on it.
 
-- A physical iPhone on iOS 27, with Developer Mode on, paired with the app, and prepared for
-  developer services from a computer.
-- A paid Apple Developer team with the Network Extensions capability (a packet tunnel extension).
-- A Mac with Xcode 27 to build. Its Swift and Rust runtime targets iOS 27, while this app targets 16.4.
-- It relies on developer tooling, so expect App Store review to refuse it. Plan for direct installs.
+## What iOS cannot tell
 
-Work: add the tunnel extension and `CellUse` runtime as an iOS native module for `DaniDexDash`,
-give it the screenshot and input calls the TypeScript Dash logic expects, and hide it below iOS 27.
-The reference has no UI element reading, so the confirm and payment checks, which read the screen's
-elements on Android, need an iOS answer before this ships.
+Android reads the elements of the screen. iOS only gives pictures, and the module reads their text with
+Vision. Each doubt stops Dash or asks the owner:
 
-## Vault, widget, quick tile: To do integration
+- **App in front:** not known. Payment apps are recognised by their names and the words on their
+  screens, and are not in the list of apps that Dash can open (`ios-apps.ts`).
+- **Icons without text:** a tap on one asks the owner, and so does Enter, unless the keyboard says that
+  it searches.
+- **Password fields:** found by their name or the dots in them. Dash does not type there, and no picture
+  of that screen leaves the phone.
+- **Screens without text:** count as unreadable, so nothing is sent or touched.
+- **Another window:** a part of the picture that changes counts as another screen. An input for an older
+  one is refused, and so is every input on a picture older than two seconds.
 
-- **Vault:** the reference has no password vault. It depends on phone control, which must type a
-  secret without showing it to the model.
-- **Widget:** the reference has a Live Activity that shows session status.
-- **Quick tile:** the reference has an App Intent that starts a session from Siri, Shortcuts or the
-  Action Button (`StartSkydiveIntent.swift`). This part needs no phone control.
+`PhoneScreen.swift` and `DashPhone.swift` make the last check again in native code.
 
-## Glasses: To do integration
+## Approval and vault
 
-The reference has nothing for glasses. The iPhone module in `modules/glasses/ios` is this app's own.
-Still to do:
+The owner approves from a notification with Allow and Deny, or in the app when it is in front. All input
+is refused while a question is open. No answer in 60 seconds is a no, and so is a phone that does not
+allow notifications for the app.
 
-- "Hey Dani": needs a wake-word engine on iOS.
-- A test on a real iPhone with glasses: pairing, audio quality, background and timers.
+The key of the vault is in the Keychain and needs Face ID, Touch ID or the passcode. It opens before a
+session starts, for five minutes. Every fill asks the owner first and names the secret, and only native
+code opens the value.
+
+## Not possible on iOS
+
+Locking the phone, the volume, drawings and cursors of the model on the screen, keyboard shortcuts such as
+Ctrl+A, and text with other characters than US-ASCII.

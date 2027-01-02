@@ -54,7 +54,8 @@ mod quick_launch {
     }
 
     fn valid_bundle(bundle: &str) -> bool {
-        bundle.len() <= 255 && bundle.contains('.')
+        // Most identifiers have a dot, but not all: Pinterest is `pinterest`.
+        (1..=255).contains(&bundle.len())
             && bundle.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-' || b == b'_')
     }
 
@@ -143,7 +144,7 @@ mod quick_launch {
         let owner = Owner::register().unwrap();
         assert!(Owner::register().is_none());
         assert!(ddx_launch_available());
-        for bad in ["", "Maps", "com.apple.Maps --flag", "com.apple/../x", "com.äpple.Maps"] {
+        for bad in ["", "com.apple.Maps --flag", "com.apple/../x", "com.äpple.Maps"] {
             assert_eq!(begin(bad), 0);
         }
         assert_eq!(unsafe { ddx_launch_begin(std::ptr::null()) }, 0);

@@ -26,8 +26,10 @@ import { OPENROUTER_WIRE, openRouterLink } from "./openrouter-link";
 import { GEMINI_WIRE, PhoneDriver } from "./phone-driver";
 
 export const dashSupported = liveVoiceWebRtc !== null;
-/** OpenRouter carries its own audio, which only the Android module does. */
-/** ChatGPT watches the screen, so it needs phone control. */
+/**
+ * OpenRouter carries its own audio, which the native module does. ChatGPT watches the screen, so it
+ * needs phone control.
+ */
 export const offeredProviders: readonly DashProvider[] = !dashNative
   ? ["gemini"]
   : phoneControlSupported
@@ -162,11 +164,16 @@ function createDriver(
 const secretsHint = () => placeholderHint(dashNative?.vaultEntries() ?? []);
 
 async function askForMicrophone(): Promise<void> {
+  const ios = dashNative?.ios;
+  if (ios) {
+    if (!(await ios.askMicrophone())) throw new DashError("microphone");
+    return;
+  }
   const permission = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO);
   if (permission !== PermissionsAndroid.RESULTS.GRANTED) throw new DashError("microphone");
 }
 
-/** OpenRouter: a WebSocket, with the microphone and speaker run by the Android module. */
+/** OpenRouter: a WebSocket, with the microphone and speaker run by the native module. */
 async function startOpenRouter(own: Live, key: string, control: boolean): Promise<void> {
   if (own.task === null) await askForMicrophone();
   if (live !== own) return;
@@ -214,6 +221,7 @@ async function startChatGpt(own: Live): Promise<void> {
       },
     },
     own.task?.text ?? null,
+    !native.ios,
   );
   const signaling = new AbortController();
   own.link = {
@@ -222,7 +230,7 @@ async function startChatGpt(own: Live): Promise<void> {
       host.close();
     },
   };
-  // The Android module makes the WebRTC offer; OpenAI's answer to it goes back down.
+  // The native module makes the WebRTC offer; OpenAI's answer to it goes back down.
   const negotiate = async (offer: string) => {
     try {
       const answer = await signalChat(offer, chatCredentials, signaling.signal);

@@ -2,14 +2,17 @@ import { router } from "expo-router";
 import { Button, Typography } from "heroui-native";
 import { useThemeColor } from "heroui-native/hooks";
 import { Check } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AppState, Linking, View } from "react-native";
+import { useAppUnlocked } from "@/features/app-lock/model/app-lock";
 import { SettingsContent, SettingsRow, SettingsSection } from "@/features/settings/components/settings-content";
 import { SheetFormField } from "@/shared/components/sheet-form-field";
 import { haptics } from "@/shared/lib/haptics";
 import { useText } from "@/shared/lib/text";
 import { chatSignedIn, chatSignIn, chatSignOut } from "../chatgpt/account";
 import { CloudBrainSection } from "../components/cloud-brain-section";
+import { IosControlSection } from "../components/ios-control-section";
+import { IosShortcutsSection } from "../components/ios-shortcuts-section";
 import { SetupSection } from "../components/setup-section";
 import {
   type DashProvider,
@@ -22,6 +25,7 @@ import {
 } from "../model/dash-key";
 import { dashNative, phoneControlSupported } from "../model/dash-native";
 import { dashSupported, offeredProviders, startDash, stopDash, useDashSession } from "../model/dash-session";
+import { usePhoneControl } from "../model/use-phone-control";
 
 const PROVIDERS = {
   chatgpt: {
@@ -54,12 +58,11 @@ const FAILURES = {
   failed: "mobile.settings.dash.failure.failed",
 } as const;
 
-const RECONNECT_MS = 5_000;
-
 export function DashScreen() {
   const { t } = useText();
   const session = useDashSession();
-  const [control, setControl] = useState(() => phoneControlSupported && dashNative?.isEnabled() === true);
+  const ios = dashNative?.ios !== undefined;
+  const { ready: control, connection, connecting } = usePhoneControl();
   const [provider, setProvider] = useState<DashProvider>("gemini");
   const [keys, setKeys] = useState<Partial<Record<DashProvider, string | null>>>({});
   const [loaded, setLoaded] = useState(false);
@@ -89,16 +92,26 @@ export function DashScreen() {
     load().catch(() => setStorageFailed(true));
   }, []);
 
+  const requested = useRef(false);
+  // The lock only covers this screen, so on iOS a request waits for it here. Android asks before.
+  const unlocked = useAppUnlocked() || !ios;
   // The widget and the Quick Settings tile ask for a session; it starts here once the key is read.
   useEffect(() => {
     if (!loaded) return;
     const start = () => {
-      if (dashNative?.takeStartRequest() && stored) void startDash(provider, stored, control);
+      if (dashNative?.takeStartRequest()) requested.current = true;
+      // The iPhone connects to its own services for a few seconds first.
+      if (!requested.current || connecting || !unlocked) return;
+      requested.current = false;
+      if (stored) void startDash(provider, stored, control);
     };
     start();
-    const subscription = AppState.addEventListener("change", (next) => next === "active" && start());
-    return () => subscription.remove();
-  }, [loaded, provider, stored, control]);
+    const subscriptions = [AppState.addEventListener("change", (next) => next === "active" && start())];
+    if (ios && dashNative) subscriptions.push(dashNative.addListener("onStartRequest", start));
+    return () => {
+      for (const subscription of subscriptions) subscription.remove();
+    };
+  }, [loaded, provider, stored, control, connecting, unlocked, ios]);
 
   // Voice alone ends with the screen. With phone control the session goes on behind other apps.
   useEffect(
@@ -107,28 +120,6 @@ export function DashScreen() {
     },
     [],
   );
-
-  // The owner turns Dash Controls on in Android's settings and comes back.
-  useEffect(() => {
-    if (!phoneControlSupported) return;
-    const subscription = AppState.addEventListener("change", (next) => {
-      if (next !== "active") return;
-      // Android connects the service a moment after the switch is turned on.
-      const until = Date.now() + RECONNECT_MS;
-      const check = () => {
-        const enabled = dashNative?.isEnabled() === true;
-        setControl(enabled);
-        if (!enabled && Date.now() < until) timer = setTimeout(check, 500);
-      };
-      clearTimeout(timer);
-      check();
-    });
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    return () => {
-      clearTimeout(timer);
-      subscription.remove();
-    };
-  }, []);
 
   const change = async (write: Promise<void>, next: string | null) => {
     try {
@@ -171,7 +162,9 @@ export function DashScreen() {
           </Typography.Paragraph>
         ) : null}
       </View>
-      {phoneControlSupported && control ? (
+      {phoneControlSupported && ios ? (
+        <IosControlSection connection={connection} />
+      ) : phoneControlSupported && control ? (
         <SettingsSection footer={t("mobile.settings.dash.controlHint")}>
           <SettingsRow>
             <Typography.Paragraph>{t("mobile.settings.dash.controlOn")}</Typography.Paragraph>
@@ -205,16 +198,21 @@ export function DashScreen() {
           <SettingsRow onPress={() => router.push("/settings/dash-vault")}>
             <Typography.Paragraph>{t("mobile.settings.dash.vault")}</Typography.Paragraph>
           </SettingsRow>
-          <SettingsRow onPress={() => dashNative?.addWidget()}>
-            <Typography.Paragraph>{t("mobile.settings.dash.addWidget")}</Typography.Paragraph>
-          </SettingsRow>
-          <SettingsRow onPress={() => void dashNative?.addTile().then((added) => setTileByHand(!added))}>
-            <Typography.Paragraph>
-              {t(tileByHand ? "mobile.settings.dash.addTileByHand" : "mobile.settings.dash.addTile")}
-            </Typography.Paragraph>
-          </SettingsRow>
+          {ios ? null : (
+            <SettingsRow onPress={() => dashNative?.addWidget()}>
+              <Typography.Paragraph>{t("mobile.settings.dash.addWidget")}</Typography.Paragraph>
+            </SettingsRow>
+          )}
+          {ios ? null : (
+            <SettingsRow onPress={() => void dashNative?.addTile().then((added) => setTileByHand(!added))}>
+              <Typography.Paragraph>
+                {t(tileByHand ? "mobile.settings.dash.addTileByHand" : "mobile.settings.dash.addTile")}
+              </Typography.Paragraph>
+            </SettingsRow>
+          )}
         </SettingsSection>
       ) : null}
+      {ios ? <IosShortcutsSection /> : null}
       {provider === "chatgpt" ? (
         <View className="gap-3">
           {signInProblem ? (
@@ -222,7 +220,9 @@ export function DashScreen() {
               {signInProblem}
             </Typography.Paragraph>
           ) : null}
-          <SettingsSection footer={t("mobile.settings.dash.privacyChatGpt")}>
+          <SettingsSection
+            footer={t(ios ? "mobile.settings.dash.ios.privacyChatGpt" : "mobile.settings.dash.privacyChatGpt")}
+          >
             <SettingsRow
               disclosure={false}
               onPress={() => {

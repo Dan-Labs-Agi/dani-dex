@@ -18,9 +18,9 @@
           "NSAllowsLocalNetworking": true
         },
         "ITSAppUsesNonExemptEncryption": false,
-        "UIBackgroundModes": ["fetch", "bluetooth-central", "audio"],
+        "UIBackgroundModes": ["fetch", "processing", "bluetooth-central", "audio"],
         "NSBluetoothAlwaysUsageDescription": "Allow Dani Dex to use Bluetooth to connect to your Dani glasses.",
-        "BGTaskSchedulerPermittedIdentifiers": ["run.openbot.mobile.refresh"]
+        "BGTaskSchedulerPermittedIdentifiers": ["run.openbot.mobile.refresh", "run.openbot.mobile.dash.*"]
       },
       "icon": "./assets/icons/app-icon.icon"
     },
@@ -237,6 +237,7 @@
           "microphonePermission": "Allow Dani Dex to use the microphone to dictate messages."
         }
       ],
+      ["./plugins/with-dash-widget", { "targetName": "ExpoWidgetsTarget" }],
       [
         "expo-widgets",
         {

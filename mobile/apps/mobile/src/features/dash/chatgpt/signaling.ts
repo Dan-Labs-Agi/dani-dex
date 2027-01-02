@@ -139,7 +139,7 @@ async function post(sdp: string, credentials: () => Promise<ChatCredentials>, si
     const response = await fetch(URL, {
       method: "POST",
       headers: {
-        "User-Agent": "Dash-Android/1",
+        "User-Agent": process.env.EXPO_OS === "ios" ? "Dash-iOS/1" : "Dash-Android/1",
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
         ...(accountId !== null && { "ChatGPT-Account-Id": accountId }),

@@ -157,6 +157,11 @@ export function whenUnlocked(action: () => void): void {
   heldNavigation = action;
 }
 
+/** False also while the app comes back and has not decided yet whether to lock. */
+export function useAppUnlocked(): boolean {
+  return useAppLock((state) => !appLockBlocks(state) && !state.covered);
+}
+
 export function unlockAfterSignIn(): void {
   if (useAppLock.getState().status === "ready") unlock();
 }

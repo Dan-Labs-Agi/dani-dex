@@ -61,8 +61,7 @@ export function createPhone(native: NativeDash, fillSecret: (id: string) => Prom
       const command = String(action.command);
       if (["lock", "recents", "notifications", "quickSettings"].includes(command))
         return native.global(command, false, null);
-      await native.volume(command === "volumeUp");
-      return true;
+      return (await native.volume(command === "volumeUp")) !== false;
     }
     const text = type === "inputText" ? String(action.text) : "";
     // A saved secret is typed by the vault, which makes its own checks. The model never sees it.

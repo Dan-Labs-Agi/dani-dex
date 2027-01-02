@@ -14,7 +14,10 @@ export function useDashStartRequest(): void {
       if (dashNative?.hasStartRequest()) whenUnlocked(() => router.navigate("/settings/dash"));
     };
     open();
-    const subscription = AppState.addEventListener("change", (next) => next === "active" && open());
-    return () => subscription.remove();
+    const subscriptions = [AppState.addEventListener("change", (next) => next === "active" && open())];
+    if (dashNative.ios) subscriptions.push(dashNative.addListener("onStartRequest", open));
+    return () => {
+      for (const subscription of subscriptions) subscription.remove();
+    };
   }, []);
 }
