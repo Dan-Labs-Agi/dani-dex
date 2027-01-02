@@ -1,8 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { mkdir, rm } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { rm } from "node:fs/promises";
+import { join } from "node:path";
 import { DISCORD_ORCHESTRATOR_AVATAR } from "@dani-dex/contracts/discord-app";
-import { ATTACHMENT_LIMITS, INPUT_LIMITS } from "@dani-dex/contracts/input-limits";
 import type {
   AddMessagingOrchestratorInput,
   AddTelegramOrchestratorInput,
@@ -44,6 +43,7 @@ import type { SidebarLayoutStore } from "../stores/sidebar-layout-store";
 import { type DiscordAppPort, DiscordConnect, type DiscordConnectFailed } from "./discord/discord-connect";
 import { discordOrchestratorMemories, discordOrchestratorProfile } from "./discord/discord-orchestrator";
 import { matchesHistoryFilter } from "./messaging-history-store";
+import { downloadInboundFiles, type VoiceNoteTranscriber, voiceNoteTexts } from "./messaging-inbound-files";
 import { mentionNames, withMentionNames } from "./messaging-mentions";
 import { QUIET_ANSWER } from "./messaging-prompt";
 import { MessagingStatusPosts, type PendingFinal, type StatusPost, type StopButton } from "./messaging-status-posts";
@@ -146,8 +146,6 @@ export interface MessagingServiceOptions {
   transcribeVoiceNote?: VoiceNoteTranscriber;
 }
 
-export type VoiceNoteTranscriber = (path: string) => Effect.Effect<string, { readonly reason: string }>;
-
 interface LiveConnection {
   record: MessagingConnectionRecord;
   adapter: MessagingAdapter;
@@ -173,7 +171,6 @@ interface PendingApproval {
 
 const FATAL_STATES = new Set<MessagingConnectionState>(["invalid_token", "removed"]);
 const APPROVAL_TEXT_LIMIT = 2_500;
-const VOICE_NOTE_TEXT_LIMIT = 8_000;
 const PROGRESS_TEXT_LIMIT = 1_000;
 const LIVE_STATES = new Set<MessagingConnectionState>(["connecting", "connected", "reconnecting", "rate_limited"]);
 const STARTING_STATES = new Set<MessagingConnectionState>(["connecting", "reconnecting", "rate_limited"]);
@@ -1452,12 +1449,10 @@ export class MessagingService {
                 (entry.files ?? []).map((file) => ({ file, label: `${entry.authorName}: ${file.name}` })),
               ),
           ];
-          const { paths, saved, skipped } = yield* this.#download(
-            adapter,
-            [...message.files, ...earlierFiles.map((item) => item.file)],
-            staging,
-          );
-          const spoken = yield* this.#voiceNoteTexts(message.files, saved);
+          const warn = this.#warn.bind(this);
+          const wanted = [...message.files, ...earlierFiles.map((item) => item.file)];
+          const { paths, saved, skipped } = yield* downloadInboundFiles(adapter, wanted, staging, warn);
+          const spoken = yield* voiceNoteTexts(this.#transcribeVoiceNote, message.files, saved, warn);
           const given = earlierFiles.filter((item) => !skipped.has(item.file)).map((item) => item.label);
           const notGiven = earlierFiles.filter((item) => skipped.has(item.file)).map((item) => item.label);
           const missing = message.files.flatMap((file) => {
@@ -1550,75 +1545,6 @@ export class MessagingService {
     const id = this.#threads.store.connection(record.connectionId)?.orchestratorAgentId ?? null;
     return id && this.#agents.listAgents().some((agent) => agent.id === id) ? id : null;
   }
-
-  readonly #download = Effect.fn("MessagingService.download")(function* (
-    this: MessagingService,
-    adapter: MessagingAdapter,
-    files: readonly InboundFile[],
-    staging: string,
-  ) {
-    const paths: string[] = [];
-    const saved = new Map<InboundFile, string>();
-    const skipped = new Map<InboundFile, string>();
-    let total = 0;
-    for (const [index, file] of files.entries()) {
-      if (paths.length >= INPUT_LIMITS.attachments) {
-        skipped.set(file, `more than ${INPUT_LIMITS.attachments} files`);
-        continue;
-      }
-      if (file.size > ATTACHMENT_LIMITS.fileBytes || total + file.size > ATTACHMENT_LIMITS.totalBytes) {
-        skipped.set(file, "too large");
-        continue;
-      }
-      const downloaded = yield* Effect.result(
-        Effect.gen(function* () {
-          yield* messagingIo(() => mkdir(join(staging, String(index)), { recursive: true, mode: 0o700 }));
-          const destination = join(staging, String(index), basename(file.name) || "file");
-          yield* adapter
-            .download(file, destination, Math.min(ATTACHMENT_LIMITS.fileBytes, ATTACHMENT_LIMITS.totalBytes - total))
-            .pipe(toMessagingOperationFailed);
-          return destination;
-        }),
-      );
-      if (Result.isFailure(downloaded)) {
-        const cause = downloaded.failure.cause;
-        skipped.set(file, tooLarge(cause) ? "too large" : "the download failed; the sender can send it again");
-        this.#warn(cause, "A messaging file did not download.");
-      } else {
-        total += file.size;
-        paths.push(downloaded.success);
-        saved.set(file, downloaded.success);
-      }
-    }
-    return { paths, saved, skipped };
-  });
-
-  readonly #voiceNoteTexts = Effect.fn("MessagingService.voiceNoteTexts")(function* (
-    this: MessagingService,
-    files: readonly InboundFile[],
-    saved: ReadonlyMap<InboundFile, string>,
-  ) {
-    const transcribe = this.#transcribeVoiceNote;
-    const texts: string[] = [];
-    for (const file of files) {
-      const path = file.voiceNote ? saved.get(file) : undefined;
-      if (!transcribe || !path) continue;
-      texts.push(
-        yield* transcribe(path).pipe(
-          Effect.map((transcript) =>
-            transcript.length > VOICE_NOTE_TEXT_LIMIT
-              ? `${transcript.slice(0, VOICE_NOTE_TEXT_LIMIT)}\n(The transcript is cut here. Listen to the attached file ${file.name}.)`
-              : transcript,
-          ),
-          Effect.catch((error) => {
-            this.#warn(error, "A voice note was not transcribed.");
-            return Effect.succeed(`(dani-dex could not transcribe the voice note ${file.name}.)`);
-          }),
-        ),
-      );
-    }
-    return texts;
-  });
 
   readonly #promptContext = Effect.fn("MessagingService.promptContext")(function* (
     this: MessagingService,
@@ -2430,15 +2356,6 @@ export class MessagingService {
       ...(code ? { code } : {}),
     });
   }
-}
-
-function tooLarge(cause: unknown): boolean {
-  if (!(cause instanceof Error)) return false;
-  return (
-    (isDynamicRecord(cause) && cause.code === "too_large") ||
-    cause.message === "file_too_large" ||
-    cause.message.endsWith("file is too big")
-  );
 }
 
 function integrationsSection(layout: SidebarLayoutSnapshot): SidebarSection | undefined {

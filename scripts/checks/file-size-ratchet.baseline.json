@@ -49,7 +49,7 @@
   "src/backend/process/cli.ts": 1591,
   "src/backend/stores/mailbox-store.ts": 4650,
   "src/backend/mcp/mcp-oauth-provider.ts": 1896,
-  "src/backend/messaging/messaging-service.ts": 2588,
+  "src/backend/messaging/messaging-service.ts": 2541,
   "src/backend/dani-dex-database.test.ts": 4309,
   "src/backend/providers/pi/pi-client.ts": 1537,
   "src/backend/providers/provider-drivers.ts": 1754,

@@ -11,11 +11,8 @@ import { runCauseEffect } from "../backend/effect-boundary";
 import { dataFilePath } from "../backend/files/data-file-path";
 import { DiscordConnectFailed, toDiscordConnectFailed } from "../backend/messaging/discord/discord-connect";
 import { discordDriver } from "../backend/messaging/discord/discord-driver";
-import {
-  MessagingOperationFailed,
-  MessagingService,
-  type VoiceNoteTranscriber,
-} from "../backend/messaging/messaging-service";
+import type { VoiceNoteTranscriber } from "../backend/messaging/messaging-inbound-files";
+import { MessagingOperationFailed, MessagingService } from "../backend/messaging/messaging-service";
 import { SlackConnectFailed, toSlackConnectFailed } from "../backend/messaging/slack/slack-connect";
 import { slackDriver } from "../backend/messaging/slack/slack-driver";
 import { telegramDriver } from "../backend/messaging/telegram/telegram-driver";
