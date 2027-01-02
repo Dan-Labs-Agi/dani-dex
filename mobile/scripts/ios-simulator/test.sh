@@ -58,11 +58,12 @@ running() { grep -q "UIKitApplication:$ID" <<<"$(xcrun simctl spawn "$device" la
 xcrun simctl install "$device" "$APP"
 for start in first second; do
   echo "--- The $start start"
-  xcrun simctl launch "$device" "$ID"
+  pid="$(xcrun simctl launch "$device" "$ID" | sed 's/.*: //')"
+  sampled=false
   shown=false
   since=$SECONDS
-  # A virtual Mac is slow, above all for the first start.
-  while ((SECONDS - since < 240)); do
+  # Long enough to tell a slow virtual Mac from an app that never gets there.
+  while ((SECONDS - since < 600)); do
     sleep 3
     running || fail "The app stopped after its $start start."
     xcrun simctl io "$device" screenshot "$OUTPUT/$start-start.png" >/dev/null 2>&1
@@ -73,6 +74,14 @@ for start in first second; do
     if grep -qi "$TEXT" "$OUTPUT/$start-start.txt" && grep -qi "$BUTTON" "$OUTPUT/$start-start.txt"; then
       shown=true
       break
+    fi
+    # Still loading after 40 seconds: keep what the app and the Mac are busy with.
+    if ! $sampled && ((SECONDS - since > 40)); then
+      sampled=true
+      sample "$pid" 5 -file "$OUTPUT/$start-start-sample.txt" >/dev/null 2>&1 || true
+      top -l 2 -n 15 -o cpu -stats pid,command,cpu,time,state >"$OUTPUT/$start-start-top.txt" 2>&1 || true
+      echo "Busiest on the Mac:"
+      tail -n 15 "$OUTPUT/$start-start-top.txt"
     fi
   done
   echo "On the screen after $((SECONDS - since)) seconds:"
